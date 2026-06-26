@@ -47,6 +47,21 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        type: {
+          stories: "hsl(var(--type-stories))",
+          reels: "hsl(var(--type-reels))",
+          youtube: "hsl(var(--type-youtube))",
+          feed: "hsl(var(--type-feed))",
+          live: "hsl(var(--type-live))",
+          outros: "hsl(var(--type-outros))",
+        },
+        status: {
+          ideia: "hsl(var(--status-ideia))",
+          roteiro: "hsl(var(--status-roteiro))",
+          producao: "hsl(var(--status-producao))",
+          agendado: "hsl(var(--status-agendado))",
+          publicado: "hsl(var(--status-publicado))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
