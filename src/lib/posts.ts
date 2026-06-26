@@ -1,0 +1,44 @@
+export const POST_TYPES = [
+  { value: "Stories", color: "type-stories" },
+  { value: "Reels", color: "type-reels" },
+  { value: "YouTube", color: "type-youtube" },
+  { value: "Post feed", color: "type-feed" },
+  { value: "Live", color: "type-live" },
+  { value: "Outros", color: "type-outros" },
+] as const;
+
+export const POST_STATUSES = [
+  { value: "Ideia", color: "status-ideia" },
+  { value: "Roteiro", color: "status-roteiro" },
+  { value: "Produção", color: "status-producao" },
+  { value: "Agendado", color: "status-agendado" },
+  { value: "Publicado", color: "status-publicado" },
+] as const;
+
+export type PostType = typeof POST_TYPES[number]["value"];
+export type PostStatus = typeof POST_STATUSES[number]["value"];
+
+export interface Post {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  type: string;
+  status: string;
+  owner: string | null;
+  campaign: string | null;
+  caption: string | null;
+  notes: string | null;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export function typeColor(type: string): string {
+  const t = POST_TYPES.find((x) => x.value === type);
+  return t ? `hsl(var(--${t.color}))` : "hsl(var(--type-outros))";
+}
+
+export function statusColor(status: string): string {
+  const s = POST_STATUSES.find((x) => x.value === status);
+  return s ? `hsl(var(--${s.color}))` : "hsl(var(--status-ideia))";
+}
