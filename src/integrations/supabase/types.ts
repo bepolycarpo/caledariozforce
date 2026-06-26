@@ -14,7 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      posts: {
+        Row: {
+          campaign: string | null
+          caption: string | null
+          created_at: string
+          date: string
+          id: string
+          notes: string | null
+          owner: string | null
+          status: string
+          title: string
+          type: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          campaign?: string | null
+          caption?: string | null
+          created_at?: string
+          date: string
+          id?: string
+          notes?: string | null
+          owner?: string | null
+          status?: string
+          title: string
+          type?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          campaign?: string | null
+          caption?: string | null
+          created_at?: string
+          date?: string
+          id?: string
+          notes?: string | null
+          owner?: string | null
+          status?: string
+          title?: string
+          type?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
