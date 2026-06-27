@@ -1,0 +1,125 @@
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const GATEWAY_URL = 'https://connector-gateway.lovable.dev/google_calendar/calendar/v3';
+const CALENDAR_ID = 'primary';
+
+const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+const GOOGLE_CALENDAR_API_KEY = Deno.env.get('GOOGLE_CALENDAR_API_KEY');
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
+const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
+function gatewayHeaders() {
+  return {
+    'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+    'X-Connection-Api-Key': GOOGLE_CALENDAR_API_KEY!,
+    'Content-Type': 'application/json',
+  };
+}
+
+interface Post {
+  id: string;
+  title: string;
+  date: string;
+  type: string;
+  status: string;
+  owner: string | null;
+  campaign: string | null;
+  caption: string | null;
+  notes: string | null;
+  google_event_id: string | null;
+}
+
+function buildEvent(post: Post) {
+  const description = [
+    `Tipo: ${post.type}`,
+    `Status: ${post.status}`,
+    post.owner ? `Responsável: ${post.owner}` : null,
+    post.campaign ? `Campanha: ${post.campaign}` : null,
+    post.caption ? `\nLegenda:\n${post.caption}` : null,
+    post.notes ? `\nNotas:\n${post.notes}` : null,
+  ].filter(Boolean).join('\n');
+
+  return {
+    summary: `[${post.type}] ${post.title}`,
+    description,
+    start: { date: post.date },
+    end: { date: post.date },
+  };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+
+  try {
+    if (!LOVABLE_API_KEY || !GOOGLE_CALENDAR_API_KEY) {
+      throw new Error('Credenciais do Google Calendar não configuradas');
+    }
+
+    const { action, post } = await req.json() as {
+      action: 'upsert' | 'delete';
+      post: Post;
+    };
+
+    if (!post?.id) throw new Error('post.id obrigatório');
+
+    const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
+
+    if (action === 'delete') {
+      if (post.google_event_id) {
+        const r = await fetch(
+          `${GATEWAY_URL}/calendars/${CALENDAR_ID}/events/${post.google_event_id}`,
+          { method: 'DELETE', headers: gatewayHeaders() },
+        );
+        if (!r.ok && r.status !== 404 && r.status !== 410) {
+          const t = await r.text();
+          throw new Error(`Falha ao excluir evento (${r.status}): ${t}`);
+        }
+      }
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // upsert
+    const eventBody = buildEvent(post);
+    let eventId = post.google_event_id;
+
+    if (eventId) {
+      const r = await fetch(
+        `${GATEWAY_URL}/calendars/${CALENDAR_ID}/events/${eventId}`,
+        { method: 'PUT', headers: gatewayHeaders(), body: JSON.stringify(eventBody) },
+      );
+      if (r.status === 404 || r.status === 410) {
+        eventId = null; // recriar
+      } else if (!r.ok) {
+        const t = await r.text();
+        throw new Error(`Falha ao atualizar evento (${r.status}): ${t}`);
+      }
+    }
+
+    if (!eventId) {
+      const r = await fetch(
+        `${GATEWAY_URL}/calendars/${CALENDAR_ID}/events`,
+        { method: 'POST', headers: gatewayHeaders(), body: JSON.stringify(eventBody) },
+      );
+      if (!r.ok) {
+        const t = await r.text();
+        throw new Error(`Falha ao criar evento (${r.status}): ${t}`);
+      }
+      const created = await r.json();
+      eventId = created.id;
+      await supabase.from('posts').update({ google_event_id: eventId }).eq('id', post.id);
+    }
+
+    return new Response(JSON.stringify({ ok: true, eventId }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  } catch (e) {
+    console.error('sync-google-calendar error:', e);
+    return new Response(JSON.stringify({ error: (e as Error).message }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+});
