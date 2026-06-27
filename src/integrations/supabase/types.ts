@@ -20,6 +20,7 @@ export type Database = {
           caption: string | null
           created_at: string
           date: string
+          google_event_id: string | null
           id: string
           notes: string | null
           owner: string | null
@@ -34,6 +35,7 @@ export type Database = {
           caption?: string | null
           created_at?: string
           date: string
+          google_event_id?: string | null
           id?: string
           notes?: string | null
           owner?: string | null
@@ -48,6 +50,7 @@ export type Database = {
           caption?: string | null
           created_at?: string
           date?: string
+          google_event_id?: string | null
           id?: string
           notes?: string | null
           owner?: string | null
