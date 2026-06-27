@@ -29,6 +29,7 @@ export interface Post {
   caption: string | null;
   notes: string | null;
   updated_by: string | null;
+  google_event_id?: string | null;
   created_at: string;
   updated_at: string;
 }
