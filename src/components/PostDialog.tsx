@@ -60,6 +60,21 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
     }
   }, [post, defaultDate, open]);
 
+  const syncCalendar = async (action: "upsert" | "delete", record: Post) => {
+    try {
+      const { error } = await supabase.functions.invoke("sync-google-calendar", {
+        body: { action, post: record },
+      });
+      if (error) {
+        console.error("Calendar sync error:", error);
+        toast.warning("Salvou, mas falhou ao sincronizar com Google Calendar");
+      }
+    } catch (e) {
+      console.error(e);
+      toast.warning("Salvou, mas falhou ao sincronizar com Google Calendar");
+    }
+  };
+
   const handleSave = async () => {
     if (!form.title.trim()) {
       toast.error("Informe um título");
@@ -78,13 +93,19 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
       updated_by: form.updated_by || null,
     };
     if (post) {
-      const { error } = await supabase.from("posts").update(payload).eq("id", post.id);
+      const { data, error } = await supabase.from("posts").update(payload).eq("id", post.id).select().single();
       if (error) toast.error("Erro ao salvar");
-      else toast.success("Postagem atualizada");
+      else {
+        toast.success("Postagem atualizada");
+        if (data) await syncCalendar("upsert", data as Post);
+      }
     } else {
-      const { error } = await supabase.from("posts").insert(payload);
+      const { data, error } = await supabase.from("posts").insert(payload).select().single();
       if (error) toast.error("Erro ao criar");
-      else toast.success("Postagem criada");
+      else {
+        toast.success("Postagem criada");
+        if (data) await syncCalendar("upsert", data as Post);
+      }
     }
     setSaving(false);
     onOpenChange(false);
@@ -93,10 +114,12 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
   const handleDelete = async () => {
     if (!post) return;
     if (!confirm("Excluir esta postagem?")) return;
+    const snapshot = post;
     const { error } = await supabase.from("posts").delete().eq("id", post.id);
     if (error) toast.error("Erro ao excluir");
     else {
       toast.success("Postagem excluída");
+      await syncCalendar("delete", snapshot);
       onOpenChange(false);
     }
   };
