@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Post } from "@/lib/posts";
+import { playNewPostChime } from "@/lib/sound";
+import { toast } from "sonner";
 
 export function usePosts() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
+  const readyRef = useRef(false);
 
   useEffect(() => {
     let mounted = true;
@@ -18,6 +21,8 @@ export function usePosts() {
       if (!mounted) return;
       if (!error && data) setPosts(data as Post[]);
       setLoading(false);
+      // small delay so initial realtime backfill doesn't trigger sound
+      setTimeout(() => { readyRef.current = true; }, 800);
     };
 
     fetchAll();
@@ -30,7 +35,15 @@ export function usePosts() {
         (payload) => {
           setLastUpdate(new Date());
           if (payload.eventType === "INSERT") {
-            setPosts((prev) => [...prev, payload.new as Post]);
+            const newPost = payload.new as Post;
+            setPosts((prev) => {
+              if (prev.some((p) => p.id === newPost.id)) return prev;
+              return [...prev, newPost];
+            });
+            if (readyRef.current) {
+              playNewPostChime();
+              toast.success(`Nova postagem: ${newPost.title}`);
+            }
           } else if (payload.eventType === "UPDATE") {
             setPosts((prev) =>
               prev.map((p) => (p.id === (payload.new as Post).id ? (payload.new as Post) : p))
