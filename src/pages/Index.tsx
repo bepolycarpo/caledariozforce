@@ -73,7 +73,7 @@ const Index = () => {
         {/* Sidebar */}
         <aside className="w-full lg:w-80 lg:min-h-screen border-b lg:border-b-0 lg:border-r bg-card p-5 space-y-5 shrink-0">
           <div>
-            <h1 className="text-xl font-bold text-primary">Planner Social</h1>
+            <h1 className="text-xl font-bold text-primary">Calendários e ZForces</h1>
             <p className="text-xs text-muted-foreground mt-0.5">Calendário editorial colaborativo</p>
           </div>
 
