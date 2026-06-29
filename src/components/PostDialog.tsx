@@ -336,6 +336,34 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 <Label>Observações</Label>
                 <Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
               </div>
+
+              <label
+                htmlFor="post-completed"
+                className={`flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${
+                  form.completed
+                    ? "border-emerald-500/60 bg-emerald-500/10"
+                    : "border-border hover:bg-muted/50"
+                }`}
+              >
+                <Checkbox
+                  id="post-completed"
+                  checked={form.completed}
+                  onCheckedChange={(v) => setForm({ ...form, completed: v === true })}
+                  className="mt-0.5"
+                />
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    Deu tudo certo
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Marque após a publicação para confirmar que o post foi ao ar no dia/hora previstos.
+                    {post?.completed_at && form.completed && (
+                      <> Confirmado por <strong>{post.completed_by ?? "—"}</strong> em {new Date(post.completed_at).toLocaleString("pt-BR")}.</>
+                    )}
+                  </p>
+                </div>
+              </label>
             </div>
           </TabsContent>
 
