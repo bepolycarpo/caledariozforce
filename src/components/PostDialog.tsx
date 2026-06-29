@@ -9,7 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, type Post } from "@/lib/posts";
 import { toast } from "sonner";
-import { Trash2, Upload, X } from "lucide-react";
+import { Trash2, Upload, X, CheckCircle2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { PostHistory } from "./PostHistory";
 
 interface Props {
