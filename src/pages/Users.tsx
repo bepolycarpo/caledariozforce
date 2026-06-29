@@ -1,0 +1,104 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { ArrowLeft, Check, X } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+
+type Row = { id: string; email: string | null; display_name: string; approved: boolean; created_at: string };
+
+export default function Users() {
+  const { user } = useAuth();
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id,email,display_name,approved,created_at")
+      .order("created_at", { ascending: false });
+    if (error) toast.error(error.message);
+    setRows((data ?? []) as Row[]);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    document.title = "Usuários — Calendários e ZForces";
+    load();
+  }, []);
+
+  const setApproved = async (id: string, approved: boolean) => {
+    const { error } = await supabase.from("profiles").update({ approved }).eq("id", id);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(approved ? "Usuário aprovado" : "Acesso revogado");
+      load();
+    }
+  };
+
+  return (
+    <main className="min-h-dvh bg-background p-4 sm:p-8">
+      <div className="max-w-4xl mx-auto space-y-5">
+        <div className="flex items-center justify-between gap-3">
+          <Link to="/" className="inline-flex items-center text-sm text-primary hover:underline">
+            <ArrowLeft className="h-4 w-4 mr-1.5" /> Voltar ao calendário
+          </Link>
+        </div>
+
+        <header>
+          <h1 className="text-2xl font-bold text-primary">Gerenciar usuários</h1>
+          <p className="text-sm text-muted-foreground">Aprove ou revogue o acesso ao calendário.</p>
+        </header>
+
+        <div className="bg-card border rounded-lg overflow-hidden">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/60 text-left">
+              <tr>
+                <th className="px-4 py-2.5 font-medium">Nome</th>
+                <th className="px-4 py-2.5 font-medium">E-mail</th>
+                <th className="px-4 py-2.5 font-medium">Status</th>
+                <th className="px-4 py-2.5 font-medium text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading && (
+                <tr><td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">Carregando...</td></tr>
+              )}
+              {!loading && rows.length === 0 && (
+                <tr><td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">Nenhum usuário.</td></tr>
+              )}
+              {rows.map((r) => (
+                <tr key={r.id} className="border-t">
+                  <td className="px-4 py-2.5">{r.display_name}{r.id === user?.id && <span className="ml-2 text-xs text-muted-foreground">(você)</span>}</td>
+                  <td className="px-4 py-2.5 text-muted-foreground">{r.email}</td>
+                  <td className="px-4 py-2.5">
+                    {r.approved ? (
+                      <span className="inline-flex items-center text-xs rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5">Aprovado</span>
+                    ) : (
+                      <span className="inline-flex items-center text-xs rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 px-2 py-0.5">Pendente</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    {r.id === user?.id ? (
+                      <span className="text-xs text-muted-foreground">—</span>
+                    ) : r.approved ? (
+                      <Button size="sm" variant="outline" onClick={() => setApproved(r.id, false)}>
+                        <X className="h-4 w-4 mr-1.5" /> Revogar
+                      </Button>
+                    ) : (
+                      <Button size="sm" onClick={() => setApproved(r.id, true)}>
+                        <Check className="h-4 w-4 mr-1.5" /> Aprovar
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  );
+}
