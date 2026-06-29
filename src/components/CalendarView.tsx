@@ -124,16 +124,13 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                         {p.time ? <span className="font-semibold">{p.time.slice(0,5)}</span> : null}
                         <span className="truncate flex-1">{p.title}</span>
                         {p.drive_url && (
-                          <span
-                            role="link"
-                            tabIndex={0}
-                            onClick={(e) => { e.stopPropagation(); window.open(p.drive_url!, "_blank", "noopener,noreferrer"); }}
-                            aria-label="Abrir link do Drive"
-                            className="shrink-0 opacity-90 hover:opacity-100"
-                            title="Abrir link do Drive"
-                          >
-                            🔗
-                          </span>
+                          <DriveLinkPreview
+                            url={p.drive_url}
+                            label="🔗"
+                            className="shrink-0 opacity-90 hover:opacity-100 px-1 py-0 bg-transparent text-white hover:bg-white/20"
+                            iconClassName="hidden"
+                            onClick={(e) => e.stopPropagation()}
+                          />
                         )}
                       </button>
                     ))}
