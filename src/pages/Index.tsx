@@ -34,6 +34,7 @@ function startOfWeek(d: Date): Date {
 
 const Index = () => {
   const { posts, lastUpdate, loading } = usePosts();
+  const { events } = useEvents();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [weekStart, setWeekStart] = useState<Date>(() => startOfWeek(new Date()));
   const [view, setView] = useState<ViewMode>("calendar");
@@ -48,6 +49,8 @@ const Index = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
   const [defaultDate, setDefaultDate] = useState<string | undefined>();
+  const [eventDialogOpen, setEventDialogOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const { profile, isAdmin, signOut } = useAuth();
   const userName = profile?.display_name || "";
 
