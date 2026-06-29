@@ -25,7 +25,7 @@ export function useEvents() {
     fetchAll();
 
     const channel = supabase
-      .channel("events-realtime")
+      .channel(`events-realtime-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "events" },
