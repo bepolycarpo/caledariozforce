@@ -129,7 +129,7 @@ const Index = () => {
         <aside className="w-full lg:w-80 lg:min-h-dvh border-b lg:border-b-0 lg:border-r bg-card p-5 space-y-5 shrink-0 no-print">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h1 className="text-xl font-bold text-primary">Calendários e ZForces</h1>
+              <h1 className="text-xl font-bold text-primary">Calendários e ZForces — Calendário editorial colaborativo</h1>
               <p className="text-xs text-muted-foreground mt-0.5">Calendário editorial colaborativo</p>
             </div>
             <ThemeToggle />
