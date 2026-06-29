@@ -80,6 +80,7 @@ export function CalendarView({ posts, currentMonth, onSelectPost, onCreateAt }: 
                         style={{ backgroundColor: typeColor(p.type) }}
                         title={`${p.type} • ${p.status} • ${p.title}`}
                       >
+                        {p.time ? <span className="font-semibold mr-1">{p.time.slice(0,5)}</span> : null}
                         {p.title}
                       </button>
                     ))}
