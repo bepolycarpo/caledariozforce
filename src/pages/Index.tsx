@@ -1,24 +1,28 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Download, FileSpreadsheet, List, LogOut, Plus, Printer, Search, Shield, Users } from "lucide-react";
+import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Download, FileSpreadsheet, List, LogOut, PartyPopper, Plus, Printer, Search, Shield, Users } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { usePosts } from "@/hooks/use-posts";
+import { useEvents } from "@/hooks/use-events";
 import { usePresence } from "@/hooks/use-presence";
 import { useReminders } from "@/hooks/use-reminders";
 import { CalendarView } from "@/components/CalendarView";
 import { WeekView } from "@/components/WeekView";
 import { ListView } from "@/components/ListView";
+import { EventsView } from "@/components/EventsView";
 import { PostDialog } from "@/components/PostDialog";
+import { EventDialog } from "@/components/EventDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { POST_TYPES, POST_STATUSES, type Post } from "@/lib/posts";
+import type { EventItem } from "@/lib/events";
 import { exportPostsCsv, printPosts } from "@/lib/export";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-type ViewMode = "calendar" | "week" | "list";
+type ViewMode = "calendar" | "week" | "list" | "events";
 type ColorBy = "type" | "status";
 
 function startOfWeek(d: Date): Date {
