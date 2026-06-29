@@ -21,6 +21,7 @@ interface Post {
   id: string;
   title: string;
   date: string;
+  time: string | null;
   type: string;
   status: string;
   owner: string | null;
@@ -40,11 +41,29 @@ function buildEvent(post: Post) {
     post.notes ? `\nNotas:\n${post.notes}` : null,
   ].filter(Boolean).join('\n');
 
+  const timeZone = 'America/Sao_Paulo';
+  let start: Record<string, string>;
+  let end: Record<string, string>;
+  if (post.time) {
+    const t = post.time.length === 5 ? `${post.time}:00` : post.time;
+    const startIso = `${post.date}T${t}`;
+    const [h, m] = t.split(':').map(Number);
+    const endMinutes = h * 60 + m + 30;
+    const eh = String(Math.floor(endMinutes / 60) % 24).padStart(2, '0');
+    const em = String(endMinutes % 60).padStart(2, '0');
+    const endIso = `${post.date}T${eh}:${em}:00`;
+    start = { dateTime: startIso, timeZone };
+    end = { dateTime: endIso, timeZone };
+  } else {
+    start = { date: post.date };
+    end = { date: post.date };
+  }
+
   return {
     summary: `[${post.type}] ${post.title}`,
     description,
-    start: { date: post.date },
-    end: { date: post.date },
+    start,
+    end,
   };
 }
 
