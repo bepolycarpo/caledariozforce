@@ -177,7 +177,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     } else {
       const { data, error } = await supabase.from("posts").insert(payload).select().single();
       if (error) toast.error("Erro ao criar");
-      else { toast.success("Postagem criada"); if (data) await syncCalendar("upsert", data as Post); }
+      else { toast.success("Postagem criada"); if (data) { await syncCalendar("upsert", data as Post); notifyByEmail(data as Post); } }
     }
     setSaving(false);
     onOpenChange(false);
