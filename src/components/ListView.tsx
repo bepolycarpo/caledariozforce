@@ -24,8 +24,9 @@ export function ListView({ posts, onSelectPost }: Props) {
           onClick={() => onSelectPost(p)}
           className="w-full text-left p-3 sm:p-4 hover:bg-muted/40 transition-colors flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4"
         >
-          <div className="text-xs text-muted-foreground sm:w-24 shrink-0 font-medium">
+          <div className="text-xs text-muted-foreground sm:w-28 shrink-0 font-medium">
             {new Date(p.date + "T00:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
+            {p.time ? <span className="ml-1 text-foreground">{p.time.slice(0,5)}</span> : null}
           </div>
           <div className="flex-1 min-w-0">
             <div className="font-medium text-sm truncate">{p.title}</div>

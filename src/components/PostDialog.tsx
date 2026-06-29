@@ -21,6 +21,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
   const [form, setForm] = useState({
     title: "",
     date: defaultDate || new Date().toISOString().slice(0, 10),
+    time: "",
     type: "Post feed",
     status: "Ideia",
     owner: "",
@@ -36,6 +37,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
       setForm({
         title: post.title,
         date: post.date,
+        time: post.time ? post.time.slice(0, 5) : "",
         type: post.type,
         status: post.status,
         owner: post.owner ?? "",
@@ -49,6 +51,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
         ...f,
         title: "",
         date: defaultDate || new Date().toISOString().slice(0, 10),
+        time: "",
         type: "Post feed",
         status: "Ideia",
         owner: "",
@@ -80,17 +83,22 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
       toast.error("Informe um título");
       return;
     }
+    if (!form.updated_by.trim()) {
+      toast.error("Informe o nome de quem está finalizando a postagem");
+      return;
+    }
     setSaving(true);
     const payload = {
       title: form.title,
       date: form.date,
+      time: form.time ? form.time : null,
       type: form.type,
       status: form.status,
       owner: form.owner || null,
       campaign: form.campaign || null,
       caption: form.caption || null,
       notes: form.notes || null,
-      updated_by: form.updated_by || null,
+      updated_by: form.updated_by.trim(),
     };
     if (post) {
       const { data, error } = await supabase.from("posts").update(payload).eq("id", post.id).select().single();
@@ -135,10 +143,14 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
             <Label>Título</Label>
             <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Ex: Reels sobre tendências" />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="grid gap-2">
               <Label>Data</Label>
               <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+            </div>
+            <div className="grid gap-2">
+              <Label>Hora</Label>
+              <Input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
             </div>
             <div className="grid gap-2">
               <Label>Tipo</Label>
@@ -178,8 +190,15 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
             <Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
           </div>
           <div className="grid gap-2">
-            <Label>Editado por (seu nome)</Label>
-            <Input value={form.updated_by} onChange={(e) => setForm({ ...form, updated_by: e.target.value })} placeholder="Seu nome" />
+            <Label>
+              Finalizado por (seu nome) <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              required
+              value={form.updated_by}
+              onChange={(e) => setForm({ ...form, updated_by: e.target.value })}
+              placeholder="Obrigatório para salvar"
+            />
           </div>
         </div>
         <DialogFooter className="gap-2 sm:gap-0 flex-col-reverse sm:flex-row">
@@ -189,7 +208,9 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
             </Button>
           )}
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={handleSave} disabled={saving}>{saving ? "Salvando..." : "Salvar"}</Button>
+          <Button onClick={handleSave} disabled={saving || !form.updated_by.trim()}>
+            {saving ? "Salvando..." : "Salvar"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
