@@ -1,4 +1,5 @@
 import { template as newPost } from './new-post-notification.tsx'
+import { template as postReminder } from './post-reminder.tsx'
 
 export interface TemplateEntry {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -13,4 +14,5 @@ export interface TemplateEntry {
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'new-post-notification': newPost,
+  'post-reminder': postReminder,
 }
