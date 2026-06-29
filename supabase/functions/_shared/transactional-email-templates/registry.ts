@@ -1,0 +1,16 @@
+import { template as newPost } from './new-post-notification.tsx'
+
+export interface TemplateEntry {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  component: (props: any) => unknown
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  subject: string | ((data: any) => string)
+  displayName?: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  previewData?: any
+  to?: string
+}
+
+export const TEMPLATES: Record<string, TemplateEntry> = {
+  'new-post-notification': newPost,
+}
