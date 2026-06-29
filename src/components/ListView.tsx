@@ -21,9 +21,9 @@ export function ListView({ posts, onSelectPost }: Props) {
           className="w-full text-left p-3 sm:p-4 hover:bg-muted/40 transition-colors flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4"
         >
           {p.cover_url ? (
-            <img src={p.cover_url} alt="" loading="lazy" className="h-12 w-12 rounded-md object-cover shrink-0 border" />
+            <img src={p.cover_url} alt="" loading="lazy" className="h-16 w-16 sm:h-20 sm:w-20 rounded-md object-cover shrink-0 border" />
           ) : (
-            <div className="h-12 w-12 rounded-md bg-muted shrink-0 hidden sm:block" />
+            <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-md bg-muted shrink-0 hidden sm:block" />
           )}
           <div className="text-xs text-muted-foreground sm:w-28 shrink-0 font-medium">
             {new Date(p.date + "T00:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}

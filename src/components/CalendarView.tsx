@@ -119,7 +119,7 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                         title={`${p.type} • ${p.status} • ${p.title}`}
                       >
                         {p.cover_url && (
-                          <img src={p.cover_url} alt="" loading="lazy" className="h-4 w-4 rounded-sm object-cover shrink-0" />
+                          <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
                         )}
                         {p.time ? <span className="font-semibold">{p.time.slice(0,5)}</span> : null}
                         <span className="truncate">{p.title}</span>
