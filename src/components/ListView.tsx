@@ -1,3 +1,4 @@
+import { CheckCircle2 } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { typeColor, statusColor, type Post } from "@/lib/posts";
 
