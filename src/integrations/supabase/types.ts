@@ -14,10 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      post_history: {
+        Row: {
+          action: string
+          changed_by: string | null
+          created_at: string
+          diff: Json | null
+          id: string
+          post_id: string | null
+          snapshot: Json | null
+        }
+        Insert: {
+          action: string
+          changed_by?: string | null
+          created_at?: string
+          diff?: Json | null
+          id?: string
+          post_id?: string | null
+          snapshot?: Json | null
+        }
+        Update: {
+          action?: string
+          changed_by?: string | null
+          created_at?: string
+          diff?: Json | null
+          id?: string
+          post_id?: string | null
+          snapshot?: Json | null
+        }
+        Relationships: []
+      }
       posts: {
         Row: {
           campaign: string | null
           caption: string | null
+          cover_url: string | null
           created_at: string
           date: string
           google_event_id: string | null
@@ -34,6 +65,7 @@ export type Database = {
         Insert: {
           campaign?: string | null
           caption?: string | null
+          cover_url?: string | null
           created_at?: string
           date: string
           google_event_id?: string | null
@@ -50,6 +82,7 @@ export type Database = {
         Update: {
           campaign?: string | null
           caption?: string | null
+          cover_url?: string | null
           created_at?: string
           date?: string
           google_event_id?: string | null
