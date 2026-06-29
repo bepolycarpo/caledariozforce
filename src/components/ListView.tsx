@@ -6,14 +6,10 @@ interface Props {
 }
 
 export function ListView({ posts, onSelectPost }: Props) {
-  const sorted = [...posts].sort((a, b) => a.date.localeCompare(b.date));
+  const sorted = [...posts].sort((a, b) => (a.date + (a.time ?? "")).localeCompare(b.date + (b.time ?? "")));
 
   if (sorted.length === 0) {
-    return (
-      <div className="bg-card rounded-lg border p-12 text-center text-muted-foreground">
-        Nenhuma postagem encontrada.
-      </div>
-    );
+    return <div className="bg-card rounded-lg border p-12 text-center text-muted-foreground">Nenhuma postagem encontrada.</div>;
   }
 
   return (
@@ -24,6 +20,11 @@ export function ListView({ posts, onSelectPost }: Props) {
           onClick={() => onSelectPost(p)}
           className="w-full text-left p-3 sm:p-4 hover:bg-muted/40 transition-colors flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4"
         >
+          {p.cover_url ? (
+            <img src={p.cover_url} alt="" loading="lazy" className="h-12 w-12 rounded-md object-cover shrink-0 border" />
+          ) : (
+            <div className="h-12 w-12 rounded-md bg-muted shrink-0 hidden sm:block" />
+          )}
           <div className="text-xs text-muted-foreground sm:w-28 shrink-0 font-medium">
             {new Date(p.date + "T00:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
             {p.time ? <span className="ml-1 text-foreground">{p.time.slice(0,5)}</span> : null}

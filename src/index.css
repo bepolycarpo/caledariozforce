@@ -34,7 +34,6 @@
 
     --radius: 0.5rem;
 
-    /* Tipos de conteúdo */
     --type-stories: 280 60% 55%;
     --type-reels: 340 75% 55%;
     --type-youtube: 0 75% 55%;
@@ -42,7 +41,6 @@
     --type-live: 25 90% 55%;
     --type-outros: 200 15% 45%;
 
-    /* Status */
     --status-ideia: 200 15% 55%;
     --status-roteiro: 45 85% 50%;
     --status-producao: 25 85% 55%;
@@ -58,6 +56,36 @@
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
+
+  .dark {
+    --background: 270 25% 10%;
+    --foreground: 270 30% 92%;
+
+    --card: 270 22% 14%;
+    --card-foreground: 270 30% 92%;
+
+    --popover: 270 22% 14%;
+    --popover-foreground: 270 30% 92%;
+
+    --primary: 270 70% 70%;
+    --primary-foreground: 270 30% 12%;
+
+    --secondary: 270 20% 20%;
+    --secondary-foreground: 270 30% 92%;
+
+    --muted: 270 18% 18%;
+    --muted-foreground: 270 15% 65%;
+
+    --accent: 270 30% 25%;
+    --accent-foreground: 270 30% 95%;
+
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 270 20% 22%;
+    --input: 270 20% 22%;
+    --ring: 270 70% 70%;
+  }
 }
 
 @layer base {
@@ -68,4 +96,16 @@
     @apply bg-background text-foreground;
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px hsl(var(--ring));
+    border-radius: 4px;
+  }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 16px; }
+  .no-print { display: none !important; }
 }

@@ -1,23 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, type Post } from "@/lib/posts";
 import { toast } from "sonner";
-import { Trash2 } from "lucide-react";
+import { Trash2, Upload, X } from "lucide-react";
+import { PostHistory } from "./PostHistory";
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   post?: Post | null;
   defaultDate?: string;
+  defaultUserName?: string;
 }
 
-export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
+export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserName }: Props) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState({
     title: "",
     date: defaultDate || new Date().toISOString().slice(0, 10),
@@ -28,7 +33,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
     campaign: "",
     caption: "",
     notes: "",
-    updated_by: "",
+    updated_by: defaultUserName || "",
+    cover_url: "" as string,
   });
   const [saving, setSaving] = useState(false);
 
@@ -44,7 +50,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
         campaign: post.campaign ?? "",
         caption: post.caption ?? "",
         notes: post.notes ?? "",
-        updated_by: post.updated_by ?? "",
+        updated_by: post.updated_by ?? defaultUserName ?? "",
+        cover_url: post.cover_url ?? "",
       });
     } else {
       setForm((f) => ({
@@ -58,36 +65,56 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
         campaign: "",
         caption: "",
         notes: "",
-        updated_by: "",
+        updated_by: defaultUserName || "",
+        cover_url: "",
       }));
     }
-  }, [post, defaultDate, open]);
+  }, [post, defaultDate, defaultUserName, open]);
 
   const syncCalendar = async (action: "upsert" | "delete", record: Post) => {
     try {
-      const { error } = await supabase.functions.invoke("sync-google-calendar", {
-        body: { action, post: record },
-      });
-      if (error) {
-        console.error("Calendar sync error:", error);
-        toast.warning("Salvou, mas falhou ao sincronizar com Google Calendar");
-      }
-    } catch (e) {
-      console.error(e);
+      const { error } = await supabase.functions.invoke("sync-google-calendar", { body: { action, post: record } });
+      if (error) toast.warning("Salvou, mas falhou ao sincronizar com Google Calendar");
+    } catch {
       toast.warning("Salvou, mas falhou ao sincronizar com Google Calendar");
     }
   };
 
+  const handleUpload = async (file: File) => {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { toast.error("Imagem maior que 5MB"); return; }
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await supabase.storage.from("post-covers").upload(path, file, { upsert: false, contentType: file.type });
+      if (error) throw error;
+      const { data } = supabase.storage.from("post-covers").getPublicUrl(path);
+      // bucket is private; getPublicUrl path may 401. Try signed instead.
+      let url = data.publicUrl;
+      const probe = await fetch(url, { method: "HEAD" }).catch(() => null);
+      if (!probe || !probe.ok) {
+        const { data: signed } = await supabase.storage.from("post-covers").createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
+        if (signed?.signedUrl) url = signed.signedUrl;
+      }
+      setForm((f) => ({ ...f, cover_url: url }));
+      toast.success("Imagem enviada");
+    } catch (e) {
+      console.error(e);
+      toast.error("Falha ao enviar imagem");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
   const handleSave = async () => {
-    if (!form.title.trim()) {
-      toast.error("Informe um título");
-      return;
-    }
-    if (!form.updated_by.trim()) {
-      toast.error("Informe o nome de quem está finalizando a postagem");
-      return;
-    }
+    if (!form.title.trim()) { toast.error("Informe um título"); return; }
+    if (!form.updated_by.trim()) { toast.error("Informe o nome de quem está finalizando a postagem"); return; }
     setSaving(true);
+    try {
+      localStorage.setItem("zforces:lastUser", form.updated_by.trim());
+    } catch { /* noop */ }
     const payload = {
       title: form.title,
       date: form.date,
@@ -99,21 +126,16 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
       caption: form.caption || null,
       notes: form.notes || null,
       updated_by: form.updated_by.trim(),
+      cover_url: form.cover_url || null,
     };
     if (post) {
       const { data, error } = await supabase.from("posts").update(payload).eq("id", post.id).select().single();
       if (error) toast.error("Erro ao salvar");
-      else {
-        toast.success("Postagem atualizada");
-        if (data) await syncCalendar("upsert", data as Post);
-      }
+      else { toast.success("Postagem atualizada"); if (data) await syncCalendar("upsert", data as Post); }
     } else {
       const { data, error } = await supabase.from("posts").insert(payload).select().single();
       if (error) toast.error("Erro ao criar");
-      else {
-        toast.success("Postagem criada");
-        if (data) await syncCalendar("upsert", data as Post);
-      }
+      else { toast.success("Postagem criada"); if (data) await syncCalendar("upsert", data as Post); }
     }
     setSaving(false);
     onOpenChange(false);
@@ -125,11 +147,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
     const snapshot = post;
     const { error } = await supabase.from("posts").delete().eq("id", post.id);
     if (error) toast.error("Erro ao excluir");
-    else {
-      toast.success("Postagem excluída");
-      await syncCalendar("delete", snapshot);
-      onOpenChange(false);
-    }
+    else { toast.success("Postagem excluída"); await syncCalendar("delete", snapshot); onOpenChange(false); }
   };
 
   return (
@@ -138,74 +156,126 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
         <DialogHeader>
           <DialogTitle>{post ? "Editar postagem" : "Nova postagem"}</DialogTitle>
         </DialogHeader>
-        <div className="grid gap-4">
-          <div className="grid gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3">
-            <Label className="text-sm font-semibold">
-              Quem está fazendo esta postagem? <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              required
-              autoFocus={!post}
-              value={form.updated_by}
-              onChange={(e) => setForm({ ...form, updated_by: e.target.value })}
-              placeholder="Digite seu nome (obrigatório)"
-            />
-            <p className="text-xs text-muted-foreground">Identifica quem criou ou alterou esta postagem.</p>
-          </div>
-          <div className="grid gap-2">
-            <Label>Título</Label>
-            <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Ex: Reels sobre tendências" />
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="grid gap-2">
-              <Label>Data</Label>
-              <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+
+        <Tabs defaultValue="dados">
+          <TabsList className={post ? "grid w-full grid-cols-2" : "hidden"}>
+            <TabsTrigger value="dados">Dados</TabsTrigger>
+            <TabsTrigger value="historico">Histórico</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="dados" className="mt-4">
+            <div className="grid gap-4">
+              <div className="grid gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3">
+                <Label className="text-sm font-semibold">
+                  Quem está fazendo esta postagem? <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  required
+                  autoFocus={!post}
+                  value={form.updated_by}
+                  onChange={(e) => setForm({ ...form, updated_by: e.target.value })}
+                  placeholder="Digite seu nome (obrigatório)"
+                />
+              </div>
+
+              <div className="grid gap-2">
+                <Label>Título</Label>
+                <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Ex: Reels sobre tendências" />
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid gap-2">
+                  <Label>Data</Label>
+                  <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Hora</Label>
+                  <Input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Tipo</Label>
+                  <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {POST_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.value}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-2">
+                  <Label>Status</Label>
+                  <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {POST_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.value}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid gap-2">
+                  <Label>Responsável</Label>
+                  <Input value={form.owner} onChange={(e) => setForm({ ...form, owner: e.target.value })} placeholder="Nome" />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Campanha</Label>
+                  <Input value={form.campaign} onChange={(e) => setForm({ ...form, campaign: e.target.value })} placeholder="Nome da campanha" />
+                </div>
+              </div>
+
+              <div className="grid gap-2">
+                <Label>Imagem / referência</Label>
+                <div className="flex items-center gap-3">
+                  {form.cover_url ? (
+                    <div className="relative">
+                      <img src={form.cover_url} alt="capa" className="h-20 w-20 rounded-md border object-cover" />
+                      <button
+                        type="button"
+                        aria-label="Remover imagem"
+                        onClick={() => setForm({ ...form, cover_url: "" })}
+                        className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full h-5 w-5 flex items-center justify-center"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="h-20 w-20 rounded-md border border-dashed flex items-center justify-center text-muted-foreground text-xs">Sem imagem</div>
+                  )}
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUpload(f); }}
+                  />
+                  <Button type="button" variant="outline" disabled={uploading} onClick={() => fileRef.current?.click()}>
+                    <Upload className="h-4 w-4 mr-2" />
+                    {uploading ? "Enviando…" : "Enviar imagem"}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid gap-2">
+                <Label>Legenda / ideia central</Label>
+                <Textarea rows={3} value={form.caption} onChange={(e) => setForm({ ...form, caption: e.target.value })} />
+              </div>
+              <div className="grid gap-2">
+                <Label>Observações</Label>
+                <Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+              </div>
             </div>
-            <div className="grid gap-2">
-              <Label>Hora</Label>
-              <Input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
-            </div>
-            <div className="grid gap-2">
-              <Label>Tipo</Label>
-              <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {POST_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.value}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-2">
-              <Label>Status</Label>
-              <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {POST_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.value}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="grid gap-2">
-              <Label>Responsável</Label>
-              <Input value={form.owner} onChange={(e) => setForm({ ...form, owner: e.target.value })} placeholder="Nome" />
-            </div>
-            <div className="grid gap-2">
-              <Label>Campanha</Label>
-              <Input value={form.campaign} onChange={(e) => setForm({ ...form, campaign: e.target.value })} placeholder="Nome da campanha" />
-            </div>
-          </div>
-          <div className="grid gap-2">
-            <Label>Legenda / ideia central</Label>
-            <Textarea rows={3} value={form.caption} onChange={(e) => setForm({ ...form, caption: e.target.value })} />
-          </div>
-          <div className="grid gap-2">
-            <Label>Observações</Label>
-            <Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
-          </div>
-        </div>
+          </TabsContent>
+
+          {post && (
+            <TabsContent value="historico" className="mt-4">
+              <PostHistory postId={post.id} />
+            </TabsContent>
+          )}
+        </Tabs>
+
         <DialogFooter className="gap-2 sm:gap-0 flex-col-reverse sm:flex-row">
           {post && (
-            <Button variant="destructive" onClick={handleDelete} className="sm:mr-auto">
+            <Button variant="destructive" onClick={handleDelete} className="sm:mr-auto" aria-label="Excluir postagem">
               <Trash2 className="h-4 w-4 mr-2" /> Excluir
             </Button>
           )}

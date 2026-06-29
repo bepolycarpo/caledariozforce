@@ -1,0 +1,142 @@
+import { useState } from "react";
+import { colorFor, type Post } from "@/lib/posts";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+interface Props {
+  posts: Post[];
+  weekStart: Date; // Sunday
+  colorBy: "type" | "status";
+  onSelectPost: (p: Post) => void;
+  onCreateAt: (date: string) => void;
+}
+
+const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 06h..21h
+
+function ymd(d: Date) { return d.toISOString().slice(0, 10); }
+
+export function WeekView({ posts, weekStart, colorBy, onSelectPost, onCreateAt }: Props) {
+  const [dragId, setDragId] = useState<string | null>(null);
+
+  const days: Date[] = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(weekStart);
+    d.setDate(weekStart.getDate() + i);
+    return d;
+  });
+  const dayStrs = days.map(ymd);
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  const byDay: Record<string, Post[]> = {};
+  for (const d of dayStrs) byDay[d] = [];
+  for (const p of posts) if (byDay[p.date]) byDay[p.date].push(p);
+
+  const allDayByDay: Record<string, Post[]> = {};
+  for (const d of dayStrs) allDayByDay[d] = byDay[d].filter((p) => !p.time);
+
+  const handleDrop = async (date: string) => {
+    if (!dragId) return;
+    const post = posts.find((p) => p.id === dragId);
+    setDragId(null);
+    if (!post || post.date === date) return;
+    const { data, error } = await supabase.from("posts").update({ date }).eq("id", post.id).select().single();
+    if (error) { toast.error("Não foi possível mover"); return; }
+    toast.success("Postagem movida");
+    if (data) supabase.functions.invoke("sync-google-calendar", { body: { action: "upsert", post: data } }).catch(() => {});
+  };
+
+  const postTop = (p: Post) => {
+    const [h, m] = (p.time ?? "00:00").split(":").map(Number);
+    const totalMin = (h - HOURS[0]) * 60 + m;
+    return (totalMin / 60) * 40; // 40px per hour
+  };
+
+  return (
+    <div className="bg-card rounded-lg border overflow-hidden">
+      <div className="grid" style={{ gridTemplateColumns: "60px repeat(7, 1fr)" }}>
+        <div className="border-b border-r bg-muted/40" />
+        {days.map((d, i) => {
+          const ds = dayStrs[i];
+          const isToday = ds === todayStr;
+          return (
+            <button
+              key={ds}
+              onClick={() => onCreateAt(ds)}
+              className="border-b border-r last:border-r-0 px-2 py-2 text-center hover:bg-accent/40"
+            >
+              <div className="text-[10px] uppercase text-muted-foreground">{WEEKDAYS[d.getDay()]}</div>
+              <div className={`text-sm font-semibold ${isToday ? "text-primary" : ""}`}>{d.getDate()}</div>
+            </button>
+          );
+        })}
+
+        {/* all-day row */}
+        <div className="text-[10px] text-muted-foreground border-r border-b p-1 text-right pr-2">Dia inteiro</div>
+        {dayStrs.map((ds) => (
+          <div
+            key={`ad-${ds}`}
+            onDragOver={(e) => { e.preventDefault(); }}
+            onDrop={() => handleDrop(ds)}
+            className="border-r border-b last:border-r-0 p-1 min-h-[40px] space-y-1"
+          >
+            {allDayByDay[ds].map((p) => (
+              <button
+                key={p.id}
+                draggable
+                onDragStart={() => setDragId(p.id)}
+                onDragEnd={() => setDragId(null)}
+                onClick={() => onSelectPost(p)}
+                className="w-full text-left text-[11px] truncate rounded px-1.5 py-1 text-white"
+                style={{ backgroundColor: colorFor(p, colorBy) }}
+              >
+                {p.title}
+              </button>
+            ))}
+          </div>
+        ))}
+
+        {/* hours rows */}
+        {HOURS.map((h) => (
+          <div key={`h-${h}`} className="contents">
+            <div className="text-[10px] text-muted-foreground border-r p-1 text-right pr-2 h-10">{String(h).padStart(2, "0")}:00</div>
+            {dayStrs.map((ds) => (
+              <div
+                key={`${ds}-${h}`}
+                onDragOver={(e) => { e.preventDefault(); }}
+                onDrop={() => handleDrop(ds)}
+                className="relative border-r border-b last:border-r-0 h-10 hover:bg-accent/20"
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+
+      {/* Timed events overlay */}
+      <div className="grid relative" style={{ gridTemplateColumns: "60px repeat(7, 1fr)", marginTop: -HOURS.length * 40 }}>
+        <div />
+        {dayStrs.map((ds) => {
+          const timed = byDay[ds].filter((p) => p.time);
+          return (
+            <div key={`overlay-${ds}`} className="relative" style={{ height: HOURS.length * 40 }}>
+              {timed.map((p) => (
+                <button
+                  key={p.id}
+                  draggable
+                  onDragStart={() => setDragId(p.id)}
+                  onDragEnd={() => setDragId(null)}
+                  onClick={() => onSelectPost(p)}
+                  className="absolute left-1 right-1 rounded px-1.5 py-1 text-[11px] text-white text-left truncate shadow"
+                  style={{ top: postTop(p), height: 36, backgroundColor: colorFor(p, colorBy) }}
+                  title={`${p.time?.slice(0,5)} ${p.title}`}
+                >
+                  <span className="font-semibold mr-1">{p.time?.slice(0,5)}</span>
+                  {p.title}
+                </button>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

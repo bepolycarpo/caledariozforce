@@ -1,17 +1,24 @@
+import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { typeColor, type Post } from "@/lib/posts";
+import { colorFor, type Post } from "@/lib/posts";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface Props {
   posts: Post[];
   currentMonth: Date;
+  colorBy: "type" | "status";
   onSelectPost: (p: Post) => void;
   onCreateAt: (date: string) => void;
 }
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-export function CalendarView({ posts, currentMonth, onSelectPost, onCreateAt }: Props) {
+export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCreateAt }: Props) {
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [hoverDate, setHoverDate] = useState<string | null>(null);
+
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
   const firstDay = new Date(year, month, 1);
@@ -25,9 +32,8 @@ export function CalendarView({ posts, currentMonth, onSelectPost, onCreateAt }: 
   const cells: { date: string | null; day: number | null }[] = [];
   for (let i = 0; i < totalCells; i++) {
     const dayNum = i - startOffset + 1;
-    if (dayNum < 1 || dayNum > daysInMonth) {
-      cells.push({ date: null, day: null });
-    } else {
+    if (dayNum < 1 || dayNum > daysInMonth) cells.push({ date: null, day: null });
+    else {
       const d = new Date(year, month, dayNum);
       cells.push({ date: d.toISOString().slice(0, 10), day: dayNum });
     }
@@ -37,6 +43,30 @@ export function CalendarView({ posts, currentMonth, onSelectPost, onCreateAt }: 
     (acc[p.date] ||= []).push(p);
     return acc;
   }, {});
+
+  const handleDrop = async (date: string) => {
+    if (!dragId) return;
+    const post = posts.find((p) => p.id === dragId);
+    setDragId(null);
+    setHoverDate(null);
+    if (!post || post.date === date) return;
+    const { data, error } = await supabase
+      .from("posts")
+      .update({ date })
+      .eq("id", post.id)
+      .select()
+      .single();
+    if (error) {
+      toast.error("Não foi possível mover a postagem");
+      return;
+    }
+    toast.success(`Movida para ${new Date(date + "T00:00:00").toLocaleDateString("pt-BR")}`);
+    if (data) {
+      supabase.functions.invoke("sync-google-calendar", {
+        body: { action: "upsert", post: data },
+      }).catch(() => { /* tolerado */ });
+    }
+  };
 
   return (
     <div className="bg-card rounded-lg border overflow-hidden">
@@ -49,11 +79,15 @@ export function CalendarView({ posts, currentMonth, onSelectPost, onCreateAt }: 
         {cells.map((cell, i) => {
           const dayPosts = cell.date ? postsByDate[cell.date] || [] : [];
           const isToday = cell.date === todayStr;
+          const isHover = cell.date && hoverDate === cell.date;
           return (
             <div
               key={i}
-              className={`min-h-[110px] sm:min-h-[130px] border-r border-b last:border-r-0 p-1.5 group ${
-                !cell.date ? "bg-muted/20" : "bg-card"
+              onDragOver={(e) => { if (cell.date) { e.preventDefault(); setHoverDate(cell.date); } }}
+              onDragLeave={() => { if (hoverDate === cell.date) setHoverDate(null); }}
+              onDrop={() => cell.date && handleDrop(cell.date)}
+              className={`min-h-[110px] sm:min-h-[130px] border-r border-b last:border-r-0 p-1.5 group transition-colors ${
+                !cell.date ? "bg-muted/20" : isHover ? "bg-accent/60" : "bg-card"
               }`}
             >
               {cell.day && (
@@ -65,6 +99,7 @@ export function CalendarView({ posts, currentMonth, onSelectPost, onCreateAt }: 
                     <Button
                       size="icon"
                       variant="ghost"
+                      aria-label={`Adicionar postagem em ${cell.date}`}
                       className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => cell.date && onCreateAt(cell.date)}
                     >
@@ -75,13 +110,19 @@ export function CalendarView({ posts, currentMonth, onSelectPost, onCreateAt }: 
                     {dayPosts.slice(0, 4).map((p) => (
                       <button
                         key={p.id}
+                        draggable
+                        onDragStart={() => setDragId(p.id)}
+                        onDragEnd={() => { setDragId(null); setHoverDate(null); }}
                         onClick={() => onSelectPost(p)}
-                        className="w-full text-left text-[11px] leading-tight rounded px-1.5 py-1 truncate text-white hover:opacity-90 transition-opacity"
-                        style={{ backgroundColor: typeColor(p.type) }}
+                        className="w-full text-left text-[11px] leading-tight rounded px-1.5 py-1 truncate text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex items-center gap-1"
+                        style={{ backgroundColor: colorFor(p, colorBy) }}
                         title={`${p.type} • ${p.status} • ${p.title}`}
                       >
-                        {p.time ? <span className="font-semibold mr-1">{p.time.slice(0,5)}</span> : null}
-                        {p.title}
+                        {p.cover_url && (
+                          <img src={p.cover_url} alt="" loading="lazy" className="h-4 w-4 rounded-sm object-cover shrink-0" />
+                        )}
+                        {p.time ? <span className="font-semibold">{p.time.slice(0,5)}</span> : null}
+                        <span className="truncate">{p.title}</span>
                       </button>
                     ))}
                     {dayPosts.length > 4 && (
