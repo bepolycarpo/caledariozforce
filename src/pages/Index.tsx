@@ -314,6 +314,12 @@ const Index = () => {
         defaultDate={defaultDate}
         defaultUserName={userName}
       />
+      <EventDialog
+        open={eventDialogOpen}
+        onOpenChange={setEventDialogOpen}
+        event={editingEvent}
+        defaultUserName={userName}
+      />
     </div>
   );
 };
