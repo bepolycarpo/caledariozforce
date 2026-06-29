@@ -114,6 +114,11 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   const handleSave = async () => {
     if (!form.title.trim()) { toast.error("Informe um título"); return; }
     if (!form.updated_by.trim()) { toast.error("Informe o nome de quem está finalizando a postagem"); return; }
+    const driveUrl = form.drive_url.trim();
+    if (driveUrl && !/^https?:\/\//i.test(driveUrl)) {
+      toast.error("O link deve começar com http:// ou https://");
+      return;
+    }
     setSaving(true);
     try {
       localStorage.setItem("zforces:lastUser", form.updated_by.trim());
@@ -130,6 +135,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       notes: form.notes || null,
       updated_by: form.updated_by.trim(),
       cover_url: form.cover_url || null,
+      drive_url: driveUrl || null,
     };
     if (post) {
       const { data, error } = await supabase.from("posts").update(payload).eq("id", post.id).select().single();
