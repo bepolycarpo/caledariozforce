@@ -21,8 +21,8 @@ export type PostStatus = typeof POST_STATUSES[number]["value"];
 export interface Post {
   id: string;
   title: string;
-  date: string; // YYYY-MM-DD
-  time: string | null; // HH:MM[:SS]
+  date: string;
+  time: string | null;
   type: string;
   status: string;
   owner: string | null;
@@ -30,6 +30,7 @@ export interface Post {
   caption: string | null;
   notes: string | null;
   updated_by: string | null;
+  cover_url?: string | null;
   google_event_id?: string | null;
   created_at: string;
   updated_at: string;
@@ -43,4 +44,8 @@ export function typeColor(type: string): string {
 export function statusColor(status: string): string {
   const s = POST_STATUSES.find((x) => x.value === status);
   return s ? `hsl(var(--${s.color}))` : "hsl(var(--status-ideia))";
+}
+
+export function colorFor(p: Post, mode: "type" | "status"): string {
+  return mode === "status" ? statusColor(p.status) : typeColor(p.type);
 }
