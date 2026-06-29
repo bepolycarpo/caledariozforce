@@ -1,4 +1,6 @@
+import { ExternalLink } from "lucide-react";
 import { typeColor, statusColor, type Post } from "@/lib/posts";
+
 
 interface Props {
   posts: Post[];
