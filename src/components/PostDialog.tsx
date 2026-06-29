@@ -139,6 +139,19 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
           <DialogTitle>{post ? "Editar postagem" : "Nova postagem"}</DialogTitle>
         </DialogHeader>
         <div className="grid gap-4">
+          <div className="grid gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3">
+            <Label className="text-sm font-semibold">
+              Quem está fazendo esta postagem? <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              required
+              autoFocus={!post}
+              value={form.updated_by}
+              onChange={(e) => setForm({ ...form, updated_by: e.target.value })}
+              placeholder="Digite seu nome (obrigatório)"
+            />
+            <p className="text-xs text-muted-foreground">Identifica quem criou ou alterou esta postagem.</p>
+          </div>
           <div className="grid gap-2">
             <Label>Título</Label>
             <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Ex: Reels sobre tendências" />
