@@ -1,0 +1,65 @@
+import { useEffect, useRef, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import type { EventItem } from "@/lib/events";
+import { toast } from "sonner";
+
+export function useEvents() {
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const readyRef = useRef(false);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchAll = async () => {
+      const { data, error } = await supabase
+        .from("events" as any)
+        .select("*")
+        .order("date", { ascending: true });
+      if (!mounted) return;
+      if (!error && data) setEvents(data as unknown as EventItem[]);
+      setLoading(false);
+      setTimeout(() => { readyRef.current = true; }, 800);
+    };
+
+    fetchAll();
+
+    const channel = supabase
+      .channel("events-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "events" },
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            const ev = payload.new as EventItem;
+            setEvents((prev) => prev.some((p) => p.id === ev.id) ? prev : [...prev, ev]);
+            if (readyRef.current) toast.success(`Novo evento: ${ev.title}`);
+          } else if (payload.eventType === "UPDATE") {
+            setEvents((prev) => prev.map((p) => p.id === (payload.new as EventItem).id ? (payload.new as EventItem) : p));
+          } else if (payload.eventType === "DELETE") {
+            setEvents((prev) => prev.filter((p) => p.id !== (payload.old as EventItem).id));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => { mounted = false; supabase.removeChannel(channel); };
+  }, []);
+
+  async function createEvent(input: Omit<EventItem, "id" | "created_at" | "updated_at">) {
+    const { error } = await supabase.from("events" as any).insert(input as any);
+    if (error) throw error;
+  }
+
+  async function updateEvent(id: string, patch: Partial<EventItem>) {
+    const { error } = await supabase.from("events" as any).update(patch as any).eq("id", id);
+    if (error) throw error;
+  }
+
+  async function deleteEvent(id: string) {
+    const { error } = await supabase.from("events" as any).delete().eq("id", id);
+    if (error) throw error;
+  }
+
+  return { events, loading, createEvent, updateEvent, deleteEvent };
+}
