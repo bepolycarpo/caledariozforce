@@ -122,7 +122,19 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                           <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
                         )}
                         {p.time ? <span className="font-semibold">{p.time.slice(0,5)}</span> : null}
-                        <span className="truncate">{p.title}</span>
+                        <span className="truncate flex-1">{p.title}</span>
+                        {p.drive_url && (
+                          <span
+                            role="link"
+                            tabIndex={0}
+                            onClick={(e) => { e.stopPropagation(); window.open(p.drive_url!, "_blank", "noopener,noreferrer"); }}
+                            aria-label="Abrir link do Drive"
+                            className="shrink-0 opacity-90 hover:opacity-100"
+                            title="Abrir link do Drive"
+                          >
+                            🔗
+                          </span>
+                        )}
                       </button>
                     ))}
                     {dayPosts.length > 4 && (
