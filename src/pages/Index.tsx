@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Download, FileSpreadsheet, List, Plus, Printer, Search, Users } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Download, FileSpreadsheet, List, LogOut, Plus, Printer, Search, Shield, Users } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -42,7 +44,8 @@ const Index = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
   const [defaultDate, setDefaultDate] = useState<string | undefined>();
-  const [userName] = useState<string>(() => localStorage.getItem("zforces:lastUser") || "");
+  const { profile, isAdmin, signOut } = useAuth();
+  const userName = profile?.display_name || "";
 
   const presence = usePresence(userName);
   useReminders(posts, reminderHours);
@@ -130,9 +133,20 @@ const Index = () => {
           <div className="flex items-start justify-between gap-2">
             <div>
               <h1 className="text-xl font-bold text-primary">Calendários e ZForces — Calendário editorial colaborativo</h1>
-              <p className="text-xs text-muted-foreground mt-0.5">Calendário editorial colaborativo</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Olá, {userName}</p>
             </div>
             <ThemeToggle />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {isAdmin && (
+              <Button asChild variant="outline" size="sm" className="flex-1">
+                <Link to="/usuarios"><Shield className="h-4 w-4 mr-1.5" /> Usuários</Link>
+              </Button>
+            )}
+            <Button variant="outline" size="sm" onClick={signOut} className="flex-1">
+              <LogOut className="h-4 w-4 mr-1.5" /> Sair
+            </Button>
           </div>
 
           <Button onClick={() => openNew()} className="w-full" size="lg">
