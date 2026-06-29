@@ -33,6 +33,9 @@ export interface Post {
   cover_url?: string | null;
   drive_url?: string | null;
   google_event_id?: string | null;
+  completed?: boolean;
+  completed_at?: string | null;
+  completed_by?: string | null;
   created_at: string;
   updated_at: string;
 }
