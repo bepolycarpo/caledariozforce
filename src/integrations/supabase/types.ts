@@ -174,6 +174,9 @@ export type Database = {
         Row: {
           campaign: string | null
           caption: string | null
+          completed: boolean
+          completed_at: string | null
+          completed_by: string | null
           cover_url: string | null
           created_at: string
           date: string
@@ -182,6 +185,9 @@ export type Database = {
           id: string
           notes: string | null
           owner: string | null
+          reminder_15m_sent_at: string | null
+          reminder_1h_sent_at: string | null
+          reminder_24h_sent_at: string | null
           status: string
           time: string | null
           title: string
@@ -192,6 +198,9 @@ export type Database = {
         Insert: {
           campaign?: string | null
           caption?: string | null
+          completed?: boolean
+          completed_at?: string | null
+          completed_by?: string | null
           cover_url?: string | null
           created_at?: string
           date: string
@@ -200,6 +209,9 @@ export type Database = {
           id?: string
           notes?: string | null
           owner?: string | null
+          reminder_15m_sent_at?: string | null
+          reminder_1h_sent_at?: string | null
+          reminder_24h_sent_at?: string | null
           status?: string
           time?: string | null
           title: string
@@ -210,6 +222,9 @@ export type Database = {
         Update: {
           campaign?: string | null
           caption?: string | null
+          completed?: boolean
+          completed_at?: string | null
+          completed_by?: string | null
           cover_url?: string | null
           created_at?: string
           date?: string
@@ -218,6 +233,9 @@ export type Database = {
           id?: string
           notes?: string | null
           owner?: string | null
+          reminder_15m_sent_at?: string | null
+          reminder_1h_sent_at?: string | null
+          reminder_24h_sent_at?: string | null
           status?: string
           time?: string | null
           title?: string
