@@ -45,7 +45,7 @@ export function PostHistory({ postId }: { postId: string }) {
         .eq("post_id", postId)
         .order("created_at", { ascending: false })
         .limit(50);
-      if (alive) setEntries((data as Entry[]) ?? []);
+      if (alive) setEntries(((data ?? []) as unknown) as Entry[]);
     })();
     const ch = supabase
       .channel(`post-history-${postId}`)
