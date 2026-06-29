@@ -1,4 +1,4 @@
 {
-  "_comment": "Accepted security findings (cache_key from Supabase security linter). The CI scan in .github/workflows/security-scan.yml will NOT fail on these. Remove an entry to re-enable enforcement; add a new entry only when the finding is reviewed and intentionally accepted.",
+  "_comment": "Accepted security findings (cache_key from Supabase security linter). The CI scan in .github/workflows/security-scan.yml will NOT fail on these. Remove an entry to re-enable enforcement; add a new entry only when the finding is reviewed and intentionally accepted. Last reviewed after fixing SUPA_authenticated_security_definer_function_executable — no accepted findings remain.",
   "accepted": []
 }
