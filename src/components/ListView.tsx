@@ -39,9 +39,22 @@ export function ListView({ posts, onSelectPost }: Props) {
             <span className="text-[10px] font-medium px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: typeColor(p.type) }}>{p.type}</span>
             <span className="text-[10px] font-medium px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: statusColor(p.status) }}>{p.status}</span>
             {p.owner && <span className="text-xs text-muted-foreground">{p.owner}</span>}
+            {p.drive_url && (
+              <span
+                role="link"
+                tabIndex={0}
+                onClick={(e) => { e.stopPropagation(); window.open(p.drive_url!, "_blank", "noopener,noreferrer"); }}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); window.open(p.drive_url!, "_blank", "noopener,noreferrer"); } }}
+                aria-label="Abrir link do Drive"
+                className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20"
+              >
+                <ExternalLink className="h-3 w-3" /> Drive
+              </span>
+            )}
           </div>
         </button>
       ))}
     </div>
   );
 }
+
