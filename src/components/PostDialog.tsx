@@ -53,6 +53,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         notes: post.notes ?? "",
         updated_by: post.updated_by ?? defaultUserName ?? "",
         cover_url: post.cover_url ?? "",
+        drive_url: post.drive_url ?? "",
       });
     } else {
       setForm((f) => ({
