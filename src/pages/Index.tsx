@@ -1,24 +1,28 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Download, FileSpreadsheet, List, LogOut, Plus, Printer, Search, Shield, Users } from "lucide-react";
+import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Download, FileSpreadsheet, List, LogOut, PartyPopper, Plus, Printer, Search, Shield, Users } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { usePosts } from "@/hooks/use-posts";
+import { useEvents } from "@/hooks/use-events";
 import { usePresence } from "@/hooks/use-presence";
 import { useReminders } from "@/hooks/use-reminders";
 import { CalendarView } from "@/components/CalendarView";
 import { WeekView } from "@/components/WeekView";
 import { ListView } from "@/components/ListView";
+import { EventsView } from "@/components/EventsView";
 import { PostDialog } from "@/components/PostDialog";
+import { EventDialog } from "@/components/EventDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { POST_TYPES, POST_STATUSES, type Post } from "@/lib/posts";
+import type { EventItem } from "@/lib/events";
 import { exportPostsCsv, printPosts } from "@/lib/export";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-type ViewMode = "calendar" | "week" | "list";
+type ViewMode = "calendar" | "week" | "list" | "events";
 type ColorBy = "type" | "status";
 
 function startOfWeek(d: Date): Date {
@@ -30,6 +34,7 @@ function startOfWeek(d: Date): Date {
 
 const Index = () => {
   const { posts, lastUpdate, loading } = usePosts();
+  const { events } = useEvents();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [weekStart, setWeekStart] = useState<Date>(() => startOfWeek(new Date()));
   const [view, setView] = useState<ViewMode>("calendar");
@@ -44,6 +49,8 @@ const Index = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
   const [defaultDate, setDefaultDate] = useState<string | undefined>();
+  const [eventDialogOpen, setEventDialogOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const { profile, isAdmin, signOut } = useAuth();
   const userName = profile?.display_name || "";
 
@@ -265,13 +272,20 @@ const Index = () => {
                 <Button variant={view === "list" ? "default" : "ghost"} size="sm" onClick={() => setView("list")} className="h-8" aria-label="Visualização em lista">
                   <List className="h-4 w-4 mr-1.5" /> Lista
                 </Button>
+                <Button variant={view === "events" ? "default" : "ghost"} size="sm" onClick={() => setView("events")} className="h-8" aria-label="Eventos">
+                  <PartyPopper className="h-4 w-4 mr-1.5" /> Eventos
+                </Button>
               </div>
-              <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
-                <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
-              </Button>
-              <Button variant="outline" size="sm" onClick={printPosts} aria-label="Exportar PDF / Imprimir">
-                <Printer className="h-4 w-4 mr-1.5" /> PDF
-              </Button>
+              {view !== "events" && (
+                <>
+                  <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
+                    <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={printPosts} aria-label="Exportar PDF / Imprimir">
+                    <Printer className="h-4 w-4 mr-1.5" /> PDF
+                  </Button>
+                </>
+              )}
             </div>
           </div>
 
@@ -281,6 +295,12 @@ const Index = () => {
             <CalendarView posts={monthPosts} currentMonth={currentMonth} colorBy={colorBy} onSelectPost={openEdit} onCreateAt={openNew} />
           ) : view === "week" ? (
             <WeekView posts={weekPosts} weekStart={weekStart} colorBy={colorBy} onSelectPost={openEdit} onCreateAt={openNew} />
+          ) : view === "events" ? (
+            <EventsView
+              events={events}
+              onSelectEvent={(ev) => { setEditingEvent(ev); setEventDialogOpen(true); }}
+              onCreate={() => { setEditingEvent(null); setEventDialogOpen(true); }}
+            />
           ) : (
             <ListView posts={filtered} onSelectPost={openEdit} />
           )}
@@ -292,6 +312,12 @@ const Index = () => {
         onOpenChange={setDialogOpen}
         post={editingPost}
         defaultDate={defaultDate}
+        defaultUserName={userName}
+      />
+      <EventDialog
+        open={eventDialogOpen}
+        onOpenChange={setEventDialogOpen}
+        event={editingEvent}
         defaultUserName={userName}
       />
     </div>
