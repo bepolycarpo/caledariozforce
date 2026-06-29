@@ -35,6 +35,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     notes: "",
     updated_by: defaultUserName || "",
     cover_url: "" as string,
+    drive_url: "" as string,
   });
   const [saving, setSaving] = useState(false);
 
