@@ -202,17 +202,6 @@ export function PostDialog({ open, onOpenChange, post, defaultDate }: Props) {
             <Label>Observações</Label>
             <Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
           </div>
-          <div className="grid gap-2">
-            <Label>
-              Finalizado por (seu nome) <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              required
-              value={form.updated_by}
-              onChange={(e) => setForm({ ...form, updated_by: e.target.value })}
-              placeholder="Obrigatório para salvar"
-            />
-          </div>
         </div>
         <DialogFooter className="gap-2 sm:gap-0 flex-col-reverse sm:flex-row">
           {post && (
