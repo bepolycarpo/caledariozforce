@@ -83,6 +83,39 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     }
   };
 
+  const notifyByEmail = async (record: Post) => {
+    const recipients = [
+      "zteamzforce@gmail.com",
+      "contatozforce@gmail.com",
+      "polycarpo.breno@gmail.com",
+    ];
+    const templateData = {
+      title: record.title,
+      date: record.date,
+      time: record.time,
+      type: record.type,
+      status: record.status,
+      updatedBy: record.updated_by ?? "",
+      campaign: record.campaign,
+      caption: record.caption,
+      driveUrl: record.drive_url ?? null,
+    };
+    await Promise.all(
+      recipients.map((to) =>
+        supabase.functions
+          .invoke("send-transactional-email", {
+            body: {
+              templateName: "new-post-notification",
+              recipientEmail: to,
+              idempotencyKey: `new-post-${record.id}-${to}`,
+              templateData,
+            },
+          })
+          .catch((e) => console.warn("email send failed", to, e))
+      )
+    );
+  };
+
   const handleUpload = async (file: File) => {
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) { toast.error("Imagem maior que 5MB"); return; }
@@ -144,7 +177,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     } else {
       const { data, error } = await supabase.from("posts").insert(payload).select().single();
       if (error) toast.error("Erro ao criar");
-      else { toast.success("Postagem criada"); if (data) await syncCalendar("upsert", data as Post); }
+      else { toast.success("Postagem criada"); if (data) { await syncCalendar("upsert", data as Post); notifyByEmail(data as Post); } }
     }
     setSaving(false);
     onOpenChange(false);
