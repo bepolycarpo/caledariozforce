@@ -73,6 +73,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         updated_by: defaultUserName || "",
         cover_url: "",
         drive_url: "",
+        completed: false,
       }));
     }
   }, [post, defaultDate, defaultUserName, open]);
