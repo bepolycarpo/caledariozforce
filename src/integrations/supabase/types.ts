@@ -101,6 +101,45 @@ export type Database = {
         }
         Relationships: []
       }
+      events: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          instagram: string | null
+          location: string | null
+          notes: string | null
+          time: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          id?: string
+          instagram?: string | null
+          location?: string | null
+          notes?: string | null
+          time?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          instagram?: string | null
+          location?: string | null
+          notes?: string | null
+          time?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       post_history: {
         Row: {
           action: string
