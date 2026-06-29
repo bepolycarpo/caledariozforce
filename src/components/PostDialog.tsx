@@ -265,6 +265,30 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               </div>
 
               <div className="grid gap-2">
+                <Label>Link do Drive (ou outro)</Label>
+                <div className="flex gap-2">
+                  <Input
+                    type="url"
+                    inputMode="url"
+                    placeholder="https://drive.google.com/..."
+                    value={form.drive_url}
+                    onChange={(e) => setForm({ ...form, drive_url: e.target.value })}
+                  />
+                  {form.drive_url && /^https?:\/\//i.test(form.drive_url) && (
+                    <Button type="button" variant="outline" asChild>
+                      <a href={form.drive_url} target="_blank" rel="noopener noreferrer" aria-label="Abrir link">
+                        Abrir
+                      </a>
+                    </Button>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Cole o link do arquivo/pasta no Google Drive. Aparecerá como botão clicável na postagem.
+                </p>
+              </div>
+
+
+              <div className="grid gap-2">
                 <Label>Legenda / ideia central</Label>
                 <Textarea rows={3} value={form.caption} onChange={(e) => setForm({ ...form, caption: e.target.value })} />
               </div>
