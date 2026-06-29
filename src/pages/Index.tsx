@@ -272,13 +272,20 @@ const Index = () => {
                 <Button variant={view === "list" ? "default" : "ghost"} size="sm" onClick={() => setView("list")} className="h-8" aria-label="Visualização em lista">
                   <List className="h-4 w-4 mr-1.5" /> Lista
                 </Button>
+                <Button variant={view === "events" ? "default" : "ghost"} size="sm" onClick={() => setView("events")} className="h-8" aria-label="Eventos">
+                  <PartyPopper className="h-4 w-4 mr-1.5" /> Eventos
+                </Button>
               </div>
-              <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
-                <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
-              </Button>
-              <Button variant="outline" size="sm" onClick={printPosts} aria-label="Exportar PDF / Imprimir">
-                <Printer className="h-4 w-4 mr-1.5" /> PDF
-              </Button>
+              {view !== "events" && (
+                <>
+                  <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
+                    <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={printPosts} aria-label="Exportar PDF / Imprimir">
+                    <Printer className="h-4 w-4 mr-1.5" /> PDF
+                  </Button>
+                </>
+              )}
             </div>
           </div>
 
@@ -288,6 +295,12 @@ const Index = () => {
             <CalendarView posts={monthPosts} currentMonth={currentMonth} colorBy={colorBy} onSelectPost={openEdit} onCreateAt={openNew} />
           ) : view === "week" ? (
             <WeekView posts={weekPosts} weekStart={weekStart} colorBy={colorBy} onSelectPost={openEdit} onCreateAt={openNew} />
+          ) : view === "events" ? (
+            <EventsView
+              events={events}
+              onSelectEvent={(ev) => { setEditingEvent(ev); setEventDialogOpen(true); }}
+              onCreate={() => { setEditingEvent(null); setEventDialogOpen(true); }}
+            />
           ) : (
             <ListView posts={filtered} onSelectPost={openEdit} />
           )}
