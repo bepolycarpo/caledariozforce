@@ -9,7 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, type Post } from "@/lib/posts";
 import { toast } from "sonner";
-import { Trash2, Upload, X } from "lucide-react";
+import { Trash2, Upload, X, CheckCircle2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { PostHistory } from "./PostHistory";
 
 interface Props {
@@ -36,6 +37,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     updated_by: defaultUserName || "",
     cover_url: "" as string,
     drive_url: "" as string,
+    completed: false,
   });
   const [saving, setSaving] = useState(false);
 
@@ -54,6 +56,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         updated_by: post.updated_by ?? defaultUserName ?? "",
         cover_url: post.cover_url ?? "",
         drive_url: post.drive_url ?? "",
+        completed: post.completed ?? false,
       });
     } else {
       setForm((f) => ({
@@ -70,6 +73,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         updated_by: defaultUserName || "",
         cover_url: "",
         drive_url: "",
+        completed: false,
       }));
     }
   }, [post, defaultDate, defaultUserName, open]);
@@ -169,6 +173,9 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       updated_by: form.updated_by.trim(),
       cover_url: form.cover_url || null,
       drive_url: driveUrl || null,
+      completed: form.completed,
+      completed_at: form.completed ? (post?.completed_at ?? new Date().toISOString()) : null,
+      completed_by: form.completed ? (post?.completed_by ?? form.updated_by.trim()) : null,
     };
     if (post) {
       const { data, error } = await supabase.from("posts").update(payload).eq("id", post.id).select().single();
@@ -329,6 +336,34 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 <Label>Observações</Label>
                 <Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
               </div>
+
+              <label
+                htmlFor="post-completed"
+                className={`flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${
+                  form.completed
+                    ? "border-emerald-500/60 bg-emerald-500/10"
+                    : "border-border hover:bg-muted/50"
+                }`}
+              >
+                <Checkbox
+                  id="post-completed"
+                  checked={form.completed}
+                  onCheckedChange={(v) => setForm({ ...form, completed: v === true })}
+                  className="mt-0.5"
+                />
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    Deu tudo certo
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Marque após a publicação para confirmar que o post foi ao ar no dia/hora previstos.
+                    {post?.completed_at && form.completed && (
+                      <> Confirmado por <strong>{post.completed_by ?? "—"}</strong> em {new Date(post.completed_at).toLocaleString("pt-BR")}.</>
+                    )}
+                  </p>
+                </div>
+              </label>
             </div>
           </TabsContent>
 
