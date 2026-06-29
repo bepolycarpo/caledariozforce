@@ -173,6 +173,9 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       updated_by: form.updated_by.trim(),
       cover_url: form.cover_url || null,
       drive_url: driveUrl || null,
+      completed: form.completed,
+      completed_at: form.completed ? (post?.completed_at ?? new Date().toISOString()) : null,
+      completed_by: form.completed ? (post?.completed_by ?? form.updated_by.trim()) : null,
     };
     if (post) {
       const { data, error } = await supabase.from("posts").update(payload).eq("id", post.id).select().single();
