@@ -226,21 +226,21 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               <div className="grid gap-2">
                 <Label>Imagem / referência</Label>
                 <div className="flex items-center gap-3">
-                  {form.cover_url ? (
-                    <div className="relative">
-                      <img src={form.cover_url} alt="capa" className="h-20 w-20 rounded-md border object-cover" />
-                      <button
-                        type="button"
-                        aria-label="Remover imagem"
-                        onClick={() => setForm({ ...form, cover_url: "" })}
-                        className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full h-5 w-5 flex items-center justify-center"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="h-20 w-20 rounded-md border border-dashed flex items-center justify-center text-muted-foreground text-xs">Sem imagem</div>
-                  )}
+              {form.cover_url ? (
+                <div className="relative">
+                  <img src={form.cover_url} alt="capa" className="h-32 w-32 rounded-md border object-cover" />
+                  <button
+                    type="button"
+                    aria-label="Remover imagem"
+                    onClick={() => setForm({ ...form, cover_url: "" })}
+                    className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full h-5 w-5 flex items-center justify-center"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ) : (
+                <div className="h-32 w-32 rounded-md border border-dashed flex items-center justify-center text-muted-foreground text-xs">Sem imagem</div>
+              )}
                   <input
                     ref={fileRef}
                     type="file"
