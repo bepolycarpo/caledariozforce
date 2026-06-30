@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Plus, Trash2, Users, Package, Check, X, ChevronDown, ChevronRight, UserPlus } from "lucide-react";
+import { Plus, Trash2, Users, Package, Check, X, ChevronDown, ChevronRight, UserPlus, Search, Printer, CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useEquipment, useEventTeams } from "@/hooks/use-equipment";
 import { statusLabel, EQUIPMENT_TYPES } from "@/lib/equipment";
 import type { EventItem } from "@/lib/events";
+import { printTeamHandover } from "@/lib/export";
 import { toast } from "sonner";
 
 interface Props {
@@ -29,6 +30,7 @@ export function EventEquipmentView({ events }: Props) {
   const [pickerType, setPickerType] = useState<string>("all");
   const [pickerSearch, setPickerSearch] = useState("");
   const [memberInput, setMemberInput] = useState<Record<string, string>>({});
+  const [search, setSearch] = useState("");
 
   const assignmentsByTeam = useMemo(() => {
     const m = new Map<string, typeof assignments>();
@@ -46,14 +48,34 @@ export function EventEquipmentView({ events }: Props) {
   }, [equipment]);
 
   const inUseTeamByEquip = useMemo(() => {
-    const m = new Map<string, string>(); // equipment_id -> team_id (only non-returned)
+    const m = new Map<string, string>();
     assignments.forEach((a) => { if (!a.returned) m.set(a.equipment_id, a.team_id); });
     return m;
   }, [assignments]);
 
-  const grouped = useMemo(() => {
-    const m = new Map<string, typeof teams>();
+  // Aplica busca: por nome de equipe, evento, participante ou equipamento (#número ou nome)
+  const visibleTeamIds = useMemo(() => {
+    const q = search.toLowerCase().trim();
+    if (!q) return null; // null => mostrar tudo
+    const ok = new Set<string>();
     teams.forEach((t) => {
+      const haystack = [t.team_name, t.event_name, ...(t.members ?? [])].filter(Boolean).join(" ").toLowerCase();
+      if (haystack.includes(q)) { ok.add(t.id); return; }
+      const ev = events.find((e) => e.id === t.event_id);
+      if (ev && ev.title.toLowerCase().includes(q)) { ok.add(t.id); return; }
+      const list = assignmentsByTeam.get(t.id) ?? [];
+      if (list.some((a) => {
+        const eq = equipmentById.get(a.equipment_id);
+        return eq && (`${eq.number} ${eq.name} ${eq.type}`.toLowerCase().includes(q));
+      })) { ok.add(t.id); }
+    });
+    return ok;
+  }, [search, teams, events, assignmentsByTeam, equipmentById]);
+
+  const grouped = useMemo(() => {
+    const filteredTeams = visibleTeamIds ? teams.filter((t) => visibleTeamIds.has(t.id)) : teams;
+    const m = new Map<string, typeof teams>();
+    filteredTeams.forEach((t) => {
       const key = t.event_id ?? t.event_name ?? "Sem evento";
       const list = m.get(key) ?? [];
       list.push(t); m.set(key, list);
@@ -61,8 +83,20 @@ export function EventEquipmentView({ events }: Props) {
     return Array.from(m.entries()).map(([key, list]) => {
       const ev = events.find((e) => e.id === key);
       return { key, label: ev?.title ?? list[0]?.event_name ?? "Sem evento", date: ev?.date, teams: list };
-    }).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
-  }, [teams, events]);
+    }).sort((a, b) => {
+      // próximos primeiro: datas futuras crescentes, depois passadas decrescentes, depois sem data
+      const ad = a.date ?? "", bd = b.date ?? "";
+      if (!ad && !bd) return 0;
+      if (!ad) return 1;
+      if (!bd) return -1;
+      const today = new Date().toISOString().slice(0, 10);
+      const aFuture = ad >= today, bFuture = bd >= today;
+      if (aFuture && bFuture) return ad.localeCompare(bd);
+      if (aFuture) return -1;
+      if (bFuture) return 1;
+      return bd.localeCompare(ad);
+    });
+  }, [teams, events, visibleTeamIds]);
 
   function toggleExpand(id: string) {
     setExpanded((prev) => {
@@ -76,7 +110,7 @@ export function EventEquipmentView({ events }: Props) {
     if (!teamName.trim()) { toast.error("Informe o nome da equipe."); return; }
     try {
       const ev = events.find((e) => e.id === eventChoice);
-      await createTeam({
+      const created = await createTeam({
         event_id: ev?.id ?? null,
         event_name: ev?.title ?? (eventName.trim() || null),
         team_name: teamName.trim(),
@@ -84,6 +118,7 @@ export function EventEquipmentView({ events }: Props) {
         notes: teamNotes.trim() || null,
       });
       toast.success("Equipe cadastrada.");
+      setExpanded((prev) => { const n = new Set(prev); n.add(created.id); return n; });
       setTeamDialogOpen(false);
       setTeamName(""); setEventName(""); setTeamNotes(""); setEventChoice("custom");
     } catch (e: any) { toast.error(e?.message ?? "Erro ao salvar."); }
@@ -114,6 +149,23 @@ export function EventEquipmentView({ events }: Props) {
     } catch (e: any) { toast.error(e?.message ?? "Erro."); }
   }
 
+  async function markAllReturned(teamId: string, value: boolean) {
+    const list = assignmentsByTeam.get(teamId) ?? [];
+    const pending = list.filter((a) => a.returned !== value);
+    if (pending.length === 0) return;
+    try {
+      await Promise.all(pending.map((a) => setReturned(a.id, value)));
+      toast.success(value ? "Todos marcados como devolvidos." : "Devoluções desfeitas.");
+    } catch (e: any) { toast.error(e?.message ?? "Erro."); }
+  }
+
+  function handlePrint(team: typeof teams[number]) {
+    const ev = events.find((e) => e.id === team.event_id);
+    const eventLabel = ev?.title ?? team.event_name ?? "Sem evento";
+    const list = assignmentsByTeam.get(team.id) ?? [];
+    printTeamHandover(team, list, equipmentById, eventLabel, ev?.date);
+  }
+
   const pickerEquipment = useMemo(() => {
     const q = pickerSearch.toLowerCase().trim();
     return equipment.filter((e) => {
@@ -122,6 +174,15 @@ export function EventEquipmentView({ events }: Props) {
       return true;
     });
   }, [equipment, pickerType, pickerSearch]);
+
+  // Totais de cabeçalho
+  const headerCounts = useMemo(() => {
+    const totalTeams = teams.length;
+    const totalAssign = assignments.length;
+    const returned = assignments.filter((a) => a.returned).length;
+    const pending = totalAssign - returned;
+    return { totalTeams, totalAssign, returned, pending };
+  }, [teams, assignments]);
 
   return (
     <div className="space-y-5">
@@ -133,11 +194,40 @@ export function EventEquipmentView({ events }: Props) {
         <Button onClick={() => setTeamDialogOpen(true)} size="sm"><Plus className="h-4 w-4 mr-1.5" /> Nova equipe</Button>
       </div>
 
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-2xl">
+        <div className="bg-accent/50 rounded-md p-2.5 text-center">
+          <div className="text-xl font-bold text-primary">{headerCounts.totalTeams}</div>
+          <div className="text-[10px] text-muted-foreground">Equipes</div>
+        </div>
+        <div className="bg-accent/50 rounded-md p-2.5 text-center">
+          <div className="text-xl font-bold text-primary">{headerCounts.totalAssign}</div>
+          <div className="text-[10px] text-muted-foreground">Itens alocados</div>
+        </div>
+        <div className="bg-amber-500/10 rounded-md p-2.5 text-center">
+          <div className="text-xl font-bold text-amber-600">{headerCounts.pending}</div>
+          <div className="text-[10px] text-muted-foreground">A devolver</div>
+        </div>
+        <div className="bg-emerald-500/10 rounded-md p-2.5 text-center">
+          <div className="text-xl font-bold text-emerald-600">{headerCounts.returned}</div>
+          <div className="text-[10px] text-muted-foreground">Devolvidos</div>
+        </div>
+      </div>
+
+      <div className="relative max-w-md">
+        <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar equipe, evento, participante ou equipamento..."
+          className="pl-8"
+        />
+      </div>
+
       {loading ? (
         <div className="bg-card rounded-lg border p-12 text-center text-muted-foreground">Carregando...</div>
       ) : grouped.length === 0 ? (
         <div className="bg-card border rounded-lg p-8 text-center text-muted-foreground text-sm">
-          Nenhuma equipe cadastrada ainda.
+          {teams.length === 0 ? "Nenhuma equipe cadastrada ainda." : "Nenhuma equipe corresponde à busca."}
         </div>
       ) : (
         <div className="space-y-5">
@@ -152,6 +242,8 @@ export function EventEquipmentView({ events }: Props) {
                   const isOpen = expanded.has(t.id);
                   const returnedCount = list.filter((a) => a.returned).length;
                   const members = t.members ?? [];
+                  const pct = list.length > 0 ? Math.round((returnedCount / list.length) * 100) : 0;
+                  const allReturned = list.length > 0 && returnedCount === list.length;
                   return (
                     <div key={t.id} className="bg-card border rounded-lg">
                       <div className="flex items-center gap-2 p-3">
@@ -159,11 +251,28 @@ export function EventEquipmentView({ events }: Props) {
                           {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                         </button>
                         <div className="flex-1 min-w-0">
-                          <div className="font-semibold">{t.team_name}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {members.length} participante{members.length === 1 ? "" : "s"} · {list.length} equipamento{list.length === 1 ? "" : "s"} · {returnedCount} devolv.
+                          <div className="font-semibold flex items-center gap-2">
+                            {t.team_name}
+                            {allReturned && <span className="text-[10px] bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded font-medium">tudo devolvido</span>}
                           </div>
+                          <div className="text-xs text-muted-foreground">
+                            {members.length} participante{members.length === 1 ? "" : "s"} · {list.length} equip. · {returnedCount}/{list.length || 0} devolv.
+                          </div>
+                          {list.length > 0 && (
+                            <div className="h-1 mt-1.5 w-full max-w-[260px] bg-muted rounded-full overflow-hidden">
+                              <div className={`h-full transition-all ${allReturned ? "bg-emerald-500" : "bg-amber-500"}`} style={{ width: `${pct}%` }} />
+                            </div>
+                          )}
                         </div>
+                        <Button
+                          variant="ghost" size="icon"
+                          onClick={() => handlePrint(t)}
+                          aria-label="Imprimir ficha de saída"
+                          title="Imprimir ficha de saída"
+                          className="text-muted-foreground hover:text-foreground"
+                        >
+                          <Printer className="h-4 w-4" />
+                        </Button>
                         <Button
                           variant="ghost" size="icon"
                           onClick={() => { if (confirm(`Excluir a equipe "${t.team_name}"?`)) deleteTeam(t.id); }}
@@ -210,22 +319,40 @@ export function EventEquipmentView({ events }: Props) {
 
                           {/* EQUIPAMENTOS UTILIZADOS */}
                           <div className="space-y-2">
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
                               <h4 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide flex items-center gap-1.5">
                                 <Package className="h-3.5 w-3.5" /> Equipamentos utilizados pela equipe
                               </h4>
-                              <Button
-                                size="sm" variant="outline" className="h-7 text-xs"
-                                onClick={() => { setEquipPicker({ teamId: t.id }); setPickerSearch(""); setPickerType("all"); }}
-                              >
-                                <Plus className="h-3 w-3 mr-1" /> Selecionar
-                              </Button>
+                              <div className="flex gap-1">
+                                {list.length > 0 && (
+                                  <Button
+                                    size="sm" variant="outline" className="h-7 text-xs"
+                                    onClick={() => markAllReturned(t.id, !allReturned)}
+                                    title={allReturned ? "Desmarcar devoluções" : "Marcar tudo como devolvido"}
+                                  >
+                                    <CheckCheck className="h-3 w-3 mr-1" /> {allReturned ? "Desmarcar" : "Devolver tudo"}
+                                  </Button>
+                                )}
+                                <Button
+                                  size="sm" variant="outline" className="h-7 text-xs"
+                                  onClick={() => { setEquipPicker({ teamId: t.id }); setPickerSearch(""); setPickerType("all"); }}
+                                >
+                                  <Plus className="h-3 w-3 mr-1" /> Selecionar
+                                </Button>
+                              </div>
                             </div>
                             {list.length === 0 ? (
                               <p className="text-xs text-muted-foreground">Nenhum equipamento atribuído. Clique em "Selecionar" para escolher do banco.</p>
                             ) : (
                               <div className="space-y-1.5">
-                                {list.map((a) => {
+                                {list
+                                  .slice()
+                                  .sort((a, b) => {
+                                    const ea = equipmentById.get(a.equipment_id);
+                                    const eb = equipmentById.get(b.equipment_id);
+                                    return (ea?.number ?? "").localeCompare(eb?.number ?? "", "pt-BR", { numeric: true });
+                                  })
+                                  .map((a) => {
                                   const eq = equipmentById.get(a.equipment_id);
                                   if (!eq) return null;
                                   return (
