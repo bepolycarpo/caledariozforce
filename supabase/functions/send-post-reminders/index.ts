@@ -4,11 +4,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 
-const RECIPIENTS = [
-  'zteamzforce@gmail.com',
-  'contatozforce@gmail.com',
-  'polycarpo.breno@gmail.com',
-]
+// Recipients are loaded dynamically from notification_recipients table.
+// Only recipients with active=true and notify_reminders=true receive reminders.
 
 // Brazil timezone offset (no DST since 2019): UTC-3
 const TZ_OFFSET_MIN = -180
