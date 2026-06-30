@@ -449,6 +449,9 @@ const Index = () => {
                 <Button variant={view === "event-equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("event-equipment")} className="h-8 shrink-0" aria-label="Checklist equipamentos para evento">
                   <Users2 className="h-4 w-4 mr-1.5" /> Equip. Eventos
                 </Button>
+                <Button variant={view === "recipients" ? "default" : "ghost"} size="sm" onClick={() => setView("recipients")} className="h-8 shrink-0" aria-label="E-mails de notificação">
+                  <Mail className="h-4 w-4 mr-1.5" /> E-mails
+                </Button>
               </div>
               {(view === "calendar" || view === "week" || view === "list") && (
                 <>
