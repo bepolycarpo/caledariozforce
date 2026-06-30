@@ -185,7 +185,7 @@ const Index = () => {
 
           <div className="space-y-2">
             <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Resumo do mês</h2>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <div className="bg-accent/50 rounded-md p-2.5 text-center">
                 <div className="text-xl font-bold text-primary">{metrics.total}</div>
                 <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Total</div>
@@ -198,7 +198,18 @@ const Index = () => {
                 <div className="text-xl font-bold text-primary">{metrics.agendado}</div>
                 <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Agendado</div>
               </div>
+              <div className="bg-emerald-500/10 rounded-md p-2.5 text-center">
+                <div className="text-xl font-bold text-emerald-600 flex items-center justify-center gap-1">
+                  <CheckCircle2 className="h-4 w-4" /> {metrics.concluidos}
+                </div>
+                <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Concluídos ({concluidosPct}%)</div>
+              </div>
             </div>
+            {metrics.total > 0 && (
+              <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" aria-label={`${concluidosPct}% concluídos`}>
+                <div className="h-full bg-emerald-500 transition-all" style={{ width: `${concluidosPct}%` }} />
+              </div>
+            )}
           </div>
 
           <div className="space-y-2">
