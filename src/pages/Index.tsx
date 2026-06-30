@@ -13,6 +13,8 @@ import { CalendarView } from "@/components/CalendarView";
 import { WeekView } from "@/components/WeekView";
 import { ListView } from "@/components/ListView";
 import { EventsView } from "@/components/EventsView";
+import { EquipmentView } from "@/components/EquipmentView";
+import { EventEquipmentView } from "@/components/EventEquipmentView";
 import { PostDialog } from "@/components/PostDialog";
 import { EventDialog } from "@/components/EventDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
