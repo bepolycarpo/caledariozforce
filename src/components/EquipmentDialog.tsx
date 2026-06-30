@@ -87,6 +87,18 @@ export function EquipmentDialog({ open, onOpenChange, equipment }: Props) {
               </Select>
             </div>
           </div>
+          {availableSubtypes.length > 0 && (
+            <div>
+              <Label htmlFor="eq-subtype">Subcategoria</Label>
+              <Select value={subtype || "__none__"} onValueChange={(v) => setSubtype(v === "__none__" ? "" : v)}>
+                <SelectTrigger id="eq-subtype"><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">— Sem subcategoria —</SelectItem>
+                  {availableSubtypes.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           <div>
             <Label htmlFor="eq-name">Nome *</Label>
             <Input id="eq-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="ex: Sony A7 IV" />
