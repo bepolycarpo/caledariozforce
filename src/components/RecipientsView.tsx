@@ -11,6 +11,8 @@ type Recipient = {
   email: string;
   name: string | null;
   active: boolean;
+  notify_new_post: boolean;
+  notify_reminders: boolean;
 };
 
 export function RecipientsView() {
