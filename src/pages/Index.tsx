@@ -364,6 +364,7 @@ const Index = () => {
   );
 
   return (
+    <>
     <div className="min-h-dvh bg-background flex flex-col lg:flex-row">
       {/* Top bar — visible on mobile/tablet only */}
       <header className="lg:hidden sticky top-0 z-30 bg-card border-b px-3 py-2 flex items-center gap-2 no-print">
