@@ -359,10 +359,37 @@ const Index = () => {
           <div className="text-[11px] text-muted-foreground pt-2 border-t">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-status-publicado mr-1.5 align-middle animate-pulse" />
             Atualizado {formatDistanceToNow(lastUpdate, { locale: ptBR, addSuffix: true })}
-          </div>
-        </aside>
+    </>
+  );
 
-        <main className="flex-1 p-4 sm:p-6 min-w-0" id="print-area">
+  return (
+    <div className="min-h-dvh bg-background flex flex-col lg:flex-row">
+      {/* Top bar — visible on mobile/tablet only */}
+      <header className="lg:hidden sticky top-0 z-30 bg-card border-b px-3 py-2 flex items-center gap-2 no-print">
+        <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label="Abrir menu lateral">
+              <Menu className="h-5 w-5" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-[88vw] max-w-sm p-0 overflow-y-auto">
+            <div className="p-5 space-y-5">{sidebarBody}</div>
+          </SheetContent>
+        </Sheet>
+        <img src={zforceWordmark.url} alt="ZForce" className="h-7 w-auto" />
+        <div className="ml-auto flex items-center gap-1">
+          <Button size="sm" onClick={() => openNew()} aria-label="Nova postagem">
+            <Plus className="h-4 w-4 sm:mr-1" />
+            <span className="hidden sm:inline">Nova</span>
+          </Button>
+        </div>
+      </header>
+
+      <aside className="hidden lg:flex flex-col w-80 min-h-dvh border-r bg-card p-5 space-y-5 shrink-0 no-print overflow-y-auto">
+        {sidebarBody}
+      </aside>
+
+      <main className="flex-1 p-3 sm:p-4 md:p-6 min-w-0" id="print-area">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 no-print">
             <div className="flex items-center gap-2">
               {(view === "calendar" || view === "week") ? (
