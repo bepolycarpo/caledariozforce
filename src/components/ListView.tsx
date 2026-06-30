@@ -1,5 +1,6 @@
 import { CheckCircle2 } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
+import { PlatformBadges } from "@/components/PlatformBadges";
 import { typeColor, statusColor, type Post } from "@/lib/posts";
 
 
@@ -42,6 +43,7 @@ export function ListView({ posts, onSelectPost }: Props) {
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[10px] font-medium px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: typeColor(p.type) }}>{p.type}</span>
             <span className="text-[10px] font-medium px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: statusColor(p.status) }}>{p.status}</span>
+            <PlatformBadges platforms={p.platforms} />
             {p.owner && <span className="text-xs text-muted-foreground">{p.owner}</span>}
             {p.drive_url && (
               <DriveLinkPreview
