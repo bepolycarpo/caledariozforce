@@ -101,11 +101,16 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   };
 
   const notifyByEmail = async (record: Post) => {
-    const recipients = [
-      "zteamzforce@gmail.com",
-      "contatozforce@gmail.com",
-      "polycarpo.breno@gmail.com",
-    ];
+    const { data: rows, error } = await supabase
+      .from("notification_recipients")
+      .select("email")
+      .eq("active", true);
+    if (error) {
+      console.warn("recipients fetch failed", error);
+      return;
+    }
+    const recipients = (rows ?? []).map((r) => r.email).filter(Boolean);
+    if (recipients.length === 0) return;
     const templateData = {
       title: record.title,
       date: record.date,

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FilterX, List, LogOut, Menu, Package, PartyPopper, Plus, Printer, Search, Shield, Users, Users2 } from "lucide-react";
+import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FilterX, List, LogOut, Mail, Menu, Package, PartyPopper, Plus, Printer, Search, Shield, Users, Users2 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { ListView } from "@/components/ListView";
 import { EventsView } from "@/components/EventsView";
 import { EquipmentView } from "@/components/EquipmentView";
 import { EventEquipmentView } from "@/components/EventEquipmentView";
+import { RecipientsView } from "@/components/RecipientsView";
 import { PostDialog } from "@/components/PostDialog";
 import { EventDialog } from "@/components/EventDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -28,7 +29,7 @@ import { ptBR } from "date-fns/locale";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
 import zforceBrasao from "@/assets/zforce-brasao.jpg.asset.json";
 
-type ViewMode = "calendar" | "week" | "list" | "events" | "equipment" | "event-equipment";
+type ViewMode = "calendar" | "week" | "list" | "events" | "equipment" | "event-equipment" | "recipients";
 type ColorBy = "type" | "status";
 
 function startOfWeek(d: Date): Date {
@@ -423,6 +424,7 @@ const Index = () => {
                   {view === "events" && "Eventos"}
                   {view === "equipment" && "Banco de equipamentos"}
                   {view === "event-equipment" && "Equipes & Equipamentos"}
+                  {view === "recipients" && "E-mails de notificação"}
                 </h2>
               )}
             </div>
@@ -446,6 +448,9 @@ const Index = () => {
                 </Button>
                 <Button variant={view === "event-equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("event-equipment")} className="h-8 shrink-0" aria-label="Checklist equipamentos para evento">
                   <Users2 className="h-4 w-4 mr-1.5" /> Equip. Eventos
+                </Button>
+                <Button variant={view === "recipients" ? "default" : "ghost"} size="sm" onClick={() => setView("recipients")} className="h-8 shrink-0" aria-label="E-mails de notificação">
+                  <Mail className="h-4 w-4 mr-1.5" /> E-mails
                 </Button>
               </div>
               {(view === "calendar" || view === "week" || view === "list") && (
@@ -477,6 +482,8 @@ const Index = () => {
             <EquipmentView />
           ) : view === "event-equipment" ? (
             <EventEquipmentView events={events} />
+          ) : view === "recipients" ? (
+            <RecipientsView />
           ) : (
             <ListView posts={filtered} onSelectPost={openEdit} />
           )}
