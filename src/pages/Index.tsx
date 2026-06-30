@@ -330,8 +330,14 @@ const Index = () => {
                 <Button variant={view === "events" ? "default" : "ghost"} size="sm" onClick={() => setView("events")} className="h-8" aria-label="Eventos">
                   <PartyPopper className="h-4 w-4 mr-1.5" /> Eventos
                 </Button>
+                <Button variant={view === "equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("equipment")} className="h-8" aria-label="Checklist de equipamentos">
+                  <Package className="h-4 w-4 mr-1.5" /> Checklist
+                </Button>
+                <Button variant={view === "event-equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("event-equipment")} className="h-8" aria-label="Checklist equipamentos para evento">
+                  <Users2 className="h-4 w-4 mr-1.5" /> Equip. Eventos
+                </Button>
               </div>
-              {view !== "events" && (
+              {(view === "calendar" || view === "week" || view === "list") && (
                 <>
                   <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
                     <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
