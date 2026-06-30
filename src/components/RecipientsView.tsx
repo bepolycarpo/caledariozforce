@@ -70,10 +70,14 @@ export function RecipientsView() {
     toast.success("Destinatário cadastrado");
   };
 
-  const toggle = async (r: Recipient, active: boolean) => {
+  const toggle = async (
+    r: Recipient,
+    patch: Partial<Pick<Recipient, "active" | "notify_new_post" | "notify_reminders">>,
+  ) => {
+    setItems((prev) => prev.map((it) => (it.id === r.id ? { ...it, ...patch } : it)));
     const { error } = await supabase
       .from("notification_recipients")
-      .update({ active })
+      .update(patch)
       .eq("id", r.id);
     if (error) toast.error("Erro ao atualizar");
   };
