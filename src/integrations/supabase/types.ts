@@ -269,6 +269,8 @@ export type Database = {
           email: string
           id: string
           name: string | null
+          notify_new_post: boolean
+          notify_reminders: boolean
           updated_at: string
         }
         Insert: {
@@ -277,6 +279,8 @@ export type Database = {
           email: string
           id?: string
           name?: string | null
+          notify_new_post?: boolean
+          notify_reminders?: boolean
           updated_at?: string
         }
         Update: {
@@ -285,6 +289,8 @@ export type Database = {
           email?: string
           id?: string
           name?: string | null
+          notify_new_post?: boolean
+          notify_reminders?: boolean
           updated_at?: string
         }
         Relationships: []
