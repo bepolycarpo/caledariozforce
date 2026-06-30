@@ -115,15 +115,16 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                         onDragStart={() => setDragId(p.id)}
                         onDragEnd={() => { setDragId(null); setHoverDate(null); }}
                         onClick={() => onSelectPost(p)}
-                        className="w-full text-left text-[11px] leading-tight rounded px-1.5 py-1 truncate text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex items-center gap-1"
+                        className={`w-full text-left text-[11px] leading-tight rounded px-1.5 py-1 truncate text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex items-center gap-1 ${p.completed ? "opacity-60" : ""}`}
                         style={{ backgroundColor: colorFor(p, colorBy) }}
-                        title={`${p.type} • ${p.status} • ${p.title}`}
+                        title={`${p.type} • ${p.status} • ${p.title}${p.completed ? " (concluído)" : ""}`}
                       >
+                        {p.completed && <span aria-hidden className="shrink-0">✓</span>}
                         {p.cover_url && (
                           <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
                         )}
                         {p.time ? <span className="font-semibold">{p.time.slice(0,5)}</span> : null}
-                        <span className="truncate flex-1">{p.title}</span>
+                        <span className={`truncate flex-1 ${p.completed ? "line-through" : ""}`}>{p.title}</span>
                         {p.drive_url && (
                           <DriveLinkPreview
                             url={p.drive_url}
