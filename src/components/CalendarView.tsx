@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { Button } from "@/components/ui/button";
 import { colorFor, statusColor, type Post } from "@/lib/posts";
+import { getPlatform } from "@/lib/platforms";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
