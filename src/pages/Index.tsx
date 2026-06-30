@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Download, FileSpreadsheet, List, LogOut, PartyPopper, Plus, Printer, Search, Shield, Users } from "lucide-react";
+import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FilterX, List, LogOut, PartyPopper, Plus, Printer, Search, Shield, Users } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +41,7 @@ const Index = () => {
   const [colorBy, setColorBy] = useState<ColorBy>("type");
   const [filterType, setFilterType] = useState<string>("all");
   const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [filterCompleted, setFilterCompleted] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [reminderHours, setReminderHours] = useState<number>(() => {
     const v = Number(localStorage.getItem("zforces:reminderHours"));
@@ -66,13 +67,18 @@ const Index = () => {
     return posts.filter((p) => {
       if (filterType !== "all" && p.type !== filterType) return false;
       if (filterStatus !== "all" && p.status !== filterStatus) return false;
+      if (filterCompleted === "done" && !p.completed) return false;
+      if (filterCompleted === "open" && p.completed) return false;
       if (q) {
         const hay = [p.title, p.campaign, p.caption, p.owner, p.type, p.status].filter(Boolean).join(" ").toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [posts, filterType, filterStatus, search]);
+  }, [posts, filterType, filterStatus, filterCompleted, search]);
+
+  const filtersActive = filterType !== "all" || filterStatus !== "all" || filterCompleted !== "all" || search.trim() !== "";
+  const clearFilters = () => { setFilterType("all"); setFilterStatus("all"); setFilterCompleted("all"); setSearch(""); };
 
   const monthPosts = useMemo(() => {
     const y = currentMonth.getFullYear();
@@ -96,10 +102,27 @@ const Index = () => {
     total: monthPosts.length,
     ideia: monthPosts.filter((p) => p.status === "Ideia" || p.status === "Roteiro").length,
     agendado: monthPosts.filter((p) => p.status === "Agendado").length,
+    concluidos: monthPosts.filter((p) => p.completed).length,
   }), [monthPosts]);
+  const concluidosPct = metrics.total > 0 ? Math.round((metrics.concluidos / metrics.total) * 100) : 0;
 
   const openNew = (date?: string) => { setEditingPost(null); setDefaultDate(date); setDialogOpen(true); };
   const openEdit = (p: Post) => { setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true); };
+
+  // Atalhos de teclado: "n" abre nova postagem, "/" foca busca
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
+      if (e.key === "n" || e.key === "N") { e.preventDefault(); openNew(); }
+      else if (e.key === "/") {
+        const el = document.querySelector<HTMLInputElement>('input[aria-label="Buscar postagens"]');
+        if (el) { e.preventDefault(); el.focus(); }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const monthLabel = currentMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const weekLabel = (() => {
@@ -162,7 +185,7 @@ const Index = () => {
 
           <div className="space-y-2">
             <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Resumo do mês</h2>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <div className="bg-accent/50 rounded-md p-2.5 text-center">
                 <div className="text-xl font-bold text-primary">{metrics.total}</div>
                 <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Total</div>
@@ -175,7 +198,18 @@ const Index = () => {
                 <div className="text-xl font-bold text-primary">{metrics.agendado}</div>
                 <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Agendado</div>
               </div>
+              <div className="bg-emerald-500/10 rounded-md p-2.5 text-center">
+                <div className="text-xl font-bold text-emerald-600 flex items-center justify-center gap-1">
+                  <CheckCircle2 className="h-4 w-4" /> {metrics.concluidos}
+                </div>
+                <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Concluídos ({concluidosPct}%)</div>
+              </div>
             </div>
+            {metrics.total > 0 && (
+              <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" aria-label={`${concluidosPct}% concluídos`}>
+                <div className="h-full bg-emerald-500 transition-all" style={{ width: `${concluidosPct}%` }} />
+              </div>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -197,10 +231,17 @@ const Index = () => {
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Filtros</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Filtros</h2>
+              {filtersActive && (
+                <Button variant="ghost" size="sm" onClick={clearFilters} className="h-6 px-1.5 text-[11px]" aria-label="Limpar filtros">
+                  <FilterX className="h-3 w-3 mr-1" /> Limpar
+                </Button>
+              )}
+            </div>
             <div className="relative">
               <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar..." className="pl-8" aria-label="Buscar postagens" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar (atalho: /)" className="pl-8" aria-label="Buscar postagens" />
             </div>
             <Select value={filterType} onValueChange={setFilterType}>
               <SelectTrigger aria-label="Filtrar por tipo"><SelectValue placeholder="Tipo" /></SelectTrigger>
@@ -214,6 +255,14 @@ const Index = () => {
               <SelectContent>
                 <SelectItem value="all">Todos os status</SelectItem>
                 {POST_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.value}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={filterCompleted} onValueChange={setFilterCompleted}>
+              <SelectTrigger aria-label="Filtrar por conclusão"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Concluídos e pendentes</SelectItem>
+                <SelectItem value="open">Apenas pendentes</SelectItem>
+                <SelectItem value="done">Apenas concluídos</SelectItem>
               </SelectContent>
             </Select>
           </div>
