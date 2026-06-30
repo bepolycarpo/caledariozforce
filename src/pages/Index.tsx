@@ -482,6 +482,8 @@ const Index = () => {
             <EquipmentView />
           ) : view === "event-equipment" ? (
             <EventEquipmentView events={events} />
+          ) : view === "recipients" ? (
+            <RecipientsView />
           ) : (
             <ListView posts={filtered} onSelectPost={openEdit} />
           )}
