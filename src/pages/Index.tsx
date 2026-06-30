@@ -282,6 +282,24 @@ const Index = () => {
                 <SelectItem value="status">Colorir por status</SelectItem>
               </SelectContent>
             </Select>
+
+            {colorBy === "type" && (
+              <div className="bg-muted/60 rounded-md p-2.5 space-y-1.5" aria-label="Legenda de cores por tipo">
+                <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Legenda</div>
+                <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+                  {POST_TYPES.map((t) => (
+                    <div key={t.value} className="flex items-center gap-1.5">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: `hsl(var(--${t.color}))` }}
+                        aria-hidden="true"
+                      />
+                      <span className="text-xs text-foreground truncate">{t.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="space-y-2">
