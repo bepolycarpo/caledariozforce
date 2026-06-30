@@ -11,6 +11,8 @@ type Recipient = {
   email: string;
   name: string | null;
   active: boolean;
+  notify_new_post: boolean;
+  notify_reminders: boolean;
 };
 
 export function RecipientsView() {
@@ -68,10 +70,14 @@ export function RecipientsView() {
     toast.success("Destinatário cadastrado");
   };
 
-  const toggle = async (r: Recipient, active: boolean) => {
+  const toggle = async (
+    r: Recipient,
+    patch: Partial<Pick<Recipient, "active" | "notify_new_post" | "notify_reminders">>,
+  ) => {
+    setItems((prev) => prev.map((it) => (it.id === r.id ? { ...it, ...patch } : it)));
     const { error } = await supabase
       .from("notification_recipients")
-      .update({ active })
+      .update(patch)
       .eq("id", r.id);
     if (error) toast.error("Erro ao atualizar");
   };
@@ -129,29 +135,51 @@ export function RecipientsView() {
         ) : (
           <ul className="divide-y">
             {items.map((r) => (
-              <li key={r.id} className="flex items-center gap-3 px-5 py-3">
+              <li key={r.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
                 <div className="flex-1 min-w-0">
                   <div className="font-medium truncate">{r.email}</div>
                   {r.name && (
                     <div className="text-xs text-muted-foreground truncate">{r.name}</div>
                   )}
                 </div>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <span>{r.active ? "Ativo" : "Pausado"}</span>
-                  <Switch
-                    checked={r.active}
-                    onCheckedChange={(v) => toggle(r, v)}
-                    aria-label="Ativar/desativar"
-                  />
+                <div className="flex flex-wrap items-center gap-4 text-xs">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <Switch
+                      checked={r.active && r.notify_new_post}
+                      disabled={!r.active}
+                      onCheckedChange={(v) => toggle(r, { notify_new_post: v })}
+                      aria-label="Receber novas postagens"
+                    />
+                    <span className="text-muted-foreground">Novas postagens</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <Switch
+                      checked={r.active && r.notify_reminders}
+                      disabled={!r.active}
+                      onCheckedChange={(v) => toggle(r, { notify_reminders: v })}
+                      aria-label="Receber lembretes"
+                    />
+                    <span className="text-muted-foreground">Lembretes</span>
+                  </label>
+                  <div className="flex items-center gap-2 pl-2 sm:border-l">
+                    <span className={r.active ? "text-foreground font-medium" : "text-muted-foreground"}>
+                      {r.active ? "Ativo" : "Pausado"}
+                    </span>
+                    <Switch
+                      checked={r.active}
+                      onCheckedChange={(v) => toggle(r, { active: v })}
+                      aria-label="Ativar/pausar destinatário"
+                    />
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => remove(r)}
+                    aria-label="Remover"
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => remove(r)}
-                  aria-label="Remover"
-                >
-                  <Trash2 className="h-4 w-4 text-destructive" />
-                </Button>
               </li>
             ))}
           </ul>
