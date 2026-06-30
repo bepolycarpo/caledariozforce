@@ -46,7 +46,7 @@ export function EquipmentView() {
     const list = equipment.filter((e) => {
       if (type !== "all" && e.type !== type) return false;
       if (status !== "all" && e.status !== status) return false;
-      if (q && !(`${e.number} ${e.name} ${e.type}`.toLowerCase().includes(q))) return false;
+      if (q && !(`${e.number} ${e.name} ${e.type} ${e.subtype ?? ""}`.toLowerCase().includes(q))) return false;
       return true;
     });
     const sorted = list.slice();
@@ -166,7 +166,7 @@ export function EquipmentView() {
                   </span>
                 </div>
                 <h3 className="font-semibold mt-1.5 leading-tight relative pointer-events-none">{e.name}</h3>
-                <p className="text-xs text-muted-foreground mt-0.5 relative pointer-events-none">{e.type}</p>
+                <p className="text-xs text-muted-foreground mt-0.5 relative pointer-events-none">{e.type}{e.subtype ? ` · ${e.subtype}` : ""}</p>
                 {inUseBy && (
                   <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-1.5 relative pointer-events-none">
                     📌 Com equipe: <b>{inUseBy}</b>
