@@ -19,6 +19,7 @@ import { PostDialog } from "@/components/PostDialog";
 import { EventDialog } from "@/components/EventDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { POST_TYPES, POST_STATUSES, type Post } from "@/lib/posts";
+import { PLATFORMS } from "@/lib/platforms";
 import type { EventItem } from "@/lib/events";
 import { exportPostsCsv, printPosts } from "@/lib/export";
 import { formatDistanceToNow } from "date-fns";
