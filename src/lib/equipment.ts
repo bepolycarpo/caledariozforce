@@ -3,6 +3,7 @@ export interface Equipment {
   number: string;
   name: string;
   type: string;
+  subtype: string | null;
   status: string; // 'disponivel' | 'em_uso' | 'manutencao' | 'baixado'
   notes: string | null;
   created_at: string;
@@ -30,19 +31,28 @@ export interface EventTeamEquipment {
   updated_at: string;
 }
 
-export const EQUIPMENT_TYPES = [
-  "Câmera",
-  "Lente",
-  "Microfone",
-  "Tripé",
-  "Iluminação",
-  "Drone",
-  "Cartão de Memória",
-  "Bateria",
-  "Cabo",
-  "Notebook",
-  "Outro",
-];
+// Hierarquia: cada tipo pode ter subcategorias.
+// Tipos sem subcategorias têm array vazio.
+export const EQUIPMENT_TAXONOMY: Record<string, string[]> = {
+  "Câmera": ["DSLR", "Mirrorless", "Celular", "Analógica", "Action Cam", "Filmadora", "Webcam"],
+  "Lente": ["Prime", "Zoom", "Grande Angular", "Telefoto", "Macro", "Fisheye"],
+  "Microfone": ["Lapela", "Shotgun", "Dinâmico", "Condensador", "Sem fio", "Headset"],
+  "Tripé": ["Tripé", "Monopé", "Slider", "Gimbal", "Cabeça fluida", "Acessório de tripé"],
+  "Iluminação": ["LED", "Softbox", "Refletor", "Ring Light", "Rebatedor", "Difusor"],
+  "Drone": ["Drone", "Bateria de drone", "Hélice", "Controle"],
+  "Cartão de Memória": ["SD", "MicroSD", "CFexpress", "CompactFlash"],
+  "Bateria": ["Câmera", "Drone", "Iluminação", "Carregador", "Power Bank"],
+  "Cabo": ["HDMI", "USB-C", "XLR", "P2", "Energia", "Adaptador"],
+  "Áudio": ["Gravador", "Interface", "Mixer", "Fone de ouvido", "Caixa de som"],
+  "Computador": ["Notebook", "Desktop", "Tablet", "HD Externo", "SSD"],
+  "Outro": [],
+};
+
+export const EQUIPMENT_TYPES = Object.keys(EQUIPMENT_TAXONOMY);
+
+export function subtypesFor(type: string): string[] {
+  return EQUIPMENT_TAXONOMY[type] ?? [];
+}
 
 export const EQUIPMENT_STATUSES: { value: string; label: string }[] = [
   { value: "disponivel", label: "Disponível" },

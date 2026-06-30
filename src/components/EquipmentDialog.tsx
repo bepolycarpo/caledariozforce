@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { EQUIPMENT_TYPES, EQUIPMENT_STATUSES, type Equipment } from "@/lib/equipment";
+import { EQUIPMENT_TYPES, EQUIPMENT_STATUSES, subtypesFor, type Equipment } from "@/lib/equipment";
 import { useEquipment } from "@/hooks/use-equipment";
 import { toast } from "sonner";
 import { Trash2 } from "lucide-react";
@@ -21,9 +21,12 @@ export function EquipmentDialog({ open, onOpenChange, equipment }: Props) {
   const [number, setNumber] = useState("");
   const [name, setName] = useState("");
   const [type, setType] = useState(EQUIPMENT_TYPES[0]);
+  const [subtype, setSubtype] = useState<string>("");
   const [status, setStatus] = useState("disponivel");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const availableSubtypes = subtypesFor(type);
 
   useEffect(() => {
     if (!open) return;
@@ -31,18 +34,25 @@ export function EquipmentDialog({ open, onOpenChange, equipment }: Props) {
       setNumber(equipment.number);
       setName(equipment.name);
       setType(equipment.type);
+      setSubtype(equipment.subtype ?? "");
       setStatus(equipment.status);
       setNotes(equipment.notes ?? "");
     } else {
-      setNumber(""); setName(""); setType(EQUIPMENT_TYPES[0]); setStatus("disponivel"); setNotes("");
+      setNumber(""); setName(""); setType(EQUIPMENT_TYPES[0]); setSubtype(""); setStatus("disponivel"); setNotes("");
     }
   }, [open, equipment]);
+
+  // Limpa subcategoria se não pertencer ao tipo escolhido
+  useEffect(() => {
+    if (subtype && !availableSubtypes.includes(subtype)) setSubtype("");
+  }, [type]); // eslint-disable-line react-hooks/exhaustive-deps
+
 
   async function handleSave() {
     if (!number.trim() || !name.trim()) { toast.error("Preencha número e nome."); return; }
     setSaving(true);
     try {
-      const payload = { number: number.trim(), name: name.trim(), type, status, notes: notes.trim() || null };
+      const payload = { number: number.trim(), name: name.trim(), type, subtype: subtype || null, status, notes: notes.trim() || null };
       if (equipment) await updateEquipment(equipment.id, payload);
       else await createEquipment(payload);
       toast.success(equipment ? "Equipamento atualizado." : "Equipamento cadastrado.");
@@ -77,6 +87,18 @@ export function EquipmentDialog({ open, onOpenChange, equipment }: Props) {
               </Select>
             </div>
           </div>
+          {availableSubtypes.length > 0 && (
+            <div>
+              <Label htmlFor="eq-subtype">Subcategoria</Label>
+              <Select value={subtype || "__none__"} onValueChange={(v) => setSubtype(v === "__none__" ? "" : v)}>
+                <SelectTrigger id="eq-subtype"><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">— Sem subcategoria —</SelectItem>
+                  {availableSubtypes.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           <div>
             <Label htmlFor="eq-name">Nome *</Label>
             <Input id="eq-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="ex: Sony A7 IV" />
