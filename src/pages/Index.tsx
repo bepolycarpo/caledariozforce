@@ -109,6 +109,21 @@ const Index = () => {
   const openNew = (date?: string) => { setEditingPost(null); setDefaultDate(date); setDialogOpen(true); };
   const openEdit = (p: Post) => { setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true); };
 
+  // Atalhos de teclado: "n" abre nova postagem, "/" foca busca
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
+      if (e.key === "n" || e.key === "N") { e.preventDefault(); openNew(); }
+      else if (e.key === "/") {
+        const el = document.querySelector<HTMLInputElement>('input[aria-label="Buscar postagens"]');
+        if (el) { e.preventDefault(); el.focus(); }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const monthLabel = currentMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const weekLabel = (() => {
     const end = new Date(weekStart); end.setDate(end.getDate() + 6);
