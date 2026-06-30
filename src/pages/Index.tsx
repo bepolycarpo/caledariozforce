@@ -362,6 +362,10 @@ const Index = () => {
               onSelectEvent={(ev) => { setEditingEvent(ev); setEventDialogOpen(true); }}
               onCreate={() => { setEditingEvent(null); setEventDialogOpen(true); }}
             />
+          ) : view === "equipment" ? (
+            <EquipmentView />
+          ) : view === "event-equipment" ? (
+            <EventEquipmentView events={events} />
           ) : (
             <ListView posts={filtered} onSelectPost={openEdit} />
           )}
