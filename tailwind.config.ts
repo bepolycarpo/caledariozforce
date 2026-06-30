@@ -60,6 +60,8 @@ export default {
           ideia: "hsl(var(--status-ideia))",
           roteiro: "hsl(var(--status-roteiro))",
           producao: "hsl(var(--status-producao))",
+          editando: "hsl(var(--status-editando))",
+          "edicao-finalizada": "hsl(var(--status-edicao-finalizada))",
           agendado: "hsl(var(--status-agendado))",
           publicado: "hsl(var(--status-publicado))",
         },

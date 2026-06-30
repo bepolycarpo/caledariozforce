@@ -45,6 +45,8 @@
     --status-ideia: 200 15% 55%;
     --status-roteiro: 45 85% 50%;
     --status-producao: 25 85% 55%;
+    --status-editando: 290 60% 55%;
+    --status-edicao-finalizada: 175 60% 40%;
     --status-agendado: 215 70% 55%;
     --status-publicado: 145 55% 42%;
 
