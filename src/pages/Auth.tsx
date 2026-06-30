@@ -55,8 +55,11 @@ export default function Auth() {
   return (
     <main className="min-h-dvh flex items-center justify-center bg-background p-6">
       <div className="w-full max-w-md bg-card border rounded-lg p-6 space-y-5 shadow-sm">
-        <div className="text-center space-y-1">
-          <h1 className="text-2xl font-bold text-primary">Calendários e ZForces</h1>
+        <div className="text-center space-y-3">
+          <div className="flex justify-center">
+            <img src={zforceWordmark.url} alt="ZForce" className="h-14 w-auto" />
+          </div>
+          <h1 className="sr-only">Calendários e ZForces</h1>
           <p className="text-sm text-muted-foreground">Acesse o calendário editorial</p>
         </div>
 
