@@ -96,6 +96,20 @@ const Index = () => {
     });
   }, [filtered, currentMonth]);
 
+  const gridPosts = useMemo(() => {
+    const y = currentMonth.getFullYear();
+    const m = currentMonth.getMonth();
+    const firstDay = new Date(y, m, 1);
+    const startOffset = firstDay.getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+    const start = new Date(y, m, 1 - startOffset);
+    const end = new Date(y, m, totalCells - startOffset - 1);
+    const s = start.toISOString().slice(0, 10);
+    const e = end.toISOString().slice(0, 10);
+    return filtered.filter((p) => p.date >= s && p.date <= e);
+  }, [filtered, currentMonth]);
+
   const weekPosts = useMemo(() => {
     const start = weekStart;
     const end = new Date(weekStart);
