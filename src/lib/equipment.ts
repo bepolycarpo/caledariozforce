@@ -14,6 +14,7 @@ export interface EventTeam {
   event_id: string | null;
   event_name: string | null;
   team_name: string;
+  members: string[];
   notes: string | null;
   created_at: string;
   updated_at: string;
