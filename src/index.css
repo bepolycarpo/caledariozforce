@@ -34,12 +34,13 @@
 
     --radius: 0.5rem;
 
-    --type-stories: 280 60% 55%;
-    --type-reels: 340 75% 55%;
-    --type-youtube: 0 75% 55%;
-    --type-feed: 215 70% 55%;
-    --type-live: 25 90% 55%;
-    --type-outros: 200 15% 45%;
+    --type-stories: 280 65% 58%;
+    --type-reels: 330 80% 58%;
+    --type-youtube: 0 78% 52%;
+    --type-feed: 215 75% 55%;
+    --type-live: 18 90% 55%;
+    --type-enquete: 160 65% 42%;
+    --type-outros: 45 85% 50%;
 
     --status-ideia: 200 15% 55%;
     --status-roteiro: 45 85% 50%;
