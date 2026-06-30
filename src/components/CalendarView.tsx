@@ -13,11 +13,12 @@ interface Props {
   colorBy: "type" | "status";
   onSelectPost: (p: Post) => void;
   onCreateAt: (date: string) => void;
+  onNavigateMonth?: (date: Date) => void;
 }
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCreateAt }: Props) {
+export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCreateAt, onNavigateMonth }: Props) {
   const [dragId, setDragId] = useState<string | null>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
 
