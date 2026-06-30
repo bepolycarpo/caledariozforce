@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FilterX, List, LogOut, PartyPopper, Plus, Printer, Search, Shield, Users } from "lucide-react";
+import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FilterX, List, LogOut, Package, PartyPopper, Plus, Printer, Search, Shield, Users, Users2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,8 @@ import { CalendarView } from "@/components/CalendarView";
 import { WeekView } from "@/components/WeekView";
 import { ListView } from "@/components/ListView";
 import { EventsView } from "@/components/EventsView";
+import { EquipmentView } from "@/components/EquipmentView";
+import { EventEquipmentView } from "@/components/EventEquipmentView";
 import { PostDialog } from "@/components/PostDialog";
 import { EventDialog } from "@/components/EventDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -24,7 +26,7 @@ import { ptBR } from "date-fns/locale";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
 import zforceBrasao from "@/assets/zforce-brasao.jpg.asset.json";
 
-type ViewMode = "calendar" | "week" | "list" | "events";
+type ViewMode = "calendar" | "week" | "list" | "events" | "equipment" | "event-equipment";
 type ColorBy = "type" | "status";
 
 function startOfWeek(d: Date): Date {
@@ -328,8 +330,14 @@ const Index = () => {
                 <Button variant={view === "events" ? "default" : "ghost"} size="sm" onClick={() => setView("events")} className="h-8" aria-label="Eventos">
                   <PartyPopper className="h-4 w-4 mr-1.5" /> Eventos
                 </Button>
+                <Button variant={view === "equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("equipment")} className="h-8" aria-label="Checklist de equipamentos">
+                  <Package className="h-4 w-4 mr-1.5" /> Checklist
+                </Button>
+                <Button variant={view === "event-equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("event-equipment")} className="h-8" aria-label="Checklist equipamentos para evento">
+                  <Users2 className="h-4 w-4 mr-1.5" /> Equip. Eventos
+                </Button>
               </div>
-              {view !== "events" && (
+              {(view === "calendar" || view === "week" || view === "list") && (
                 <>
                   <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
                     <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
@@ -354,6 +362,10 @@ const Index = () => {
               onSelectEvent={(ev) => { setEditingEvent(ev); setEventDialogOpen(true); }}
               onCreate={() => { setEditingEvent(null); setEventDialogOpen(true); }}
             />
+          ) : view === "equipment" ? (
+            <EquipmentView />
+          ) : view === "event-equipment" ? (
+            <EventEquipmentView events={events} />
           ) : (
             <ListView posts={filtered} onSelectPost={openEdit} />
           )}

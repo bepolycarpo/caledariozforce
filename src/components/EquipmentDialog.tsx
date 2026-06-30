@@ -1,0 +1,108 @@
+import { useEffect, useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EQUIPMENT_TYPES, EQUIPMENT_STATUSES, type Equipment } from "@/lib/equipment";
+import { useEquipment } from "@/hooks/use-equipment";
+import { toast } from "sonner";
+import { Trash2 } from "lucide-react";
+
+interface Props {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  equipment: Equipment | null;
+}
+
+export function EquipmentDialog({ open, onOpenChange, equipment }: Props) {
+  const { createEquipment, updateEquipment, deleteEquipment } = useEquipment();
+  const [number, setNumber] = useState("");
+  const [name, setName] = useState("");
+  const [type, setType] = useState(EQUIPMENT_TYPES[0]);
+  const [status, setStatus] = useState("disponivel");
+  const [notes, setNotes] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    if (equipment) {
+      setNumber(equipment.number);
+      setName(equipment.name);
+      setType(equipment.type);
+      setStatus(equipment.status);
+      setNotes(equipment.notes ?? "");
+    } else {
+      setNumber(""); setName(""); setType(EQUIPMENT_TYPES[0]); setStatus("disponivel"); setNotes("");
+    }
+  }, [open, equipment]);
+
+  async function handleSave() {
+    if (!number.trim() || !name.trim()) { toast.error("Preencha número e nome."); return; }
+    setSaving(true);
+    try {
+      const payload = { number: number.trim(), name: name.trim(), type, status, notes: notes.trim() || null };
+      if (equipment) await updateEquipment(equipment.id, payload);
+      else await createEquipment(payload);
+      toast.success(equipment ? "Equipamento atualizado." : "Equipamento cadastrado.");
+      onOpenChange(false);
+    } catch (e: any) {
+      toast.error(e?.message?.includes("equipment_number_unique") ? "Já existe equipamento com esse número." : (e?.message ?? "Erro ao salvar."));
+    } finally { setSaving(false); }
+  }
+
+  async function handleDelete() {
+    if (!equipment) return;
+    if (!confirm("Excluir este equipamento?")) return;
+    try { await deleteEquipment(equipment.id); toast.success("Excluído."); onOpenChange(false); }
+    catch (e: any) { toast.error(e?.message ?? "Erro ao excluir."); }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader><DialogTitle>{equipment ? "Editar equipamento" : "Novo equipamento"}</DialogTitle></DialogHeader>
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor="eq-number">Número *</Label>
+              <Input id="eq-number" value={number} onChange={(e) => setNumber(e.target.value)} placeholder="ex: 001" />
+            </div>
+            <div>
+              <Label htmlFor="eq-type">Tipo *</Label>
+              <Select value={type} onValueChange={setType}>
+                <SelectTrigger id="eq-type"><SelectValue /></SelectTrigger>
+                <SelectContent>{EQUIPMENT_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="eq-name">Nome *</Label>
+            <Input id="eq-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="ex: Sony A7 IV" />
+          </div>
+          <div>
+            <Label htmlFor="eq-status">Status</Label>
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger id="eq-status"><SelectValue /></SelectTrigger>
+              <SelectContent>{EQUIPMENT_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label htmlFor="eq-notes">Observações</Label>
+            <Textarea id="eq-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
+          </div>
+        </div>
+        <DialogFooter className="gap-2 sm:gap-2">
+          {equipment && (
+            <Button variant="ghost" onClick={handleDelete} className="mr-auto text-destructive hover:text-destructive">
+              <Trash2 className="h-4 w-4 mr-1.5" /> Excluir
+            </Button>
+          )}
+          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button onClick={handleSave} disabled={saving}>{saving ? "Salvando..." : "Salvar"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
