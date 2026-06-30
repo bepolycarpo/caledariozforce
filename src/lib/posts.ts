@@ -4,6 +4,7 @@ export const POST_TYPES = [
   { value: "YouTube", color: "type-youtube" },
   { value: "Post feed", color: "type-feed" },
   { value: "Live", color: "type-live" },
+  { value: "Enquete", color: "type-enquete" },
   { value: "Outros", color: "type-outros" },
 ] as const;
 
