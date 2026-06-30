@@ -1,3 +1,4 @@
+import { Instagram, Music2, Youtube, Facebook, Linkedin, Twitter, MessageCircle, Globe } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FilterX, List, LogOut, Package, PartyPopper, Plus, Printer, Search, Shield, Users, Users2 } from "lucide-react";
