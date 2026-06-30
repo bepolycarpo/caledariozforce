@@ -266,6 +266,41 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 </div>
               </div>
 
+              <div className="grid gap-2">
+                <Label>Onde vai ser postado? <span className="text-muted-foreground text-xs font-normal">(selecione um ou vários)</span></Label>
+                <div className="flex flex-wrap gap-2">
+                  {PLATFORMS.map((p) => {
+                    const active = form.platforms.includes(p.value);
+                    const Icon = p.icon;
+                    return (
+                      <button
+                        type="button"
+                        key={p.value}
+                        aria-pressed={active}
+                        onClick={() =>
+                          setForm({
+                            ...form,
+                            platforms: active
+                              ? form.platforms.filter((x) => x !== p.value)
+                              : [...form.platforms, p.value],
+                          })
+                        }
+                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium border transition ${
+                          active
+                            ? "text-white border-transparent shadow-sm"
+                            : "bg-background text-foreground border-border hover:bg-muted"
+                        }`}
+                        style={active ? { backgroundColor: p.color } : undefined}
+                      >
+                        <Icon className="h-4 w-4" />
+                        {p.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="grid gap-2">
                   <Label>Responsável</Label>
