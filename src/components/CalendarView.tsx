@@ -78,35 +78,50 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
       </div>
       <div className="grid grid-cols-7">
         {cells.map((cell, i) => {
-          const dayPosts = cell.date ? postsByDate[cell.date] || [] : [];
-          const isToday = cell.date === todayStr;
-          const isHover = cell.date && hoverDate === cell.date;
+          const dayPosts = postsByDate[cell.date] || [];
+          const isToday = !cell.outside && cell.date === todayStr;
+          const isHover = hoverDate === cell.date;
+          const handleOutsideClick = () => {
+            if (!cell.outside || !onNavigateMonth) return;
+            const [yy, mm] = cell.date.split("-").map(Number);
+            onNavigateMonth(new Date(yy, mm - 1, 1));
+          };
           return (
             <div
               key={i}
-              onDragOver={(e) => { if (cell.date) { e.preventDefault(); setHoverDate(cell.date); } }}
+              onDragOver={(e) => { e.preventDefault(); setHoverDate(cell.date); }}
               onDragLeave={() => { if (hoverDate === cell.date) setHoverDate(null); }}
-              onDrop={() => cell.date && handleDrop(cell.date)}
+              onDrop={() => handleDrop(cell.date)}
+              onClick={handleOutsideClick}
               className={`min-h-[110px] sm:min-h-[130px] border-r border-b last:border-r-0 p-1.5 group transition-colors ${
-                !cell.date ? "bg-muted/20" : isHover ? "bg-accent/60" : "bg-card"
+                cell.outside ? "bg-muted/30 cursor-pointer hover:bg-muted/50" : isHover ? "bg-accent/60" : "bg-card"
               }`}
             >
-              {cell.day && (
-                <>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className={`text-xs font-medium ${isToday ? "bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center" : "text-muted-foreground px-1"}`}>
-                      {cell.day}
-                    </span>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label={`Adicionar postagem em ${cell.date}`}
-                      className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => cell.date && onCreateAt(cell.date)}
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
+              <div className="flex items-center justify-between mb-1">
+                <span className={`text-xs font-medium ${
+                  isToday
+                    ? "bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center"
+                    : cell.outside
+                      ? "text-muted-foreground/60 px-1"
+                      : "text-muted-foreground px-1"
+                }`}>
+                  {cell.day}
+                </span>
+                {!cell.outside && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Adicionar postagem em ${cell.date}`}
+                    className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={(e) => { e.stopPropagation(); onCreateAt(cell.date); }}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+              </div>
+              <>
+                <div className="hidden" />
+                <div />
                   <div className="space-y-1">
                     {dayPosts.slice(0, 4).map((p) => (
                       <button
