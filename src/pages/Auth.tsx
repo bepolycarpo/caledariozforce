@@ -54,12 +54,18 @@ export default function Auth() {
   };
 
   return (
-    <main className="min-h-dvh flex items-center justify-center bg-background p-6">
-      <div className="w-full max-w-md bg-card border rounded-lg p-6 space-y-5 shadow-sm">
+    <main className="min-h-dvh flex items-center justify-center bg-background p-6 relative overflow-hidden">
+      <div
+        aria-hidden
+        className="absolute inset-0 opacity-[0.06] pointer-events-none"
+        style={{ backgroundImage: `url(${zforceBrasao.url})`, backgroundSize: "320px", backgroundRepeat: "repeat" }}
+      />
+      <div className="w-full max-w-md bg-card border rounded-lg p-6 space-y-5 shadow-xl relative">
         <div className="text-center space-y-3">
           <div className="flex justify-center">
-            <img src={zforceWordmark.url} alt="ZForce" className="h-14 w-auto" />
+            <img src={zforceBrasao.url} alt="" aria-hidden className="h-16 w-16 rounded-full object-cover ring-2 ring-primary/30 shadow-lg" />
           </div>
+          <img src={zforceWordmark.url} alt="ZForce" className="h-10 w-auto mx-auto" />
           <h1 className="sr-only">Calendários e ZForces</h1>
           <p className="text-sm text-muted-foreground">Acesse o calendário editorial</p>
         </div>
