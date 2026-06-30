@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FilterX, List, LogOut, Package, PartyPopper, Plus, Printer, Search, Shield, Users, Users2 } from "lucide-react";
+import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FilterX, List, LogOut, Menu, Package, PartyPopper, Plus, Printer, Search, Shield, Users, Users2 } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,6 +58,7 @@ const Index = () => {
   const [defaultDate, setDefaultDate] = useState<string | undefined>();
   const [eventDialogOpen, setEventDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const { profile, isAdmin, signOut } = useAuth();
   const userName = profile?.display_name || "";
 
@@ -161,11 +163,9 @@ const Index = () => {
     exportPostsCsv(base, `zforces_${tag}`);
   };
 
-  return (
-    <div className="min-h-dvh bg-background">
-      <div className="flex flex-col lg:flex-row min-h-dvh">
-        <aside className="w-full lg:w-80 lg:min-h-dvh border-b lg:border-b-0 lg:border-r bg-card p-5 space-y-5 shrink-0 no-print">
-          <div className="flex items-start justify-between gap-2">
+  const sidebarBody = (
+    <>
+      <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
               <img src={zforceWordmark.url} alt="ZForce" className="h-9 w-auto mb-1.5" />
               <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
@@ -360,9 +360,38 @@ const Index = () => {
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-status-publicado mr-1.5 align-middle animate-pulse" />
             Atualizado {formatDistanceToNow(lastUpdate, { locale: ptBR, addSuffix: true })}
           </div>
-        </aside>
+    </>
+  );
 
-        <main className="flex-1 p-4 sm:p-6 min-w-0" id="print-area">
+  return (
+    <>
+    <div className="min-h-dvh bg-background flex flex-col lg:flex-row">
+      {/* Top bar — visible on mobile/tablet only */}
+      <header className="lg:hidden sticky top-0 z-30 bg-card border-b px-3 py-2 flex items-center gap-2 no-print">
+        <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label="Abrir menu lateral">
+              <Menu className="h-5 w-5" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-[88vw] max-w-sm p-0 overflow-y-auto">
+            <div className="p-5 space-y-5">{sidebarBody}</div>
+          </SheetContent>
+        </Sheet>
+        <img src={zforceWordmark.url} alt="ZForce" className="h-7 w-auto" />
+        <div className="ml-auto flex items-center gap-1">
+          <Button size="sm" onClick={() => openNew()} aria-label="Nova postagem">
+            <Plus className="h-4 w-4 sm:mr-1" />
+            <span className="hidden sm:inline">Nova</span>
+          </Button>
+        </div>
+      </header>
+
+      <aside className="hidden lg:flex flex-col w-80 min-h-dvh border-r bg-card p-5 space-y-5 shrink-0 no-print overflow-y-auto">
+        {sidebarBody}
+      </aside>
+
+      <main className="flex-1 p-3 sm:p-4 md:p-6 min-w-0" id="print-area">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 no-print">
             <div className="flex items-center gap-2">
               {(view === "calendar" || view === "week") ? (
@@ -453,7 +482,7 @@ const Index = () => {
         event={editingEvent}
         defaultUserName={userName}
       />
-    </div>
+    </>
   );
 };
 
