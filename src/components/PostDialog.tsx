@@ -103,8 +103,9 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   const notifyByEmail = async (record: Post) => {
     const { data: rows, error } = await supabase
       .from("notification_recipients")
-      .select("email")
-      .eq("active", true);
+      .select("email,active,notify_new_post")
+      .eq("active", true)
+      .eq("notify_new_post", true);
     if (error) {
       console.warn("recipients fetch failed", error);
       return;
