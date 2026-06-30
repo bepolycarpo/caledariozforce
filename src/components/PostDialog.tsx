@@ -14,6 +14,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
 
+const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
+const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
+const PLATFORM_SET = new Set(PLATFORMS.map((p) => p.value));
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
