@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { Button } from "@/components/ui/button";
-import { colorFor, type Post } from "@/lib/posts";
+import { colorFor, statusColor, type Post } from "@/lib/posts";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -120,6 +120,12 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                         title={`${p.type} • ${p.status} • ${p.title}${p.completed ? " (concluído)" : ""}`}
                       >
                         {p.completed && <span aria-hidden className="shrink-0">✓</span>}
+                        <span
+                          aria-hidden
+                          title={`Status: ${p.status}`}
+                          className="h-2.5 w-2.5 rounded-full shrink-0 ring-1 ring-white/70 shadow-sm"
+                          style={{ backgroundColor: statusColor(p.status) }}
+                        />
                         {p.cover_url && (
                           <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
                         )}
