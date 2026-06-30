@@ -12,6 +12,8 @@ export const POST_STATUSES = [
   { value: "Ideia", color: "status-ideia" },
   { value: "Roteiro", color: "status-roteiro" },
   { value: "Produção", color: "status-producao" },
+  { value: "Editando", color: "status-editando" },
+  { value: "Edição finalizada", color: "status-edicao-finalizada" },
   { value: "Agendado", color: "status-agendado" },
   { value: "Publicado", color: "status-publicado" },
 ] as const;
