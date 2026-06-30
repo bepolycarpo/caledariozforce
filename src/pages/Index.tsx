@@ -365,9 +365,9 @@ const Index = () => {
 
   return (
     <>
-    <div className="min-h-dvh bg-background flex flex-col lg:flex-row">
-      {/* Top bar — visible on mobile/tablet only */}
-      <header className="lg:hidden sticky top-0 z-30 bg-card border-b px-3 py-2 flex items-center gap-2 no-print">
+    <div className="min-h-dvh bg-background flex flex-col md:flex-row">
+      {/* Top bar — visible on phones only */}
+      <header className="md:hidden sticky top-0 z-30 bg-card border-b px-3 py-2 flex items-center gap-2 no-print">
         <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" aria-label="Abrir menu lateral">
@@ -387,7 +387,7 @@ const Index = () => {
         </div>
       </header>
 
-      <aside className="hidden lg:flex flex-col w-80 min-h-dvh border-r bg-card p-5 space-y-5 shrink-0 no-print overflow-y-auto">
+      <aside className="hidden md:flex flex-col w-72 lg:w-80 border-r bg-card p-4 lg:p-5 space-y-5 shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh">
         {sidebarBody}
       </aside>
 
