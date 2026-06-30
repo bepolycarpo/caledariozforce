@@ -21,6 +21,8 @@ import type { EventItem } from "@/lib/events";
 import { exportPostsCsv, printPosts } from "@/lib/export";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
+import zforceBrasao from "@/assets/zforce-brasao.jpg.asset.json";
 
 type ViewMode = "calendar" | "week" | "list" | "events";
 type ColorBy = "type" | "status";
