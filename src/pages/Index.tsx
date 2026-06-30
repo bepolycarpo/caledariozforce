@@ -359,6 +359,7 @@ const Index = () => {
           <div className="text-[11px] text-muted-foreground pt-2 border-t">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-status-publicado mr-1.5 align-middle animate-pulse" />
             Atualizado {formatDistanceToNow(lastUpdate, { locale: ptBR, addSuffix: true })}
+          </div>
     </>
   );
 
