@@ -285,7 +285,7 @@ const Index = () => {
 
             {colorBy === "type" && (
               <div className="bg-muted/60 rounded-md p-2.5 space-y-1.5" aria-label="Legenda de cores por tipo">
-                <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Legenda</div>
+                <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Legenda · Tipo</div>
                 <div className="grid grid-cols-2 gap-x-2 gap-y-1">
                   {POST_TYPES.map((t) => (
                     <div key={t.value} className="flex items-center gap-1.5">
@@ -300,6 +300,22 @@ const Index = () => {
                 </div>
               </div>
             )}
+
+            <div className="bg-muted/60 rounded-md p-2.5 space-y-1.5" aria-label="Legenda de cores por status">
+              <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Legenda · Status (bolinha no calendário)</div>
+              <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+                {POST_STATUSES.map((s) => (
+                  <div key={s.value} className="flex items-center gap-1.5">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full shrink-0 ring-1 ring-background"
+                      style={{ backgroundColor: `hsl(var(--${s.color}))` }}
+                      aria-hidden="true"
+                    />
+                    <span className="text-xs text-foreground truncate">{s.value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="space-y-2">
