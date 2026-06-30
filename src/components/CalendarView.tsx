@@ -31,14 +31,12 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
   const today = new Date();
   const todayStr = today.toISOString().slice(0, 10);
 
-  const cells: { date: string | null; day: number | null }[] = [];
+  const cells: { date: string; day: number; outside: boolean }[] = [];
   for (let i = 0; i < totalCells; i++) {
     const dayNum = i - startOffset + 1;
-    if (dayNum < 1 || dayNum > daysInMonth) cells.push({ date: null, day: null });
-    else {
-      const d = new Date(year, month, dayNum);
-      cells.push({ date: d.toISOString().slice(0, 10), day: dayNum });
-    }
+    const d = new Date(year, month, dayNum);
+    const outside = dayNum < 1 || dayNum > daysInMonth;
+    cells.push({ date: d.toISOString().slice(0, 10), day: d.getDate(), outside });
   }
 
   const postsByDate = posts.reduce<Record<string, Post[]>>((acc, p) => {
