@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { Button } from "@/components/ui/button";
 import { colorFor, statusColor, type Post } from "@/lib/posts";
+import { getPlatform } from "@/lib/platforms";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -131,6 +132,23 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                         )}
                         {p.time ? <span className="font-semibold">{p.time.slice(0,5)}</span> : null}
                         <span className={`truncate flex-1 ${p.completed ? "line-through" : ""}`}>{p.title}</span>
+                        {p.platforms && p.platforms.length > 0 && (
+                          <span className="flex items-center gap-0.5 shrink-0">
+                            {p.platforms.slice(0, 4).map((pv) => {
+                              const pl = getPlatform(pv);
+                              if (!pl) return null;
+                              return (
+                                <span
+                                  key={pv}
+                                  aria-label={pl.label}
+                                  title={pl.label}
+                                  className="h-2.5 w-2.5 rounded-sm ring-1 ring-white/70"
+                                  style={{ backgroundColor: pl.color }}
+                                />
+                              );
+                            })}
+                          </span>
+                        )}
                         {p.drive_url && (
                           <DriveLinkPreview
                             url={p.drive_url}

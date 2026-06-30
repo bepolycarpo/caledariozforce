@@ -304,6 +304,7 @@ export type Database = {
           id: string
           notes: string | null
           owner: string | null
+          platforms: string[]
           reminder_15m_sent_at: string | null
           reminder_1h_sent_at: string | null
           reminder_24h_sent_at: string | null
@@ -328,6 +329,7 @@ export type Database = {
           id?: string
           notes?: string | null
           owner?: string | null
+          platforms?: string[]
           reminder_15m_sent_at?: string | null
           reminder_1h_sent_at?: string | null
           reminder_24h_sent_at?: string | null
@@ -352,6 +354,7 @@ export type Database = {
           id?: string
           notes?: string | null
           owner?: string | null
+          platforms?: string[]
           reminder_15m_sent_at?: string | null
           reminder_1h_sent_at?: string | null
           reminder_24h_sent_at?: string | null

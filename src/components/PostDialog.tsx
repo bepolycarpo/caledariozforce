@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Trash2, Upload, X, CheckCircle2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PostHistory } from "./PostHistory";
+import { PLATFORMS } from "@/lib/platforms";
 
 interface Props {
   open: boolean;
@@ -38,6 +39,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     cover_url: "" as string,
     drive_url: "" as string,
     completed: false,
+    platforms: [] as string[],
   });
   const [saving, setSaving] = useState(false);
 
@@ -57,6 +59,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         cover_url: post.cover_url ?? "",
         drive_url: post.drive_url ?? "",
         completed: post.completed ?? false,
+        platforms: post.platforms ?? [],
       });
     } else {
       setForm((f) => ({
@@ -74,6 +77,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         cover_url: "",
         drive_url: "",
         completed: false,
+        platforms: [],
       }));
     }
   }, [post, defaultDate, defaultUserName, open]);
@@ -176,6 +180,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       completed: form.completed,
       completed_at: form.completed ? (post?.completed_at ?? new Date().toISOString()) : null,
       completed_by: form.completed ? (post?.completed_by ?? form.updated_by.trim()) : null,
+      platforms: form.platforms,
     };
     if (post) {
       const { data, error } = await supabase.from("posts").update(payload).eq("id", post.id).select().single();
@@ -260,6 +265,41 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                   </Select>
                 </div>
               </div>
+
+              <div className="grid gap-2">
+                <Label>Onde vai ser postado? <span className="text-muted-foreground text-xs font-normal">(selecione um ou vários)</span></Label>
+                <div className="flex flex-wrap gap-2">
+                  {PLATFORMS.map((p) => {
+                    const active = form.platforms.includes(p.value);
+                    const Icon = p.icon;
+                    return (
+                      <button
+                        type="button"
+                        key={p.value}
+                        aria-pressed={active}
+                        onClick={() =>
+                          setForm({
+                            ...form,
+                            platforms: active
+                              ? form.platforms.filter((x) => x !== p.value)
+                              : [...form.platforms, p.value],
+                          })
+                        }
+                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium border transition ${
+                          active
+                            ? "text-white border-transparent shadow-sm"
+                            : "bg-background text-foreground border-border hover:bg-muted"
+                        }`}
+                        style={active ? { backgroundColor: p.color } : undefined}
+                      >
+                        <Icon className="h-4 w-4" />
+                        {p.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="grid gap-2">

@@ -39,6 +39,7 @@ export interface Post {
   completed?: boolean;
   completed_at?: string | null;
   completed_by?: string | null;
+  platforms?: string[] | null;
   created_at: string;
   updated_at: string;
 }
