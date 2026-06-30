@@ -231,10 +231,17 @@ const Index = () => {
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Filtros</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Filtros</h2>
+              {filtersActive && (
+                <Button variant="ghost" size="sm" onClick={clearFilters} className="h-6 px-1.5 text-[11px]" aria-label="Limpar filtros">
+                  <FilterX className="h-3 w-3 mr-1" /> Limpar
+                </Button>
+              )}
+            </div>
             <div className="relative">
               <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar..." className="pl-8" aria-label="Buscar postagens" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar (atalho: /)" className="pl-8" aria-label="Buscar postagens" />
             </div>
             <Select value={filterType} onValueChange={setFilterType}>
               <SelectTrigger aria-label="Filtrar por tipo"><SelectValue placeholder="Tipo" /></SelectTrigger>
@@ -248,6 +255,14 @@ const Index = () => {
               <SelectContent>
                 <SelectItem value="all">Todos os status</SelectItem>
                 {POST_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.value}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={filterCompleted} onValueChange={setFilterCompleted}>
+              <SelectTrigger aria-label="Filtrar por conclusão"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Concluídos e pendentes</SelectItem>
+                <SelectItem value="open">Apenas pendentes</SelectItem>
+                <SelectItem value="done">Apenas concluídos</SelectItem>
               </SelectContent>
             </Select>
           </div>
