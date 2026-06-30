@@ -483,6 +483,7 @@ const Index = () => {
         defaultUserName={userName}
       />
     </div>
+    </>
   );
 };
 
