@@ -119,10 +119,11 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                   </Button>
                 )}
               </div>
-              <>
-                <div className="hidden" />
-                <div />
-                  <div className="space-y-1">
+              <div className="space-y-1">
+                {!cell.outside && null}
+                {(
+                  <></>
+                )}
                     {dayPosts.slice(0, 4).map((p) => (
                       <button
                         key={p.id}
