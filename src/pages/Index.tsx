@@ -482,7 +482,6 @@ const Index = () => {
         event={editingEvent}
         defaultUserName={userName}
       />
-    </div>
     </>
   );
 };
