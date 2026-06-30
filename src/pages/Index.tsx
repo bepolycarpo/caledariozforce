@@ -163,11 +163,9 @@ const Index = () => {
     exportPostsCsv(base, `zforces_${tag}`);
   };
 
-  return (
-    <div className="min-h-dvh bg-background">
-      <div className="flex flex-col lg:flex-row min-h-dvh">
-        <aside className="w-full lg:w-80 lg:min-h-dvh border-b lg:border-b-0 lg:border-r bg-card p-5 space-y-5 shrink-0 no-print">
-          <div className="flex items-start justify-between gap-2">
+  const sidebarBody = (
+    <>
+      <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
               <img src={zforceWordmark.url} alt="ZForce" className="h-9 w-auto mb-1.5" />
               <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
