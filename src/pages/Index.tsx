@@ -67,13 +67,18 @@ const Index = () => {
     return posts.filter((p) => {
       if (filterType !== "all" && p.type !== filterType) return false;
       if (filterStatus !== "all" && p.status !== filterStatus) return false;
+      if (filterCompleted === "done" && !p.completed) return false;
+      if (filterCompleted === "open" && p.completed) return false;
       if (q) {
         const hay = [p.title, p.campaign, p.caption, p.owner, p.type, p.status].filter(Boolean).join(" ").toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [posts, filterType, filterStatus, search]);
+  }, [posts, filterType, filterStatus, filterCompleted, search]);
+
+  const filtersActive = filterType !== "all" || filterStatus !== "all" || filterCompleted !== "all" || search.trim() !== "";
+  const clearFilters = () => { setFilterType("all"); setFilterStatus("all"); setFilterCompleted("all"); setSearch(""); };
 
   const monthPosts = useMemo(() => {
     const y = currentMonth.getFullYear();
