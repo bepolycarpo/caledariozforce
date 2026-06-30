@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
+import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
 
 export default function Auth() {
   const navigate = useNavigate();
