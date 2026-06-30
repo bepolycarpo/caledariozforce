@@ -53,6 +53,7 @@ export default {
           youtube: "hsl(var(--type-youtube))",
           feed: "hsl(var(--type-feed))",
           live: "hsl(var(--type-live))",
+          enquete: "hsl(var(--type-enquete))",
           outros: "hsl(var(--type-outros))",
         },
         status: {
