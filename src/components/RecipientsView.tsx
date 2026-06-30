@@ -1,0 +1,162 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Mail, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+
+type Recipient = {
+  id: string;
+  email: string;
+  name: string | null;
+  active: boolean;
+};
+
+export function RecipientsView() {
+  const [items, setItems] = useState<Recipient[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("notification_recipients")
+      .select("*")
+      .order("created_at", { ascending: true });
+    if (error) toast.error("Erro ao carregar destinatários");
+    else setItems((data ?? []) as Recipient[]);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    load();
+    const channel = supabase
+      .channel("recipients-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "notification_recipients" },
+        () => load()
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      toast.error("Informe um e-mail válido");
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase
+      .from("notification_recipients")
+      .insert({ email: cleanEmail, name: name.trim() || null });
+    setSaving(false);
+    if (error) {
+      if (error.code === "23505") toast.error("Este e-mail já está cadastrado");
+      else toast.error("Erro ao cadastrar");
+      return;
+    }
+    setEmail("");
+    setName("");
+    toast.success("Destinatário cadastrado");
+  };
+
+  const toggle = async (r: Recipient, active: boolean) => {
+    const { error } = await supabase
+      .from("notification_recipients")
+      .update({ active })
+      .eq("id", r.id);
+    if (error) toast.error("Erro ao atualizar");
+  };
+
+  const remove = async (r: Recipient) => {
+    if (!confirm(`Remover ${r.email}?`)) return;
+    const { error } = await supabase
+      .from("notification_recipients")
+      .delete()
+      .eq("id", r.id);
+    if (error) toast.error("Erro ao remover");
+    else toast.success("Removido");
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-card rounded-lg border p-5">
+        <div className="flex items-center gap-2 mb-1">
+          <Mail className="h-5 w-5 text-primary" />
+          <h2 className="text-lg font-semibold">Destinatários de notificação</h2>
+        </div>
+        <p className="text-sm text-muted-foreground mb-4">
+          Estes e-mails receberão um aviso automático sempre que uma nova postagem for criada.
+        </p>
+        <form onSubmit={add} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+          <Input
+            type="email"
+            placeholder="email@exemplo.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            aria-label="E-mail"
+          />
+          <Input
+            placeholder="Nome (opcional)"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            aria-label="Nome"
+          />
+          <Button type="submit" disabled={saving}>
+            <Plus className="h-4 w-4 mr-1.5" />
+            Adicionar
+          </Button>
+        </form>
+      </div>
+
+      <div className="bg-card rounded-lg border">
+        <div className="px-5 py-3 border-b text-sm font-medium">
+          {loading ? "Carregando..." : `${items.length} destinatário(s)`}
+        </div>
+        {items.length === 0 && !loading ? (
+          <div className="p-8 text-center text-sm text-muted-foreground">
+            Nenhum destinatário cadastrado ainda.
+          </div>
+        ) : (
+          <ul className="divide-y">
+            {items.map((r) => (
+              <li key={r.id} className="flex items-center gap-3 px-5 py-3">
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium truncate">{r.email}</div>
+                  {r.name && (
+                    <div className="text-xs text-muted-foreground truncate">{r.name}</div>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <span>{r.active ? "Ativo" : "Pausado"}</span>
+                  <Switch
+                    checked={r.active}
+                    onCheckedChange={(v) => toggle(r, v)}
+                    aria-label="Ativar/desativar"
+                  />
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => remove(r)}
+                  aria-label="Remover"
+                >
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
