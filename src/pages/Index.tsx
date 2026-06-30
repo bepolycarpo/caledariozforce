@@ -413,24 +413,24 @@ const Index = () => {
               )}
             </div>
 
-            <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-              <div className="flex items-center gap-1 bg-muted rounded-md p-1">
-                <Button variant={view === "calendar" ? "default" : "ghost"} size="sm" onClick={() => setView("calendar")} className="h-8" aria-label="Visualização mensal">
+            <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap w-full sm:w-auto">
+              <div className="flex items-center gap-1 bg-muted rounded-md p-1 overflow-x-auto max-w-full">
+                <Button variant={view === "calendar" ? "default" : "ghost"} size="sm" onClick={() => setView("calendar")} className="h-8 shrink-0" aria-label="Visualização mensal">
                   <Calendar className="h-4 w-4 mr-1.5" /> Mês
                 </Button>
-                <Button variant={view === "week" ? "default" : "ghost"} size="sm" onClick={() => setView("week")} className="h-8" aria-label="Visualização semanal">
+                <Button variant={view === "week" ? "default" : "ghost"} size="sm" onClick={() => setView("week")} className="h-8 shrink-0" aria-label="Visualização semanal">
                   <CalendarDays className="h-4 w-4 mr-1.5" /> Semana
                 </Button>
-                <Button variant={view === "list" ? "default" : "ghost"} size="sm" onClick={() => setView("list")} className="h-8" aria-label="Visualização em lista">
+                <Button variant={view === "list" ? "default" : "ghost"} size="sm" onClick={() => setView("list")} className="h-8 shrink-0" aria-label="Visualização em lista">
                   <List className="h-4 w-4 mr-1.5" /> Lista
                 </Button>
-                <Button variant={view === "events" ? "default" : "ghost"} size="sm" onClick={() => setView("events")} className="h-8" aria-label="Eventos">
+                <Button variant={view === "events" ? "default" : "ghost"} size="sm" onClick={() => setView("events")} className="h-8 shrink-0" aria-label="Eventos">
                   <PartyPopper className="h-4 w-4 mr-1.5" /> Eventos
                 </Button>
-                <Button variant={view === "equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("equipment")} className="h-8" aria-label="Checklist de equipamentos">
+                <Button variant={view === "equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("equipment")} className="h-8 shrink-0" aria-label="Checklist de equipamentos">
                   <Package className="h-4 w-4 mr-1.5" /> Checklist
                 </Button>
-                <Button variant={view === "event-equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("event-equipment")} className="h-8" aria-label="Checklist equipamentos para evento">
+                <Button variant={view === "event-equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("event-equipment")} className="h-8 shrink-0" aria-label="Checklist equipamentos para evento">
                   <Users2 className="h-4 w-4 mr-1.5" /> Equip. Eventos
                 </Button>
               </div>
