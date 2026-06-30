@@ -163,9 +163,11 @@ const Index = () => {
       <div className="flex flex-col lg:flex-row min-h-dvh">
         <aside className="w-full lg:w-80 lg:min-h-dvh border-b lg:border-b-0 lg:border-r bg-card p-5 space-y-5 shrink-0 no-print">
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <h1 className="text-xl font-bold text-primary">Calendários e ZForces — Calendário editorial colaborativo</h1>
-              <p className="text-xs text-muted-foreground mt-0.5">Olá, {userName}</p>
+            <div className="min-w-0 flex-1">
+              <img src={zforceWordmark.url} alt="ZForce" className="h-9 w-auto mb-1.5" />
+              <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Calendário editorial</p>
+              <p className="text-xs text-muted-foreground mt-1">Olá, {userName}</p>
             </div>
             <ThemeToggle />
           </div>
