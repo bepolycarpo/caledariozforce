@@ -16,6 +16,7 @@ import { ListView } from "@/components/ListView";
 import { EventsView } from "@/components/EventsView";
 import { EquipmentView } from "@/components/EquipmentView";
 import { EventEquipmentView } from "@/components/EventEquipmentView";
+import { RecipientsView } from "@/components/RecipientsView";
 import { PostDialog } from "@/components/PostDialog";
 import { EventDialog } from "@/components/EventDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
