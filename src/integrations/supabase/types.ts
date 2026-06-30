@@ -185,6 +185,7 @@ export type Database = {
           event_id: string | null
           event_name: string | null
           id: string
+          members: string[]
           notes: string | null
           team_name: string
           updated_at: string
@@ -194,6 +195,7 @@ export type Database = {
           event_id?: string | null
           event_name?: string | null
           id?: string
+          members?: string[]
           notes?: string | null
           team_name: string
           updated_at?: string
@@ -203,6 +205,7 @@ export type Database = {
           event_id?: string | null
           event_name?: string | null
           id?: string
+          members?: string[]
           notes?: string | null
           team_name?: string
           updated_at?: string
