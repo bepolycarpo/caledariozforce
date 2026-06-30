@@ -26,7 +26,7 @@ import { ptBR } from "date-fns/locale";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
 import zforceBrasao from "@/assets/zforce-brasao.jpg.asset.json";
 
-type ViewMode = "calendar" | "week" | "list" | "events";
+type ViewMode = "calendar" | "week" | "list" | "events" | "equipment" | "event-equipment";
 type ColorBy = "type" | "status";
 
 function startOfWeek(d: Date): Date {
