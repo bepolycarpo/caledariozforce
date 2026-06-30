@@ -65,6 +65,18 @@ Deno.serve(async (req) => {
     })
   }
 
+  const { data: recipientsRows, error: recipientsError } = await supabase
+    .from('notification_recipients')
+    .select('email')
+    .eq('active', true)
+    .eq('notify_reminders', true)
+  if (recipientsError) {
+    console.warn('recipients fetch failed', recipientsError)
+  }
+  const RECIPIENTS: string[] = (recipientsRows ?? [])
+    .map((r: { email: string | null }) => r.email)
+    .filter((e): e is string => !!e)
+
   const checks: Array<{ key: '24h' | '1h' | '15m'; ms: number; label: string; col: keyof Post }> = [
     { key: '24h', ms: 24 * 3600 * 1000, label: 'em 24 horas', col: 'reminder_24h_sent_at' },
     { key: '1h', ms: 1 * 3600 * 1000, label: 'em 1 hora', col: 'reminder_1h_sent_at' },
