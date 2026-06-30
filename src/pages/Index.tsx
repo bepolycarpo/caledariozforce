@@ -41,6 +41,7 @@ const Index = () => {
   const [colorBy, setColorBy] = useState<ColorBy>("type");
   const [filterType, setFilterType] = useState<string>("all");
   const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [filterCompleted, setFilterCompleted] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [reminderHours, setReminderHours] = useState<number>(() => {
     const v = Number(localStorage.getItem("zforces:reminderHours"));
