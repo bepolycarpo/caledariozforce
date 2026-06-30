@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { Button } from "@/components/ui/button";
-import { colorFor, type Post } from "@/lib/posts";
+import { colorFor, statusColor, type Post } from "@/lib/posts";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
