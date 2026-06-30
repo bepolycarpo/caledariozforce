@@ -19,6 +19,7 @@ import { PostDialog } from "@/components/PostDialog";
 import { EventDialog } from "@/components/EventDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { POST_TYPES, POST_STATUSES, type Post } from "@/lib/posts";
+import { PLATFORMS } from "@/lib/platforms";
 import type { EventItem } from "@/lib/events";
 import { exportPostsCsv, printPosts } from "@/lib/export";
 import { formatDistanceToNow } from "date-fns";
@@ -314,6 +315,27 @@ const Index = () => {
                     <span className="text-xs text-foreground truncate">{s.value}</span>
                   </div>
                 ))}
+              </div>
+            </div>
+
+            <div className="bg-muted/60 rounded-md p-2.5 space-y-1.5" aria-label="Legenda de cores por plataforma">
+              <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Legenda · Onde vai ser postado</div>
+              <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+                {PLATFORMS.map((p) => {
+                  const Icon = p.icon;
+                  return (
+                    <div key={p.value} className="flex items-center gap-1.5">
+                      <span
+                        className="h-4 w-4 rounded-sm shrink-0 flex items-center justify-center text-white"
+                        style={{ backgroundColor: p.color }}
+                        aria-hidden="true"
+                      >
+                        <Icon className="h-3 w-3" />
+                      </span>
+                      <span className="text-xs text-foreground truncate">{p.label}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
