@@ -127,12 +127,13 @@ export function WeekView({ posts, weekStart, colorBy, onSelectPost, onCreateAt }
                   onDragStart={() => setDragId(p.id)}
                   onDragEnd={() => setDragId(null)}
                   onClick={() => onSelectPost(p)}
-                  className="absolute left-1 right-1 rounded px-1.5 py-1 text-[11px] text-white text-left truncate shadow"
+                  className={`absolute left-1 right-1 rounded px-1.5 py-1 text-[11px] text-white text-left truncate shadow ${p.completed ? "opacity-60" : ""}`}
                   style={{ top: postTop(p), height: 36, backgroundColor: colorFor(p, colorBy) }}
-                  title={`${p.time?.slice(0,5)} ${p.title}`}
+                  title={`${p.time?.slice(0,5)} ${p.title}${p.completed ? " (concluído)" : ""}`}
                 >
+                  {p.completed && <span aria-hidden className="mr-1">✓</span>}
                   <span className="font-semibold mr-1">{p.time?.slice(0,5)}</span>
-                  {p.title}
+                  <span className={p.completed ? "line-through" : ""}>{p.title}</span>
                 </button>
               ))}
             </div>
