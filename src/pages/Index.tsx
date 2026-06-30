@@ -450,7 +450,7 @@ const Index = () => {
           {loading ? (
             <div className="bg-card rounded-lg border p-12 text-center text-muted-foreground">Carregando...</div>
           ) : view === "calendar" ? (
-            <CalendarView posts={monthPosts} currentMonth={currentMonth} colorBy={colorBy} onSelectPost={openEdit} onCreateAt={openNew} />
+            <CalendarView posts={monthPosts} currentMonth={currentMonth} colorBy={colorBy} onSelectPost={openEdit} onCreateAt={openNew} onNavigateMonth={setCurrentMonth} />
           ) : view === "week" ? (
             <WeekView posts={weekPosts} weekStart={weekStart} colorBy={colorBy} onSelectPost={openEdit} onCreateAt={openNew} />
           ) : view === "events" ? (

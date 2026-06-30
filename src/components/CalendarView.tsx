@@ -13,11 +13,12 @@ interface Props {
   colorBy: "type" | "status";
   onSelectPost: (p: Post) => void;
   onCreateAt: (date: string) => void;
+  onNavigateMonth?: (date: Date) => void;
 }
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCreateAt }: Props) {
+export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCreateAt, onNavigateMonth }: Props) {
   const [dragId, setDragId] = useState<string | null>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
 
@@ -31,14 +32,12 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
   const today = new Date();
   const todayStr = today.toISOString().slice(0, 10);
 
-  const cells: { date: string | null; day: number | null }[] = [];
+  const cells: { date: string; day: number; outside: boolean }[] = [];
   for (let i = 0; i < totalCells; i++) {
     const dayNum = i - startOffset + 1;
-    if (dayNum < 1 || dayNum > daysInMonth) cells.push({ date: null, day: null });
-    else {
-      const d = new Date(year, month, dayNum);
-      cells.push({ date: d.toISOString().slice(0, 10), day: dayNum });
-    }
+    const d = new Date(year, month, dayNum);
+    const outside = dayNum < 1 || dayNum > daysInMonth;
+    cells.push({ date: d.toISOString().slice(0, 10), day: d.getDate(), outside });
   }
 
   const postsByDate = posts.reduce<Record<string, Post[]>>((acc, p) => {
@@ -79,93 +78,103 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
       </div>
       <div className="grid grid-cols-7">
         {cells.map((cell, i) => {
-          const dayPosts = cell.date ? postsByDate[cell.date] || [] : [];
-          const isToday = cell.date === todayStr;
-          const isHover = cell.date && hoverDate === cell.date;
+          const dayPosts = postsByDate[cell.date] || [];
+          const isToday = !cell.outside && cell.date === todayStr;
+          const isHover = hoverDate === cell.date;
+          const handleOutsideClick = () => {
+            if (!cell.outside || !onNavigateMonth) return;
+            const [yy, mm] = cell.date.split("-").map(Number);
+            onNavigateMonth(new Date(yy, mm - 1, 1));
+          };
           return (
             <div
               key={i}
-              onDragOver={(e) => { if (cell.date) { e.preventDefault(); setHoverDate(cell.date); } }}
+              onDragOver={(e) => { e.preventDefault(); setHoverDate(cell.date); }}
               onDragLeave={() => { if (hoverDate === cell.date) setHoverDate(null); }}
-              onDrop={() => cell.date && handleDrop(cell.date)}
+              onDrop={() => handleDrop(cell.date)}
+              onClick={handleOutsideClick}
               className={`min-h-[110px] sm:min-h-[130px] border-r border-b last:border-r-0 p-1.5 group transition-colors ${
-                !cell.date ? "bg-muted/20" : isHover ? "bg-accent/60" : "bg-card"
+                cell.outside ? "bg-muted/30 cursor-pointer hover:bg-muted/50" : isHover ? "bg-accent/60" : "bg-card"
               }`}
             >
-              {cell.day && (
-                <>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className={`text-xs font-medium ${isToday ? "bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center" : "text-muted-foreground px-1"}`}>
-                      {cell.day}
-                    </span>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label={`Adicionar postagem em ${cell.date}`}
-                      className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => cell.date && onCreateAt(cell.date)}
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                  <div className="space-y-1">
-                    {dayPosts.slice(0, 4).map((p) => (
-                      <button
-                        key={p.id}
-                        draggable
-                        onDragStart={() => setDragId(p.id)}
-                        onDragEnd={() => { setDragId(null); setHoverDate(null); }}
-                        onClick={() => onSelectPost(p)}
-                        className={`w-full text-left text-[11px] leading-tight rounded px-1.5 py-1 truncate text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex items-center gap-1 ${p.completed ? "opacity-60" : ""}`}
-                        style={{ backgroundColor: colorFor(p, colorBy) }}
-                        title={`${p.type} • ${p.status} • ${p.title}${p.completed ? " (concluído)" : ""}`}
-                      >
-                        {p.completed && <span aria-hidden className="shrink-0">✓</span>}
-                        <span
-                          aria-hidden
-                          title={`Status: ${p.status}`}
-                          className="h-2.5 w-2.5 rounded-full shrink-0 ring-1 ring-white/70 shadow-sm"
-                          style={{ backgroundColor: statusColor(p.status) }}
-                        />
-                        {p.cover_url && (
-                          <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
-                        )}
-                        {p.time ? <span className="font-semibold">{p.time.slice(0,5)}</span> : null}
-                        <span className={`truncate flex-1 ${p.completed ? "line-through" : ""}`}>{p.title}</span>
-                        {p.platforms && p.platforms.length > 0 && (
-                          <span className="flex items-center gap-0.5 shrink-0">
-                            {p.platforms.slice(0, 4).map((pv) => {
-                              const pl = getPlatform(pv);
-                              if (!pl) return null;
-                              return (
-                                <span
-                                  key={pv}
-                                  aria-label={pl.label}
-                                  title={pl.label}
-                                  className="h-2.5 w-2.5 rounded-sm ring-1 ring-white/70"
-                                  style={{ backgroundColor: pl.color }}
-                                />
-                              );
-                            })}
-                          </span>
-                        )}
-                        {p.drive_url && (
-                          <DriveLinkPreview
-                            url={p.drive_url}
-                            label="🔗"
-                            className="shrink-0 opacity-90 hover:opacity-100 px-1 py-0 bg-transparent text-white hover:bg-white/20"
-                            iconClassName="hidden"
-                            onClick={(e) => e.stopPropagation()}
-                          />
-                        )}
-                      </button>
-                    ))}
-                    {dayPosts.length > 4 && (
-                      <div className="text-[10px] text-muted-foreground px-1">+{dayPosts.length - 4} mais</div>
+              <div className="flex items-center justify-between mb-1">
+                <span className={`text-xs font-medium ${
+                  isToday
+                    ? "bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center"
+                    : cell.outside
+                      ? "text-muted-foreground/60 px-1"
+                      : "text-muted-foreground px-1"
+                }`}>
+                  {cell.day}
+                </span>
+                {!cell.outside && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Adicionar postagem em ${cell.date}`}
+                    className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={(e) => { e.stopPropagation(); onCreateAt(cell.date); }}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+              </div>
+              <div className="space-y-1">
+                {dayPosts.slice(0, 4).map((p) => (
+                  <button
+                    key={p.id}
+                    draggable
+                    onDragStart={() => setDragId(p.id)}
+                    onDragEnd={() => { setDragId(null); setHoverDate(null); }}
+                    onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
+                    className={`w-full text-left text-[11px] leading-tight rounded px-1.5 py-1 truncate text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex items-center gap-1 ${p.completed ? "opacity-60" : ""}`}
+                    style={{ backgroundColor: colorFor(p, colorBy) }}
+                    title={`${p.type} • ${p.status} • ${p.title}${p.completed ? " (concluído)" : ""}`}
+                  >
+                    {p.completed && <span aria-hidden className="shrink-0">✓</span>}
+                    <span
+                      aria-hidden
+                      title={`Status: ${p.status}`}
+                      className="h-2.5 w-2.5 rounded-full shrink-0 ring-1 ring-white/70 shadow-sm"
+                      style={{ backgroundColor: statusColor(p.status) }}
+                    />
+                    {p.cover_url && (
+                      <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
                     )}
-                  </div>
-                </>
-              )}
+                    {p.time ? <span className="font-semibold">{p.time.slice(0,5)}</span> : null}
+                    <span className={`truncate flex-1 ${p.completed ? "line-through" : ""}`}>{p.title}</span>
+                    {p.platforms && p.platforms.length > 0 && (
+                      <span className="flex items-center gap-0.5 shrink-0">
+                        {p.platforms.slice(0, 4).map((pv) => {
+                          const pl = getPlatform(pv);
+                          if (!pl) return null;
+                          return (
+                            <span
+                              key={pv}
+                              aria-label={pl.label}
+                              title={pl.label}
+                              className="h-2.5 w-2.5 rounded-sm ring-1 ring-white/70"
+                              style={{ backgroundColor: pl.color }}
+                            />
+                          );
+                        })}
+                      </span>
+                    )}
+                    {p.drive_url && (
+                      <DriveLinkPreview
+                        url={p.drive_url}
+                        label="🔗"
+                        className="shrink-0 opacity-90 hover:opacity-100 px-1 py-0 bg-transparent text-white hover:bg-white/20"
+                        iconClassName="hidden"
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    )}
+                  </button>
+                ))}
+                {dayPosts.length > 4 && (
+                  <div className="text-[10px] text-muted-foreground px-1">+{dayPosts.length - 4} mais</div>
+                )}
+              </div>
             </div>
           );
         })}
