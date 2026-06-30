@@ -102,7 +102,9 @@ const Index = () => {
     total: monthPosts.length,
     ideia: monthPosts.filter((p) => p.status === "Ideia" || p.status === "Roteiro").length,
     agendado: monthPosts.filter((p) => p.status === "Agendado").length,
+    concluidos: monthPosts.filter((p) => p.completed).length,
   }), [monthPosts]);
+  const concluidosPct = metrics.total > 0 ? Math.round((metrics.concluidos / metrics.total) * 100) : 0;
 
   const openNew = (date?: string) => { setEditingPost(null); setDefaultDate(date); setDialogOpen(true); };
   const openEdit = (p: Post) => { setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true); };
