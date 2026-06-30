@@ -309,13 +309,25 @@ const Index = () => {
         <main className="flex-1 p-4 sm:p-6 min-w-0" id="print-area">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 no-print">
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="icon" aria-label="Anterior" onClick={goPrev}><ChevronLeft className="h-4 w-4" /></Button>
-              <h2 className="text-lg font-semibold capitalize min-w-[180px] text-center">
-                {view === "week" ? weekLabel : monthLabel}
-              </h2>
-              <Button variant="outline" size="icon" aria-label="Próximo" onClick={goNext}><ChevronRight className="h-4 w-4" /></Button>
-              <Button variant="ghost" size="sm" onClick={goToday} className="ml-1">Hoje</Button>
+              {(view === "calendar" || view === "week") ? (
+                <>
+                  <Button variant="outline" size="icon" aria-label="Anterior" onClick={goPrev}><ChevronLeft className="h-4 w-4" /></Button>
+                  <h2 className="text-lg font-semibold capitalize min-w-[180px] text-center">
+                    {view === "week" ? weekLabel : monthLabel}
+                  </h2>
+                  <Button variant="outline" size="icon" aria-label="Próximo" onClick={goNext}><ChevronRight className="h-4 w-4" /></Button>
+                  <Button variant="ghost" size="sm" onClick={goToday} className="ml-1">Hoje</Button>
+                </>
+              ) : (
+                <h2 className="text-lg font-semibold capitalize min-w-[180px]">
+                  {view === "list" && "Todas as postagens"}
+                  {view === "events" && "Eventos"}
+                  {view === "equipment" && "Banco de equipamentos"}
+                  {view === "event-equipment" && "Equipes & Equipamentos"}
+                </h2>
+              )}
             </div>
+
             <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
               <div className="flex items-center gap-1 bg-muted rounded-md p-1">
                 <Button variant={view === "calendar" ? "default" : "ghost"} size="sm" onClick={() => setView("calendar")} className="h-8" aria-label="Visualização mensal">
