@@ -362,7 +362,12 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     const snapshot = post;
     const { error } = await supabase.from("posts").delete().eq("id", post.id);
     if (error) toast.error("Erro ao excluir");
-    else { toast.success("Postagem excluída"); await syncCalendar("delete", snapshot); onOpenChange(false); }
+    else {
+      toast.success("Postagem excluída");
+      await syncCalendar("delete", snapshot);
+      sendDeletionReport(snapshot);
+      onOpenChange(false);
+    }
   };
 
   return (
