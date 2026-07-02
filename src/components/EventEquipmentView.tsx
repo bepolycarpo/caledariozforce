@@ -204,7 +204,7 @@ export function EventEquipmentView({ events }: Props) {
           <div className="text-[10px] text-muted-foreground">Itens alocados</div>
         </div>
         <div className="bg-warning/10 rounded-md p-2.5 text-center">
-          <div className="text-xl font-bold text-amber-600">{headerCounts.pending}</div>
+          <div className="text-xl font-bold text-warning dark:text-warning">{headerCounts.pending}</div>
           <div className="text-[10px] text-muted-foreground">A devolver</div>
         </div>
         <div className="bg-success/10 rounded-md p-2.5 text-center">
@@ -479,7 +479,7 @@ export function EventEquipmentView({ events }: Props) {
                       </div>
                       <div className="text-xs text-muted-foreground">
                         {e.type} · {statusLabel(e.status)}
-                        {lockedByOther && <span className="ml-1 text-amber-600">· em uso por {otherTeamName ?? "outra equipe"}</span>}
+                        {lockedByOther && <span className="ml-1 text-warning dark:text-warning">· em uso por {otherTeamName ?? "outra equipe"}</span>}
                       </div>
                     </div>
                   </button>

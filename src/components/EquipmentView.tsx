@@ -100,7 +100,7 @@ export function EquipmentView() {
           <div className="text-[10px] text-muted-foreground">Disponíveis</div>
         </div>
         <div className="bg-warning/10 rounded-md p-2.5 text-center">
-          <div className="text-xl font-bold text-amber-600">{counts.em_uso}</div>
+          <div className="text-xl font-bold text-warning dark:text-warning">{counts.em_uso}</div>
           <div className="text-[10px] text-muted-foreground">Em uso</div>
         </div>
         <div className="bg-orange-500/10 rounded-md p-2.5 text-center">
