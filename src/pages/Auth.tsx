@@ -38,13 +38,17 @@ export default function Auth() {
   const signUp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!displayName.trim()) { toast.error("Informe seu nome de exibição."); return; }
+    const trimmedGcal = gcalEmail.trim();
+    if (trimmedGcal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedGcal)) {
+      toast.error("E-mail do Google Agenda inválido."); return;
+    }
     setBusy(true);
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/`,
-        data: { display_name: displayName.trim() },
+        data: { display_name: displayName.trim(), google_calendar_email: trimmedGcal || null },
       },
     });
     setBusy(false);
