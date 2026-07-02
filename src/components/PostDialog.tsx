@@ -326,30 +326,6 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
 
           <TabsContent value="dados" className="mt-4">
             <div className="grid gap-4">
-              <div className="rounded-lg border border-dashed border-primary/50 bg-primary/5 p-3 flex flex-col sm:flex-row sm:items-center gap-3">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 text-sm font-semibold">
-                    <Sparkles className="h-4 w-4 text-primary" /> Criar por voz (IA)
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Clique no microfone e fale: título, data, hora, tipo, status, responsável, plataformas, legenda…
-                  </p>
-                  {lastTranscript && (
-                    <p className="text-[11px] text-muted-foreground mt-1 italic line-clamp-2">"{lastTranscript}"</p>
-                  )}
-                </div>
-                <Button
-                  type="button"
-                  variant={recording ? "destructive" : "default"}
-                  onClick={recording ? stopRecording : startRecording}
-                  disabled={transcribing}
-                  className="shrink-0"
-                >
-                  {transcribing ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Processando…</>)
-                    : recording ? (<><Square className="h-4 w-4 mr-2" /> Parar e enviar</>)
-                    : (<><Mic className="h-4 w-4 mr-2" /> Gravar</>)}
-                </Button>
-              </div>
 
               <div className="grid gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3">
                 <Label className="text-sm font-semibold">
