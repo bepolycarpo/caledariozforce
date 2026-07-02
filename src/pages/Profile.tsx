@@ -225,7 +225,7 @@ export default function Profile() {
                 <a
                   href={`https://wa.me/${phone.replace(/\D/g, "")}`}
                   target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs text-success hover:underline"
                 >
                   <MessageCircle className="h-3 w-3" /> Abrir no WhatsApp
                 </a>
