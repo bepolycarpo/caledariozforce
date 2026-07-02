@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Camera, KeyRound, Loader2, LogOut, Save, Trash2, User as UserIcon } from "lucide-react";
+import { ArrowLeft, Camera, KeyRound, Loader2, LogOut, MessageCircle, Save, Trash2, User as UserIcon } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
@@ -219,8 +219,17 @@ export default function Profile() {
               <Input id="display_name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={80} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="phone">Telefone</Label>
+              <Label htmlFor="phone">Telefone / WhatsApp</Label>
               <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 99999-9999" maxLength={30} />
+              {phone.trim() && (
+                <a
+                  href={`https://wa.me/${phone.replace(/\D/g, "")}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 hover:underline"
+                >
+                  <MessageCircle className="h-3 w-3" /> Abrir no WhatsApp
+                </a>
+              )}
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="gcal">E-mail do Google Agenda</Label>
