@@ -48,6 +48,58 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   const [saving, setSaving] = useState(false);
   const [recurrence, setRecurrence] = useState<string>("none");
   const [recurrenceCount, setRecurrenceCount] = useState<number>(4);
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const audioStreamRef = useRef<MediaStream | null>(null);
+
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioStreamRef.current = stream;
+      const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
+      const rec = new MediaRecorder(stream, { mimeType: mime });
+      audioChunksRef.current = [];
+      rec.ondataavailable = (e) => { if (e.data.size > 0) audioChunksRef.current.push(e.data); };
+      rec.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(audioChunksRef.current, { type: mime });
+        if (blob.size < 2048) { toast.error("Gravação muito curta"); return; }
+        setTranscribing(true);
+        try {
+          const fd = new FormData();
+          const ext = mime === "audio/webm" ? "webm" : "mp4";
+          fd.append("file", blob, `recording.${ext}`);
+          const { data, error } = await supabase.functions.invoke("voice-to-post", { body: fd });
+          if (error) throw error;
+          const text = (data as { text?: string })?.text?.trim();
+          if (text) {
+            setForm((f) => ({ ...f, caption: f.caption ? `${f.caption}\n${text}` : text }));
+            toast.success("Transcrição adicionada");
+          } else {
+            toast.error("Não foi possível transcrever");
+          }
+        } catch (e) {
+          console.error(e);
+          toast.error("Falha ao transcrever áudio");
+        } finally {
+          setTranscribing(false);
+        }
+      };
+      rec.start();
+      mediaRecorderRef.current = rec;
+      setRecording(true);
+    } catch (e) {
+      console.error(e);
+      toast.error("Não foi possível acessar o microfone");
+    }
+  };
+
+  const stopRecording = () => {
+    mediaRecorderRef.current?.stop();
+    setRecording(false);
+  };
 
   useEffect(() => {
     if (post) {
