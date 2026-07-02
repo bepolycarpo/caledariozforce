@@ -319,13 +319,22 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     if (post) {
       const { data, error } = await supabase.from("posts").update(payload).eq("id", post.id).select().single();
       if (error) toast.error("Erro ao salvar");
-      else { toast.success("Postagem atualizada"); if (data) await syncCalendar("upsert", data as Post); }
+      else {
+        toast.success("Postagem atualizada");
+        if (data && confirm("Você quer que essa postagem vá para o Google Calendário?")) {
+          await syncCalendar("upsert", data as Post);
+        }
+      }
     } else {
       const { data, error } = await supabase.from("posts").insert(payload).select().single();
       if (error) toast.error("Erro ao criar");
       else {
         toast.success("Postagem criada");
-        if (data) { await syncCalendar("upsert", data as Post); notifyByEmail(data as Post); }
+        const sendToGoogle = data ? confirm("Você quer que essa postagem vá para o Google Calendário?") : false;
+        if (data) {
+          if (sendToGoogle) await syncCalendar("upsert", data as Post);
+          notifyByEmail(data as Post);
+        }
         // Recorrência: criar cópias em datas futuras
         if (recurrence !== "none" && recurrenceCount > 0) {
           const stepDays = recurrence === "daily" ? 1
@@ -346,7 +355,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
             if (recErr) toast.error("Erro ao criar recorrências");
             else {
               toast.success(`${rec?.length ?? copies.length} cópias recorrentes criadas`);
-              if (rec) for (const r of rec) syncCalendar("upsert", r as Post).catch(() => {});
+              if (rec && sendToGoogle) for (const r of rec) syncCalendar("upsert", r as Post).catch(() => {});
             }
           }
         }
