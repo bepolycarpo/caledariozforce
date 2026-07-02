@@ -155,7 +155,6 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                       <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
                     )}
                     <span className={`truncate flex-1 ${p.completed ? "line-through" : ""}`}>{p.title}</span>
-                    {p.time ? <span className="font-semibold shrink-0">{p.time.slice(0,5)}</span> : null}
                     {p.platforms && p.platforms.length > 0 && (
                       <span className="flex items-center gap-0.5 shrink-0">
                         {p.platforms.slice(0, 4).map((pv) => {
