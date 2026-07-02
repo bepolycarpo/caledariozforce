@@ -409,29 +409,38 @@ export type Database = {
       profiles: {
         Row: {
           approved: boolean
+          avatar_url: string | null
+          bio: string | null
           created_at: string
           display_name: string
           email: string | null
           google_calendar_email: string | null
           id: string
+          phone: string | null
           updated_at: string
         }
         Insert: {
           approved?: boolean
+          avatar_url?: string | null
+          bio?: string | null
           created_at?: string
           display_name: string
           email?: string | null
           google_calendar_email?: string | null
           id: string
+          phone?: string | null
           updated_at?: string
         }
         Update: {
           approved?: boolean
+          avatar_url?: string | null
+          bio?: string | null
           created_at?: string
           display_name?: string
           email?: string | null
           google_calendar_email?: string | null
           id?: string
+          phone?: string | null
           updated_at?: string
         }
         Relationships: []

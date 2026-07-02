@@ -7,6 +7,10 @@ export type Profile = {
   email: string | null;
   display_name: string;
   approved: boolean;
+  avatar_url: string | null;
+  bio: string | null;
+  phone: string | null;
+  google_calendar_email: string | null;
 };
 
 type AuthContextValue = {
@@ -29,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadProfile = async (userId: string) => {
     const [{ data: prof }, { data: roles }] = await Promise.all([
-      supabase.from("profiles").select("id,email,display_name,approved").eq("id", userId).maybeSingle(),
+      supabase.from("profiles").select("id,email,display_name,approved,avatar_url,bio,phone,google_calendar_email").eq("id", userId).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", userId),
     ]);
     setProfile(prof as Profile | null);
