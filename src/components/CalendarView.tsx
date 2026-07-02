@@ -106,7 +106,7 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
               onDragLeave={() => { if (hoverDate === cell.date) setHoverDate(null); }}
               onDrop={(e) => handleDrop(cell.date, e.altKey || dragCopy)}
               onClick={handleOutsideClick}
-              className={`min-h-[110px] sm:min-h-[130px] border-r border-b last:border-r-0 p-1.5 group transition-colors ${
+              className={`min-h-[150px] sm:min-h-[190px] border-r border-b last:border-r-0 p-2 group transition-colors ${
                 cell.outside ? "bg-muted/30 cursor-pointer hover:bg-muted/50" : isHover ? (dragCopy ? "bg-emerald-500/20 ring-2 ring-emerald-500/50" : "bg-accent/60") : "bg-card"
               }`}
             >
@@ -140,7 +140,7 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                     onDragStart={() => setDragId(p.id)}
                     onDragEnd={() => { setDragId(null); setHoverDate(null); }}
                     onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
-                    className={`w-full text-left text-[11px] leading-tight rounded px-1.5 py-1 truncate text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex items-center gap-1 ${p.completed ? "opacity-60" : ""}`}
+                    className={`w-full text-left text-xs leading-tight rounded px-2 py-1.5 truncate text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex items-center gap-1.5 ${p.completed ? "opacity-60" : ""}`}
                     style={{ backgroundColor: colorFor(p, colorBy) }}
                     title={`${p.type} • ${p.status} • ${p.title}${p.completed ? " (concluído)" : ""}`}
                   >
