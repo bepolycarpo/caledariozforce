@@ -1,0 +1,1 @@
+ALTER TABLE public.notification_recipients ADD COLUMN IF NOT EXISTS notify_deletion boolean NOT NULL DEFAULT true;
