@@ -20,6 +20,7 @@ const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCreateAt, onNavigateMonth }: Props) {
   const [dragId, setDragId] = useState<string | null>(null);
+  const [dragCopy, setDragCopy] = useState(false);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
 
   const year = currentMonth.getFullYear();
@@ -45,27 +46,37 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
     return acc;
   }, {});
 
-  const handleDrop = async (date: string) => {
+  const handleDrop = async (date: string, copy: boolean) => {
     if (!dragId) return;
     const post = posts.find((p) => p.id === dragId);
     setDragId(null);
+    setDragCopy(false);
     setHoverDate(null);
     if (!post || post.date === date) return;
+    if (copy) {
+      const { id, created_at, updated_at, google_event_id, completed, completed_at, completed_by, ...rest } = post as any;
+      const { data, error } = await supabase
+        .from("posts")
+        .insert({ ...rest, date, completed: false, completed_at: null, completed_by: null })
+        .select()
+        .single();
+      if (error) { toast.error("Não foi possível copiar a postagem"); return; }
+      toast.success(`Copiada para ${new Date(date + "T00:00:00").toLocaleDateString("pt-BR")}`);
+      if (data) {
+        supabase.functions.invoke("sync-google-calendar", { body: { action: "upsert", post: data } }).catch(() => {});
+      }
+      return;
+    }
     const { data, error } = await supabase
       .from("posts")
       .update({ date })
       .eq("id", post.id)
       .select()
       .single();
-    if (error) {
-      toast.error("Não foi possível mover a postagem");
-      return;
-    }
+    if (error) { toast.error("Não foi possível mover a postagem"); return; }
     toast.success(`Movida para ${new Date(date + "T00:00:00").toLocaleDateString("pt-BR")}`);
     if (data) {
-      supabase.functions.invoke("sync-google-calendar", {
-        body: { action: "upsert", post: data },
-      }).catch(() => { /* tolerado */ });
+      supabase.functions.invoke("sync-google-calendar", { body: { action: "upsert", post: data } }).catch(() => {});
     }
   };
 
@@ -89,12 +100,12 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
           return (
             <div
               key={i}
-              onDragOver={(e) => { e.preventDefault(); setHoverDate(cell.date); }}
+              onDragOver={(e) => { e.preventDefault(); if (e.altKey && !dragCopy) setDragCopy(true); if (!e.altKey && dragCopy) setDragCopy(false); setHoverDate(cell.date); }}
               onDragLeave={() => { if (hoverDate === cell.date) setHoverDate(null); }}
-              onDrop={() => handleDrop(cell.date)}
+              onDrop={(e) => handleDrop(cell.date, e.altKey || dragCopy)}
               onClick={handleOutsideClick}
               className={`min-h-[110px] sm:min-h-[130px] border-r border-b last:border-r-0 p-1.5 group transition-colors ${
-                cell.outside ? "bg-muted/30 cursor-pointer hover:bg-muted/50" : isHover ? "bg-accent/60" : "bg-card"
+                cell.outside ? "bg-muted/30 cursor-pointer hover:bg-muted/50" : isHover ? (dragCopy ? "bg-emerald-500/20 ring-2 ring-emerald-500/50" : "bg-accent/60") : "bg-card"
               }`}
             >
               <div className="flex items-center justify-between mb-1">
