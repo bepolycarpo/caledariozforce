@@ -17,6 +17,7 @@ export default function Auth() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [gcalEmail, setGcalEmail] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
