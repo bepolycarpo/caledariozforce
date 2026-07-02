@@ -527,6 +527,22 @@ const Index = () => {
         event={editingEvent}
         defaultUserName={userName}
       />
+      <CommandPalette
+        open={cmdOpen}
+        onOpenChange={setCmdOpen}
+        posts={posts}
+        events={events}
+        isAdmin={isAdmin}
+        onNewPost={() => openNew()}
+        onNewEvent={() => { setEditingEvent(null); setEventDialogOpen(true); }}
+        onOpenPost={openEdit}
+        onOpenEvent={(ev) => { setEditingEvent(ev); setEventDialogOpen(true); }}
+        onChangeView={(v) => setView(v)}
+        onGoToday={goToday}
+        onExportCsv={handleExportCsv}
+        onPrint={printPosts}
+        onSignOut={signOut}
+      />
     </>
   );
 };
