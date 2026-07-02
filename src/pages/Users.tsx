@@ -156,3 +156,23 @@ function GcalCell({ initial, onSave }: { initial: string; onSave: (v: string) =>
     </div>
   );
 }
+
+function UserAvatar({ url, name }: { url: string | null; name: string }) {
+  const [signed, setSigned] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      if (!url) { setSigned(null); return; }
+      const { data } = await supabase.storage.from("avatars").createSignedUrl(url, 3600);
+      if (alive) setSigned(data?.signedUrl ?? null);
+    })();
+    return () => { alive = false; };
+  }, [url]);
+  const initials = (name || "?").split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+  return (
+    <Avatar className="h-9 w-9 border border-primary/20 shrink-0">
+      {signed && <AvatarImage src={signed} alt={name} />}
+      <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">{initials}</AvatarFallback>
+    </Avatar>
+  );
+}
