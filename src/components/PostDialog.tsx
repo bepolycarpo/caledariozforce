@@ -214,71 +214,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     }
   };
 
-  const startRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm"
-        : MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "";
-      const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-      audioChunksRef.current = [];
-      mr.ondataavailable = (e) => { if (e.data.size > 0) audioChunksRef.current.push(e.data); };
-      mr.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(audioChunksRef.current, { type: mr.mimeType || "audio/webm" });
-        if (blob.size < 1500) { toast.error("Gravação muito curta — tente de novo"); return; }
-        await sendAudioForExtraction(blob);
-      };
-      mr.start();
-      mediaRecorderRef.current = mr;
-      setRecording(true);
-      toast.info("Gravando… fale o título, data, hora, tipo, status, plataformas…");
-    } catch (e) {
-      console.error(e);
-      toast.error("Não foi possível acessar o microfone");
-    }
-  };
 
-  const stopRecording = () => {
-    const mr = mediaRecorderRef.current;
-    if (mr && mr.state !== "inactive") mr.stop();
-    setRecording(false);
-  };
 
-  const sendAudioForExtraction = async (blob: Blob) => {
-    setTranscribing(true);
-    try {
-      const ext = blob.type.includes("mp4") ? "mp4" : "webm";
-      const file = new File([blob], `audio.${ext}`, { type: blob.type });
-      const fd = new FormData();
-      fd.append("file", file);
-      const { data, error } = await supabase.functions.invoke("voice-to-post", { body: fd });
-      if (error) throw error;
-      const fields = (data as any)?.fields ?? {};
-      const transcript = (data as any)?.transcript ?? "";
-      setLastTranscript(transcript);
-      setForm((f) => ({
-        ...f,
-        title: fields.title || f.title,
-        date: fields.date || f.date,
-        time: fields.time || f.time,
-        type: TYPE_SET.has(fields.type) ? fields.type : f.type,
-        status: STATUS_SET.has(fields.status) ? fields.status : f.status,
-        owner: fields.owner ?? f.owner,
-        campaign: fields.campaign ?? f.campaign,
-        caption: fields.caption ?? f.caption,
-        notes: fields.notes ?? f.notes,
-        platforms: Array.isArray(fields.platforms) && fields.platforms.length
-          ? fields.platforms.filter((p: string) => PLATFORM_SET.has(p))
-          : f.platforms,
-      }));
-      toast.success("Campos preenchidos pela IA — revise e salve");
-    } catch (e) {
-      console.error(e);
-      toast.error("Falha ao processar áudio");
-    } finally {
-      setTranscribing(false);
-    }
-  };
 
 
   const handleSave = async () => {
