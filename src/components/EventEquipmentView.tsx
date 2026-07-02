@@ -203,12 +203,12 @@ export function EventEquipmentView({ events }: Props) {
           <div className="text-xl font-bold text-primary">{headerCounts.totalAssign}</div>
           <div className="text-[10px] text-muted-foreground">Itens alocados</div>
         </div>
-        <div className="bg-amber-500/10 rounded-md p-2.5 text-center">
+        <div className="bg-warning/10 rounded-md p-2.5 text-center">
           <div className="text-xl font-bold text-amber-600">{headerCounts.pending}</div>
           <div className="text-[10px] text-muted-foreground">A devolver</div>
         </div>
-        <div className="bg-emerald-500/10 rounded-md p-2.5 text-center">
-          <div className="text-xl font-bold text-emerald-600">{headerCounts.returned}</div>
+        <div className="bg-success/10 rounded-md p-2.5 text-center">
+          <div className="text-xl font-bold text-success">{headerCounts.returned}</div>
           <div className="text-[10px] text-muted-foreground">Devolvidos</div>
         </div>
       </div>
@@ -253,14 +253,14 @@ export function EventEquipmentView({ events }: Props) {
                         <div className="flex-1 min-w-0">
                           <div className="font-semibold flex items-center gap-2">
                             {t.team_name}
-                            {allReturned && <span className="text-[10px] bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded font-medium">tudo devolvido</span>}
+                            {allReturned && <span className="text-[10px] bg-success/15 text-success px-1.5 py-0.5 rounded font-medium">tudo devolvido</span>}
                           </div>
                           <div className="text-xs text-muted-foreground">
                             {members.length} participante{members.length === 1 ? "" : "s"} · {list.length} equip. · {returnedCount}/{list.length || 0} devolv.
                           </div>
                           {list.length > 0 && (
                             <div className="h-1 mt-1.5 w-full max-w-[260px] bg-muted rounded-full overflow-hidden">
-                              <div className={`h-full transition-all ${allReturned ? "bg-emerald-500" : "bg-amber-500"}`} style={{ width: `${pct}%` }} />
+                              <div className={`h-full transition-all ${allReturned ? "bg-success" : "bg-warning"}`} style={{ width: `${pct}%` }} />
                             </div>
                           )}
                         </div>
@@ -356,10 +356,10 @@ export function EventEquipmentView({ events }: Props) {
                                   const eq = equipmentById.get(a.equipment_id);
                                   if (!eq) return null;
                                   return (
-                                    <div key={a.id} className={`flex items-center gap-2 p-2 rounded-md border ${a.returned ? "bg-emerald-500/5" : "bg-background"}`}>
+                                    <div key={a.id} className={`flex items-center gap-2 p-2 rounded-md border ${a.returned ? "bg-success/5" : "bg-background"}`}>
                                       <button
                                         onClick={() => setReturned(a.id, !a.returned)}
-                                        className={`h-5 w-5 rounded border flex items-center justify-center shrink-0 ${a.returned ? "bg-emerald-500 border-emerald-500 text-white" : "border-muted-foreground/40"}`}
+                                        className={`h-5 w-5 rounded border flex items-center justify-center shrink-0 ${a.returned ? "bg-success border-success text-white" : "border-muted-foreground/40"}`}
                                         aria-label={a.returned ? "Marcar como não devolvido" : "Marcar como devolvido"}
                                       >
                                         {a.returned && <Check className="h-3 w-3" />}

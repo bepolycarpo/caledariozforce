@@ -10,8 +10,8 @@ import { exportEquipmentCsv } from "@/lib/export";
 import { toast } from "sonner";
 
 const STATUS_CLASS: Record<string, string> = {
-  disponivel: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  em_uso: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  disponivel: "bg-success/10 text-success",
+  em_uso: "bg-warning/10 text-warning-foreground dark:text-warning",
   manutencao: "bg-orange-500/10 text-orange-700 dark:text-orange-300",
   baixado: "bg-muted text-muted-foreground line-through",
 };
@@ -95,11 +95,11 @@ export function EquipmentView() {
           <div className="text-xl font-bold text-primary">{counts.total}</div>
           <div className="text-[10px] text-muted-foreground">Total</div>
         </div>
-        <div className="bg-emerald-500/10 rounded-md p-2.5 text-center">
-          <div className="text-xl font-bold text-emerald-600">{counts.disponivel}</div>
+        <div className="bg-success/10 rounded-md p-2.5 text-center">
+          <div className="text-xl font-bold text-success">{counts.disponivel}</div>
           <div className="text-[10px] text-muted-foreground">Disponíveis</div>
         </div>
-        <div className="bg-amber-500/10 rounded-md p-2.5 text-center">
+        <div className="bg-warning/10 rounded-md p-2.5 text-center">
           <div className="text-xl font-bold text-amber-600">{counts.em_uso}</div>
           <div className="text-[10px] text-muted-foreground">Em uso</div>
         </div>
@@ -168,7 +168,7 @@ export function EquipmentView() {
                 <h3 className="font-semibold mt-1.5 leading-tight relative pointer-events-none">{e.name}</h3>
                 <p className="text-xs text-muted-foreground mt-0.5 relative pointer-events-none">{e.type}{e.subtype ? ` · ${e.subtype}` : ""}</p>
                 {inUseBy && (
-                  <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-1.5 relative pointer-events-none">
+                  <p className="text-[11px] text-warning-foreground dark:text-warning mt-1.5 relative pointer-events-none">
                     📌 Com equipe: <b>{inUseBy}</b>
                   </p>
                 )}
