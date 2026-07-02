@@ -51,6 +51,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     platforms: [] as string[],
   });
   const [saving, setSaving] = useState(false);
+  const [recurrence, setRecurrence] = useState<string>("none");
+  const [recurrenceCount, setRecurrenceCount] = useState<number>(4);
 
   useEffect(() => {
     if (post) {
@@ -89,6 +91,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         platforms: [],
       }));
     }
+    setRecurrence("none");
+    setRecurrenceCount(4);
   }, [post, defaultDate, defaultUserName, open]);
 
   const syncCalendar = async (action: "upsert" | "delete", record: Post) => {
@@ -271,7 +275,34 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     } else {
       const { data, error } = await supabase.from("posts").insert(payload).select().single();
       if (error) toast.error("Erro ao criar");
-      else { toast.success("Postagem criada"); if (data) { await syncCalendar("upsert", data as Post); notifyByEmail(data as Post); } }
+      else {
+        toast.success("Postagem criada");
+        if (data) { await syncCalendar("upsert", data as Post); notifyByEmail(data as Post); }
+        // Recorrência: criar cópias em datas futuras
+        if (recurrence !== "none" && recurrenceCount > 0) {
+          const stepDays = recurrence === "daily" ? 1
+            : recurrence === "every2" ? 2
+            : recurrence === "weekly" ? 7
+            : recurrence === "biweekly" ? 14
+            : recurrence === "monthly" ? 30
+            : 0;
+          if (stepDays > 0) {
+            const base = new Date(`${form.date}T00:00:00`);
+            const copies = [];
+            for (let i = 1; i <= recurrenceCount; i++) {
+              const d = new Date(base);
+              d.setDate(d.getDate() + stepDays * i);
+              copies.push({ ...payload, date: d.toISOString().slice(0, 10), completed: false, completed_at: null, completed_by: null });
+            }
+            const { data: rec, error: recErr } = await supabase.from("posts").insert(copies).select();
+            if (recErr) toast.error("Erro ao criar recorrências");
+            else {
+              toast.success(`${rec?.length ?? copies.length} cópias recorrentes criadas`);
+              if (rec) for (const r of rec) syncCalendar("upsert", r as Post).catch(() => {});
+            }
+          }
+        }
+      }
     }
     setSaving(false);
     onOpenChange(false);
@@ -483,6 +514,47 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 <Label>Observações</Label>
                 <Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
               </div>
+
+              {!post && (
+                <div className="grid gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
+                  <Label className="text-sm font-semibold">Repetir postagem (recorrência)</Label>
+                  <p className="text-xs text-muted-foreground -mt-1">
+                    Cria cópias idênticas em datas futuras a partir da data acima. Cada cópia pode ser editada individualmente depois.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid gap-1">
+                      <Label className="text-xs">Frequência</Label>
+                      <Select value={recurrence} onValueChange={setRecurrence}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Não repetir</SelectItem>
+                          <SelectItem value="daily">Todos os dias</SelectItem>
+                          <SelectItem value="every2">A cada 2 dias</SelectItem>
+                          <SelectItem value="weekly">Toda semana (7 dias)</SelectItem>
+                          <SelectItem value="biweekly">A cada 15 dias</SelectItem>
+                          <SelectItem value="monthly">Todo mês (30 dias)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid gap-1">
+                      <Label className="text-xs">Quantas repetições?</Label>
+                      <Input
+                        type="number"
+                        min={1}
+                        max={60}
+                        value={recurrenceCount}
+                        disabled={recurrence === "none"}
+                        onChange={(e) => setRecurrenceCount(Math.max(1, Math.min(60, Number(e.target.value) || 1)))}
+                      />
+                    </div>
+                  </div>
+                  {recurrence !== "none" && (
+                    <p className="text-xs text-primary font-medium">
+                      Serão criadas 1 postagem original + {recurrenceCount} cópias ({recurrenceCount + 1} no total).
+                    </p>
+                  )}
+                </div>
+              )}
 
               <label
                 htmlFor="post-completed"
