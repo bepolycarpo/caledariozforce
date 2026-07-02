@@ -28,6 +28,11 @@
     --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 100%;
 
+    --success: 150 60% 38%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 30 40% 12%;
+
     --border: 270 25% 85%;
     --input: 270 25% 85%;
     --ring: 270 65% 28%;
