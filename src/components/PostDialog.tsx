@@ -91,6 +91,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         platforms: [],
       }));
     }
+    setRecurrence("none");
+    setRecurrenceCount(4);
   }, [post, defaultDate, defaultUserName, open]);
 
   const syncCalendar = async (action: "upsert" | "delete", record: Post) => {
