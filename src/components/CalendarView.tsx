@@ -46,27 +46,37 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
     return acc;
   }, {});
 
-  const handleDrop = async (date: string) => {
+  const handleDrop = async (date: string, copy: boolean) => {
     if (!dragId) return;
     const post = posts.find((p) => p.id === dragId);
     setDragId(null);
+    setDragCopy(false);
     setHoverDate(null);
     if (!post || post.date === date) return;
+    if (copy) {
+      const { id, created_at, updated_at, google_event_id, completed, completed_at, completed_by, ...rest } = post as any;
+      const { data, error } = await supabase
+        .from("posts")
+        .insert({ ...rest, date, completed: false, completed_at: null, completed_by: null })
+        .select()
+        .single();
+      if (error) { toast.error("Não foi possível copiar a postagem"); return; }
+      toast.success(`Copiada para ${new Date(date + "T00:00:00").toLocaleDateString("pt-BR")}`);
+      if (data) {
+        supabase.functions.invoke("sync-google-calendar", { body: { action: "upsert", post: data } }).catch(() => {});
+      }
+      return;
+    }
     const { data, error } = await supabase
       .from("posts")
       .update({ date })
       .eq("id", post.id)
       .select()
       .single();
-    if (error) {
-      toast.error("Não foi possível mover a postagem");
-      return;
-    }
+    if (error) { toast.error("Não foi possível mover a postagem"); return; }
     toast.success(`Movida para ${new Date(date + "T00:00:00").toLocaleDateString("pt-BR")}`);
     if (data) {
-      supabase.functions.invoke("sync-google-calendar", {
-        body: { action: "upsert", post: data },
-      }).catch(() => { /* tolerado */ });
+      supabase.functions.invoke("sync-google-calendar", { body: { action: "upsert", post: data } }).catch(() => {});
     }
   };
 
