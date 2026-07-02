@@ -133,7 +133,7 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                 )}
               </div>
               <div className="space-y-1">
-                {dayPosts.slice(0, 4).map((p) => (
+                {(expanded.has(cell.date) ? dayPosts : dayPosts.slice(0, 4)).map((p) => (
                   <button
                     key={p.id}
                     draggable
@@ -185,7 +185,19 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                   </button>
                 ))}
                 {dayPosts.length > 4 && (
-                  <div className="text-[10px] text-muted-foreground px-1">+{dayPosts.length - 4} mais</div>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); toggleExpanded(cell.date); }}
+                    aria-label={expanded.has(cell.date) ? "Recolher postagens" : `Ver todas as ${dayPosts.length} postagens`}
+                    aria-expanded={expanded.has(cell.date)}
+                    className="w-full flex items-center justify-center gap-1 text-[10px] text-primary hover:bg-primary/10 rounded px-1 py-0.5 font-medium transition-colors"
+                  >
+                    {expanded.has(cell.date) ? (
+                      <><ChevronUp className="h-3 w-3" /> recolher</>
+                    ) : (
+                      <><ChevronDown className="h-3 w-3" /> +{dayPosts.length - 4} mais</>
+                    )}
+                  </button>
                 )}
               </div>
             </div>
