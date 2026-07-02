@@ -529,7 +529,25 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
 
 
               <div className="grid gap-2">
-                <Label>Legenda / ideia central</Label>
+                <div className="flex items-center justify-between">
+                  <Label>Legenda / ideia central</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={recording ? "destructive" : "outline"}
+                    onClick={recording ? stopRecording : startRecording}
+                    disabled={transcribing}
+                    className="h-8"
+                  >
+                    {transcribing ? (
+                      <><Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> Transcrevendo…</>
+                    ) : recording ? (
+                      <><Square className="h-3.5 w-3.5 mr-1.5" /> Parar</>
+                    ) : (
+                      <><Mic className="h-3.5 w-3.5 mr-1.5" /> Ditar</>
+                    )}
+                  </Button>
+                </div>
                 <Textarea rows={3} value={form.caption} onChange={(e) => setForm({ ...form, caption: e.target.value })} />
               </div>
               <div className="grid gap-2">
