@@ -134,9 +134,12 @@ const Index = () => {
   const openNew = (date?: string) => { setEditingPost(null); setDefaultDate(date); setDialogOpen(true); };
   const openEdit = (p: Post) => { setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true); };
 
-  // Atalhos de teclado: "n" abre nova postagem, "/" foca busca
+  // Atalhos de teclado: "n" nova postagem, "/" foca busca, Cmd/Ctrl+K abre paleta
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault(); setCmdOpen((v) => !v); return;
+      }
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
       if (e.key === "n" || e.key === "N") { e.preventDefault(); openNew(); }
@@ -148,6 +151,7 @@ const Index = () => {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
 
   const monthLabel = currentMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const weekLabel = (() => {
