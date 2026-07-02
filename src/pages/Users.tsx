@@ -39,6 +39,14 @@ export default function Users() {
     }
   };
 
+  const saveGcalEmail = async (id: string, value: string) => {
+    const v = value.trim();
+    if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast.error("E-mail inválido"); return; }
+    const { error } = await supabase.from("profiles").update({ google_calendar_email: v || null }).eq("id", id);
+    if (error) toast.error(error.message);
+    else { toast.success("Google Agenda atualizado"); load(); }
+  };
+
   return (
     <main className="min-h-dvh bg-background p-4 sm:p-8">
       <div className="max-w-4xl mx-auto space-y-5">
