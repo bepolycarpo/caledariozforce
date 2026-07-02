@@ -106,7 +106,7 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
               onDragLeave={() => { if (hoverDate === cell.date) setHoverDate(null); }}
               onDrop={(e) => handleDrop(cell.date, e.altKey || dragCopy)}
               onClick={handleOutsideClick}
-              className={`min-h-[110px] sm:min-h-[130px] border-r border-b last:border-r-0 p-1.5 group transition-colors ${
+              className={`min-h-[150px] sm:min-h-[190px] border-r border-b last:border-r-0 p-2 group transition-colors ${
                 cell.outside ? "bg-muted/30 cursor-pointer hover:bg-muted/50" : isHover ? (dragCopy ? "bg-emerald-500/20 ring-2 ring-emerald-500/50" : "bg-accent/60") : "bg-card"
               }`}
             >
