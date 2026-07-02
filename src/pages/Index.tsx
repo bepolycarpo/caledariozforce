@@ -404,6 +404,9 @@ const Index = () => {
         </Sheet>
         <img src={zforceWordmark.url} alt="ZForce" className="h-7 w-auto" />
         <div className="ml-auto flex items-center gap-1">
+          <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
+            <Search className="h-5 w-5" />
+          </Button>
           <Button size="sm" onClick={() => openNew()} aria-label="Nova postagem">
             <Plus className="h-4 w-4 sm:mr-1" />
             <span className="hidden sm:inline">Nova</span>
