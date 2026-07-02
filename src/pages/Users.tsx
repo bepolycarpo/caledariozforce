@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import { ArrowLeft, Check, MessageCircle, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
-type Row = { id: string; email: string | null; display_name: string; approved: boolean; created_at: string; google_calendar_email: string | null; phone: string | null };
+type Row = { id: string; email: string | null; display_name: string; approved: boolean; created_at: string; google_calendar_email: string | null; phone: string | null; avatar_url: string | null; bio: string | null };
 
 export default function Users() {
   const { user } = useAuth();
@@ -18,7 +19,7 @@ export default function Users() {
     setLoading(true);
     const { data, error } = await supabase
       .from("profiles")
-      .select("id,email,display_name,approved,created_at,google_calendar_email,phone")
+      .select("id,email,display_name,approved,created_at,google_calendar_email,phone,avatar_url,bio")
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
     setRows((data ?? []) as Row[]);
@@ -80,18 +81,24 @@ export default function Users() {
                 <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">Nenhum usuário.</td></tr>
               )}
               {rows.map((r) => (
-                <tr key={r.id} className="border-t">
+                <tr key={r.id} className="border-t align-top">
                   <td className="px-4 py-2.5">
-                    <div className="font-medium">{r.display_name}{r.id === user?.id && <span className="ml-2 text-xs text-muted-foreground">(você)</span>}</div>
-                    {r.phone && (
-                      <a
-                        href={`https://wa.me/${r.phone.replace(/\D/g, "")}`}
-                        target="_blank" rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 hover:underline"
-                      >
-                        <MessageCircle className="h-3 w-3" /> {r.phone}
-                      </a>
-                    )}
+                    <div className="flex items-start gap-2.5">
+                      <UserAvatar url={r.avatar_url} name={r.display_name} />
+                      <div className="min-w-0">
+                        <div className="font-medium truncate">{r.display_name}{r.id === user?.id && <span className="ml-2 text-xs text-muted-foreground">(você)</span>}</div>
+                        {r.phone && (
+                          <a
+                            href={`https://wa.me/${r.phone.replace(/\D/g, "")}`}
+                            target="_blank" rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs text-success hover:underline"
+                          >
+                            <MessageCircle className="h-3 w-3" /> {r.phone}
+                          </a>
+                        )}
+                        {r.bio && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{r.bio}</p>}
+                      </div>
+                    </div>
                   </td>
                   <td className="px-4 py-2.5 text-muted-foreground">{r.email}</td>
                   <td className="px-4 py-2.5">
@@ -102,9 +109,9 @@ export default function Users() {
                   </td>
                   <td className="px-4 py-2.5">
                     {r.approved ? (
-                      <span className="inline-flex items-center text-xs rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5">Aprovado</span>
+                      <span className="inline-flex items-center text-xs rounded-md bg-success/15 text-success px-2 py-0.5">Aprovado</span>
                     ) : (
-                      <span className="inline-flex items-center text-xs rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 px-2 py-0.5">Pendente</span>
+                      <span className="inline-flex items-center text-xs rounded-md bg-warning/15 text-warning-foreground dark:text-warning px-2 py-0.5">Pendente</span>
                     )}
                   </td>
                   <td className="px-4 py-2.5 text-right">
@@ -147,5 +154,25 @@ function GcalCell({ initial, onSave }: { initial: string; onSave: (v: string) =>
         Salvar
       </Button>
     </div>
+  );
+}
+
+function UserAvatar({ url, name }: { url: string | null; name: string }) {
+  const [signed, setSigned] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      if (!url) { setSigned(null); return; }
+      const { data } = await supabase.storage.from("avatars").createSignedUrl(url, 3600);
+      if (alive) setSigned(data?.signedUrl ?? null);
+    })();
+    return () => { alive = false; };
+  }, [url]);
+  const initials = (name || "?").split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+  return (
+    <Avatar className="h-9 w-9 border border-primary/20 shrink-0">
+      {signed && <AvatarImage src={signed} alt={name} />}
+      <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">{initials}</AvatarFallback>
+    </Avatar>
   );
 }

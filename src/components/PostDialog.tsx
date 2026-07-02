@@ -530,7 +530,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 htmlFor="post-completed"
                 className={`flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${
                   form.completed
-                    ? "border-emerald-500/60 bg-emerald-500/10"
+                    ? "border-success/60 bg-success/10"
                     : "border-border hover:bg-muted/50"
                 }`}
               >
@@ -542,7 +542,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 />
                 <div className="flex-1">
                   <div className="flex items-center gap-2 text-sm font-semibold">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    <CheckCircle2 className="h-4 w-4 text-success" />
                     Deu tudo certo
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">

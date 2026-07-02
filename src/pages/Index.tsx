@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FilterX, List, LogOut, Mail, Menu, Package, PartyPopper, Plus, Printer, Search, Shield, Users, Users2 } from "lucide-react";
+import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Command as CommandIcon, Download, FileSpreadsheet, FilterX, List, LogOut, Mail, Menu, Package, PartyPopper, Plus, Printer, Search, Shield, Users, Users2 } from "lucide-react";
+import { CommandPalette } from "@/components/CommandPalette";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -61,6 +62,7 @@ const Index = () => {
   const [eventDialogOpen, setEventDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
   const { profile, isAdmin, signOut } = useAuth();
   const userName = profile?.display_name || "";
 
@@ -132,9 +134,12 @@ const Index = () => {
   const openNew = (date?: string) => { setEditingPost(null); setDefaultDate(date); setDialogOpen(true); };
   const openEdit = (p: Post) => { setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true); };
 
-  // Atalhos de teclado: "n" abre nova postagem, "/" foca busca
+  // Atalhos de teclado: "n" nova postagem, "/" foca busca, Cmd/Ctrl+K abre paleta
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault(); setCmdOpen((v) => !v); return;
+      }
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
       if (e.key === "n" || e.key === "N") { e.preventDefault(); openNew(); }
@@ -146,6 +151,7 @@ const Index = () => {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
 
   const monthLabel = currentMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const weekLabel = (() => {
@@ -208,6 +214,18 @@ const Index = () => {
             <Plus className="h-4 w-4 mr-2" /> Nova postagem
           </Button>
 
+          <button
+            type="button"
+            onClick={() => setCmdOpen(true)}
+            className="w-full flex items-center gap-2 text-xs text-muted-foreground border rounded-md px-3 py-2 hover:bg-accent/50 hover:text-foreground transition-colors"
+            aria-label="Abrir paleta de comandos (Ctrl+K)"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span>Buscar ou pular para…</span>
+            <kbd className="ml-auto text-[10px] font-mono bg-muted border rounded px-1.5 py-0.5">Ctrl K</kbd>
+          </button>
+
+
           <div className="space-y-2">
             <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Resumo do mês</h2>
             <div className="grid grid-cols-2 gap-2">
@@ -223,8 +241,8 @@ const Index = () => {
                 <div className="text-xl font-bold text-primary">{metrics.agendado}</div>
                 <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Agendado</div>
               </div>
-              <div className="bg-emerald-500/10 rounded-md p-2.5 text-center">
-                <div className="text-xl font-bold text-emerald-600 flex items-center justify-center gap-1">
+              <div className="bg-success/10 rounded-md p-2.5 text-center">
+                <div className="text-xl font-bold text-success flex items-center justify-center gap-1">
                   <CheckCircle2 className="h-4 w-4" /> {metrics.concluidos}
                 </div>
                 <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Concluídos ({concluidosPct}%)</div>
@@ -232,7 +250,7 @@ const Index = () => {
             </div>
             {metrics.total > 0 && (
               <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" aria-label={`${concluidosPct}% concluídos`}>
-                <div className="h-full bg-emerald-500 transition-all" style={{ width: `${concluidosPct}%` }} />
+                <div className="h-full bg-success transition-all" style={{ width: `${concluidosPct}%` }} />
               </div>
             )}
           </div>
@@ -398,6 +416,9 @@ const Index = () => {
         </Sheet>
         <img src={zforceWordmark.url} alt="ZForce" className="h-7 w-auto" />
         <div className="ml-auto flex items-center gap-1">
+          <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
+            <Search className="h-5 w-5" />
+          </Button>
           <Button size="sm" onClick={() => openNew()} aria-label="Nova postagem">
             <Plus className="h-4 w-4 sm:mr-1" />
             <span className="hidden sm:inline">Nova</span>
@@ -505,6 +526,22 @@ const Index = () => {
         onOpenChange={setEventDialogOpen}
         event={editingEvent}
         defaultUserName={userName}
+      />
+      <CommandPalette
+        open={cmdOpen}
+        onOpenChange={setCmdOpen}
+        posts={posts}
+        events={events}
+        isAdmin={isAdmin}
+        onNewPost={() => openNew()}
+        onNewEvent={() => { setEditingEvent(null); setEventDialogOpen(true); }}
+        onOpenPost={openEdit}
+        onOpenEvent={(ev) => { setEditingEvent(ev); setEventDialogOpen(true); }}
+        onChangeView={(v) => setView(v)}
+        onGoToday={goToday}
+        onExportCsv={handleExportCsv}
+        onPrint={printPosts}
+        onSignOut={signOut}
       />
     </>
   );

@@ -35,7 +35,7 @@ export function ListView({ posts, onSelectPost }: Props) {
           </div>
           <div className="flex-1 min-w-0">
             <div className="font-medium text-sm truncate flex items-center gap-1.5">
-              {p.completed && <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" aria-label="Deu tudo certo" />}
+              {p.completed && <CheckCircle2 className="h-4 w-4 text-success shrink-0" aria-label="Deu tudo certo" />}
               <span className={p.completed ? "line-through text-muted-foreground" : ""}>{p.title}</span>
             </div>
             {p.campaign && <div className="text-xs text-muted-foreground truncate">Campanha: {p.campaign}</div>}

@@ -107,7 +107,7 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
               onDrop={(e) => handleDrop(cell.date, e.altKey || dragCopy)}
               onClick={handleOutsideClick}
               className={`min-h-[150px] sm:min-h-[190px] border-r border-b last:border-r-0 p-2 group transition-colors ${
-                cell.outside ? "bg-muted/30 cursor-pointer hover:bg-muted/50" : isHover ? (dragCopy ? "bg-emerald-500/20 ring-2 ring-emerald-500/50" : "bg-accent/60") : "bg-card"
+                cell.outside ? "bg-muted/30 cursor-pointer hover:bg-muted/50" : isHover ? (dragCopy ? "bg-success/20 ring-2 ring-success/50" : "bg-accent/60") : "bg-card"
               }`}
             >
               <div className="flex items-center justify-between mb-1">
