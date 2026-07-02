@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { ArrowLeft, Check, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
-type Row = { id: string; email: string | null; display_name: string; approved: boolean; created_at: string };
+type Row = { id: string; email: string | null; display_name: string; approved: boolean; created_at: string; google_calendar_email: string | null };
 
 export default function Users() {
   const { user } = useAuth();
