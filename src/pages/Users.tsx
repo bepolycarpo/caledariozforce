@@ -4,10 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { ArrowLeft, Check, X } from "lucide-react";
+import { ArrowLeft, Check, MessageCircle, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
-type Row = { id: string; email: string | null; display_name: string; approved: boolean; created_at: string; google_calendar_email: string | null };
+type Row = { id: string; email: string | null; display_name: string; approved: boolean; created_at: string; google_calendar_email: string | null; phone: string | null };
 
 export default function Users() {
   const { user } = useAuth();
@@ -18,7 +18,7 @@ export default function Users() {
     setLoading(true);
     const { data, error } = await supabase
       .from("profiles")
-      .select("id,email,display_name,approved,created_at,google_calendar_email")
+      .select("id,email,display_name,approved,created_at,google_calendar_email,phone")
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
     setRows((data ?? []) as Row[]);
@@ -81,7 +81,18 @@ export default function Users() {
               )}
               {rows.map((r) => (
                 <tr key={r.id} className="border-t">
-                  <td className="px-4 py-2.5">{r.display_name}{r.id === user?.id && <span className="ml-2 text-xs text-muted-foreground">(você)</span>}</td>
+                  <td className="px-4 py-2.5">
+                    <div className="font-medium">{r.display_name}{r.id === user?.id && <span className="ml-2 text-xs text-muted-foreground">(você)</span>}</div>
+                    {r.phone && (
+                      <a
+                        href={`https://wa.me/${r.phone.replace(/\D/g, "")}`}
+                        target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 hover:underline"
+                      >
+                        <MessageCircle className="h-3 w-3" /> {r.phone}
+                      </a>
+                    )}
+                  </td>
                   <td className="px-4 py-2.5 text-muted-foreground">{r.email}</td>
                   <td className="px-4 py-2.5">
                     <GcalCell

@@ -1,14 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Camera, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
 import zforceBrasao from "@/assets/zforce-brasao.jpg.asset.json";
+
+const PHONE_REGEX = /^[+()\d\s.-]{8,20}$/;
 
 export default function Auth() {
   const navigate = useNavigate();
@@ -17,14 +21,33 @@ export default function Auth() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [phone, setPhone] = useState("");
   const [gcalEmail, setGcalEmail] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Avatar (opcional, escolhido antes do cadastro)
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = "Entrar — Calendários e ZForces";
   }, []);
 
+  useEffect(() => {
+    if (!avatarFile) { setAvatarPreview(null); return; }
+    const url = URL.createObjectURL(avatarFile);
+    setAvatarPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [avatarFile]);
+
   if (!loading && session) return <Navigate to="/" replace />;
+
+  const pickAvatar = (file: File) => {
+    if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) { toast.error("Envie uma imagem (PNG, JPG, WEBP)"); return; }
+    if (file.size > 3 * 1024 * 1024) { toast.error("Imagem muito grande (máx. 3MB)"); return; }
+    setAvatarFile(file);
+  };
 
   const signIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,27 +60,71 @@ export default function Auth() {
 
   const signUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!displayName.trim()) { toast.error("Informe seu nome de exibição."); return; }
+    const name = displayName.trim();
+    const tel = phone.trim();
+    if (!name) { toast.error("Informe seu nome de exibição."); return; }
+    if (!tel || !PHONE_REGEX.test(tel)) { toast.error("Informe um telefone válido (ex.: (11) 99999-9999)."); return; }
     const trimmedGcal = gcalEmail.trim();
     if (trimmedGcal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedGcal)) {
       toast.error("E-mail do Google Agenda inválido."); return;
     }
+
     setBusy(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/`,
-        data: { display_name: displayName.trim(), google_calendar_email: trimmedGcal || null },
+        data: {
+          display_name: name,
+          phone: tel,
+          google_calendar_email: trimmedGcal || null,
+        },
       },
     });
-    setBusy(false);
-    if (error) toast.error(error.message);
-    else {
-      toast.success("Conta criada! Aguarde aprovação do administrador.");
-      setTab("signin");
+    if (error) { setBusy(false); toast.error(error.message); return; }
+
+    // Sessão pode já vir preenchida (auto-confirm). Se não, faz sign-in para conseguir enviar o avatar.
+    if (!data.session) {
+      await supabase.auth.signInWithPassword({ email, password });
     }
+
+    const { data: authData } = await supabase.auth.getUser();
+    const userId = authData.user?.id;
+
+    // Upload opcional do avatar
+    if (userId && avatarFile) {
+      try {
+        const ext = avatarFile.name.split(".").pop()?.toLowerCase() || "jpg";
+        const path = `${userId}/avatar-${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("avatars").upload(path, avatarFile, {
+          upsert: true, contentType: avatarFile.type,
+        });
+        if (!upErr) {
+          await supabase.from("profiles").update({ avatar_url: path }).eq("id", userId);
+        }
+      } catch { /* silencioso — usuário pode adicionar depois no perfil */ }
+    }
+
+    // E-mail de boas-vindas (não bloqueia o fluxo se falhar)
+    try {
+      await supabase.functions.invoke("send-transactional-email", {
+        body: {
+          templateName: "welcome",
+          recipientEmail: email,
+          idempotencyKey: `welcome-${userId ?? email}`,
+          templateData: { displayName: name, siteUrl: window.location.origin },
+        },
+      });
+    } catch { /* silencioso */ }
+
+    setBusy(false);
+    toast.success("Conta criada! Bem-vindo(a).");
+    navigate("/", { replace: true });
   };
+
+  const initials = (displayName || email || "?")
+    .split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase();
 
   return (
     <main className="min-h-dvh flex items-center justify-center bg-background p-6 relative overflow-hidden">
@@ -98,26 +165,64 @@ export default function Auth() {
 
           <TabsContent value="signup">
             <form onSubmit={signUp} className="space-y-3 mt-3">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="relative group"
+                  aria-label="Escolher foto de perfil"
+                >
+                  <Avatar className="h-16 w-16 border-2 border-primary/30">
+                    {avatarPreview && <AvatarImage src={avatarPreview} alt="Foto escolhida" />}
+                    <AvatarFallback className="bg-primary/10 text-primary font-semibold">{initials}</AvatarFallback>
+                  </Avatar>
+                  <span className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-primary text-primary-foreground grid place-items-center shadow ring-2 ring-card">
+                    <Camera className="h-3 w-3" />
+                  </span>
+                </button>
+                <div className="flex-1 text-xs text-muted-foreground">
+                  Foto de perfil (opcional). PNG, JPG ou WEBP, até 3&nbsp;MB.
+                  {avatarFile && (
+                    <button type="button" onClick={() => setAvatarFile(null)} className="ml-2 text-destructive hover:underline">
+                      remover
+                    </button>
+                  )}
+                </div>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) pickAvatar(f); e.target.value = ""; }}
+                />
+              </div>
+
               <div className="space-y-1.5">
-                <Label htmlFor="su-name">Nome de exibição</Label>
+                <Label htmlFor="su-name">Nome de exibição *</Label>
                 <Input id="su-name" required value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Como você aparecerá no calendário" />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="su-email">E-mail</Label>
+                <Label htmlFor="su-email">E-mail *</Label>
                 <Input id="su-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="su-pass">Senha</Label>
+                <Label htmlFor="su-phone">Telefone / WhatsApp *</Label>
+                <Input id="su-phone" type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 99999-9999" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="su-pass">Senha *</Label>
                 <Input id="su-pass" type="password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="su-gcal">E-mail do Google Agenda (opcional)</Label>
                 <Input id="su-gcal" type="email" value={gcalEmail} onChange={(e) => setGcalEmail(e.target.value)} placeholder="seu-email@gmail.com" />
-                <p className="text-xs text-muted-foreground">Se informado, você será convidado automaticamente nos eventos do Google Agenda.</p>
+                <p className="text-xs text-muted-foreground">Se informado, você será convidado automaticamente nos eventos.</p>
               </div>
-              <Button type="submit" className="w-full" disabled={busy}>{busy ? "Criando..." : "Criar conta"}</Button>
+              <Button type="submit" className="w-full" disabled={busy}>
+                {busy ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" />Criando...</>) : "Criar conta"}
+              </Button>
               <p className="text-xs text-muted-foreground text-center">
-                Sua conta será ativada automaticamente após o cadastro.
+                Sua conta é ativada automaticamente após o cadastro.
               </p>
             </form>
           </TabsContent>
