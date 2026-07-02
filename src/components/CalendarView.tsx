@@ -22,6 +22,8 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
   const [dragId, setDragId] = useState<string | null>(null);
   const [dragCopy, setDragCopy] = useState(false);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const toggleExpanded = (d: string) => setExpanded((s) => { const n = new Set(s); n.has(d) ? n.delete(d) : n.add(d); return n; });
 
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
