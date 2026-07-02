@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Check, MessageCircle, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
-type Row = { id: string; email: string | null; display_name: string; approved: boolean; created_at: string; google_calendar_email: string | null; phone: string | null };
+type Row = { id: string; email: string | null; display_name: string; approved: boolean; created_at: string; google_calendar_email: string | null; phone: string | null; avatar_url: string | null; bio: string | null };
 
 export default function Users() {
   const { user } = useAuth();
