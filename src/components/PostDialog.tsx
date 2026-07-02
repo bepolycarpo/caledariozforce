@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, type Post } from "@/lib/posts";
 import { toast } from "sonner";
-import { Trash2, Upload, X, CheckCircle2, Mic, Square, Loader2, Sparkles } from "lucide-react";
+import { Trash2, Upload, X, CheckCircle2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
@@ -29,11 +29,6 @@ interface Props {
 export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserName }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-  const [recording, setRecording] = useState(false);
-  const [transcribing, setTranscribing] = useState(false);
-  const [lastTranscript, setLastTranscript] = useState<string>("");
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
   const [form, setForm] = useState({
     title: "",
     date: defaultDate || new Date().toISOString().slice(0, 10),
