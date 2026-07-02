@@ -269,6 +269,7 @@ export type Database = {
           email: string
           id: string
           name: string | null
+          notify_deletion: boolean
           notify_new_post: boolean
           notify_reminders: boolean
           updated_at: string
@@ -279,6 +280,7 @@ export type Database = {
           email: string
           id?: string
           name?: string | null
+          notify_deletion?: boolean
           notify_new_post?: boolean
           notify_reminders?: boolean
           updated_at?: string
@@ -289,6 +291,7 @@ export type Database = {
           email?: string
           id?: string
           name?: string | null
+          notify_deletion?: boolean
           notify_new_post?: boolean
           notify_reminders?: boolean
           updated_at?: string

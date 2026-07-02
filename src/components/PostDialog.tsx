@@ -143,6 +143,54 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     );
   };
 
+  const sendDeletionReport = async (record: Post) => {
+    const { data: rows, error } = await supabase
+      .from("notification_recipients")
+      .select("email,active,notify_deletion")
+      .eq("active", true)
+      .eq("notify_deletion", true);
+    if (error) {
+      console.warn("recipients fetch failed", error);
+      return;
+    }
+    const recipients = (rows ?? []).map((r) => r.email).filter(Boolean);
+    if (recipients.length === 0) return;
+    const now = new Date();
+    const deletedAt = now.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+    const { data: authData } = await supabase.auth.getUser();
+    const deletedBy = authData?.user?.email ?? record.updated_by ?? "usuário";
+    const templateData = {
+      title: record.title,
+      date: record.date,
+      time: record.time,
+      type: record.type,
+      status: record.status,
+      responsible: record.updated_by ?? "",
+      campaign: record.campaign,
+      caption: record.caption,
+      notes: (record as any).notes ?? null,
+      platforms: (record as any).platforms ?? null,
+      driveUrl: record.drive_url ?? null,
+      deletedBy,
+      deletedAt,
+      postId: record.id,
+    };
+    await Promise.all(
+      recipients.map((to) =>
+        supabase.functions
+          .invoke("send-transactional-email", {
+            body: {
+              templateName: "post-deleted-report",
+              recipientEmail: to,
+              idempotencyKey: `post-deleted-${record.id}-${to}`,
+              templateData,
+            },
+          })
+          .catch((e) => console.warn("email send failed", to, e))
+      )
+    );
+  };
+
   const handleUpload = async (file: File) => {
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) { toast.error("Imagem maior que 5MB"); return; }
@@ -314,7 +362,12 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     const snapshot = post;
     const { error } = await supabase.from("posts").delete().eq("id", post.id);
     if (error) toast.error("Erro ao excluir");
-    else { toast.success("Postagem excluída"); await syncCalendar("delete", snapshot); onOpenChange(false); }
+    else {
+      toast.success("Postagem excluída");
+      await syncCalendar("delete", snapshot);
+      sendDeletionReport(snapshot);
+      onOpenChange(false);
+    }
   };
 
   return (
