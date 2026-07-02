@@ -1,0 +1,269 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, Camera, KeyRound, Loader2, LogOut, Save, Trash2, User as UserIcon } from "lucide-react";
+import { z } from "zod";
+import { toast } from "sonner";
+import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ThemeToggle } from "@/components/ThemeToggle";
+
+const profileSchema = z.object({
+  display_name: z.string().trim().min(2, "Nome muito curto").max(80, "Máx. 80 caracteres"),
+  phone: z.string().trim().max(30, "Máx. 30 caracteres").optional().or(z.literal("")),
+  bio: z.string().trim().max(280, "Máx. 280 caracteres").optional().or(z.literal("")),
+  google_calendar_email: z
+    .string()
+    .trim()
+    .max(255)
+    .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "E-mail inválido")
+    .optional()
+    .or(z.literal("")),
+});
+
+const passwordSchema = z
+  .object({
+    password: z.string().min(6, "Mínimo 6 caracteres").max(72, "Máx. 72 caracteres"),
+    confirm: z.string(),
+  })
+  .refine((d) => d.password === d.confirm, { message: "As senhas não conferem", path: ["confirm"] });
+
+export default function Profile() {
+  const { profile, user, refreshProfile, signOut, loading } = useAuth();
+  const navigate = useNavigate();
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const [displayName, setDisplayName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [bio, setBio] = useState("");
+  const [gcalEmail, setGcalEmail] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarSigned, setAvatarSigned] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [pwd, setPwd] = useState("");
+  const [pwd2, setPwd2] = useState("");
+  const [pwdSaving, setPwdSaving] = useState(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    setDisplayName(profile.display_name ?? "");
+    setPhone(profile.phone ?? "");
+    setBio(profile.bio ?? "");
+    setGcalEmail(profile.google_calendar_email ?? "");
+    setAvatarUrl(profile.avatar_url ?? null);
+  }, [profile]);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      if (!avatarUrl) { setAvatarSigned(null); return; }
+      const { data } = await supabase.storage.from("avatars").createSignedUrl(avatarUrl, 3600);
+      if (alive) setAvatarSigned(data?.signedUrl ?? null);
+    })();
+    return () => { alive = false; };
+  }, [avatarUrl]);
+
+  const initials = (displayName || profile?.email || "?")
+    .split(/\s+/)
+    .map((s) => s[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  const handleAvatar = async (file: File) => {
+    if (!user) return;
+    if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) { toast.error("Envie uma imagem (PNG, JPG, WEBP)"); return; }
+    if (file.size > 3 * 1024 * 1024) { toast.error("Imagem muito grande (máx. 3MB)"); return; }
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `${user.id}/avatar-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("avatars").upload(path, file, { upsert: true, contentType: file.type });
+      if (upErr) throw upErr;
+      const { error: dbErr } = await supabase.from("profiles").update({ avatar_url: path }).eq("id", user.id);
+      if (dbErr) throw dbErr;
+      // Remove old avatar
+      if (avatarUrl && avatarUrl !== path) {
+        await supabase.storage.from("avatars").remove([avatarUrl]);
+      }
+      setAvatarUrl(path);
+      await refreshProfile();
+      toast.success("Foto atualizada");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Falha ao enviar imagem";
+      toast.error(msg);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const removeAvatar = async () => {
+    if (!user || !avatarUrl) return;
+    setUploading(true);
+    try {
+      await supabase.storage.from("avatars").remove([avatarUrl]);
+      const { error } = await supabase.from("profiles").update({ avatar_url: null }).eq("id", user.id);
+      if (error) throw error;
+      setAvatarUrl(null);
+      await refreshProfile();
+      toast.success("Foto removida");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Falha ao remover";
+      toast.error(msg);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const saveProfile = async () => {
+    if (!user) return;
+    const parsed = profileSchema.safeParse({ display_name: displayName, phone, bio, google_calendar_email: gcalEmail });
+    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
+    setSaving(true);
+    const { error } = await supabase.from("profiles").update({
+      display_name: parsed.data.display_name,
+      phone: parsed.data.phone || null,
+      bio: parsed.data.bio || null,
+      google_calendar_email: parsed.data.google_calendar_email ? parsed.data.google_calendar_email.toLowerCase() : null,
+    }).eq("id", user.id);
+    setSaving(false);
+    if (error) { toast.error(error.message); return; }
+    await refreshProfile();
+    toast.success("Perfil atualizado");
+  };
+
+  const changePassword = async () => {
+    const parsed = passwordSchema.safeParse({ password: pwd, confirm: pwd2 });
+    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
+    setPwdSaving(true);
+    const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+    setPwdSaving(false);
+    if (error) { toast.error(error.message); return; }
+    setPwd(""); setPwd2("");
+    toast.success("Senha alterada com sucesso");
+  };
+
+  if (loading || !profile) {
+    return (
+      <main className="min-h-screen grid place-items-center bg-background">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-background">
+      <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
+        <header className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/" aria-label="Voltar para o calendário"><ArrowLeft className="h-4 w-4 mr-1.5" /> Voltar</Link>
+            </Button>
+          </div>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button variant="outline" size="sm" onClick={async () => { await signOut(); navigate("/auth"); }}>
+              <LogOut className="h-4 w-4 mr-1.5" /> Sair
+            </Button>
+          </div>
+        </header>
+
+        <section className="bg-card border rounded-lg p-5 sm:p-6">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
+            <div className="relative">
+              <Avatar className="h-24 w-24 border-2 border-primary/20">
+                {avatarSigned && <AvatarImage src={avatarSigned} alt={displayName} />}
+                <AvatarFallback className="bg-primary/10 text-primary text-2xl font-semibold">{initials}</AvatarFallback>
+              </Avatar>
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                disabled={uploading}
+                className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full bg-primary text-primary-foreground grid place-items-center shadow ring-2 ring-background disabled:opacity-60"
+                aria-label="Alterar foto"
+              >
+                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) handleAvatar(f); e.target.value = ""; }}
+              />
+            </div>
+            <div className="flex-1 min-w-0 text-center sm:text-left space-y-1">
+              <h1 className="text-2xl font-bold text-primary flex items-center gap-2 justify-center sm:justify-start">
+                <UserIcon className="h-5 w-5" /> Meu perfil
+              </h1>
+              <p className="text-sm text-muted-foreground truncate">{profile.email}</p>
+              {avatarUrl && (
+                <Button variant="ghost" size="sm" onClick={removeAvatar} disabled={uploading} className="text-destructive hover:text-destructive">
+                  <Trash2 className="h-3.5 w-3.5 mr-1.5" /> Remover foto
+                </Button>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-card border rounded-lg p-5 sm:p-6 space-y-4">
+          <h2 className="text-lg font-semibold">Dados pessoais</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="display_name">Nome de exibição *</Label>
+              <Input id="display_name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={80} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="phone">Telefone</Label>
+              <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 99999-9999" maxLength={30} />
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="gcal">E-mail do Google Agenda</Label>
+              <Input id="gcal" type="email" value={gcalEmail} onChange={(e) => setGcalEmail(e.target.value)} placeholder="voce@gmail.com" maxLength={255} />
+              <p className="text-xs text-muted-foreground">Você será convidado nos eventos do calendário compartilhado.</p>
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="bio">Sobre você</Label>
+              <Textarea id="bio" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={280} rows={3} placeholder="Uma breve descrição (opcional)" />
+              <p className="text-xs text-muted-foreground text-right">{bio.length}/280</p>
+            </div>
+          </div>
+          <div className="flex justify-end">
+            <Button onClick={saveProfile} disabled={saving}>
+              {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+              Salvar alterações
+            </Button>
+          </div>
+        </section>
+
+        <section className="bg-card border rounded-lg p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold flex items-center gap-2"><KeyRound className="h-4 w-4" /> Alterar senha</h2>
+            <p className="text-xs text-muted-foreground">Use uma senha forte de no mínimo 6 caracteres.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="pwd">Nova senha</Label>
+              <Input id="pwd" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="new-password" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="pwd2">Confirmar nova senha</Label>
+              <Input id="pwd2" type="password" value={pwd2} onChange={(e) => setPwd2(e.target.value)} autoComplete="new-password" />
+            </div>
+          </div>
+          <div className="flex justify-end">
+            <Button onClick={changePassword} disabled={pwdSaving || !pwd || !pwd2} variant="secondary">
+              {pwdSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <KeyRound className="h-4 w-4 mr-2" />}
+              Atualizar senha
+            </Button>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
