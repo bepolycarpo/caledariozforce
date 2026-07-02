@@ -51,6 +51,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     platforms: [] as string[],
   });
   const [saving, setSaving] = useState(false);
+  const [recurrence, setRecurrence] = useState<string>("none");
+  const [recurrenceCount, setRecurrenceCount] = useState<number>(4);
 
   useEffect(() => {
     if (post) {
