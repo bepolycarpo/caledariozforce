@@ -31,7 +31,7 @@ interface Post {
   google_event_id: string | null;
 }
 
-function buildEvent(post: Post) {
+function buildEvent(post: Post, attendees: string[]) {
   const description = [
     `Tipo: ${post.type}`,
     `Status: ${post.status}`,
@@ -64,6 +64,9 @@ function buildEvent(post: Post) {
     description,
     start,
     end,
+    attendees: attendees.map((email) => ({ email })),
+    guestsCanSeeOtherGuests: true,
+    guestsCanInviteOthers: false,
   };
 }
 
