@@ -20,6 +20,7 @@ import { RecipientsView } from "@/components/RecipientsView";
 import { PostDialog } from "@/components/PostDialog";
 import { EventDialog } from "@/components/EventDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ProfileBadge } from "@/components/ProfileBadge";
 import { POST_TYPES, POST_STATUSES, type Post } from "@/lib/posts";
 import { PLATFORMS } from "@/lib/platforms";
 import type { EventItem } from "@/lib/events";
