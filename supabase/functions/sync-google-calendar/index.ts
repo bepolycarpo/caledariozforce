@@ -103,13 +103,26 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Fetch attendee emails from approved users' profiles
+    const { data: profs } = await supabase
+      .from('profiles')
+      .select('google_calendar_email')
+      .eq('approved', true)
+      .not('google_calendar_email', 'is', null);
+    const attendees = Array.from(new Set(
+      (profs ?? [])
+        .map((p: { google_calendar_email: string | null }) => (p.google_calendar_email ?? '').trim().toLowerCase())
+        .filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
+    ));
+
     // upsert
-    const eventBody = buildEvent(post);
+    const eventBody = buildEvent(post, attendees);
     let eventId = post.google_event_id;
+    const qs = '?sendUpdates=all';
 
     if (eventId) {
       const r = await fetch(
-        `${GATEWAY_URL}/calendars/${CALENDAR_ID}/events/${eventId}`,
+        `${GATEWAY_URL}/calendars/${CALENDAR_ID}/events/${eventId}${qs}`,
         { method: 'PUT', headers: gatewayHeaders(), body: JSON.stringify(eventBody) },
       );
       if (r.status === 404 || r.status === 410) {
@@ -122,7 +135,7 @@ Deno.serve(async (req) => {
 
     if (!eventId) {
       const r = await fetch(
-        `${GATEWAY_URL}/calendars/${CALENDAR_ID}/events`,
+        `${GATEWAY_URL}/calendars/${CALENDAR_ID}/events${qs}`,
         { method: 'POST', headers: gatewayHeaders(), body: JSON.stringify(eventBody) },
       );
       if (!r.ok) {
