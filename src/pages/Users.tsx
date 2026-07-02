@@ -18,7 +18,7 @@ export default function Users() {
     setLoading(true);
     const { data, error } = await supabase
       .from("profiles")
-      .select("id,email,display_name,approved,created_at,google_calendar_email,phone")
+      .select("id,email,display_name,approved,created_at,google_calendar_email,phone,avatar_url,bio")
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
     setRows((data ?? []) as Row[]);
