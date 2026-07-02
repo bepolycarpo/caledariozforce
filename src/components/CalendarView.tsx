@@ -140,47 +140,51 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                     onDragStart={() => setDragId(p.id)}
                     onDragEnd={() => { setDragId(null); setHoverDate(null); }}
                     onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
-                    className={`w-full text-left text-xs leading-tight rounded px-2 py-1.5 truncate text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex items-center gap-1.5 ${p.completed ? "opacity-60" : ""}`}
+                    className={`w-full text-left text-xs leading-tight rounded px-2 py-1.5 text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex flex-col items-start gap-1 ${p.completed ? "opacity-60" : ""}`}
                     style={{ backgroundColor: colorFor(p, colorBy) }}
                     title={`${p.type} • ${p.status} • ${p.title}${p.completed ? " (concluído)" : ""}`}
                   >
-                    {p.completed && <span aria-hidden className="shrink-0">✓</span>}
-                    <span
-                      aria-hidden
-                      title={`Status: ${p.status}`}
-                      className="h-2.5 w-2.5 rounded-full shrink-0 ring-1 ring-white/70 shadow-sm"
-                      style={{ backgroundColor: statusColor(p.status) }}
-                    />
-                    {p.cover_url && (
-                      <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
-                    )}
-                    <span className={`truncate flex-1 ${p.completed ? "line-through" : ""}`}>{p.title}</span>
-                    {p.platforms && p.platforms.length > 0 && (
-                      <span className="flex items-center gap-0.5 shrink-0">
-                        {p.platforms.slice(0, 4).map((pv) => {
-                          const pl = getPlatform(pv);
-                          if (!pl) return null;
-                          return (
-                            <span
-                              key={pv}
-                              aria-label={pl.label}
-                              title={pl.label}
-                              className="h-2.5 w-2.5 rounded-sm ring-1 ring-white/70"
-                              style={{ backgroundColor: pl.color }}
-                            />
-                          );
-                        })}
-                      </span>
-                    )}
-                    {p.drive_url && (
-                      <DriveLinkPreview
-                        url={p.drive_url}
-                        label="🔗"
-                        className="shrink-0 opacity-90 hover:opacity-100 px-1 py-0 bg-transparent text-white hover:bg-white/20"
-                        iconClassName="hidden"
-                        onClick={(e) => e.stopPropagation()}
+                    <div className="w-full flex items-center gap-1.5 min-w-0">
+                      {p.completed && <span aria-hidden className="shrink-0">✓</span>}
+                      {p.cover_url && (
+                        <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
+                      )}
+                      <span className={`truncate flex-1 ${p.completed ? "line-through" : ""}`}>{p.title}</span>
+                      {p.drive_url && (
+                        <DriveLinkPreview
+                          url={p.drive_url}
+                          label="🔗"
+                          className="shrink-0 opacity-90 hover:opacity-100 px-1 py-0 bg-transparent text-white hover:bg-white/20"
+                          iconClassName="hidden"
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span
+                        aria-hidden
+                        title={`Status: ${p.status}`}
+                        className="h-2.5 w-2.5 rounded-full ring-1 ring-white/70 shadow-sm"
+                        style={{ backgroundColor: statusColor(p.status) }}
                       />
-                    )}
+                      {p.platforms && p.platforms.length > 0 && (
+                        <span className="flex items-center gap-0.5">
+                          {p.platforms.slice(0, 4).map((pv) => {
+                            const pl = getPlatform(pv);
+                            if (!pl) return null;
+                            return (
+                              <span
+                                key={pv}
+                                aria-label={pl.label}
+                                title={pl.label}
+                                className="h-2.5 w-2.5 rounded-sm ring-1 ring-white/70"
+                                style={{ backgroundColor: pl.color }}
+                              />
+                            );
+                          })}
+                        </span>
+                      )}
+                    </div>
                   </button>
                 ))}
                 {dayPosts.length > 4 && (
