@@ -13,6 +13,7 @@ type Recipient = {
   active: boolean;
   notify_new_post: boolean;
   notify_reminders: boolean;
+  notify_deletion: boolean;
 };
 
 export function RecipientsView() {
@@ -72,7 +73,7 @@ export function RecipientsView() {
 
   const toggle = async (
     r: Recipient,
-    patch: Partial<Pick<Recipient, "active" | "notify_new_post" | "notify_reminders">>,
+    patch: Partial<Pick<Recipient, "active" | "notify_new_post" | "notify_reminders" | "notify_deletion">>,
   ) => {
     setItems((prev) => prev.map((it) => (it.id === r.id ? { ...it, ...patch } : it)));
     const { error } = await supabase
@@ -160,6 +161,15 @@ export function RecipientsView() {
                       aria-label="Receber lembretes"
                     />
                     <span className="text-muted-foreground">Lembretes</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <Switch
+                      checked={r.active && r.notify_deletion}
+                      disabled={!r.active}
+                      onCheckedChange={(v) => toggle(r, { notify_deletion: v })}
+                      aria-label="Receber relatório de exclusão"
+                    />
+                    <span className="text-muted-foreground">Exclusões</span>
                   </label>
                   <div className="flex items-center gap-2 pl-2 sm:border-l">
                     <span className={r.active ? "text-foreground font-medium" : "text-muted-foreground"}>
