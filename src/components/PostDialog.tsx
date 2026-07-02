@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, type Post } from "@/lib/posts";
 import { toast } from "sonner";
-import { Trash2, Upload, X, CheckCircle2, Mic, Square, Loader2, Sparkles } from "lucide-react";
+import { Trash2, Upload, X, CheckCircle2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
@@ -29,11 +29,6 @@ interface Props {
 export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserName }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-  const [recording, setRecording] = useState(false);
-  const [transcribing, setTranscribing] = useState(false);
-  const [lastTranscript, setLastTranscript] = useState<string>("");
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
   const [form, setForm] = useState({
     title: "",
     date: defaultDate || new Date().toISOString().slice(0, 10),
@@ -219,71 +214,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     }
   };
 
-  const startRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm"
-        : MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "";
-      const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-      audioChunksRef.current = [];
-      mr.ondataavailable = (e) => { if (e.data.size > 0) audioChunksRef.current.push(e.data); };
-      mr.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(audioChunksRef.current, { type: mr.mimeType || "audio/webm" });
-        if (blob.size < 1500) { toast.error("Gravação muito curta — tente de novo"); return; }
-        await sendAudioForExtraction(blob);
-      };
-      mr.start();
-      mediaRecorderRef.current = mr;
-      setRecording(true);
-      toast.info("Gravando… fale o título, data, hora, tipo, status, plataformas…");
-    } catch (e) {
-      console.error(e);
-      toast.error("Não foi possível acessar o microfone");
-    }
-  };
 
-  const stopRecording = () => {
-    const mr = mediaRecorderRef.current;
-    if (mr && mr.state !== "inactive") mr.stop();
-    setRecording(false);
-  };
 
-  const sendAudioForExtraction = async (blob: Blob) => {
-    setTranscribing(true);
-    try {
-      const ext = blob.type.includes("mp4") ? "mp4" : "webm";
-      const file = new File([blob], `audio.${ext}`, { type: blob.type });
-      const fd = new FormData();
-      fd.append("file", file);
-      const { data, error } = await supabase.functions.invoke("voice-to-post", { body: fd });
-      if (error) throw error;
-      const fields = (data as any)?.fields ?? {};
-      const transcript = (data as any)?.transcript ?? "";
-      setLastTranscript(transcript);
-      setForm((f) => ({
-        ...f,
-        title: fields.title || f.title,
-        date: fields.date || f.date,
-        time: fields.time || f.time,
-        type: TYPE_SET.has(fields.type) ? fields.type : f.type,
-        status: STATUS_SET.has(fields.status) ? fields.status : f.status,
-        owner: fields.owner ?? f.owner,
-        campaign: fields.campaign ?? f.campaign,
-        caption: fields.caption ?? f.caption,
-        notes: fields.notes ?? f.notes,
-        platforms: Array.isArray(fields.platforms) && fields.platforms.length
-          ? fields.platforms.filter((p: string) => PLATFORM_SET.has(p))
-          : f.platforms,
-      }));
-      toast.success("Campos preenchidos pela IA — revise e salve");
-    } catch (e) {
-      console.error(e);
-      toast.error("Falha ao processar áudio");
-    } finally {
-      setTranscribing(false);
-    }
-  };
 
 
   const handleSave = async () => {
@@ -394,30 +326,6 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
 
           <TabsContent value="dados" className="mt-4">
             <div className="grid gap-4">
-              <div className="rounded-lg border border-dashed border-primary/50 bg-primary/5 p-3 flex flex-col sm:flex-row sm:items-center gap-3">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 text-sm font-semibold">
-                    <Sparkles className="h-4 w-4 text-primary" /> Criar por voz (IA)
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Clique no microfone e fale: título, data, hora, tipo, status, responsável, plataformas, legenda…
-                  </p>
-                  {lastTranscript && (
-                    <p className="text-[11px] text-muted-foreground mt-1 italic line-clamp-2">"{lastTranscript}"</p>
-                  )}
-                </div>
-                <Button
-                  type="button"
-                  variant={recording ? "destructive" : "default"}
-                  onClick={recording ? stopRecording : startRecording}
-                  disabled={transcribing}
-                  className="shrink-0"
-                >
-                  {transcribing ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Processando…</>)
-                    : recording ? (<><Square className="h-4 w-4 mr-2" /> Parar e enviar</>)
-                    : (<><Mic className="h-4 w-4 mr-2" /> Gravar</>)}
-                </Button>
-              </div>
 
               <div className="grid gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3">
                 <Label className="text-sm font-semibold">
