@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { ArrowLeft, Check, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
-type Row = { id: string; email: string | null; display_name: string; approved: boolean; created_at: string };
+type Row = { id: string; email: string | null; display_name: string; approved: boolean; created_at: string; google_calendar_email: string | null };
 
 export default function Users() {
   const { user } = useAuth();
@@ -17,7 +18,7 @@ export default function Users() {
     setLoading(true);
     const { data, error } = await supabase
       .from("profiles")
-      .select("id,email,display_name,approved,created_at")
+      .select("id,email,display_name,approved,created_at,google_calendar_email")
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
     setRows((data ?? []) as Row[]);
@@ -38,6 +39,14 @@ export default function Users() {
     }
   };
 
+  const saveGcalEmail = async (id: string, value: string) => {
+    const v = value.trim();
+    if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast.error("E-mail inválido"); return; }
+    const { error } = await supabase.from("profiles").update({ google_calendar_email: v || null }).eq("id", id);
+    if (error) toast.error(error.message);
+    else { toast.success("Google Agenda atualizado"); load(); }
+  };
+
   return (
     <main className="min-h-dvh bg-background p-4 sm:p-8">
       <div className="max-w-4xl mx-auto space-y-5">
@@ -49,7 +58,7 @@ export default function Users() {
 
         <header>
           <h1 className="text-2xl font-bold text-primary">Gerenciar usuários</h1>
-          <p className="text-sm text-muted-foreground">Aprove ou revogue o acesso ao calendário.</p>
+          <p className="text-sm text-muted-foreground">Aprove ou revogue o acesso e configure o Google Agenda de cada usuário.</p>
         </header>
 
         <div className="bg-card border rounded-lg overflow-hidden">
@@ -58,21 +67,28 @@ export default function Users() {
               <tr>
                 <th className="px-4 py-2.5 font-medium">Nome</th>
                 <th className="px-4 py-2.5 font-medium">E-mail</th>
+                <th className="px-4 py-2.5 font-medium">Google Agenda</th>
                 <th className="px-4 py-2.5 font-medium">Status</th>
                 <th className="px-4 py-2.5 font-medium text-right">Ação</th>
               </tr>
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">Carregando...</td></tr>
+                <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">Carregando...</td></tr>
               )}
               {!loading && rows.length === 0 && (
-                <tr><td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">Nenhum usuário.</td></tr>
+                <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">Nenhum usuário.</td></tr>
               )}
               {rows.map((r) => (
                 <tr key={r.id} className="border-t">
                   <td className="px-4 py-2.5">{r.display_name}{r.id === user?.id && <span className="ml-2 text-xs text-muted-foreground">(você)</span>}</td>
                   <td className="px-4 py-2.5 text-muted-foreground">{r.email}</td>
+                  <td className="px-4 py-2.5">
+                    <GcalCell
+                      initial={r.google_calendar_email ?? ""}
+                      onSave={(v) => saveGcalEmail(r.id, v)}
+                    />
+                  </td>
                   <td className="px-4 py-2.5">
                     {r.approved ? (
                       <span className="inline-flex items-center text-xs rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5">Aprovado</span>
@@ -100,5 +116,25 @@ export default function Users() {
         </div>
       </div>
     </main>
+  );
+}
+
+function GcalCell({ initial, onSave }: { initial: string; onSave: (v: string) => void | Promise<void> }) {
+  const [val, setVal] = useState(initial);
+  const dirty = val.trim() !== initial.trim();
+  return (
+    <div className="flex items-center gap-1.5">
+      <Input
+        type="email"
+        value={val}
+        onChange={(e) => setVal(e.target.value)}
+        placeholder="email@gmail.com"
+        className="h-8 text-xs"
+        aria-label="E-mail do Google Agenda"
+      />
+      <Button size="sm" variant={dirty ? "default" : "outline"} disabled={!dirty} onClick={() => onSave(val)}>
+        Salvar
+      </Button>
+    </div>
   );
 }

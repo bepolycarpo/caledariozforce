@@ -412,6 +412,7 @@ export type Database = {
           created_at: string
           display_name: string
           email: string | null
+          google_calendar_email: string | null
           id: string
           updated_at: string
         }
@@ -420,6 +421,7 @@ export type Database = {
           created_at?: string
           display_name: string
           email?: string | null
+          google_calendar_email?: string | null
           id: string
           updated_at?: string
         }
@@ -428,6 +430,7 @@ export type Database = {
           created_at?: string
           display_name?: string
           email?: string | null
+          google_calendar_email?: string | null
           id?: string
           updated_at?: string
         }

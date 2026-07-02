@@ -17,6 +17,7 @@ export default function Auth() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [gcalEmail, setGcalEmail] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -37,13 +38,17 @@ export default function Auth() {
   const signUp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!displayName.trim()) { toast.error("Informe seu nome de exibição."); return; }
+    const trimmedGcal = gcalEmail.trim();
+    if (trimmedGcal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedGcal)) {
+      toast.error("E-mail do Google Agenda inválido."); return;
+    }
     setBusy(true);
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/`,
-        data: { display_name: displayName.trim() },
+        data: { display_name: displayName.trim(), google_calendar_email: trimmedGcal || null },
       },
     });
     setBusy(false);
@@ -105,9 +110,14 @@ export default function Auth() {
                 <Label htmlFor="su-pass">Senha</Label>
                 <Input id="su-pass" type="password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="su-gcal">E-mail do Google Agenda (opcional)</Label>
+                <Input id="su-gcal" type="email" value={gcalEmail} onChange={(e) => setGcalEmail(e.target.value)} placeholder="seu-email@gmail.com" />
+                <p className="text-xs text-muted-foreground">Se informado, você será convidado automaticamente nos eventos do Google Agenda.</p>
+              </div>
               <Button type="submit" className="w-full" disabled={busy}>{busy ? "Criando..." : "Criar conta"}</Button>
               <p className="text-xs text-muted-foreground text-center">
-                Novas contas precisam ser aprovadas por um administrador antes de acessar o calendário.
+                Sua conta será ativada automaticamente após o cadastro.
               </p>
             </form>
           </TabsContent>
