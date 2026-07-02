@@ -80,18 +80,24 @@ export default function Users() {
                 <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">Nenhum usuário.</td></tr>
               )}
               {rows.map((r) => (
-                <tr key={r.id} className="border-t">
+                <tr key={r.id} className="border-t align-top">
                   <td className="px-4 py-2.5">
-                    <div className="font-medium">{r.display_name}{r.id === user?.id && <span className="ml-2 text-xs text-muted-foreground">(você)</span>}</div>
-                    {r.phone && (
-                      <a
-                        href={`https://wa.me/${r.phone.replace(/\D/g, "")}`}
-                        target="_blank" rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 hover:underline"
-                      >
-                        <MessageCircle className="h-3 w-3" /> {r.phone}
-                      </a>
-                    )}
+                    <div className="flex items-start gap-2.5">
+                      <UserAvatar url={r.avatar_url} name={r.display_name} />
+                      <div className="min-w-0">
+                        <div className="font-medium truncate">{r.display_name}{r.id === user?.id && <span className="ml-2 text-xs text-muted-foreground">(você)</span>}</div>
+                        {r.phone && (
+                          <a
+                            href={`https://wa.me/${r.phone.replace(/\D/g, "")}`}
+                            target="_blank" rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs text-success hover:underline"
+                          >
+                            <MessageCircle className="h-3 w-3" /> {r.phone}
+                          </a>
+                        )}
+                        {r.bio && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{r.bio}</p>}
+                      </div>
+                    </div>
                   </td>
                   <td className="px-4 py-2.5 text-muted-foreground">{r.email}</td>
                   <td className="px-4 py-2.5">
@@ -102,9 +108,9 @@ export default function Users() {
                   </td>
                   <td className="px-4 py-2.5">
                     {r.approved ? (
-                      <span className="inline-flex items-center text-xs rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5">Aprovado</span>
+                      <span className="inline-flex items-center text-xs rounded-md bg-success/15 text-success px-2 py-0.5">Aprovado</span>
                     ) : (
-                      <span className="inline-flex items-center text-xs rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 px-2 py-0.5">Pendente</span>
+                      <span className="inline-flex items-center text-xs rounded-md bg-warning/15 text-warning-foreground dark:text-warning px-2 py-0.5">Pendente</span>
                     )}
                   </td>
                   <td className="px-4 py-2.5 text-right">
