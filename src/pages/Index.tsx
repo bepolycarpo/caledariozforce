@@ -214,6 +214,18 @@ const Index = () => {
             <Plus className="h-4 w-4 mr-2" /> Nova postagem
           </Button>
 
+          <button
+            type="button"
+            onClick={() => setCmdOpen(true)}
+            className="w-full flex items-center gap-2 text-xs text-muted-foreground border rounded-md px-3 py-2 hover:bg-accent/50 hover:text-foreground transition-colors"
+            aria-label="Abrir paleta de comandos (Ctrl+K)"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span>Buscar ou pular para…</span>
+            <kbd className="ml-auto text-[10px] font-mono bg-muted border rounded px-1.5 py-0.5">Ctrl K</kbd>
+          </button>
+
+
           <div className="space-y-2">
             <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Resumo do mês</h2>
             <div className="grid grid-cols-2 gap-2">
