@@ -185,10 +185,12 @@ const Index = () => {
               <img src={zforceWordmark.url} alt="ZForce" className="h-9 w-auto mb-1.5" />
               <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
               <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Calendário editorial</p>
-              <p className="text-xs text-muted-foreground mt-1">Olá, {userName}</p>
             </div>
             <ThemeToggle />
           </div>
+
+          <ProfileBadge />
+
 
           <div className="flex flex-wrap gap-2">
             {isAdmin && (
