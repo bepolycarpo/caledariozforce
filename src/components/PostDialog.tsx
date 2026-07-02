@@ -273,7 +273,34 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     } else {
       const { data, error } = await supabase.from("posts").insert(payload).select().single();
       if (error) toast.error("Erro ao criar");
-      else { toast.success("Postagem criada"); if (data) { await syncCalendar("upsert", data as Post); notifyByEmail(data as Post); } }
+      else {
+        toast.success("Postagem criada");
+        if (data) { await syncCalendar("upsert", data as Post); notifyByEmail(data as Post); }
+        // Recorrência: criar cópias em datas futuras
+        if (recurrence !== "none" && recurrenceCount > 0) {
+          const stepDays = recurrence === "daily" ? 1
+            : recurrence === "every2" ? 2
+            : recurrence === "weekly" ? 7
+            : recurrence === "biweekly" ? 14
+            : recurrence === "monthly" ? 30
+            : 0;
+          if (stepDays > 0) {
+            const base = new Date(`${form.date}T00:00:00`);
+            const copies = [];
+            for (let i = 1; i <= recurrenceCount; i++) {
+              const d = new Date(base);
+              d.setDate(d.getDate() + stepDays * i);
+              copies.push({ ...payload, date: d.toISOString().slice(0, 10), completed: false, completed_at: null, completed_by: null });
+            }
+            const { data: rec, error: recErr } = await supabase.from("posts").insert(copies).select();
+            if (recErr) toast.error("Erro ao criar recorrências");
+            else {
+              toast.success(`${rec?.length ?? copies.length} cópias recorrentes criadas`);
+              if (rec) for (const r of rec) syncCalendar("upsert", r as Post).catch(() => {});
+            }
+          }
+        }
+      }
     }
     setSaving(false);
     onOpenChange(false);
