@@ -264,7 +264,7 @@ const Index = () => {
               </div>
             </div>
             {metrics.total > 0 && (
-              <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" aria-label={`${concluidosPct}% concluídos`}>
+              <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" role="progressbar" aria-valuenow={concluidosPct} aria-valuemin={0} aria-valuemax={100} aria-label={`${concluidosPct}% concluídos`}>
                 <div className="h-full bg-success transition-all" style={{ width: `${concluidosPct}%` }} />
               </div>
             )}
