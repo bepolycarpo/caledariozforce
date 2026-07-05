@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Command as CommandIcon, Download, FileSpreadsheet, FilterX, List, LogOut, Mail, Menu, Package, PartyPopper, Plus, Printer, Search, Shield, Users, Users2 } from "lucide-react";
+import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, FileSpreadsheet, FilterX, List, LogOut, Mail, Menu, Package, PartyPopper, Plus, Printer, Search, Shield, Users, Users2 } from "lucide-react";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
