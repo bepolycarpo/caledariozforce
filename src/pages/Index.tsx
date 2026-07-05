@@ -250,7 +250,7 @@ const Index = () => {
               </div>
               <div className="bg-accent/50 rounded-md p-2.5 text-center">
                 <div className="text-xl font-bold text-primary">{metrics.ideia}</div>
-                <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Rascunho</div>
+                <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Ideia/Roteiro</div>
               </div>
               <div className="bg-accent/50 rounded-md p-2.5 text-center">
                 <div className="text-xl font-bold text-primary">{metrics.agendado}</div>
