@@ -149,13 +149,18 @@ const Index = () => {
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
       if (e.key === "n" || e.key === "N") { e.preventDefault(); openNew(); }
       else if (e.key === "/") {
-        const el = document.querySelector<HTMLInputElement>('input[aria-label="Buscar postagens"]');
-        if (el) { e.preventDefault(); el.focus(); }
+        e.preventDefault();
+        if (window.matchMedia("(max-width: 767px)").matches) {
+          setMobileNavOpen(true);
+          setTimeout(() => searchInputRef.current?.focus(), 150);
+        } else {
+          searchInputRef.current?.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [openNew]);
 
 
   const monthLabel = currentMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
