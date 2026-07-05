@@ -299,7 +299,7 @@ const Index = () => {
             </div>
             <div className="relative">
               <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar (atalho: /)" className="pl-8" aria-label="Buscar postagens" />
+              <Input ref={searchInputRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar (atalho: /)" className="pl-8" aria-label="Buscar postagens" />
             </div>
             <Select value={filterType} onValueChange={setFilterType}>
               <SelectTrigger aria-label="Filtrar por tipo"><SelectValue placeholder="Tipo" /></SelectTrigger>
