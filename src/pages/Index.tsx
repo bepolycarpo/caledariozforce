@@ -56,8 +56,9 @@ const Index = () => {
   const [filterCompleted, setFilterCompleted] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [reminderHours, setReminderHours] = useState<number>(() => {
-    const v = Number(localStorage.getItem("zforces:reminderHours"));
-    return v > 0 ? v : 1;
+    const raw = localStorage.getItem("zforces:reminderHours");
+    const v = Number(raw);
+    return raw !== null && Number.isFinite(v) && v >= 0 ? v : 1;
   });
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
