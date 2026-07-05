@@ -132,7 +132,11 @@ const Index = () => {
   }), [monthPosts]);
   const concluidosPct = metrics.total > 0 ? Math.round((metrics.concluidos / metrics.total) * 100) : 0;
 
-  const openNew = (date?: string) => { setEditingPost(null); setDefaultDate(date); setDialogOpen(true); };
+  const openNew = useCallback((date?: string) => {
+    setEditingPost(null);
+    setDefaultDate(date);
+    setDialogOpen(true);
+  }, []);
   const openEdit = (p: Post) => { setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true); };
 
   // Atalhos de teclado: "n" nova postagem, "/" foca busca, Cmd/Ctrl+K abre paleta
