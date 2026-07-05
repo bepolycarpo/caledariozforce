@@ -446,6 +446,7 @@ const Index = () => {
       </aside>
 
       <main className="flex-1 p-3 sm:p-4 md:p-6 min-w-0" id="print-area">
+          <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 no-print">
             <div className="flex items-center gap-2">
               {(view === "calendar" || view === "week") ? (
