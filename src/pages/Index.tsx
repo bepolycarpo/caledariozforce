@@ -29,12 +29,15 @@ import { exportPostsCsv, printPosts } from "@/lib/export";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
-import zforceBrasao from "@/assets/zforce-brasao.jpg.asset.json";
 
 type ViewMode = "calendar" | "week" | "list" | "events" | "equipment" | "event-equipment" | "recipients";
 type ColorBy = "type" | "status";
 
+const toLocalISO = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 function startOfWeek(d: Date): Date {
+  // Semana inicia no DOMINGO (getDay() === 0). Manter em sincronia com CalendarView/WeekView.
   const r = new Date(d);
   r.setHours(0, 0, 0, 0);
   r.setDate(r.getDate() - r.getDay());
