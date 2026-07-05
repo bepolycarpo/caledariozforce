@@ -97,12 +97,8 @@ const Index = () => {
   const clearFilters = () => { setFilterType("all"); setFilterStatus("all"); setFilterCompleted("all"); setSearch(""); };
 
   const monthPosts = useMemo(() => {
-    const y = currentMonth.getFullYear();
-    const m = currentMonth.getMonth();
-    return filtered.filter((p) => {
-      const d = new Date(p.date + "T00:00:00");
-      return d.getFullYear() === y && d.getMonth() === m;
-    });
+    const prefix = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, "0")}`;
+    return filtered.filter((p) => p.date.startsWith(prefix));
   }, [filtered, currentMonth]);
 
   const gridPosts = useMemo(() => {
