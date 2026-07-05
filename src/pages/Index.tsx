@@ -109,9 +109,9 @@ const Index = () => {
     const daysInMonth = new Date(y, m + 1, 0).getDate();
     const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
     const start = new Date(y, m, 1 - startOffset);
-    const end = new Date(y, m, totalCells - startOffset - 1);
-    const s = start.toISOString().slice(0, 10);
-    const e = end.toISOString().slice(0, 10);
+    const end = new Date(y, m, totalCells - startOffset);
+    const s = toLocalISO(start);
+    const e = toLocalISO(end);
     return filtered.filter((p) => p.date >= s && p.date <= e);
   }, [filtered, currentMonth]);
 
@@ -119,8 +119,8 @@ const Index = () => {
     const start = weekStart;
     const end = new Date(weekStart);
     end.setDate(end.getDate() + 6);
-    const s = start.toISOString().slice(0, 10);
-    const e = end.toISOString().slice(0, 10);
+    const s = toLocalISO(start);
+    const e = toLocalISO(end);
     return filtered.filter((p) => p.date >= s && p.date <= e);
   }, [filtered, weekStart]);
 
