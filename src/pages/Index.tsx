@@ -205,7 +205,7 @@ const Index = () => {
       <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
               <img src={zforceWordmark.url} alt="ZForce" className="h-9 w-auto mb-1.5" />
-              <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
+              <p className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</p>
               <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Calendário editorial</p>
             </div>
             <ThemeToggle />
