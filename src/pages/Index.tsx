@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Command as CommandIcon, Download, FileSpreadsheet, FilterX, List, LogOut, Mail, Menu, Package, PartyPopper, Plus, Printer, Search, Shield, Users, Users2 } from "lucide-react";
+import { Calendar, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, FileSpreadsheet, FilterX, List, LogOut, Mail, Menu, Package, PartyPopper, Plus, Printer, Search, Shield, Users, Users2 } from "lucide-react";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
@@ -29,12 +29,15 @@ import { exportPostsCsv, printPosts } from "@/lib/export";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
-import zforceBrasao from "@/assets/zforce-brasao.jpg.asset.json";
 
 type ViewMode = "calendar" | "week" | "list" | "events" | "equipment" | "event-equipment" | "recipients";
 type ColorBy = "type" | "status";
 
+const toLocalISO = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 function startOfWeek(d: Date): Date {
+  // Semana inicia no DOMINGO (getDay() === 0). Manter em sincronia com CalendarView/WeekView.
   const r = new Date(d);
   r.setHours(0, 0, 0, 0);
   r.setDate(r.getDate() - r.getDay());
@@ -53,8 +56,9 @@ const Index = () => {
   const [filterCompleted, setFilterCompleted] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [reminderHours, setReminderHours] = useState<number>(() => {
-    const v = Number(localStorage.getItem("zforces:reminderHours"));
-    return v > 0 ? v : 1;
+    const raw = localStorage.getItem("zforces:reminderHours");
+    const v = Number(raw);
+    return raw !== null && Number.isFinite(v) && v >= 0 ? v : 1;
   });
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
@@ -63,6 +67,7 @@ const Index = () => {
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const { profile, isAdmin, signOut } = useAuth();
   const userName = profile?.display_name || "";
 
@@ -92,12 +97,8 @@ const Index = () => {
   const clearFilters = () => { setFilterType("all"); setFilterStatus("all"); setFilterCompleted("all"); setSearch(""); };
 
   const monthPosts = useMemo(() => {
-    const y = currentMonth.getFullYear();
-    const m = currentMonth.getMonth();
-    return filtered.filter((p) => {
-      const d = new Date(p.date + "T00:00:00");
-      return d.getFullYear() === y && d.getMonth() === m;
-    });
+    const prefix = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, "0")}`;
+    return filtered.filter((p) => p.date.startsWith(prefix));
   }, [filtered, currentMonth]);
 
   const gridPosts = useMemo(() => {
@@ -108,9 +109,9 @@ const Index = () => {
     const daysInMonth = new Date(y, m + 1, 0).getDate();
     const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
     const start = new Date(y, m, 1 - startOffset);
-    const end = new Date(y, m, totalCells - startOffset - 1);
-    const s = start.toISOString().slice(0, 10);
-    const e = end.toISOString().slice(0, 10);
+    const end = new Date(y, m, totalCells - startOffset);
+    const s = toLocalISO(start);
+    const e = toLocalISO(end);
     return filtered.filter((p) => p.date >= s && p.date <= e);
   }, [filtered, currentMonth]);
 
@@ -118,8 +119,8 @@ const Index = () => {
     const start = weekStart;
     const end = new Date(weekStart);
     end.setDate(end.getDate() + 6);
-    const s = start.toISOString().slice(0, 10);
-    const e = end.toISOString().slice(0, 10);
+    const s = toLocalISO(start);
+    const e = toLocalISO(end);
     return filtered.filter((p) => p.date >= s && p.date <= e);
   }, [filtered, weekStart]);
 
@@ -131,7 +132,11 @@ const Index = () => {
   }), [monthPosts]);
   const concluidosPct = metrics.total > 0 ? Math.round((metrics.concluidos / metrics.total) * 100) : 0;
 
-  const openNew = (date?: string) => { setEditingPost(null); setDefaultDate(date); setDialogOpen(true); };
+  const openNew = useCallback((date?: string) => {
+    setEditingPost(null);
+    setDefaultDate(date);
+    setDialogOpen(true);
+  }, []);
   const openEdit = (p: Post) => { setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true); };
 
   // Atalhos de teclado: "n" nova postagem, "/" foca busca, Cmd/Ctrl+K abre paleta
@@ -144,13 +149,18 @@ const Index = () => {
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
       if (e.key === "n" || e.key === "N") { e.preventDefault(); openNew(); }
       else if (e.key === "/") {
-        const el = document.querySelector<HTMLInputElement>('input[aria-label="Buscar postagens"]');
-        if (el) { e.preventDefault(); el.focus(); }
+        e.preventDefault();
+        if (window.matchMedia("(max-width: 767px)").matches) {
+          setMobileNavOpen(true);
+          setTimeout(() => searchInputRef.current?.focus(), 150);
+        } else {
+          searchInputRef.current?.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [openNew]);
 
 
   const monthLabel = currentMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
@@ -180,8 +190,13 @@ const Index = () => {
   };
 
   const handleExportCsv = () => {
-    const base = view === "week" ? weekPosts : monthPosts;
-    const tag = view === "week" ? weekLabel.replace(/\s/g, "_") : `${currentMonth.getFullYear()}-${String(currentMonth.getMonth()+1).padStart(2,"0")}`;
+    const base = view === "week" ? weekPosts : view === "list" ? filtered : monthPosts;
+    const tag =
+      view === "list"
+        ? "lista_completa"
+        : view === "week"
+        ? `semana_${toLocalISO(weekStart)}`
+        : `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, "0")}`;
     exportPostsCsv(base, `zforces_${tag}`);
   };
 
@@ -190,7 +205,7 @@ const Index = () => {
       <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
               <img src={zforceWordmark.url} alt="ZForce" className="h-9 w-auto mb-1.5" />
-              <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
+              <p className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</p>
               <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Calendário editorial</p>
             </div>
             <ThemeToggle />
@@ -235,7 +250,7 @@ const Index = () => {
               </div>
               <div className="bg-accent/50 rounded-md p-2.5 text-center">
                 <div className="text-xl font-bold text-primary">{metrics.ideia}</div>
-                <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Rascunho</div>
+                <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Ideia/Roteiro</div>
               </div>
               <div className="bg-accent/50 rounded-md p-2.5 text-center">
                 <div className="text-xl font-bold text-primary">{metrics.agendado}</div>
@@ -249,7 +264,7 @@ const Index = () => {
               </div>
             </div>
             {metrics.total > 0 && (
-              <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" aria-label={`${concluidosPct}% concluídos`}>
+              <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" role="progressbar" aria-valuenow={concluidosPct} aria-valuemin={0} aria-valuemax={100} aria-label={`${concluidosPct}% concluídos`}>
                 <div className="h-full bg-success transition-all" style={{ width: `${concluidosPct}%` }} />
               </div>
             )}
@@ -284,7 +299,7 @@ const Index = () => {
             </div>
             <div className="relative">
               <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar (atalho: /)" className="pl-8" aria-label="Buscar postagens" />
+              <Input ref={searchInputRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar (atalho: /)" className="pl-8" aria-label="Buscar postagens" />
             </div>
             <Select value={filterType} onValueChange={setFilterType}>
               <SelectTrigger aria-label="Filtrar por tipo"><SelectValue placeholder="Tipo" /></SelectTrigger>
@@ -431,6 +446,7 @@ const Index = () => {
       </aside>
 
       <main className="flex-1 p-3 sm:p-4 md:p-6 min-w-0" id="print-area">
+          <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 no-print">
             <div className="flex items-center gap-2">
               {(view === "calendar" || view === "week") ? (
@@ -482,7 +498,7 @@ const Index = () => {
                   <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
                     <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
                   </Button>
-                  <Button variant="outline" size="sm" onClick={printPosts} aria-label="Exportar PDF / Imprimir">
+                  <Button variant="outline" size="sm" onClick={() => printPosts()} aria-label="Exportar PDF / Imprimir">
                     <Printer className="h-4 w-4 mr-1.5" /> PDF
                   </Button>
                 </>
@@ -540,7 +556,7 @@ const Index = () => {
         onChangeView={(v) => setView(v)}
         onGoToday={goToday}
         onExportCsv={handleExportCsv}
-        onPrint={printPosts}
+        onPrint={() => printPosts()}
         onSignOut={signOut}
       />
     </>
