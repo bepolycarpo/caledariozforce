@@ -67,6 +67,7 @@ const Index = () => {
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const { profile, isAdmin, signOut } = useAuth();
   const userName = profile?.display_name || "";
 
