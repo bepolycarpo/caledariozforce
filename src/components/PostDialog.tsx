@@ -240,7 +240,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
 
   const handleUpload = async (file: File) => {
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { toast.error("Imagem maior que 5MB"); return; }
+    const MAX_MB = 50;
+    if (file.size > MAX_MB * 1024 * 1024) { toast.error(`Arquivo maior que ${MAX_MB}MB`); return; }
     setUploading(true);
     try {
       const ext = file.name.split(".").pop() || "jpg";
