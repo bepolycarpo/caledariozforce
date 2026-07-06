@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useEquipment, useEventTeams } from "@/hooks/use-equipment";
-import { statusLabel, EQUIPMENT_TYPES } from "@/lib/equipment";
+import { statusLabel, EQUIPMENT_TYPES, categoryMeta } from "@/lib/equipment";
 import type { EventItem } from "@/lib/events";
 import { printTeamHandover } from "@/lib/export";
 import { toast } from "sonner";
