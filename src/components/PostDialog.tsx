@@ -306,7 +306,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       platforms: form.platforms,
     };
     if (post) {
-      const { data, error } = await supabase.from("posts").update(payload).eq("id", post.id).select().single();
+      const { data, error } = await supabase.from("posts").update(payload as never).eq("id", post.id).select().single();
       if (error) toast.error("Erro ao salvar");
       else {
         toast.success("Postagem atualizada");
@@ -315,7 +315,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         }
       }
     } else {
-      const { data, error } = await supabase.from("posts").insert(payload).select().single();
+      const { data, error } = await supabase.from("posts").insert(payload as never).select().single();
       if (error) toast.error("Erro ao criar");
       else {
         toast.success("Postagem criada");
