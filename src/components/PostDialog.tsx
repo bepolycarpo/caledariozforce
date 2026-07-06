@@ -115,7 +115,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         notes: post.notes ?? "",
         updated_by: post.updated_by ?? defaultUserName ?? "",
         cover_url: post.cover_url ?? "",
-        drive_url: post.drive_url ?? "",
+        drive_links: getDriveLinks(post),
         completed: post.completed ?? false,
         platforms: post.platforms ?? [],
       });
@@ -133,7 +133,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         notes: "",
         updated_by: defaultUserName || "",
         cover_url: "",
-        drive_url: "",
+        drive_links: [],
         completed: false,
         platforms: [],
       }));
