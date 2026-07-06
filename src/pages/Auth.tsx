@@ -54,7 +54,7 @@ export default function Auth() {
 
   const pickAvatar = (file: File) => {
     if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) { toast.error("Envie uma imagem (PNG, JPG, WEBP)"); return; }
-    if (file.size > 3 * 1024 * 1024) { toast.error("Imagem muito grande (máx. 3MB)"); return; }
+    if (file.size > 10 * 1024 * 1024) { toast.error("Imagem muito grande (máx. 10MB)"); return; }
     setAvatarFile(file);
   };
 

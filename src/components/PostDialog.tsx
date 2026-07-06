@@ -240,7 +240,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
 
   const handleUpload = async (file: File) => {
     if (!file) return;
-    const MAX_MB = 50;
+    const MAX_MB = 200;
     if (file.size > MAX_MB * 1024 * 1024) { toast.error(`Arquivo maior que ${MAX_MB}MB`); return; }
     setUploading(true);
     try {
