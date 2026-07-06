@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,8 +14,17 @@ import zforceBrasao from "@/assets/zforce-brasao.jpg.asset.json";
 
 const PHONE_REGEX = /^[+()\d\s.-]{8,20}$/;
 
+function safeNext(raw: string | null): string {
+  if (!raw) return "/";
+  // Only allow same-origin relative paths.
+  if (!raw.startsWith("/") || raw.startsWith("//")) return "/";
+  return raw;
+}
+
 export default function Auth() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const nextPath = useMemo(() => safeNext(searchParams.get("next")), [searchParams]);
   const { session, loading } = useAuth();
   const [tab, setTab] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -41,7 +50,7 @@ export default function Auth() {
     return () => URL.revokeObjectURL(url);
   }, [avatarFile]);
 
-  if (!loading && session) return <Navigate to="/" replace />;
+  if (!loading && session) return <Navigate to={nextPath} replace />;
 
   const pickAvatar = (file: File) => {
     if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) { toast.error("Envie uma imagem (PNG, JPG, WEBP)"); return; }
@@ -55,7 +64,7 @@ export default function Auth() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) toast.error(error.message);
-    else navigate("/", { replace: true });
+    else navigate(nextPath, { replace: true });
   };
 
   const signUp = async (e: React.FormEvent) => {
@@ -74,7 +83,7 @@ export default function Auth() {
       email,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/`,
+        emailRedirectTo: `${window.location.origin}${nextPath}`,
         data: {
           display_name: name,
           phone: tel,
@@ -120,7 +129,7 @@ export default function Auth() {
 
     setBusy(false);
     toast.success("Conta criada! Bem-vindo(a).");
-    navigate("/", { replace: true });
+    navigate(nextPath, { replace: true });
   };
 
   const initials = (displayName || email || "?")
