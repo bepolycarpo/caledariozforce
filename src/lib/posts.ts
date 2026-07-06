@@ -61,7 +61,7 @@ export interface Post {
   updated_by: string | null;
   cover_url?: string | null;
   drive_url?: string | null;
-  drive_links?: DriveLink[] | null;
+  drive_links?: DriveLink[] | unknown | null;
   google_event_id?: string | null;
   completed?: boolean;
   completed_at?: string | null;
