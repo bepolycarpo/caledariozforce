@@ -510,27 +510,79 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               </div>
 
               <div className="grid gap-2">
-                <Label>Link do Drive (ou outro)</Label>
-                <div className="flex gap-2">
-                  <Input
-                    type="url"
-                    inputMode="url"
-                    placeholder="https://drive.google.com/..."
-                    value={form.drive_url}
-                    onChange={(e) => setForm({ ...form, drive_url: e.target.value })}
-                  />
-                  {form.drive_url && /^https?:\/\//i.test(form.drive_url) && (
-                    <Button type="button" variant="outline" asChild>
-                      <a href={form.drive_url} target="_blank" rel="noopener noreferrer" aria-label="Abrir link">
-                        Abrir
-                      </a>
-                    </Button>
-                  )}
+                <div className="flex items-center justify-between">
+                  <Label className="flex items-center gap-1.5"><Link2 className="h-4 w-4" /> Links do Drive / referências</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        drive_links: [
+                          ...form.drive_links,
+                          { label: form.drive_links.length === 0 ? "Capa" : form.drive_links.length === 1 ? "Vídeo" : form.drive_links.length === 2 ? "Descrição" : "Link", url: "" },
+                        ],
+                      })
+                    }
+                    className="h-8"
+                  >
+                    <Plus className="h-3.5 w-3.5 mr-1" /> Adicionar link
+                  </Button>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Cole o link do arquivo/pasta no Google Drive. Aparecerá como botão clicável na postagem.
-                </p>
+                {form.drive_links.length === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    Nenhum link. Adicione um ou mais (ex.: Capa, Vídeo, Descrição) apontando para Google Drive ou qualquer URL.
+                  </p>
+                )}
+                <div className="space-y-2">
+                  {form.drive_links.map((link, idx) => {
+                    const valid = /^https?:\/\//i.test(link.url);
+                    return (
+                      <div key={idx} className="flex gap-2 items-start">
+                        <Input
+                          className="w-32 shrink-0"
+                          placeholder="Rótulo"
+                          value={link.label}
+                          onChange={(e) => {
+                            const next = [...form.drive_links];
+                            next[idx] = { ...next[idx], label: e.target.value };
+                            setForm({ ...form, drive_links: next });
+                          }}
+                        />
+                        <Input
+                          type="url"
+                          inputMode="url"
+                          placeholder="https://drive.google.com/..."
+                          value={link.url}
+                          onChange={(e) => {
+                            const next = [...form.drive_links];
+                            next[idx] = { ...next[idx], url: e.target.value };
+                            setForm({ ...form, drive_links: next });
+                          }}
+                        />
+                        {valid && (
+                          <Button type="button" variant="outline" size="icon" asChild aria-label={`Abrir ${link.label}`}>
+                            <a href={link.url} target="_blank" rel="noopener noreferrer">
+                              <Link2 className="h-4 w-4" />
+                            </a>
+                          </Button>
+                        )}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Remover link"
+                          onClick={() => setForm({ ...form, drive_links: form.drive_links.filter((_, i) => i !== idx) })}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
+
 
 
               <div className="grid gap-2">
