@@ -18,6 +18,7 @@ import { EventsView } from "@/components/EventsView";
 import { EquipmentView } from "@/components/EquipmentView";
 import { EventEquipmentView } from "@/components/EventEquipmentView";
 import { RecipientsView } from "@/components/RecipientsView";
+import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { PostDialog } from "@/components/PostDialog";
 import { EventDialog } from "@/components/EventDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -505,6 +506,10 @@ const Index = () => {
               )}
             </div>
           </div>
+
+          {(view === "calendar" || view === "week" || view === "list") && (
+            <OverdueCheckIn posts={posts} userName={userName} onOpenPost={openEdit} />
+          )}
 
           {loading ? (
             <div className="bg-card rounded-lg border p-12 text-center text-muted-foreground">Carregando...</div>
