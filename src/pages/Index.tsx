@@ -484,10 +484,10 @@ const Index = () => {
                 <Button variant={view === "events" ? "default" : "ghost"} size="sm" onClick={() => setView("events")} className="h-8 shrink-0" aria-label="Eventos">
                   <PartyPopper className="h-4 w-4 mr-1.5" /> Eventos
                 </Button>
-                <Button variant={view === "equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("equipment")} className="h-8 shrink-0" aria-label="Checklist de equipamentos">
-                  <Package className="h-4 w-4 mr-1.5" /> Checklist
+                <Button variant={view === "equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("equipment")} className="h-8 shrink-0" aria-label="Equipamentos ZForce">
+                  <Package className="h-4 w-4 mr-1.5" /> Equipamentos ZForce
                 </Button>
-                <Button variant={view === "event-equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("event-equipment")} className="h-8 shrink-0" aria-label="Checklist equipamentos para evento">
+                <Button variant={view === "event-equipment" ? "default" : "ghost"} size="sm" onClick={() => setView("event-equipment")} className="h-8 shrink-0" aria-label="Equipamentos ZForce por evento">
                   <Users2 className="h-4 w-4 mr-1.5" /> Equip. Eventos
                 </Button>
                 <Button variant={view === "recipients" ? "default" : "ghost"} size="sm" onClick={() => setView("recipients")} className="h-8 shrink-0" aria-label="E-mails de notificação">
