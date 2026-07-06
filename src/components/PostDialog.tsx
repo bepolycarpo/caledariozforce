@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
-import { POST_TYPES, POST_STATUSES, type Post } from "@/lib/posts";
+import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
-import { Trash2, Upload, X, CheckCircle2, Mic, Square, Loader2 } from "lucide-react";
+import { Trash2, Upload, X, CheckCircle2, Mic, Square, Loader2, Plus, Link2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
@@ -41,7 +41,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     notes: "",
     updated_by: defaultUserName || "",
     cover_url: "" as string,
-    drive_url: "" as string,
+    drive_links: [] as DriveLink[],
     completed: false,
     platforms: [] as string[],
   });
