@@ -273,10 +273,14 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   const handleSave = async () => {
     if (!form.title.trim()) { toast.error("Informe um título"); return; }
     if (!form.updated_by.trim()) { toast.error("Informe o nome de quem está finalizando a postagem"); return; }
-    const driveUrl = form.drive_url.trim();
-    if (driveUrl && !/^https?:\/\//i.test(driveUrl)) {
-      toast.error("O link deve começar com http:// ou https://");
-      return;
+    const cleanLinks: DriveLink[] = form.drive_links
+      .map((l) => ({ label: (l.label || "").trim() || "Link", url: (l.url || "").trim() }))
+      .filter((l) => l.url.length > 0);
+    for (const l of cleanLinks) {
+      if (!/^https?:\/\//i.test(l.url)) {
+        toast.error(`O link "${l.label}" deve começar com http:// ou https://`);
+        return;
+      }
     }
     setSaving(true);
     try {
@@ -294,7 +298,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       notes: form.notes || null,
       updated_by: form.updated_by.trim(),
       cover_url: form.cover_url || null,
-      drive_url: driveUrl || null,
+      drive_url: cleanLinks[0]?.url ?? null,
+      drive_links: cleanLinks,
       completed: form.completed,
       completed_at: form.completed ? (post?.completed_at ?? new Date().toISOString()) : null,
       completed_by: form.completed ? (post?.completed_by ?? form.updated_by.trim()) : null,
