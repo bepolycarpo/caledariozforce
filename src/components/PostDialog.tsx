@@ -340,7 +340,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               d.setDate(d.getDate() + stepDays * i);
               copies.push({ ...payload, date: d.toISOString().slice(0, 10), completed: false, completed_at: null, completed_by: null });
             }
-            const { data: rec, error: recErr } = await supabase.from("posts").insert(copies).select();
+            const { data: rec, error: recErr } = await supabase.from("posts").insert(copies as never).select();
             if (recErr) toast.error("Erro ao criar recorrências");
             else {
               toast.success(`${rec?.length ?? copies.length} cópias recorrentes criadas`);
