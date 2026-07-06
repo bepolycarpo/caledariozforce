@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useEquipment, useEventTeams } from "@/hooks/use-equipment";
-import { statusLabel, EQUIPMENT_TYPES } from "@/lib/equipment";
+import { statusLabel, EQUIPMENT_TYPES, categoryMeta } from "@/lib/equipment";
 import type { EventItem } from "@/lib/events";
 import { printTeamHandover } from "@/lib/export";
 import { toast } from "sonner";
@@ -449,42 +449,69 @@ export function EventEquipmentView({ events }: Props) {
                 </SelectContent>
               </Select>
             </div>
-            <p className="text-xs text-muted-foreground">Clique em um equipamento para incluir/remover desta equipe.</p>
-            <div className="max-h-[420px] overflow-y-auto space-y-1.5 pr-1">
+            <p className="text-xs text-muted-foreground">Clique em um equipamento para incluir/remover desta equipe. Agrupados por categoria.</p>
+            <div className="max-h-[420px] overflow-y-auto space-y-4 pr-1">
               {pickerEquipment.length === 0 && (
                 <p className="text-sm text-muted-foreground text-center py-6">Nenhum equipamento encontrado.</p>
               )}
-              {pickerEquipment.map((e) => {
-                const teamId = equipPicker?.teamId;
-                if (!teamId) return null;
-                const selected = assignments.some((a) => a.team_id === teamId && a.equipment_id === e.id);
-                const usedByOther = inUseTeamByEquip.get(e.id);
-                const lockedByOther = !!usedByOther && usedByOther !== teamId;
-                const otherTeamName = lockedByOther ? teams.find((t) => t.id === usedByOther)?.team_name : null;
-                return (
-                  <button
-                    key={e.id}
-                    onClick={() => toggleEquipment(teamId, e.id)}
-                    className={`w-full flex items-center gap-3 p-2.5 rounded-md border text-left transition ${
-                      selected ? "bg-primary/10 border-primary" : lockedByOther ? "bg-muted/40 hover:bg-muted/60" : "bg-background hover:bg-accent"
-                    }`}
-                  >
-                    <div className={`h-5 w-5 rounded border flex items-center justify-center shrink-0 ${selected ? "bg-primary border-primary text-primary-foreground" : "border-muted-foreground/40"}`}>
-                      {selected && <Check className="h-3 w-3" />}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium truncate">
-                        <span className="font-mono text-xs text-muted-foreground mr-1.5">#{e.number}</span>
-                        {e.name}
+              {(() => {
+                const byCat = new Map<string, typeof pickerEquipment>();
+                pickerEquipment.forEach((e) => {
+                  const l = byCat.get(e.type) ?? [];
+                  l.push(e); byCat.set(e.type, l);
+                });
+                const ordered = EQUIPMENT_TYPES.filter((t) => byCat.has(t))
+                  .concat(Array.from(byCat.keys()).filter((t) => !EQUIPMENT_TYPES.includes(t)));
+                return ordered.map((cat) => {
+                  const list = byCat.get(cat)!;
+                  const meta = categoryMeta(cat);
+                  const Icon = meta.icon;
+                  return (
+                    <div key={cat}>
+                      <div className="flex items-center gap-2 mb-1.5 sticky top-0 bg-background/95 backdrop-blur py-1 z-[1]">
+                        <div className={`h-6 w-6 rounded flex items-center justify-center ${meta.hint}`}>
+                          <Icon className={`h-3.5 w-3.5 ${meta.color}`} />
+                        </div>
+                        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{cat}</span>
+                        <span className="text-[10px] text-muted-foreground">· {list.length}</span>
                       </div>
-                      <div className="text-xs text-muted-foreground">
-                        {e.type} · {statusLabel(e.status)}
-                        {lockedByOther && <span className="ml-1 text-warning dark:text-warning">· em uso por {otherTeamName ?? "outra equipe"}</span>}
+                      <div className="space-y-1.5">
+                        {list.map((e) => {
+                          const teamId = equipPicker?.teamId;
+                          if (!teamId) return null;
+                          const selected = assignments.some((a) => a.team_id === teamId && a.equipment_id === e.id);
+                          const usedByOther = inUseTeamByEquip.get(e.id);
+                          const lockedByOther = !!usedByOther && usedByOther !== teamId;
+                          const otherTeamName = lockedByOther ? teams.find((t) => t.id === usedByOther)?.team_name : null;
+                          return (
+                            <button
+                              key={e.id}
+                              onClick={() => toggleEquipment(teamId, e.id)}
+                              className={`w-full flex items-center gap-3 p-2.5 rounded-md border text-left transition ${
+                                selected ? "bg-primary/10 border-primary" : lockedByOther ? "bg-muted/40 hover:bg-muted/60" : "bg-background hover:bg-accent"
+                              }`}
+                            >
+                              <div className={`h-5 w-5 rounded border flex items-center justify-center shrink-0 ${selected ? "bg-primary border-primary text-primary-foreground" : "border-muted-foreground/40"}`}>
+                                {selected && <Check className="h-3 w-3" />}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="text-sm font-medium truncate">
+                                  <span className="font-mono text-xs text-muted-foreground mr-1.5">#{e.number}</span>
+                                  {e.name}
+                                </div>
+                                <div className="text-xs text-muted-foreground">
+                                  {e.subtype ? `${e.subtype} · ` : ""}{statusLabel(e.status)}
+                                  {lockedByOther && <span className="ml-1 text-warning dark:text-warning">· em uso por {otherTeamName ?? "outra equipe"}</span>}
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
-                  </button>
-                );
-              })}
+                  );
+                });
+              })()}
             </div>
           </div>
           <DialogFooter>
