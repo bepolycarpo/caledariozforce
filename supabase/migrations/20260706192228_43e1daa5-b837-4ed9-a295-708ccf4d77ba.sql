@@ -1,0 +1,1 @@
+ALTER TABLE public.posts ADD COLUMN IF NOT EXISTS drive_links jsonb NOT NULL DEFAULT '[]'::jsonb;
