@@ -209,7 +209,7 @@ export function EquipmentView() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold flex items-center gap-2"><Package className="h-5 w-5" /> Checklist de Equipamentos</h2>
+          <h2 className="text-lg font-semibold flex items-center gap-2"><Package className="h-5 w-5" /> Equipamentos ZForce</h2>
           <p className="text-sm text-muted-foreground">Banco de equipamentos organizados por categoria.</p>
         </div>
         <div className="flex gap-2">
