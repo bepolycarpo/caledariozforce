@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Plus, ChevronDown, ChevronUp } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { Button } from "@/components/ui/button";
-import { colorFor, statusColor, type Post } from "@/lib/posts";
+import { colorFor, statusColor, getDriveLinks, sortByTime, type Post } from "@/lib/posts";
 import { getPlatform } from "@/lib/platforms";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -47,6 +47,7 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
     (acc[p.date] ||= []).push(p);
     return acc;
   }, {});
+  for (const d of Object.keys(postsByDate)) postsByDate[d] = sortByTime(postsByDate[d]);
 
   const handleDrop = async (date: string, copy: boolean) => {
     if (!dragId) return;
@@ -149,16 +150,20 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                       {p.cover_url && (
                         <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
                       )}
+                      {p.time && (
+                        <span className="shrink-0 font-semibold tabular-nums opacity-90">{p.time.slice(0, 5)}</span>
+                      )}
                       <span className={`truncate flex-1 ${p.completed ? "line-through" : ""}`}>{p.title}</span>
-                      {p.drive_url && (
+                      {getDriveLinks(p).slice(0, 3).map((link, i) => (
                         <DriveLinkPreview
-                          url={p.drive_url}
-                          label="🔗"
+                          key={i}
+                          url={link.url}
+                          label={link.label}
                           className="shrink-0 opacity-90 hover:opacity-100 px-1 py-0 bg-transparent text-white hover:bg-white/20"
                           iconClassName="hidden"
                           onClick={(e) => e.stopPropagation()}
                         />
-                      )}
+                      ))}
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <span

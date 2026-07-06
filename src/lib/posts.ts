@@ -21,6 +21,32 @@ export const POST_STATUSES = [
 export type PostType = typeof POST_TYPES[number]["value"];
 export type PostStatus = typeof POST_STATUSES[number]["value"];
 
+export interface DriveLink {
+  label: string;
+  url: string;
+}
+
+/** Normalize legacy drive_url + drive_links into a single list. */
+export function getDriveLinks(p: Pick<Post, "drive_url" | "drive_links">): DriveLink[] {
+  const list = Array.isArray(p.drive_links) ? p.drive_links : [];
+  const clean = list
+    .filter((l): l is DriveLink => !!l && typeof l.url === "string" && l.url.trim().length > 0)
+    .map((l) => ({ label: (l.label || "Link").trim() || "Link", url: l.url.trim() }));
+  if (clean.length === 0 && p.drive_url) {
+    return [{ label: "Drive", url: p.drive_url }];
+  }
+  return clean;
+}
+
+/** Sort posts inside a day: timed ascending first, then untimed. */
+export function sortByTime<T extends { time?: string | null }>(items: T[]): T[] {
+  return [...items].sort((a, b) => {
+    const ta = a.time ? a.time.slice(0, 5) : "99:99";
+    const tb = b.time ? b.time.slice(0, 5) : "99:99";
+    return ta.localeCompare(tb);
+  });
+}
+
 export interface Post {
   id: string;
   title: string;
@@ -35,6 +61,7 @@ export interface Post {
   updated_by: string | null;
   cover_url?: string | null;
   drive_url?: string | null;
+  drive_links?: DriveLink[] | unknown | null;
   google_event_id?: string | null;
   completed?: boolean;
   completed_at?: string | null;

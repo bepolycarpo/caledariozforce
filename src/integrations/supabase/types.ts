@@ -338,6 +338,7 @@ export type Database = {
           cover_url: string | null
           created_at: string
           date: string
+          drive_links: Json
           drive_url: string | null
           google_event_id: string | null
           id: string
@@ -363,6 +364,7 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           date: string
+          drive_links?: Json
           drive_url?: string | null
           google_event_id?: string | null
           id?: string
@@ -388,6 +390,7 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           date?: string
+          drive_links?: Json
           drive_url?: string | null
           google_event_id?: string | null
           id?: string
