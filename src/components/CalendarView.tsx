@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Plus, ChevronDown, ChevronUp } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { Button } from "@/components/ui/button";
-import { colorFor, statusColor, type Post } from "@/lib/posts";
+import { colorFor, statusColor, getDriveLinks, sortByTime, type Post } from "@/lib/posts";
 import { getPlatform } from "@/lib/platforms";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -47,6 +47,7 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
     (acc[p.date] ||= []).push(p);
     return acc;
   }, {});
+  for (const d of Object.keys(postsByDate)) postsByDate[d] = sortByTime(postsByDate[d]);
 
   const handleDrop = async (date: string, copy: boolean) => {
     if (!dragId) return;
