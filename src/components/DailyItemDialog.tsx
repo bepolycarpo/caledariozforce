@@ -19,6 +19,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { useDailyItems } from "@/hooks/use-daily-items";
 import { useEvents } from "@/hooks/use-events";
+import { printDailyItem } from "@/lib/daily-print";
+
 
 import {
   DAILY_KINDS,
