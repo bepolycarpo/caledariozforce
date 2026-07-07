@@ -102,12 +102,7 @@ const Index = () => {
 
   const handleExportCsv = () => {
     const base = view === "week" ? weekPosts : view === "list" ? filtered : monthPosts;
-    const tag =
-      view === "list"
-        ? "lista_completa"
-        : view === "week"
-        ? `semana_${toLocalISO(weekStart)}`
-        : `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, "0")}`;
+    const tag = view === "list" ? "lista_completa" : view === "week" ? weekTag : monthTag;
     exportPostsCsv(base, `zforces_${tag}`);
   };
 
