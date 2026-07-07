@@ -33,6 +33,8 @@ export interface ProductionData {
   energy: ProductionEquipItem[];
   config: ProductionEquipItem[]; // Configuração de gravação
   finalization: ProductionEquipItem[];
+  linked_equipment_ids: string[]; // equipamentos cadastrados no sistema
+  extra_equipment: ProductionEquipItem[]; // equipamentos avulsos
 }
 
 const item = (key: string, label: string): ProductionEquipItem => ({ key, label, checked: false, detail: "" });
@@ -61,8 +63,11 @@ export function defaultProductionData(): ProductionData {
       item("audios_conferidos", "Áudios conferidos"),
       item("arquivos_salvos", "Arquivos salvos"),
     ],
+    linked_equipment_ids: [],
+    extra_equipment: [],
   };
 }
+
 
 // ---------- ROTEIRO ----------
 
