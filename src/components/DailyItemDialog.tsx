@@ -1,0 +1,252 @@
+import { useEffect, useMemo, useState } from "react";
+import { Trash2 } from "lucide-react";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { toast } from "sonner";
+import { useDailyItems } from "@/hooks/use-daily-items";
+import {
+  DAILY_KINDS,
+  KIND_META,
+  computeProgress,
+  defaultDataFor,
+  type DailyItem,
+  type DailyKind,
+  type ProductionData,
+  type RecordingDayData,
+  type ScriptData,
+} from "@/lib/daily";
+import { ProductionForm, ProductionObservationsField } from "@/components/daily/ProductionForm";
+import { ScriptForm } from "@/components/daily/ScriptForm";
+import { RecordingDayForm } from "@/components/daily/RecordingDayForm";
+
+interface Props {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  item: DailyItem | null;
+  defaultKind?: DailyKind;
+  defaultUserName?: string;
+}
+
+const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "production", defaultUserName }: Props) {
+  const { createItem, updateItem, deleteItem } = useDailyItems();
+  const [kind, setKind] = useState<DailyKind>(defaultKind);
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState(todayISO());
+  const [responsible, setResponsible] = useState("");
+  const [notes, setNotes] = useState("");
+  const [data, setData] = useState<Record<string, unknown>>(defaultDataFor(defaultKind));
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    if (item) {
+      setKind(item.kind);
+      setTitle(item.title);
+      setDate(item.date);
+      setResponsible(item.responsible ?? "");
+      setNotes(item.notes ?? "");
+      setData(item.data ?? defaultDataFor(item.kind));
+    } else {
+      setKind(defaultKind);
+      setTitle("");
+      setDate(todayISO());
+      setResponsible(defaultUserName ?? "");
+      setNotes("");
+      setData(defaultDataFor(defaultKind));
+    }
+  }, [open, item, defaultKind, defaultUserName]);
+
+  // Ao trocar de tipo criando um novo item, resetar data para o padrão do novo kind.
+  useEffect(() => {
+    if (!open || item) return;
+    setData(defaultDataFor(kind));
+  }, [kind, open, item]);
+
+  const progress = useMemo(() => computeProgress(kind, data), [kind, data]);
+
+  async function handleSave() {
+    if (!title.trim()) { toast.error("Informe um título."); return; }
+    setSaving(true);
+    try {
+      if (item) {
+        await updateItem(item.id, {
+          kind,
+          title: title.trim(),
+          date,
+          responsible: responsible.trim() || null,
+          notes: notes.trim() || null,
+          data,
+          updated_by: defaultUserName ?? null,
+        });
+        toast.success("Checklist atualizado.");
+      } else {
+        await createItem({
+          kind,
+          title: title.trim(),
+          date,
+          responsible: responsible.trim() || null,
+          notes: notes.trim() || null,
+          data,
+          updated_by: defaultUserName ?? null,
+        });
+        toast.success("Checklist criado.");
+      }
+      onOpenChange(false);
+    } catch (err: any) {
+      toast.error(err?.message ?? "Erro ao salvar.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!item) return;
+    if (!confirm(`Excluir "${item.title}"?`)) return;
+    try {
+      await deleteItem(item.id);
+      toast.success("Checklist excluído.");
+      onOpenChange(false);
+    } catch (err: any) {
+      toast.error(err?.message ?? "Erro ao excluir.");
+    }
+  }
+
+  const meta = KIND_META[kind];
+  const Icon = meta.icon;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <span className={`h-8 w-8 rounded-md flex items-center justify-center ${meta.tint}`}>
+              <Icon className={`h-4 w-4 ${meta.accent}`} />
+            </span>
+            {item ? "Editar checklist" : "Novo checklist"} · {meta.label}
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-5">
+          {/* Cabeçalho comum */}
+          <div className="grid grid-cols-1 sm:grid-cols-6 gap-3">
+            <div className="sm:col-span-2">
+              <Label htmlFor="kind" className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
+                Tipo
+              </Label>
+              <Select value={kind} onValueChange={(v) => setKind(v as DailyKind)} disabled={!!item}>
+                <SelectTrigger id="kind" className="mt-1.5"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {DAILY_KINDS.map((k) => (
+                    <SelectItem key={k} value={k}>{KIND_META[k].label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="sm:col-span-4">
+              <Label htmlFor="title" className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
+                {kind === "production" ? "Nome do vídeo" : "Título"}
+              </Label>
+              <Input
+                id="title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder={kind === "production" ? "Ex.: Bom Dia Minecraft" : "Ex.: Roteiro live junho"}
+                className="mt-1.5"
+              />
+            </div>
+            <div className="sm:col-span-3">
+              <Label htmlFor="date" className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
+                Data
+              </Label>
+              <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-1.5" />
+            </div>
+            <div className="sm:col-span-3">
+              <Label htmlFor="responsible" className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
+                Responsável
+              </Label>
+              <Input
+                id="responsible"
+                value={responsible}
+                onChange={(e) => setResponsible(e.target.value)}
+                placeholder="Ex.: Aly"
+                className="mt-1.5"
+              />
+            </div>
+          </div>
+
+          {/* Barra de progresso */}
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+              <div className="h-full bg-success transition-all" style={{ width: `${progress}%` }} />
+            </div>
+            <span className="text-xs text-muted-foreground tabular-nums">{progress}%</span>
+          </div>
+
+          {/* Formulário específico por tipo */}
+          {kind === "production" && (
+            <ProductionForm
+              value={data as unknown as ProductionData}
+              onChange={(v) => setData(v as unknown as Record<string, unknown>)}
+              usage={((data as unknown as ProductionData).usage) ?? ""}
+              onUsageChange={(v) => setData({ ...(data as any), usage: v })}
+            />
+          )}
+          {kind === "script" && (
+            <ScriptForm
+              value={data as unknown as ScriptData}
+              onChange={(v) => setData(v as unknown as Record<string, unknown>)}
+            />
+          )}
+          {kind === "recording_day" && (
+            <RecordingDayForm
+              value={data as unknown as RecordingDayData}
+              onChange={(v) => setData(v as unknown as Record<string, unknown>)}
+            />
+          )}
+
+          {/* Observações comum a todos */}
+          {kind === "production" ? (
+            <ProductionObservationsField value={notes} onChange={setNotes} />
+          ) : (
+            <div>
+              <Label htmlFor="notes-generic" className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
+                Observações
+              </Label>
+              <Textarea
+                id="notes-generic"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={3}
+                className="mt-1.5"
+              />
+            </div>
+          )}
+        </div>
+
+        <DialogFooter className="gap-2 sm:gap-2">
+          {item && (
+            <Button
+              variant="outline"
+              onClick={handleDelete}
+              className="mr-auto text-muted-foreground hover:text-destructive"
+              disabled={saving}
+            >
+              <Trash2 className="h-4 w-4 mr-1.5" /> Excluir
+            </Button>
+          )}
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>Cancelar</Button>
+          <Button onClick={handleSave} disabled={saving}>{saving ? "Salvando..." : "Salvar"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
