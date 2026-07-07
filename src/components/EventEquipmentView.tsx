@@ -10,6 +10,7 @@ import { useEquipment, useEventTeams } from "@/hooks/use-equipment";
 import { statusLabel, EQUIPMENT_TYPES, categoryMeta } from "@/lib/equipment";
 import type { EventItem } from "@/lib/events";
 import { printTeamHandover } from "@/lib/export";
+import { CardsSkeleton } from "@/components/LoadingSkeletons";
 import { toast } from "sonner";
 
 interface Props {
@@ -224,7 +225,7 @@ export function EventEquipmentView({ events }: Props) {
       </div>
 
       {loading ? (
-        <div className="bg-card rounded-lg border p-12 text-center text-muted-foreground">Carregando...</div>
+        <CardsSkeleton count={4} />
       ) : grouped.length === 0 ? (
         <div className="bg-card border rounded-lg p-8 text-center text-muted-foreground text-sm">
           {teams.length === 0 ? "Nenhuma equipe cadastrada ainda." : "Nenhuma equipe corresponde à busca."}

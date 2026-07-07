@@ -1,4 +1,4 @@
-import { CheckCircle2 } from "lucide-react";
+import { CalendarX, CheckCircle2 } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { PlatformBadges } from "@/components/PlatformBadges";
 import { typeColor, statusColor, getDriveLinks, type Post } from "@/lib/posts";
@@ -13,7 +13,15 @@ export function ListView({ posts, onSelectPost }: Props) {
   const sorted = [...posts].sort((a, b) => (a.date + (a.time ?? "")).localeCompare(b.date + (b.time ?? "")));
 
   if (sorted.length === 0) {
-    return <div className="bg-card rounded-lg border p-12 text-center text-muted-foreground">Nenhuma postagem encontrada.</div>;
+    return (
+      <div className="bg-card rounded-lg border p-12 text-center">
+        <CalendarX className="h-10 w-10 mx-auto text-muted-foreground/60 mb-3" aria-hidden="true" />
+        <p className="text-sm font-medium">Nenhuma postagem encontrada</p>
+        <p className="text-xs text-muted-foreground mt-1">
+          Ajuste os filtros na barra lateral ou pressione <kbd className="px-1.5 py-0.5 rounded border bg-muted text-[10px] font-mono">N</kbd> para criar uma nova.
+        </p>
+      </div>
+    );
   }
 
   return (

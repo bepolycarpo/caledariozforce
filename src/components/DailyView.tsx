@@ -18,6 +18,7 @@ import {
 import { useDailyItems } from "@/hooks/use-daily-items";
 import { DailyItemDialog } from "@/components/DailyItemDialog";
 import { printDailyItem } from "@/lib/daily-print";
+import { CardsSkeleton } from "@/components/LoadingSkeletons";
 import {
   DAILY_KINDS,
   KIND_META,
@@ -124,7 +125,8 @@ export function DailyView({ defaultUserName }: Props) {
       </div>
 
       {loading ? (
-        <div className="bg-card rounded-lg border p-12 text-center text-muted-foreground">Carregando...</div>
+        <CardsSkeleton count={6} />
+
       ) : filtered.length === 0 ? (
         <div className="bg-card border rounded-lg p-8 text-center text-muted-foreground text-sm">
           {items.length === 0 ? (
