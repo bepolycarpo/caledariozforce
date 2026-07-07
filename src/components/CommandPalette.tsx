@@ -13,7 +13,7 @@ import { Calendar, CalendarDays, FileSpreadsheet, List, LogOut, Package, PartyPo
 import type { Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
 
-type ViewMode = "calendar" | "week" | "list" | "events" | "equipment" | "event-equipment" | "recipients";
+type ViewMode = "calendar" | "week" | "list" | "events" | "equipment" | "event-equipment" | "recipients" | "daily";
 
 interface Props {
   open: boolean;
