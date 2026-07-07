@@ -58,9 +58,10 @@ export async function subscribeToPush(userId: string): Promise<PushSubscription 
 
   let sub = await reg.pushManager.getSubscription();
   if (!sub) {
+    const key = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
     sub = await reg.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      applicationServerKey: key.buffer.slice(key.byteOffset, key.byteOffset + key.byteLength) as ArrayBuffer,
     });
   }
   const p256dh = bufToBase64Url(sub.getKey("p256dh"));
