@@ -49,6 +49,44 @@ export default function Profile() {
   const [pwd, setPwd] = useState("");
   const [pwd2, setPwd2] = useState("");
   const [pwdSaving, setPwdSaving] = useState(false);
+  const [pushSupported, setPushSupported] = useState(false);
+  const [pushOn, setPushOn] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushPerm, setPushPerm] = useState<NotificationPermission>("default");
+
+  useEffect(() => {
+    setPushSupported(isPushSupported());
+    if (!isPushSupported()) return;
+    (async () => {
+      setPushPerm(await getPushPermission());
+      setPushOn(await isCurrentlySubscribed());
+    })();
+  }, []);
+
+  const togglePush = async () => {
+    if (!user) return;
+    setPushBusy(true);
+    try {
+      if (pushOn) {
+        await unsubscribeFromPush();
+        setPushOn(false);
+        toast.success("Notificações desativadas");
+      } else {
+        const sub = await subscribeToPush(user.id);
+        if (sub) {
+          setPushOn(true);
+          setPushPerm("granted");
+          toast.success("Notificações ativadas neste dispositivo");
+        } else {
+          toast.error("Permissão negada pelo navegador");
+        }
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Falha ao alterar notificações");
+    } finally {
+      setPushBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (!profile) return;
