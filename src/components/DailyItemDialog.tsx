@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarPlus, Trash2 } from "lucide-react";
+import { CalendarPlus, Printer, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,6 +19,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { useDailyItems } from "@/hooks/use-daily-items";
 import { useEvents } from "@/hooks/use-events";
+import { printDailyItem } from "@/lib/daily-print";
+
 
 import {
   DAILY_KINDS,
@@ -324,9 +326,19 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
               <Trash2 className="h-4 w-4 mr-1.5" /> Excluir
             </Button>
           )}
+          {item && (
+            <Button
+              variant="outline"
+              onClick={() => printDailyItem(item)}
+              disabled={saving}
+            >
+              <Printer className="h-4 w-4 mr-1.5" /> Imprimir
+            </Button>
+          )}
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>Cancelar</Button>
           <Button onClick={handleSave} disabled={saving}>{saving ? "Salvando..." : "Salvar"}</Button>
         </DialogFooter>
+
       </DialogContent>
 
       <AlertDialog open={!!pendingCalendar} onOpenChange={(v) => { if (!v) setPendingCalendar(null); }}>
