@@ -2,6 +2,7 @@ import { template as newPost } from './new-post-notification.tsx'
 import { template as postReminder } from './post-reminder.tsx'
 import { template as postDeletedReport } from './post-deleted-report.tsx'
 import { template as welcome } from './welcome.tsx'
+import { template as scriptActorInvite } from './script-actor-invite.tsx'
 
 export interface TemplateEntry {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -19,4 +20,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'post-reminder': postReminder,
   'post-deleted-report': postDeletedReport,
   'welcome': welcome,
+  'script-actor-invite': scriptActorInvite,
 }
