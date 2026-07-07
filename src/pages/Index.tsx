@@ -9,6 +9,7 @@ import { useEvents } from "@/hooks/use-events";
 import { usePresence } from "@/hooks/use-presence";
 import { useReminders } from "@/hooks/use-reminders";
 import { usePostFiltering } from "@/hooks/use-post-filtering";
+import { useCalendarNavigation } from "@/hooks/use-calendar-navigation";
 import { CalendarView } from "@/components/CalendarView";
 import { WeekView } from "@/components/WeekView";
 import { ListView } from "@/components/ListView";
@@ -33,21 +34,12 @@ const REMINDER_STEP = 0.5;
 const clampReminder = (v: number) =>
   Math.min(REMINDER_MAX, Math.max(REMINDER_MIN, Number.isFinite(v) ? v : 0));
 
-const toLocalISO = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-function startOfWeek(d: Date): Date {
-  // Semana inicia no DOMINGO (getDay() === 0). Manter em sincronia com CalendarView/WeekView.
-  const r = new Date(d);
-  r.setHours(0, 0, 0, 0);
-  r.setDate(r.getDate() - r.getDay());
-  return r;
-}
-
 const Index = () => {
   const { posts, lastUpdate, loading } = usePosts();
   const { events } = useEvents();
-  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [view, setView] = useState<ViewMode>("calendar");
+  const nav = useCalendarNavigation(view === "week" ? "week" : "month");
+  const { currentMonth, weekStart, setCurrentMonth, goPrev, goNext, goToday, monthLabel, weekLabel, monthTag, weekTag, toLocalISO } = nav;
   const [weekStart, setWeekStart] = useState<Date>(() => startOfWeek(new Date()));
   const [view, setView] = useState<ViewMode>("calendar");
   const [colorBy, setColorBy] = useState<ColorBy>("type");
