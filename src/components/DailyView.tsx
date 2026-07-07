@@ -32,12 +32,15 @@ interface Props {
 }
 
 export function DailyView({ defaultUserName }: Props) {
-  const { items, loading } = useDailyItems();
+  const { items, loading, deleteItem } = useDailyItems();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<DailyItem | null>(null);
   const [dialogKind, setDialogKind] = useState<DailyKind>("production");
   const [search, setSearch] = useState("");
   const [kindFilter, setKindFilter] = useState<"all" | DailyKind>("all");
+  const [actionItem, setActionItem] = useState<DailyItem | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<DailyItem | null>(null);
+
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
