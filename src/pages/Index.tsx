@@ -9,6 +9,7 @@ import { useEvents } from "@/hooks/use-events";
 import { usePresence } from "@/hooks/use-presence";
 import { useReminders } from "@/hooks/use-reminders";
 import { usePostFiltering } from "@/hooks/use-post-filtering";
+import { useCalendarNavigation } from "@/hooks/use-calendar-navigation";
 import { CalendarView } from "@/components/CalendarView";
 import { WeekView } from "@/components/WeekView";
 import { ListView } from "@/components/ListView";
@@ -33,23 +34,12 @@ const REMINDER_STEP = 0.5;
 const clampReminder = (v: number) =>
   Math.min(REMINDER_MAX, Math.max(REMINDER_MIN, Number.isFinite(v) ? v : 0));
 
-const toLocalISO = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-function startOfWeek(d: Date): Date {
-  // Semana inicia no DOMINGO (getDay() === 0). Manter em sincronia com CalendarView/WeekView.
-  const r = new Date(d);
-  r.setHours(0, 0, 0, 0);
-  r.setDate(r.getDate() - r.getDay());
-  return r;
-}
-
 const Index = () => {
   const { posts, lastUpdate, loading } = usePosts();
   const { events } = useEvents();
-  const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [weekStart, setWeekStart] = useState<Date>(() => startOfWeek(new Date()));
   const [view, setView] = useState<ViewMode>("calendar");
+  const nav = useCalendarNavigation(view === "week" ? "week" : "month");
+  const { currentMonth, weekStart, setCurrentMonth, goPrev, goNext, goToday, monthLabel, weekLabel, monthTag, weekTag } = nav;
   const [colorBy, setColorBy] = useState<ColorBy>("type");
   const [reminderHours, setReminderHours] = useState<number>(() => {
     const raw = safeStorage.get("zforces:reminderHours");
@@ -107,40 +97,12 @@ const Index = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [openNew]);
 
-  const monthLabel = currentMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-  const weekLabel = (() => {
-    const end = new Date(weekStart); end.setDate(end.getDate() + 6);
-    const f = (d: Date) => d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
-    return `${f(weekStart)} – ${f(end)}`;
-  })();
 
-  const goPrev = () => {
-    if (view === "week") {
-      const d = new Date(weekStart); d.setDate(d.getDate() - 7); setWeekStart(d);
-    } else {
-      setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
-    }
-  };
-  const goNext = () => {
-    if (view === "week") {
-      const d = new Date(weekStart); d.setDate(d.getDate() + 7); setWeekStart(d);
-    } else {
-      setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1));
-    }
-  };
-  const goToday = () => {
-    setCurrentMonth(new Date());
-    setWeekStart(startOfWeek(new Date()));
-  };
+
 
   const handleExportCsv = () => {
     const base = view === "week" ? weekPosts : view === "list" ? filtered : monthPosts;
-    const tag =
-      view === "list"
-        ? "lista_completa"
-        : view === "week"
-        ? `semana_${toLocalISO(weekStart)}`
-        : `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, "0")}`;
+    const tag = view === "list" ? "lista_completa" : view === "week" ? weekTag : monthTag;
     exportPostsCsv(base, `zforces_${tag}`);
   };
 
