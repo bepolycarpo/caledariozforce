@@ -1,0 +1,218 @@
+export type DailyKind = "production" | "script" | "recording_day";
+
+export interface DailyItem {
+  id: string;
+  kind: DailyKind;
+  title: string;
+  date: string;
+  responsible: string | null;
+  notes: string | null;
+  data: Record<string, unknown>;
+  progress: number;
+  owner_id: string | null;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+// ---------- PRODUÇÃO DE VÍDEO ----------
+
+export interface ProductionEquipItem {
+  key: string;
+  label: string;
+  checked: boolean;
+  detail?: string; // ex.: "iPhone Pro Max", "2 extensores"
+}
+
+export interface ProductionData {
+  usage: string;
+  cameras: ProductionEquipItem[];
+  audio: ProductionEquipItem[];
+  stabilization: ProductionEquipItem[];
+  lighting: ProductionEquipItem[];
+  energy: ProductionEquipItem[];
+  config: ProductionEquipItem[]; // Configuração de gravação
+  finalization: ProductionEquipItem[];
+}
+
+const item = (key: string, label: string): ProductionEquipItem => ({ key, label, checked: false, detail: "" });
+
+export function defaultProductionData(): ProductionData {
+  return {
+    usage: "",
+    cameras: [item("cam_principal", "Câmera Principal"), item("cam_secundaria", "Câmera Secundária")],
+    audio: [item("microfone", "Microfone")],
+    stabilization: [item("tripe", "Tripé"), item("cabeca", "Cabeça"), item("joelho", "Joelho")],
+    lighting: [item("luz_led", "Luz LED"), item("softbox", "Softbox")],
+    energy: [
+      item("baterias", "Baterias carregadas"),
+      item("powerbank", "Powerbank"),
+      item("espaco", "Espaço disponível para gravação"),
+    ],
+    config: [
+      item("bateria_conferida", "Bateria conferida"),
+      item("cartao_inserido", "Cartão inserido"),
+      item("resolucao_configurada", "Resolução configurada"),
+      item("audio_testado", "Áudio testado"),
+      item("enquadramento_conferido", "Enquadramento conferido"),
+    ],
+    finalization: [
+      item("cenas_gravadas", "Todas as cenas gravadas"),
+      item("audios_conferidos", "Áudios conferidos"),
+      item("arquivos_salvos", "Arquivos salvos"),
+    ],
+  };
+}
+
+// ---------- ROTEIRO ----------
+
+export interface ScriptData {
+  script_text: string;
+  estimated_duration_min: number | null;
+  checklist: ProductionEquipItem[]; // reusa mesma shape
+}
+
+export function defaultScriptData(): ScriptData {
+  return {
+    script_text: "",
+    estimated_duration_min: null,
+    checklist: [
+      item("introducao", "Introdução escrita"),
+      item("corpo", "Corpo escrito"),
+      item("cta", "CTA definido"),
+      item("revisado", "Revisado"),
+      item("cronometrado", "Cronometrado"),
+    ],
+  };
+}
+
+// ---------- DIA DE GRAVAÇÃO ----------
+
+export interface RecordingVideoLine {
+  id: string;
+  name: string;
+  estimated_duration_min?: number | null;
+  done: boolean;
+}
+
+export interface RecordingDayData {
+  location: string;
+  start_time: string | null; // HH:MM
+  end_time: string | null;
+  videos: RecordingVideoLine[];
+}
+
+export function defaultRecordingDayData(): RecordingDayData {
+  return {
+    location: "",
+    start_time: null,
+    end_time: null,
+    videos: [],
+  };
+}
+
+// ---------- META ----------
+
+import { ClipboardList, FileText, Video, type LucideIcon } from "lucide-react";
+
+export const KIND_META: Record<DailyKind, { label: string; short: string; icon: LucideIcon; accent: string; tint: string }> = {
+  production: {
+    label: "Produção de Vídeo",
+    short: "Produção",
+    icon: Video,
+    accent: "text-sky-600 dark:text-sky-400",
+    tint: "bg-sky-500/10",
+  },
+  script: {
+    label: "Roteiro",
+    short: "Roteiro",
+    icon: FileText,
+    accent: "text-violet-600 dark:text-violet-400",
+    tint: "bg-violet-500/10",
+  },
+  recording_day: {
+    label: "Dia de Gravação",
+    short: "Gravação",
+    icon: ClipboardList,
+    accent: "text-amber-600 dark:text-amber-400",
+    tint: "bg-amber-500/10",
+  },
+};
+
+export const DAILY_KINDS: DailyKind[] = ["production", "script", "recording_day"];
+
+// ---------- PROGRESSO ----------
+
+function progressForItems(items: ProductionEquipItem[]) {
+  return { total: items.length, done: items.filter((i) => i.checked).length };
+}
+
+/**
+ * Calcula progresso 0-100 do item conforme seu kind.
+ */
+export function computeProgress(kind: DailyKind, data: Record<string, unknown>): number {
+  if (kind === "production") {
+    const d = data as unknown as ProductionData;
+    const groups = [d.cameras, d.audio, d.stabilization, d.lighting, d.energy, d.config, d.finalization];
+    let total = 0;
+    let done = 0;
+    for (const g of groups) {
+      if (!Array.isArray(g)) continue;
+      const p = progressForItems(g as ProductionEquipItem[]);
+      total += p.total;
+      done += p.done;
+    }
+    return total > 0 ? Math.round((done / total) * 100) : 0;
+  }
+  if (kind === "script") {
+    const d = data as unknown as ScriptData;
+    if (!Array.isArray(d.checklist)) return 0;
+    const p = progressForItems(d.checklist);
+    return p.total > 0 ? Math.round((p.done / p.total) * 100) : 0;
+  }
+  if (kind === "recording_day") {
+    const d = data as unknown as RecordingDayData;
+    if (!Array.isArray(d.videos) || d.videos.length === 0) return 0;
+    const done = d.videos.filter((v) => v.done).length;
+    return Math.round((done / d.videos.length) * 100);
+  }
+  return 0;
+}
+
+/**
+ * Retorna contagem "done/total" (ex.: "12/14") para exibir na lista.
+ */
+export function progressLabel(kind: DailyKind, data: Record<string, unknown>): string {
+  if (kind === "production") {
+    const d = data as unknown as ProductionData;
+    const groups = [d.cameras, d.audio, d.stabilization, d.lighting, d.energy, d.config, d.finalization];
+    let total = 0;
+    let done = 0;
+    for (const g of groups) {
+      if (!Array.isArray(g)) continue;
+      const p = progressForItems(g as ProductionEquipItem[]);
+      total += p.total;
+      done += p.done;
+    }
+    return `${done}/${total}`;
+  }
+  if (kind === "script") {
+    const d = data as unknown as ScriptData;
+    if (!Array.isArray(d.checklist)) return "0/0";
+    const p = progressForItems(d.checklist);
+    return `${p.done}/${p.total}`;
+  }
+  if (kind === "recording_day") {
+    const d = data as unknown as RecordingDayData;
+    const total = Array.isArray(d.videos) ? d.videos.length : 0;
+    const done = total > 0 ? d.videos.filter((v) => v.done).length : 0;
+    return `${done}/${total} vídeos`;
+  }
+  return "";
+}
+
+export function defaultDataFor(kind: DailyKind): Record<string, unknown> {
+  if (kind === "production") return defaultProductionData() as unknown as Record<string, unknown>;
+  if (kind === "script") return defaultScriptData() as unknown as Record<string, unknown>;
+  return defaultRecordingDayData() as unknown as Record<string, unknown>;
+}

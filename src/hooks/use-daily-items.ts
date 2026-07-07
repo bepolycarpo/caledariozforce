@@ -1,0 +1,100 @@
+import { useEffect, useRef, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { computeProgress, type DailyItem, type DailyKind } from "@/lib/daily";
+import { toast } from "sonner";
+
+export function useDailyItems() {
+  const [items, setItems] = useState<DailyItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const readyRef = useRef(false);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchAll = async () => {
+      const { data, error } = await supabase
+        .from("daily_items" as any)
+        .select("*")
+        .order("date", { ascending: false });
+      if (!mounted) return;
+      if (!error && data) setItems(data as unknown as DailyItem[]);
+      setLoading(false);
+      setTimeout(() => { readyRef.current = true; }, 800);
+    };
+
+    fetchAll();
+
+    const channel = supabase
+      .channel(`daily-items-${Math.random().toString(36).slice(2)}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "daily_items" },
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            const it = payload.new as DailyItem;
+            setItems((prev) => (prev.some((p) => p.id === it.id) ? prev : [it, ...prev]));
+            if (readyRef.current) toast.success(`Novo checklist: ${it.title}`);
+          } else if (payload.eventType === "UPDATE") {
+            const it = payload.new as DailyItem;
+            setItems((prev) => prev.map((p) => (p.id === it.id ? it : p)));
+          } else if (payload.eventType === "DELETE") {
+            setItems((prev) => prev.filter((p) => p.id !== (payload.old as DailyItem).id));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => { mounted = false; supabase.removeChannel(channel); };
+  }, []);
+
+  async function createItem(input: {
+    kind: DailyKind;
+    title: string;
+    date: string;
+    responsible?: string | null;
+    notes?: string | null;
+    data: Record<string, unknown>;
+    updated_by?: string | null;
+  }) {
+    const { data: auth } = await supabase.auth.getUser();
+    const owner_id = auth.user?.id ?? null;
+    const progress = computeProgress(input.kind, input.data);
+    const { error, data } = await supabase
+      .from("daily_items" as any)
+      .insert({
+        kind: input.kind,
+        title: input.title,
+        date: input.date,
+        responsible: input.responsible ?? null,
+        notes: input.notes ?? null,
+        data: input.data,
+        progress,
+        owner_id,
+        updated_by: input.updated_by ?? null,
+      } as any)
+      .select()
+      .single();
+    if (error) throw error;
+    return data as unknown as DailyItem;
+  }
+
+  async function updateItem(id: string, patch: Partial<DailyItem>) {
+    const finalPatch: Record<string, unknown> = { ...patch };
+    if (patch.data && patch.kind === undefined) {
+      // Precisa do kind atual para recalcular progresso.
+      const current = items.find((i) => i.id === id);
+      if (current) finalPatch.progress = computeProgress(current.kind, patch.data);
+    } else if (patch.data && patch.kind) {
+      finalPatch.progress = computeProgress(patch.kind, patch.data);
+    }
+    const { error } = await supabase.from("daily_items" as any).update(finalPatch as any).eq("id", id);
+    if (error) throw error;
+  }
+
+  async function deleteItem(id: string) {
+    const { error } = await supabase.from("daily_items" as any).delete().eq("id", id);
+    if (error) throw error;
+  }
+
+  return { items, loading, createItem, updateItem, deleteItem };
+}
