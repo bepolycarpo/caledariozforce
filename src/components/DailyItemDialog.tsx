@@ -50,6 +50,7 @@ const todayISO = () => {
 
 export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "production", defaultUserName }: Props) {
   const { createItem, updateItem, deleteItem } = useDailyItems();
+  const { events, createEvent } = useEvents();
   const [kind, setKind] = useState<DailyKind>(defaultKind);
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(todayISO());
@@ -57,6 +58,13 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
   const [notes, setNotes] = useState("");
   const [data, setData] = useState<Record<string, unknown>>(defaultDataFor(defaultKind));
   const [saving, setSaving] = useState(false);
+  const [pendingCalendar, setPendingCalendar] = useState<null | {
+    title: string;
+    date: string;
+    time: string | null;
+    location: string | null;
+    notes: string | null;
+  }>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -86,9 +94,27 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
 
   const progress = useMemo(() => computeProgress(kind, data), [kind, data]);
 
+  function buildEventDraft() {
+    let time: string | null = null;
+    let location: string | null = null;
+    if (kind === "recording_day") {
+      const d = data as unknown as RecordingDayData;
+      time = d.start_time ?? null;
+      location = d.location?.trim() || null;
+    }
+    return {
+      title: `${KIND_META[kind].short}: ${title.trim()}`,
+      date,
+      time,
+      location,
+      notes: notes.trim() || null,
+    };
+  }
+
   async function handleSave() {
     if (!title.trim()) { toast.error("Informe um título."); return; }
     setSaving(true);
+    const isNew = !item;
     try {
       if (item) {
         await updateItem(item.id, {
@@ -113,13 +139,52 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
         });
         toast.success("Checklist criado.");
       }
-      onOpenChange(false);
+      if (isNew) {
+        const draft = buildEventDraft();
+        // Evita perguntar se já existe um evento com mesmo título+data
+        const dup = events.some((e) => e.date === draft.date && e.title === draft.title);
+        if (!dup) {
+          setPendingCalendar(draft);
+        } else {
+          onOpenChange(false);
+        }
+      } else {
+        onOpenChange(false);
+      }
     } catch (err: any) {
       toast.error(err?.message ?? "Erro ao salvar.");
     } finally {
       setSaving(false);
     }
   }
+
+  async function confirmAddToCalendar() {
+    if (!pendingCalendar) return;
+    try {
+      await createEvent({
+        title: pendingCalendar.title,
+        date: pendingCalendar.date,
+        time: pendingCalendar.time,
+        location: pendingCalendar.location,
+        instagram: null,
+        notes: pendingCalendar.notes,
+        updated_by: defaultUserName ?? null,
+      });
+      toast.success("Data adicionada ao calendário.");
+    } catch (err: any) {
+      toast.error(err?.message ?? "Não foi possível adicionar ao calendário.");
+    } finally {
+      setPendingCalendar(null);
+      onOpenChange(false);
+    }
+  }
+
+  function skipAddToCalendar() {
+    setPendingCalendar(null);
+    onOpenChange(false);
+  }
+
+
 
   async function handleDelete() {
     if (!item) return;
