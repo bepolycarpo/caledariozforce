@@ -9,11 +9,11 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { Calendar, CalendarDays, FileSpreadsheet, List, LogOut, Package, PartyPopper, Plus, Printer, Shield, User, Users2 } from "lucide-react";
+import { Calendar, CalendarDays, ClipboardList, FileSpreadsheet, List, LogOut, Package, PartyPopper, Plus, Printer, Shield, User, Users2 } from "lucide-react";
 import type { Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
 
-type ViewMode = "calendar" | "week" | "list" | "events" | "equipment" | "event-equipment" | "recipients";
+type ViewMode = "calendar" | "week" | "list" | "events" | "equipment" | "event-equipment" | "recipients" | "daily";
 
 interface Props {
   open: boolean;
@@ -105,6 +105,9 @@ export function CommandPalette({
           </CommandItem>
           <CommandItem onSelect={() => run(() => onChangeView("events"))}>
             <PartyPopper className="mr-2 h-4 w-4" /> Eventos
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => onChangeView("daily"))}>
+            <ClipboardList className="mr-2 h-4 w-4" /> Dia a Dia ZForce
           </CommandItem>
           <CommandItem onSelect={() => run(() => onChangeView("equipment"))}>
             <Package className="mr-2 h-4 w-4" /> Equipamentos
