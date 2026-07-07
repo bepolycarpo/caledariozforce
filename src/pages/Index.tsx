@@ -26,6 +26,7 @@ import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { type Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
 import { exportPostsCsv, printPosts } from "@/lib/export";
+import { CalendarSkeleton, ListSkeleton } from "@/components/LoadingSkeletons";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
 import { safeStorage } from "@/lib/safe-storage";
 
@@ -212,7 +213,7 @@ const Index = () => {
           )}
 
           {loading ? (
-            <div className="bg-card rounded-lg border p-12 text-center text-muted-foreground">Carregando...</div>
+            view === "list" ? <ListSkeleton /> : <CalendarSkeleton />
           ) : view === "calendar" ? (
             <CalendarView posts={gridPosts} currentMonth={currentMonth} colorBy={colorBy} onSelectPost={openEdit} onCreateAt={openNew} onNavigateMonth={setCurrentMonth} />
           ) : view === "week" ? (
