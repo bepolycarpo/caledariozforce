@@ -238,6 +238,17 @@ const Index = () => {
         </main>
       </div>
 
+      {/* Mobile Floating Action Button */}
+      <Button
+        onClick={() => openNew()}
+        size="icon"
+        aria-label="Nova postagem"
+        className="md:hidden fixed bottom-5 right-5 h-14 w-14 rounded-full shadow-lg z-40 no-print"
+      >
+        <Plus className="h-6 w-6" />
+      </Button>
+
+
       <PostDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
