@@ -97,7 +97,9 @@ export interface RecordingVideoLine {
   name: string;
   estimated_duration_min?: number | null;
   done: boolean;
+  script_id?: string | null;
 }
+
 
 export interface RecordingDayData {
   location: string;
