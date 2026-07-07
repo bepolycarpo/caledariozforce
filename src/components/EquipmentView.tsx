@@ -279,7 +279,7 @@ export function EquipmentView() {
       </div>
 
       {loading ? (
-        <div className="bg-card rounded-lg border p-12 text-center text-muted-foreground">Carregando...</div>
+        <CardsSkeleton count={6} />
       ) : filtered.length === 0 ? (
         <div className="bg-card border rounded-lg p-8 text-center text-muted-foreground text-sm">
           {equipment.length === 0
