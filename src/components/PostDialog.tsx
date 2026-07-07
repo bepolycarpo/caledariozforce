@@ -325,6 +325,9 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         if (data) {
           if (sendToGoogle) await syncCalendar("upsert", data as Post);
           notifyByEmail(data as Post);
+          const p = data as Post;
+          const { data: userRes } = await supabase.auth.getUser();
+          notifyNewPost({ postId: p.id, title: p.title, date: p.date, time: p.time, excludeUserId: userRes.user?.id });
         }
         // Recorrência: criar cópias em datas futuras
         if (recurrence !== "none" && recurrenceCount > 0) {
