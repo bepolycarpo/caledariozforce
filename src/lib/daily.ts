@@ -164,7 +164,8 @@ function progressForItems(items: ProductionEquipItem[]) {
 export function computeProgress(kind: DailyKind, data: Record<string, unknown>): number {
   if (kind === "production") {
     const d = data as unknown as ProductionData;
-    const groups = [d.cameras, d.audio, d.stabilization, d.lighting, d.energy, d.config, d.finalization];
+    const groups = [d.cameras, d.audio, d.stabilization, d.lighting, d.energy, d.config, d.finalization, d.extra_equipment];
+
     let total = 0;
     let done = 0;
     for (const g of groups) {
