@@ -1,0 +1,291 @@
+import { Link } from "react-router-dom";
+import { forwardRef } from "react";
+import { CheckCircle2, FilterX, LogOut, Plus, Search, Shield, Users } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { ProfileBadge } from "@/components/ProfileBadge";
+import { POST_TYPES, POST_STATUSES } from "@/lib/posts";
+import { PLATFORMS } from "@/lib/platforms";
+import type { PresenceUser } from "@/hooks/use-presence";
+import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
+
+export type ColorBy = "type" | "status";
+
+interface SidebarProps {
+  isAdmin: boolean;
+  onSignOut: () => void;
+  onNewPost: () => void;
+  onOpenCommandPalette: () => void;
+  metrics: { total: number; ideia: number; agendado: number; concluidos: number; concluidosPct: number };
+  presence: PresenceUser[];
+  filtersActive: boolean;
+  onClearFilters: () => void;
+  search: string;
+  onSearchChange: (v: string) => void;
+  filterType: string;
+  onFilterTypeChange: (v: string) => void;
+  filterStatus: string;
+  onFilterStatusChange: (v: string) => void;
+  filterCompleted: string;
+  onFilterCompletedChange: (v: string) => void;
+  colorBy: ColorBy;
+  onColorByChange: (v: ColorBy) => void;
+  reminderHours: number;
+  reminderMin: number;
+  reminderMax: number;
+  reminderStep: number;
+  onReminderChange: (v: number) => void;
+  lastUpdate: Date;
+}
+
+export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sidebar(
+  {
+    isAdmin,
+    onSignOut,
+    onNewPost,
+    onOpenCommandPalette,
+    metrics,
+    presence,
+    filtersActive,
+    onClearFilters,
+    search,
+    onSearchChange,
+    filterType,
+    onFilterTypeChange,
+    filterStatus,
+    onFilterStatusChange,
+    filterCompleted,
+    onFilterCompletedChange,
+    colorBy,
+    onColorByChange,
+    reminderHours,
+    reminderMin,
+    reminderMax,
+    reminderStep,
+    onReminderChange,
+    lastUpdate,
+  },
+  searchInputRef,
+) {
+  const concluidosPct = metrics.concluidosPct;
+  const clampReminder = (v: number) =>
+    Math.min(reminderMax, Math.max(reminderMin, Number.isFinite(v) ? v : 0));
+
+  return (
+    <>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <img src={zforceWordmark.url} alt="ZForce" className="h-9 w-auto mb-1.5" />
+          <p className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</p>
+          <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Calendário editorial</p>
+        </div>
+        <ThemeToggle />
+      </div>
+
+      <ProfileBadge />
+
+      <div className="flex flex-wrap gap-2">
+        {isAdmin && (
+          <Button asChild variant="outline" size="sm" className="flex-1">
+            <Link to="/usuarios"><Shield className="h-4 w-4 mr-1.5" /> Usuários</Link>
+          </Button>
+        )}
+        <Button variant="outline" size="sm" onClick={onSignOut} className="flex-1">
+          <LogOut className="h-4 w-4 mr-1.5" /> Sair
+        </Button>
+      </div>
+
+      <Button onClick={onNewPost} className="w-full" size="lg">
+        <Plus className="h-4 w-4 mr-2" /> Nova postagem
+      </Button>
+
+      <button
+        type="button"
+        onClick={onOpenCommandPalette}
+        className="w-full flex items-center gap-2 text-xs text-muted-foreground border rounded-md px-3 py-2 hover:bg-accent/50 hover:text-foreground transition-colors"
+        aria-label="Abrir paleta de comandos (Ctrl+K)"
+      >
+        <Search className="h-3.5 w-3.5" />
+        <span>Buscar ou pular para…</span>
+        <kbd className="ml-auto text-[10px] font-mono bg-muted border rounded px-1.5 py-0.5">Ctrl K</kbd>
+      </button>
+
+      <div className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Resumo do mês</h2>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="bg-accent/50 rounded-md p-2.5 text-center">
+            <div className="text-xl font-bold text-primary">{metrics.total}</div>
+            <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Total</div>
+          </div>
+          <div className="bg-accent/50 rounded-md p-2.5 text-center">
+            <div className="text-xl font-bold text-primary">{metrics.ideia}</div>
+            <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Ideia/Roteiro</div>
+          </div>
+          <div className="bg-accent/50 rounded-md p-2.5 text-center">
+            <div className="text-xl font-bold text-primary">{metrics.agendado}</div>
+            <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Agendado</div>
+          </div>
+          <div className="bg-success/10 rounded-md p-2.5 text-center">
+            <div className="text-xl font-bold text-success flex items-center justify-center gap-1">
+              <CheckCircle2 className="h-4 w-4" /> {metrics.concluidos}
+            </div>
+            <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Concluídos ({concluidosPct}%)</div>
+          </div>
+        </div>
+        {metrics.total > 0 && (
+          <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" role="progressbar" aria-valuenow={concluidosPct} aria-valuemin={0} aria-valuemax={100} aria-label={`${concluidosPct}% concluídos`}>
+            <div className="h-full bg-success transition-all" style={{ width: `${concluidosPct}%` }} />
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide flex items-center gap-1.5">
+          <Users className="h-3.5 w-3.5" /> Online agora ({presence.length})
+        </h2>
+        <div className="flex flex-wrap gap-1.5">
+          {presence.slice(0, 12).map((u) => (
+            <span
+              key={u.key}
+              title={u.name}
+              className="h-7 w-7 rounded-full bg-primary text-primary-foreground text-[11px] font-semibold flex items-center justify-center"
+            >
+              {(u.name || "?").slice(0, 2).toUpperCase()}
+            </span>
+          ))}
+          {presence.length === 0 && <span className="text-xs text-muted-foreground">Apenas você.</span>}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Filtros</h2>
+          {filtersActive && (
+            <Button variant="ghost" size="sm" onClick={onClearFilters} className="h-6 px-1.5 text-[11px]" aria-label="Limpar filtros">
+              <FilterX className="h-3 w-3 mr-1" /> Limpar
+            </Button>
+          )}
+        </div>
+        <div className="relative">
+          <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Input ref={searchInputRef} value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder="Buscar (atalho: /)" className="pl-8" aria-label="Buscar postagens" />
+        </div>
+        <Select value={filterType} onValueChange={onFilterTypeChange}>
+          <SelectTrigger aria-label="Filtrar por tipo"><SelectValue placeholder="Tipo" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos os tipos</SelectItem>
+            {POST_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.value}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={filterStatus} onValueChange={onFilterStatusChange}>
+          <SelectTrigger aria-label="Filtrar por status"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos os status</SelectItem>
+            {POST_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.value}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={filterCompleted} onValueChange={onFilterCompletedChange}>
+          <SelectTrigger aria-label="Filtrar por conclusão"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Concluídos e pendentes</SelectItem>
+            <SelectItem value="open">Apenas pendentes</SelectItem>
+            <SelectItem value="done">Apenas concluídos</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Aparência</h2>
+        <Select value={colorBy} onValueChange={(v) => onColorByChange(v as ColorBy)}>
+          <SelectTrigger aria-label="Colorir por"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="type">Colorir por tipo</SelectItem>
+            <SelectItem value="status">Colorir por status</SelectItem>
+          </SelectContent>
+        </Select>
+
+        {colorBy === "type" && (
+          <div className="bg-muted/60 rounded-md p-2.5 space-y-1.5" aria-label="Legenda de cores por tipo">
+            <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Legenda · Tipo</div>
+            <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+              {POST_TYPES.map((t) => (
+                <div key={t.value} className="flex items-center gap-1.5">
+                  <span
+                    className="h-2.5 w-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: `hsl(var(--${t.color}))` }}
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs text-foreground truncate">{t.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="bg-muted/60 rounded-md p-2.5 space-y-1.5" aria-label="Legenda de cores por status">
+          <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Legenda · Status (bolinha no calendário)</div>
+          <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+            {POST_STATUSES.map((s) => (
+              <div key={s.value} className="flex items-center gap-1.5">
+                <span
+                  className="h-2.5 w-2.5 rounded-full shrink-0 ring-1 ring-background"
+                  style={{ backgroundColor: `hsl(var(--${s.color}))` }}
+                  aria-hidden="true"
+                />
+                <span className="text-xs text-foreground truncate">{s.value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-muted/60 rounded-md p-2.5 space-y-1.5" aria-label="Legenda de cores por plataforma">
+          <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Legenda · Onde vai ser postado</div>
+          <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+            {PLATFORMS.map((p) => {
+              const Icon = p.icon;
+              return (
+                <div key={p.value} className="flex items-center gap-1.5">
+                  <span
+                    className="h-4 w-4 rounded-sm shrink-0 flex items-center justify-center text-white"
+                    style={{ backgroundColor: p.color }}
+                    aria-hidden="true"
+                  >
+                    <Icon className="h-3 w-3" />
+                  </span>
+                  <span className="text-xs text-foreground truncate">{p.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Lembretes</h2>
+        <div className="flex items-center gap-2">
+          <Input
+            type="number"
+            min={reminderMin}
+            max={reminderMax}
+            step={reminderStep}
+            value={reminderHours}
+            onChange={(e) => onReminderChange(clampReminder(Number(e.target.value)))}
+            aria-label={`Horas antes do lembrete (entre ${reminderMin} e ${reminderMax})`}
+            aria-invalid={reminderHours < reminderMin || reminderHours > reminderMax}
+            className="w-20"
+          />
+          <span className="text-xs text-muted-foreground">horas antes (status Agendado) · máx {reminderMax}h</span>
+        </div>
+      </div>
+
+      <div className="text-[11px] text-muted-foreground pt-2 border-t">
+        <span className="inline-block h-1.5 w-1.5 rounded-full bg-status-publicado mr-1.5 align-middle animate-pulse" />
+        Atualizado {formatDistanceToNow(lastUpdate, { locale: ptBR, addSuffix: true })}
+      </div>
+    </>
+  );
+});
