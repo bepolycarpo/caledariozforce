@@ -9,7 +9,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { Calendar, CalendarDays, FileSpreadsheet, List, LogOut, Package, PartyPopper, Plus, Printer, Shield, User, Users2 } from "lucide-react";
+import { Calendar, CalendarDays, ClipboardList, FileSpreadsheet, List, LogOut, Package, PartyPopper, Plus, Printer, Shield, User, Users2 } from "lucide-react";
 import type { Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
 
