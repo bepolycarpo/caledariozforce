@@ -152,7 +152,12 @@ export function DailyView({ defaultUserName }: Props) {
                 </h3>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {g.items.map((it) => (
-                    <DailyCard key={it.id} item={it} onOpen={openEdit} />
+                    <DailyCard
+                      key={it.id}
+                      item={it}
+                      onOpen={openEdit}
+                      onHold={(itm) => setActionItem(itm)}
+                    />
                   ))}
                 </div>
               </section>
@@ -168,19 +173,119 @@ export function DailyView({ defaultUserName }: Props) {
         defaultKind={dialogKind}
         defaultUserName={defaultUserName}
       />
+
+      {/* Menu de ações por long-press */}
+      <AlertDialog open={!!actionItem} onOpenChange={(v) => { if (!v) setActionItem(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{actionItem?.title}</AlertDialogTitle>
+            <AlertDialogDescription>
+              O que você quer fazer com este {actionItem ? KIND_META[actionItem.kind].short.toLowerCase() : "item"}?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="flex flex-col gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (actionItem) printDailyItem(actionItem);
+                setActionItem(null);
+              }}
+            >
+              <Printer className="h-4 w-4 mr-2" /> Imprimir
+            </Button>
+            <Button
+              variant="outline"
+              className="text-destructive hover:text-destructive"
+              onClick={() => {
+                setConfirmDelete(actionItem);
+                setActionItem(null);
+              }}
+            >
+              <Trash2 className="h-4 w-4 mr-2" /> Excluir
+            </Button>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Confirmação de exclusão */}
+      <AlertDialog open={!!confirmDelete} onOpenChange={(v) => { if (!v) setConfirmDelete(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir "{confirmDelete?.title}"?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={async () => {
+                if (!confirmDelete) return;
+                try {
+                  await deleteItem(confirmDelete.id);
+                  toast.success("Checklist excluído.");
+                } catch (err: any) {
+                  toast.error(err?.message ?? "Erro ao excluir.");
+                } finally {
+                  setConfirmDelete(null);
+                }
+              }}
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
 
-function DailyCard({ item, onOpen }: { item: DailyItem; onOpen: (it: DailyItem) => void }) {
+function DailyCard({
+  item,
+  onOpen,
+  onHold,
+}: {
+  item: DailyItem;
+  onOpen: (it: DailyItem) => void;
+  onHold: (it: DailyItem) => void;
+}) {
   const meta = KIND_META[item.kind];
   const dateFmt = new Date(item.date + "T00:00:00").toLocaleDateString("pt-BR");
   const label = progressLabel(item.kind, item.data);
+
+  const holdTimer = useRef<number | null>(null);
+  const heldRef = useRef(false);
+
+  const startHold = (e: React.PointerEvent) => {
+    // ignora botão direito
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    heldRef.current = false;
+    holdTimer.current = window.setTimeout(() => {
+      heldRef.current = true;
+      onHold(item);
+    }, 500);
+  };
+  const cancelHold = () => {
+    if (holdTimer.current !== null) {
+      window.clearTimeout(holdTimer.current);
+      holdTimer.current = null;
+    }
+  };
+
   return (
     <button
       type="button"
-      onClick={() => onOpen(item)}
-      className="text-left bg-card border rounded-lg p-3 hover:shadow-md hover:border-primary/50 transition group"
+      onClick={() => { if (!heldRef.current) onOpen(item); }}
+      onContextMenu={(e) => { e.preventDefault(); onHold(item); }}
+      onPointerDown={startHold}
+      onPointerUp={cancelHold}
+      onPointerLeave={cancelHold}
+      onPointerCancel={cancelHold}
+      className="text-left bg-card border rounded-lg p-3 hover:shadow-md hover:border-primary/50 transition group select-none"
     >
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="min-w-0 flex-1">
@@ -207,3 +312,4 @@ function DailyCard({ item, onOpen }: { item: DailyItem; onOpen: (it: DailyItem) 
     </button>
   );
 }
+
