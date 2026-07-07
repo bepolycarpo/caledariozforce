@@ -65,11 +65,12 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
     }
   }, [open, item, defaultKind, defaultUserName]);
 
-  // Ao trocar de tipo criando um novo item, resetar data para o padrão do novo kind.
-  useEffect(() => {
-    if (!open || item) return;
-    setData(defaultDataFor(kind));
-  }, [kind, open, item]);
+  function handleKindChange(nextKind: DailyKind) {
+    if (nextKind === kind) return;
+    setKind(nextKind);
+    // Novo item: resetar data para o formato do novo tipo.
+    if (!item) setData(defaultDataFor(nextKind));
+  }
 
   const progress = useMemo(() => computeProgress(kind, data), [kind, data]);
 
