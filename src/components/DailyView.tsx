@@ -1,11 +1,23 @@
-import { useMemo, useState } from "react";
-import { Plus, Search, ChevronDown, CalendarIcon } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Plus, Search, ChevronDown, CalendarIcon, Printer, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useDailyItems } from "@/hooks/use-daily-items";
 import { DailyItemDialog } from "@/components/DailyItemDialog";
+import { printDailyItem } from "@/lib/daily-print";
 import {
   DAILY_KINDS,
   KIND_META,
@@ -13,6 +25,7 @@ import {
   type DailyItem,
   type DailyKind,
 } from "@/lib/daily";
+
 
 interface Props {
   defaultUserName?: string;
