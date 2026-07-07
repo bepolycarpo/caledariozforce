@@ -291,6 +291,33 @@ export default function Profile() {
 
         <section className="bg-card border rounded-lg p-5 sm:p-6 space-y-4">
           <div>
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              {pushOn ? <Bell className="h-4 w-4 text-primary" /> : <BellOff className="h-4 w-4" />} Notificações push
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Receba um alerta no celular / desktop quando uma nova postagem for criada — mesmo com a ZForce fechada.
+            </p>
+          </div>
+          {!pushSupported ? (
+            <p className="text-sm text-muted-foreground">Este navegador não suporta notificações push. Tente pelo Chrome, Edge, Firefox ou Safari (iOS 16.4+).</p>
+          ) : pushPerm === "denied" ? (
+            <p className="text-sm text-destructive">Permissão bloqueada no navegador. Ative nas configurações do site e recarregue a página.</p>
+          ) : (
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <span className="text-sm">
+                Status: <strong className={pushOn ? "text-success" : "text-muted-foreground"}>{pushOn ? "Ativadas neste dispositivo" : "Desativadas"}</strong>
+              </span>
+              <Button onClick={togglePush} disabled={pushBusy} variant={pushOn ? "outline" : "default"}>
+                {pushBusy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : pushOn ? <BellOff className="h-4 w-4 mr-2" /> : <Bell className="h-4 w-4 mr-2" />}
+                {pushOn ? "Desativar" : "Ativar notificações"}
+              </Button>
+            </div>
+          )}
+        </section>
+
+
+        <section className="bg-card border rounded-lg p-5 sm:p-6 space-y-4">
+          <div>
             <h2 className="text-lg font-semibold flex items-center gap-2"><KeyRound className="h-4 w-4" /> Alterar senha</h2>
             <p className="text-xs text-muted-foreground">Use uma senha forte de no mínimo 6 caracteres.</p>
           </div>
