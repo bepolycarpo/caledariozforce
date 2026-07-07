@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      daily_items: {
+        Row: {
+          created_at: string
+          data: Json
+          date: string
+          id: string
+          kind: string
+          notes: string | null
+          owner_id: string | null
+          progress: number
+          responsible: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          data?: Json
+          date?: string
+          id?: string
+          kind: string
+          notes?: string | null
+          owner_id?: string | null
+          progress?: number
+          responsible?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          date?: string
+          id?: string
+          kind?: string
+          notes?: string | null
+          owner_id?: string | null
+          progress?: number
+          responsible?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string
