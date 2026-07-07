@@ -70,6 +70,8 @@ export interface ScriptData {
   script_text: string;
   estimated_duration_min: number | null;
   checklist: ProductionEquipItem[]; // reusa mesma shape
+  actor_ids: string[]; // profiles convidados a atuar
+  notified_actor_ids: string[]; // profiles que já receberam email de convite
 }
 
 export function defaultScriptData(): ScriptData {
@@ -83,6 +85,8 @@ export function defaultScriptData(): ScriptData {
       item("revisado", "Revisado"),
       item("cronometrado", "Cronometrado"),
     ],
+    actor_ids: [],
+    notified_actor_ids: [],
   };
 }
 
