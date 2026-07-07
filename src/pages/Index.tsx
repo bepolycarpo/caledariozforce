@@ -17,6 +17,7 @@ import { EventsView } from "@/components/EventsView";
 import { EquipmentView } from "@/components/EquipmentView";
 import { EventEquipmentView } from "@/components/EventEquipmentView";
 import { RecipientsView } from "@/components/RecipientsView";
+import { DailyView } from "@/components/DailyView";
 import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { PostDialog } from "@/components/PostDialog";
 import { EventDialog } from "@/components/EventDialog";
@@ -228,6 +229,8 @@ const Index = () => {
             <EventEquipmentView events={events} />
           ) : view === "recipients" ? (
             <RecipientsView />
+          ) : view === "daily" ? (
+            <DailyView defaultUserName={userName} />
           ) : (
             <ListView posts={filtered} onSelectPost={openEdit} />
           )}
