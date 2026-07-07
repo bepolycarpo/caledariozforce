@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarPlus, Trash2 } from "lucide-react";
+import { CalendarPlus, Printer, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
