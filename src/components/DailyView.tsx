@@ -18,6 +18,7 @@ import {
 import { useDailyItems } from "@/hooks/use-daily-items";
 import { DailyItemDialog } from "@/components/DailyItemDialog";
 import { printDailyItem } from "@/lib/daily-print";
+import { CardsSkeleton } from "@/components/LoadingSkeletons";
 import {
   DAILY_KINDS,
   KIND_META,
