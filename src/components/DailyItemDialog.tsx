@@ -65,11 +65,12 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
     }
   }, [open, item, defaultKind, defaultUserName]);
 
-  // Ao trocar de tipo criando um novo item, resetar data para o padrão do novo kind.
-  useEffect(() => {
-    if (!open || item) return;
-    setData(defaultDataFor(kind));
-  }, [kind, open, item]);
+  function handleKindChange(nextKind: DailyKind) {
+    if (nextKind === kind) return;
+    setKind(nextKind);
+    // Novo item: resetar data para o formato do novo tipo.
+    if (!item) setData(defaultDataFor(nextKind));
+  }
 
   const progress = useMemo(() => computeProgress(kind, data), [kind, data]);
 
@@ -142,7 +143,7 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
               <Label htmlFor="kind" className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
                 Tipo
               </Label>
-              <Select value={kind} onValueChange={(v) => setKind(v as DailyKind)} disabled={!!item}>
+              <Select value={kind} onValueChange={(v) => handleKindChange(v as DailyKind)} disabled={!!item}>
                 <SelectTrigger id="kind" className="mt-1.5"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {DAILY_KINDS.map((k) => (
