@@ -143,7 +143,7 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
               <Label htmlFor="kind" className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
                 Tipo
               </Label>
-              <Select value={kind} onValueChange={(v) => setKind(v as DailyKind)} disabled={!!item}>
+              <Select value={kind} onValueChange={(v) => handleKindChange(v as DailyKind)} disabled={!!item}>
                 <SelectTrigger id="kind" className="mt-1.5"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {DAILY_KINDS.map((k) => (
