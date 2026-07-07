@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
+import { notifyNewPost } from "@/lib/push";
 import { Trash2, Upload, X, CheckCircle2, Mic, Square, Loader2, Plus, Link2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PostHistory } from "./PostHistory";
@@ -324,6 +325,9 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         if (data) {
           if (sendToGoogle) await syncCalendar("upsert", data as Post);
           notifyByEmail(data as Post);
+          const p = data as Post;
+          const { data: userRes } = await supabase.auth.getUser();
+          notifyNewPost({ postId: p.id, title: p.title, date: p.date, time: p.time, excludeUserId: userRes.user?.id });
         }
         // Recorrência: criar cópias em datas futuras
         if (recurrence !== "none" && recurrenceCount > 0) {

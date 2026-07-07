@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Camera, KeyRound, Loader2, LogOut, MessageCircle, Save, Trash2, User as UserIcon } from "lucide-react";
+import { ArrowLeft, Bell, BellOff, Camera, KeyRound, Loader2, LogOut, MessageCircle, Save, Trash2, User as UserIcon } from "lucide-react";
+import { isPushSupported, subscribeToPush, unsubscribeFromPush, isCurrentlySubscribed, getPushPermission } from "@/lib/push";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
@@ -48,6 +49,44 @@ export default function Profile() {
   const [pwd, setPwd] = useState("");
   const [pwd2, setPwd2] = useState("");
   const [pwdSaving, setPwdSaving] = useState(false);
+  const [pushSupported, setPushSupported] = useState(false);
+  const [pushOn, setPushOn] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushPerm, setPushPerm] = useState<NotificationPermission>("default");
+
+  useEffect(() => {
+    setPushSupported(isPushSupported());
+    if (!isPushSupported()) return;
+    (async () => {
+      setPushPerm(await getPushPermission());
+      setPushOn(await isCurrentlySubscribed());
+    })();
+  }, []);
+
+  const togglePush = async () => {
+    if (!user) return;
+    setPushBusy(true);
+    try {
+      if (pushOn) {
+        await unsubscribeFromPush();
+        setPushOn(false);
+        toast.success("Notificações desativadas");
+      } else {
+        const sub = await subscribeToPush(user.id);
+        if (sub) {
+          setPushOn(true);
+          setPushPerm("granted");
+          toast.success("Notificações ativadas neste dispositivo");
+        } else {
+          toast.error("Permissão negada pelo navegador");
+        }
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Falha ao alterar notificações");
+    } finally {
+      setPushBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (!profile) return;
@@ -249,6 +288,33 @@ export default function Profile() {
             </Button>
           </div>
         </section>
+
+        <section className="bg-card border rounded-lg p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              {pushOn ? <Bell className="h-4 w-4 text-primary" /> : <BellOff className="h-4 w-4" />} Notificações push
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Receba um alerta no celular / desktop quando uma nova postagem for criada — mesmo com a ZForce fechada.
+            </p>
+          </div>
+          {!pushSupported ? (
+            <p className="text-sm text-muted-foreground">Este navegador não suporta notificações push. Tente pelo Chrome, Edge, Firefox ou Safari (iOS 16.4+).</p>
+          ) : pushPerm === "denied" ? (
+            <p className="text-sm text-destructive">Permissão bloqueada no navegador. Ative nas configurações do site e recarregue a página.</p>
+          ) : (
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <span className="text-sm">
+                Status: <strong className={pushOn ? "text-success" : "text-muted-foreground"}>{pushOn ? "Ativadas neste dispositivo" : "Desativadas"}</strong>
+              </span>
+              <Button onClick={togglePush} disabled={pushBusy} variant={pushOn ? "outline" : "default"}>
+                {pushBusy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : pushOn ? <BellOff className="h-4 w-4 mr-2" /> : <Bell className="h-4 w-4 mr-2" />}
+                {pushOn ? "Desativar" : "Ativar notificações"}
+              </Button>
+            </div>
+          )}
+        </section>
+
 
         <section className="bg-card border rounded-lg p-5 sm:p-6 space-y-4">
           <div>
