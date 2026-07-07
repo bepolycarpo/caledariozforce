@@ -97,31 +97,8 @@ const Index = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [openNew]);
 
-  const monthLabel = currentMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-  const weekLabel = (() => {
-    const end = new Date(weekStart); end.setDate(end.getDate() + 6);
-    const f = (d: Date) => d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
-    return `${f(weekStart)} – ${f(end)}`;
-  })();
 
-  const goPrev = () => {
-    if (view === "week") {
-      const d = new Date(weekStart); d.setDate(d.getDate() - 7); setWeekStart(d);
-    } else {
-      setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
-    }
-  };
-  const goNext = () => {
-    if (view === "week") {
-      const d = new Date(weekStart); d.setDate(d.getDate() + 7); setWeekStart(d);
-    } else {
-      setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1));
-    }
-  };
-  const goToday = () => {
-    setCurrentMonth(new Date());
-    setWeekStart(startOfWeek(new Date()));
-  };
+
 
   const handleExportCsv = () => {
     const base = view === "week" ? weekPosts : view === "list" ? filtered : monthPosts;
