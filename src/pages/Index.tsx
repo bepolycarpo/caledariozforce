@@ -30,6 +30,13 @@ import { exportPostsCsv, printPosts } from "@/lib/export";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
+import { safeStorage } from "@/lib/safe-storage";
+
+const REMINDER_MIN = 0;
+const REMINDER_MAX = 72;
+const REMINDER_STEP = 0.5;
+const clampReminder = (v: number) =>
+  Math.min(REMINDER_MAX, Math.max(REMINDER_MIN, Number.isFinite(v) ? v : 0));
 
 type ViewMode = "calendar" | "week" | "list" | "events" | "equipment" | "event-equipment" | "recipients";
 type ColorBy = "type" | "status";
@@ -57,9 +64,9 @@ const Index = () => {
   const [filterCompleted, setFilterCompleted] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [reminderHours, setReminderHours] = useState<number>(() => {
-    const raw = localStorage.getItem("zforces:reminderHours");
+    const raw = safeStorage.get("zforces:reminderHours");
     const v = Number(raw);
-    return raw !== null && Number.isFinite(v) && v >= 0 ? v : 1;
+    return raw !== null && Number.isFinite(v) ? clampReminder(v) : 1;
   });
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
@@ -70,13 +77,13 @@ const Index = () => {
   const [cmdOpen, setCmdOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const { profile, isAdmin, signOut } = useAuth();
-  const userName = profile?.display_name || "";
+  const userName = profile?.display_name?.trim() || "Visitante";
 
   const presence = usePresence(userName);
   useReminders(posts, reminderHours);
 
   useEffect(() => {
-    localStorage.setItem("zforces:reminderHours", String(reminderHours));
+    safeStorage.set("zforces:reminderHours", String(reminderHours));
   }, [reminderHours]);
 
   const filtered = useMemo(() => {
@@ -397,14 +404,16 @@ const Index = () => {
             <div className="flex items-center gap-2">
               <Input
                 type="number"
-                min={0}
-                step={0.5}
+                min={REMINDER_MIN}
+                max={REMINDER_MAX}
+                step={REMINDER_STEP}
                 value={reminderHours}
-                onChange={(e) => setReminderHours(Math.max(0, Number(e.target.value) || 0))}
-                aria-label="Horas antes do lembrete"
+                onChange={(e) => setReminderHours(clampReminder(Number(e.target.value)))}
+                aria-label={`Horas antes do lembrete (entre ${REMINDER_MIN} e ${REMINDER_MAX})`}
+                aria-invalid={reminderHours < REMINDER_MIN || reminderHours > REMINDER_MAX}
                 className="w-20"
               />
-              <span className="text-xs text-muted-foreground">horas antes (status Agendado)</span>
+              <span className="text-xs text-muted-foreground">horas antes (status Agendado) · máx {REMINDER_MAX}h</span>
             </div>
           </div>
 
