@@ -328,6 +328,26 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
           <Button onClick={handleSave} disabled={saving}>{saving ? "Salvando..." : "Salvar"}</Button>
         </DialogFooter>
       </DialogContent>
+
+      <AlertDialog open={!!pendingCalendar} onOpenChange={(v) => { if (!v) setPendingCalendar(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <CalendarPlus className="h-5 w-5 text-primary" />
+              Adicionar ao calendário?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Você quer adicionar a data deste checklist ({pendingCalendar?.date}) ao calendário da plataforma como
+              {" "}<strong>{pendingCalendar?.title}</strong>?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={skipAddToCalendar}>Agora não</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmAddToCalendar}>Adicionar ao calendário</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 }
+
