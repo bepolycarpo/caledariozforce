@@ -40,8 +40,6 @@ const Index = () => {
   const [view, setView] = useState<ViewMode>("calendar");
   const nav = useCalendarNavigation(view === "week" ? "week" : "month");
   const { currentMonth, weekStart, setCurrentMonth, goPrev, goNext, goToday, monthLabel, weekLabel, monthTag, weekTag, toLocalISO } = nav;
-  const [weekStart, setWeekStart] = useState<Date>(() => startOfWeek(new Date()));
-  const [view, setView] = useState<ViewMode>("calendar");
   const [colorBy, setColorBy] = useState<ColorBy>("type");
   const [reminderHours, setReminderHours] = useState<number>(() => {
     const raw = safeStorage.get("zforces:reminderHours");
