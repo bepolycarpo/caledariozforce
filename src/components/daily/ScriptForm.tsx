@@ -1,20 +1,94 @@
+import { useMemo, useState } from "react";
+import { Mail, UserCheck, Check } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 import type { ProductionEquipItem, ScriptData } from "@/lib/daily";
+import { useApprovedProfiles } from "@/hooks/use-profiles";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Props {
   value: ScriptData;
   onChange: (v: ScriptData) => void;
+  scriptTitle?: string;
+  scriptDate?: string;
+  invitedByName?: string;
 }
 
-export function ScriptForm({ value, onChange }: Props) {
+export function ScriptForm({ value, onChange, scriptTitle, scriptDate, invitedByName }: Props) {
+  const { profiles, loading } = useApprovedProfiles();
+  const [sending, setSending] = useState(false);
+
+  const actorIds = value.actor_ids ?? [];
+  const notifiedIds = value.notified_actor_ids ?? [];
+
   const toggle = (idx: number, v: boolean) => {
     const next = value.checklist.slice();
     next[idx] = { ...next[idx], checked: v };
     onChange({ ...value, checklist: next });
   };
+
+  const toggleActor = (id: string, v: boolean) => {
+    const set = new Set(actorIds);
+    if (v) set.add(id);
+    else set.delete(id);
+    onChange({ ...value, actor_ids: Array.from(set) });
+  };
+
+  const pendingInvites = useMemo(
+    () => actorIds.filter((id) => !notifiedIds.includes(id)),
+    [actorIds, notifiedIds],
+  );
+
+  async function sendInvites() {
+    const targets = profiles.filter((p) => pendingInvites.includes(p.id) && !!p.email);
+    if (targets.length === 0) {
+      toast.info("Nenhum novo convite pendente.");
+      return;
+    }
+    setSending(true);
+    const excerpt = value.script_text ? value.script_text.slice(0, 500) : null;
+    const invitedBy = invitedByName?.trim() || "A equipe ZForce";
+    const results = await Promise.allSettled(
+      targets.map((p) =>
+        supabase.functions.invoke("send-transactional-email", {
+          body: {
+            templateName: "script-actor-invite",
+            recipientEmail: p.email,
+            idempotencyKey: `script-actor-${p.id}-${scriptTitle ?? ""}-${scriptDate ?? ""}`,
+            templateData: {
+              actorName: p.display_name ?? "",
+              scriptTitle: scriptTitle || "Novo roteiro",
+              date: scriptDate ?? "",
+              invitedBy,
+              scriptExcerpt: excerpt,
+              estimatedDurationMin: value.estimated_duration_min,
+            },
+          },
+        }),
+      ),
+    );
+    const okIds: string[] = [];
+    let failCount = 0;
+    results.forEach((r, i) => {
+      const invokeErr = r.status === "fulfilled" ? (r.value as { error?: unknown }).error : true;
+      if (r.status === "fulfilled" && !invokeErr) okIds.push(targets[i].id);
+      else failCount++;
+    });
+    if (okIds.length > 0) {
+      onChange({
+        ...value,
+        notified_actor_ids: Array.from(new Set([...notifiedIds, ...okIds])),
+      });
+      toast.success(`Convite enviado para ${okIds.length} pessoa(s).`);
+    }
+    if (failCount > 0) toast.error(`Falha ao enviar ${failCount} convite(s).`);
+    setSending(false);
+  }
 
   return (
     <div className="space-y-5">
@@ -49,6 +123,67 @@ export function ScriptForm({ value, onChange }: Props) {
           className="mt-1.5 w-32"
           placeholder="Ex.: 3"
         />
+      </div>
+
+      {/* Quem vai atuar */}
+      <div className="border rounded-md p-3 bg-card">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <h4 className="text-xs uppercase tracking-wide text-muted-foreground font-semibold flex items-center gap-1.5">
+            <UserCheck className="h-3.5 w-3.5" />
+            Quem vai atuar nesse vídeo?
+          </h4>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={sendInvites}
+            disabled={sending || pendingInvites.length === 0}
+          >
+            <Mail className="h-3.5 w-3.5 mr-1.5" />
+            {sending
+              ? "Enviando..."
+              : pendingInvites.length > 0
+                ? `Convidar ${pendingInvites.length} por email`
+                : "Todos convidados"}
+          </Button>
+        </div>
+
+        {loading ? (
+          <p className="text-xs text-muted-foreground">Carregando membros…</p>
+        ) : profiles.length === 0 ? (
+          <p className="text-xs text-muted-foreground">Nenhum membro cadastrado.</p>
+        ) : (
+          <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+            {profiles.map((p) => {
+              const checked = actorIds.includes(p.id);
+              const notified = notifiedIds.includes(p.id);
+              return (
+                <label
+                  key={p.id}
+                  className="flex items-center gap-2 py-1 px-1.5 rounded hover:bg-accent/40 cursor-pointer"
+                >
+                  <Checkbox
+                    checked={checked}
+                    onCheckedChange={(v) => toggleActor(p.id, !!v)}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm truncate">
+                      {p.display_name || p.email}
+                    </div>
+                    {p.display_name && (
+                      <div className="text-[11px] text-muted-foreground truncate">{p.email}</div>
+                    )}
+                  </div>
+                  {checked && notified && (
+                    <Badge variant="secondary" className="gap-1 text-[10px] font-normal">
+                      <Check className="h-3 w-3" /> convidado
+                    </Badge>
+                  )}
+                </label>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <div className="border rounded-md p-3 bg-card">
