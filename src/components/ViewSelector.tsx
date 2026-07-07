@@ -1,4 +1,4 @@
-import { Calendar, CalendarDays, List, Mail, Package, PartyPopper, Users2 } from "lucide-react";
+import { Calendar, CalendarDays, ClipboardList, List, Mail, Package, PartyPopper, Users2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export type ViewMode =
@@ -8,7 +8,8 @@ export type ViewMode =
   | "events"
   | "equipment"
   | "event-equipment"
-  | "recipients";
+  | "recipients"
+  | "daily";
 
 interface Props {
   view: ViewMode;
@@ -20,6 +21,7 @@ const TABS: Array<{ value: ViewMode; label: string; icon: typeof Calendar; ariaL
   { value: "week", label: "Semana", icon: CalendarDays, ariaLabel: "Visualização semanal" },
   { value: "list", label: "Lista", icon: List, ariaLabel: "Visualização em lista" },
   { value: "events", label: "Eventos", icon: PartyPopper, ariaLabel: "Eventos" },
+  { value: "daily", label: "Dia a Dia ZForce", icon: ClipboardList, ariaLabel: "Dia a Dia ZForce" },
   { value: "equipment", label: "Equipamentos ZForce", icon: Package, ariaLabel: "Equipamentos ZForce" },
   { value: "event-equipment", label: "Equip. Eventos", icon: Users2, ariaLabel: "Equipamentos ZForce por evento" },
   { value: "recipients", label: "E-mails", icon: Mail, ariaLabel: "E-mails de notificação" },
