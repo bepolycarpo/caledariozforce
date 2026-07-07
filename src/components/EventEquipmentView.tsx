@@ -10,6 +10,7 @@ import { useEquipment, useEventTeams } from "@/hooks/use-equipment";
 import { statusLabel, EQUIPMENT_TYPES, categoryMeta } from "@/lib/equipment";
 import type { EventItem } from "@/lib/events";
 import { printTeamHandover } from "@/lib/export";
+import { CardsSkeleton } from "@/components/LoadingSkeletons";
 import { toast } from "sonner";
 
 interface Props {

@@ -15,6 +15,7 @@ import {
 } from "@/lib/equipment";
 import { EquipmentDialog } from "@/components/EquipmentDialog";
 import { exportEquipmentCsv } from "@/lib/export";
+import { CardsSkeleton } from "@/components/LoadingSkeletons";
 import { toast } from "sonner";
 
 const STATUS_CLASS: Record<string, string> = {
