@@ -150,7 +150,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
           </div>
           <div className="bg-card rounded-xl p-3 text-center border border-border/60 shadow-xs transition-smooth hover:shadow-premium-sm hover:border-primary/30">
             <div className="font-display text-2xl font-bold text-primary tabular-nums">{metrics.ideia}</div>
-            <div className="text-[10px] text-muted-foreground leading-tight mt-1 uppercase tracking-wider">Ideia/Roteiro</div>
+            <div className="text-[10px] text-muted-foreground leading-tight mt-1 uppercase tracking-wider">Em planejamento/Roteiro</div>
           </div>
           <div className="bg-card rounded-xl p-3 text-center border border-border/60 shadow-xs transition-smooth hover:shadow-premium-sm hover:border-primary/30">
             <div className="font-display text-2xl font-bold text-primary tabular-nums">{metrics.agendado}</div>
