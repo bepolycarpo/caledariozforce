@@ -799,6 +799,11 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               <Trash2 className="h-4 w-4 mr-2" /> Excluir
             </Button>
           )}
+          {!post && (form.title || form.caption || form.notes) && (
+            <Button variant="ghost" onClick={discardDraft} className="sm:mr-auto text-muted-foreground hover:text-destructive" aria-label="Descartar rascunho">
+              <Trash2 className="h-4 w-4 mr-2" /> Descartar rascunho
+            </Button>
+          )}
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
           <Button onClick={handleSave} disabled={saving || !form.updated_by.trim()}>
             {saving ? "Salvando..." : "Salvar"}
