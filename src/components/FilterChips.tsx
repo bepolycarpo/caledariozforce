@@ -22,7 +22,8 @@ export function FilterChips({ posts, filterStatus, onFilterStatusChange, filterC
   const doneCount = posts.filter((p) => p.completed).length;
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 no-print">
+    <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 no-print overflow-x-auto sm:overflow-visible -mx-1 px-1 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+
       <ChipButton
         active={filterCompleted === "all" && filterStatus === "all"}
         onClick={() => { onFilterStatusChange("all"); onFilterCompletedChange("all"); }}
