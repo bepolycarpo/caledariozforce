@@ -72,6 +72,7 @@ const Index = () => {
   const [dailyDefaultKind, setDailyDefaultKind] = useState<DailyKind>("production");
   const [contactDialogOpen, setContactDialogOpen] = useState(false);
   const [instagramDialogOpen, setInstagramDialogOpen] = useState(false);
+  const [installDialogOpen, setInstallDialogOpen] = useState(false);
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
