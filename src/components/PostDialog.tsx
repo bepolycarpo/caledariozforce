@@ -122,6 +122,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         drive_links: getDriveLinks(post),
         completed: post.completed ?? false,
         platforms: post.platforms ?? [],
+        birthday_user_ids: post.birthday_user_ids ?? [],
       });
     } else {
       setForm((f) => ({
@@ -140,6 +141,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         drive_links: [],
         completed: false,
         platforms: [],
+        birthday_user_ids: [],
       }));
     }
     setRecurrence("none");
