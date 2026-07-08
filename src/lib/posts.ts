@@ -11,14 +11,19 @@ export const POST_TYPES = [
 
 
 export const POST_STATUSES = [
-  { value: "Ideia", color: "status-ideia" },
-  { value: "Roteiro", color: "status-roteiro" },
-  { value: "Produção", color: "status-producao" },
-  { value: "Editando", color: "status-editando" },
-  { value: "Edição finalizada", color: "status-edicao-finalizada" },
-  { value: "Agendado", color: "status-agendado" },
-  { value: "Publicado", color: "status-publicado" },
+  { value: "Ideia", label: "Em planejamento", color: "status-ideia" },
+  { value: "Roteiro", label: "Roteiro", color: "status-roteiro" },
+  { value: "Produção", label: "Produção", color: "status-producao" },
+  { value: "Editando", label: "Editando", color: "status-editando" },
+  { value: "Edição finalizada", label: "Edição finalizada", color: "status-edicao-finalizada" },
+  { value: "Agendado", label: "Agendado", color: "status-agendado" },
+  { value: "Publicado", label: "Publicado", color: "status-publicado" },
 ] as const;
+
+export function statusLabel(status: string): string {
+  const s = POST_STATUSES.find((x) => x.value === status);
+  return s?.label ?? status;
+}
 
 export type PostType = typeof POST_TYPES[number]["value"];
 export type PostStatus = typeof POST_STATUSES[number]["value"];
