@@ -100,8 +100,17 @@ export function AskGemini() {
       recorderRef.current = recorder;
       setRecording(true);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Erro ao acessar o microfone";
-      toast.error(msg);
+      const err = e as { name?: string; message?: string };
+      if (err?.name === "NotAllowedError" || /permission denied/i.test(err?.message ?? "")) {
+        toast.error(
+          "Microfone bloqueado. Abra o app em uma nova aba e permita o acesso ao microfone.",
+          { duration: 6000 },
+        );
+      } else if (err?.name === "NotFoundError") {
+        toast.error("Nenhum microfone encontrado no dispositivo.");
+      } else {
+        toast.error(err?.message ?? "Erro ao acessar o microfone");
+      }
     }
   };
 
