@@ -145,7 +145,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
 
 
       <div className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide flex items-center gap-1.5">
+        <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em] flex items-center gap-1.5">
           <Users className="h-3.5 w-3.5" /> Online agora ({presence.length})
         </h2>
         <div className="flex flex-wrap gap-1.5">
@@ -164,7 +164,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Filtros</h2>
+          <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em]">Filtros</h2>
           {filtersActive && (
             <Button variant="ghost" size="sm" onClick={onClearFilters} className="h-6 px-1.5 text-[11px]" aria-label="Limpar filtros">
               <FilterX className="h-3 w-3 mr-1" /> Limpar
@@ -200,7 +200,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Aparência</h2>
+        <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em]">Aparência</h2>
         <Select value={colorBy} onValueChange={(v) => onColorByChange(v as ColorBy)}>
           <SelectTrigger aria-label="Colorir por"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -266,7 +266,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Lembretes</h2>
+        <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em]">Lembretes</h2>
         <div className="flex items-center gap-2">
           <Input
             type="number"
