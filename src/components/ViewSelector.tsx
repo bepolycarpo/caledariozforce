@@ -52,7 +52,7 @@ export function ViewSelector({ view, onChange }: Props) {
       </div>
 
       {/* Tablet/desktop: horizontal tab strip */}
-      <div className="hidden sm:flex items-center gap-1 bg-muted rounded-md p-1 overflow-x-auto max-w-full">
+      <div className="hidden sm:flex flex-wrap items-center gap-1 bg-muted rounded-md p-1 w-full">
         {TABS.map(({ value, shortLabel, icon: Icon, ariaLabel }) => (
           <Button
             key={value}
