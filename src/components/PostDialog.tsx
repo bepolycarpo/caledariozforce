@@ -52,6 +52,13 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   });
   const [profiles, setProfiles] = useState<Array<{ id: string; display_name: string | null; email: string; avatar_url: string | null }>>([]);
   const [saving, setSaving] = useState(false);
+  const GCAL_PREF_KEY = "postdialog:syncGoogleCalendar";
+  const [syncToGoogle, setSyncToGoogle] = useState<boolean>(() => {
+    try { return localStorage.getItem(GCAL_PREF_KEY) !== "0"; } catch { return true; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(GCAL_PREF_KEY, syncToGoogle ? "1" : "0"); } catch { /* noop */ }
+  }, [syncToGoogle]);
   const [recurrence, setRecurrence] = useState<string>("none");
   const [recurrenceCount, setRecurrenceCount] = useState<number>(4);
   const [recording, setRecording] = useState(false);
