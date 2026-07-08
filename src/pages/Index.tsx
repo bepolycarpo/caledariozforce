@@ -329,6 +329,7 @@ const Index = () => {
         onOpenChange={setContactDialogOpen}
         contact={null}
       />
+      <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
 
       <CommandPalette
         open={cmdOpen}
