@@ -69,10 +69,12 @@ export const EVENT_CATEGORY_META: Record<EventCategory, { label: string; icon: L
   live:      { label: "Live",               icon: Radio,       color: "hsl(0 78% 52%)"   },
   gravacao:  { label: "Gravação",           icon: Camera,      color: "hsl(330 80% 58%)" },
   reuniao:   { label: "Reunião",            icon: Users,       color: "hsl(200 60% 50%)" },
-  festa:     { label: "Festa",              icon: PartyPopper, color: "hsl(18 90% 55%)"  },
-  esporte:   { label: "Esporte",            icon: Trophy,      color: "hsl(38 92% 50%)"  },
-  cultural:  { label: "Cultural",           icon: Sparkles,    color: "hsl(295 55% 55%)" },
-  outro:     { label: "Outro",              icon: Cpu,         color: "hsl(270 15% 50%)" },
+  festa:        { label: "Festa",              icon: PartyPopper, color: "hsl(18 90% 55%)"  },
+  aniversario:  { label: "Aniversário",        icon: Cake,        color: "hsl(340 85% 60%)" },
+  role_turma:   { label: "Rolê da turma",      icon: Beer,        color: "hsl(45 90% 50%)"  },
+  esporte:      { label: "Esporte",            icon: Trophy,      color: "hsl(38 92% 50%)"  },
+  cultural:     { label: "Cultural",           icon: Sparkles,    color: "hsl(295 55% 55%)" },
+  outro:        { label: "Outro",              icon: Cpu,         color: "hsl(270 15% 50%)" },
 };
 
 export const EVENT_FORMAT_META: Record<EventFormat, { label: string; icon: LucideIcon }> = {
