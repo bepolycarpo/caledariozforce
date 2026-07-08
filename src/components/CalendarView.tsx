@@ -336,7 +336,260 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
           );
         })}
       </div>
+      </div>
     </div>
     </>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Barra de filtros por tipo/categoria                                 */
+/* ------------------------------------------------------------------ */
+function FilterBar({
+  postTypes, setPostTypes,
+  eventCats, setEventCats,
+  dailyKinds, setDailyKinds,
+  posts, events, dailyItems,
+  filteredCount, totalCount, filtersActive, onReset,
+}: {
+  postTypes: Set<string>;
+  setPostTypes: (s: Set<string>) => void;
+  eventCats: Set<EventCategory>;
+  setEventCats: (s: Set<EventCategory>) => void;
+  dailyKinds: Set<DailyKind>;
+  setDailyKinds: (s: Set<DailyKind>) => void;
+  posts: Post[];
+  events: EventItem[];
+  dailyItems: DailyItem[];
+  filteredCount: number;
+  totalCount: number;
+  filtersActive: boolean;
+  onReset: () => void;
+}) {
+  const postCount = (t: string) => posts.filter((p) => p.type === t).length;
+  const evCount = (c: EventCategory) => events.filter((e) => e.category === c).length;
+  const dailyCount = (k: DailyKind) => dailyItems.filter((it) => it.kind === k).length;
+
+  const togglePost = (t: string) => {
+    const n = new Set(postTypes);
+    n.has(t) ? n.delete(t) : n.add(t);
+    setPostTypes(n);
+  };
+  const toggleEv = (c: EventCategory) => {
+    const n = new Set(eventCats);
+    n.has(c) ? n.delete(c) : n.add(c);
+    setEventCats(n);
+  };
+  const toggleDaily = (k: DailyKind) => {
+    const n = new Set(dailyKinds);
+    n.has(k) ? n.delete(k) : n.add(k);
+    setDailyKinds(n);
+  };
+
+  const soloPost = (t: string) => setPostTypes(new Set([t]));
+  const soloEv = (c: EventCategory) => { setEventCats(new Set([c])); setPostTypes(new Set()); setDailyKinds(new Set()); };
+  const soloDaily = (k: DailyKind) => { setDailyKinds(new Set([k])); setPostTypes(new Set()); setEventCats(new Set()); };
+  const soloAllPosts = () => { setPostTypes(new Set(POST_TYPES.map((t) => t.value))); setEventCats(new Set()); setDailyKinds(new Set()); };
+  const soloAllEvents = () => { setEventCats(new Set(EVENT_CATEGORIES)); setPostTypes(new Set()); setDailyKinds(new Set()); };
+  const soloAllDaily = () => { setDailyKinds(new Set(DAILY_KINDS)); setPostTypes(new Set()); setEventCats(new Set()); };
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card/60 backdrop-blur px-3 py-2">
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant={filtersActive ? "default" : "outline"} size="sm" className="gap-1.5">
+            <Filter className="h-3.5 w-3.5" />
+            Filtros
+            {filtersActive && (
+              <Badge variant="secondary" className="ml-1 h-4 px-1 text-[10px]">
+                {filteredCount}/{totalCount}
+              </Badge>
+            )}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-80 p-0">
+          <div className="max-h-[70vh] overflow-y-auto">
+            {/* Postagens */}
+            <FilterSection
+              title="Postagens"
+              onSolo={soloAllPosts}
+              rightAction={
+                postTypes.size === POST_TYPES.length
+                  ? { label: "Nenhuma", onClick: () => setPostTypes(new Set()) }
+                  : { label: "Todas", onClick: () => setPostTypes(new Set(POST_TYPES.map((t) => t.value))) }
+              }
+            >
+              {POST_TYPES.map((t) => {
+                const checked = postTypes.has(t.value);
+                return (
+                  <FilterRow
+                    key={t.value}
+                    checked={checked}
+                    label={t.value}
+                    count={postCount(t.value)}
+                    dotColor={typeColor(t.value)}
+                    onToggle={() => togglePost(t.value)}
+                    onSolo={() => { soloPost(t.value); setEventCats(new Set()); setDailyKinds(new Set()); }}
+                  />
+                );
+              })}
+            </FilterSection>
+
+            {/* Eventos */}
+            <FilterSection
+              title="Eventos"
+              onSolo={soloAllEvents}
+              rightAction={
+                eventCats.size === EVENT_CATEGORIES.length
+                  ? { label: "Nenhum", onClick: () => setEventCats(new Set()) }
+                  : { label: "Todos", onClick: () => setEventCats(new Set(EVENT_CATEGORIES)) }
+              }
+            >
+              {EVENT_CATEGORIES.map((c) => {
+                const meta = EVENT_CATEGORY_META[c];
+                const Icon = meta.icon;
+                const checked = eventCats.has(c);
+                return (
+                  <FilterRow
+                    key={c}
+                    checked={checked}
+                    label={meta.label}
+                    count={evCount(c)}
+                    dotColor={meta.color}
+                    icon={<Icon className="h-3.5 w-3.5" style={{ color: meta.color }} />}
+                    onToggle={() => toggleEv(c)}
+                    onSolo={() => soloEv(c)}
+                  />
+                );
+              })}
+            </FilterSection>
+
+            {/* Dia a dia */}
+            <FilterSection
+              title="Dia a dia"
+              onSolo={soloAllDaily}
+              rightAction={
+                dailyKinds.size === DAILY_KINDS.length
+                  ? { label: "Nenhum", onClick: () => setDailyKinds(new Set()) }
+                  : { label: "Todos", onClick: () => setDailyKinds(new Set(DAILY_KINDS)) }
+              }
+            >
+              {DAILY_KINDS.map((k) => {
+                const meta = KIND_META[k];
+                const Icon = meta.icon;
+                const checked = dailyKinds.has(k);
+                return (
+                  <FilterRow
+                    key={k}
+                    checked={checked}
+                    label={meta.label}
+                    count={dailyCount(k)}
+                    icon={<Icon className={`h-3.5 w-3.5 ${meta.accent}`} />}
+                    onToggle={() => toggleDaily(k)}
+                    onSolo={() => soloDaily(k)}
+                  />
+                );
+              })}
+            </FilterSection>
+
+            {filtersActive && (
+              <div className="border-t p-2">
+                <Button variant="ghost" size="sm" className="w-full" onClick={onReset}>
+                  <X className="h-3.5 w-3.5 mr-1" /> Limpar filtros
+                </Button>
+              </div>
+            )}
+          </div>
+        </PopoverContent>
+      </Popover>
+
+      <span className="text-xs text-muted-foreground">
+        Mostrando <b className="text-foreground tabular-nums">{filteredCount}</b> de {totalCount}
+      </span>
+
+      {filtersActive && (
+        <Button variant="ghost" size="sm" onClick={onReset} className="h-7 text-xs ml-auto">
+          <X className="h-3.5 w-3.5 mr-1" /> Limpar
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function FilterSection({
+  title, children, rightAction, onSolo,
+}: {
+  title: string;
+  children: React.ReactNode;
+  rightAction?: { label: string; onClick: () => void };
+  onSolo?: () => void;
+}) {
+  return (
+    <div className="border-b last:border-b-0">
+      <div className="flex items-center justify-between px-3 py-2 bg-muted/40">
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{title}</span>
+          {onSolo && (
+            <button
+              type="button"
+              onClick={onSolo}
+              className="text-[10px] text-primary hover:underline"
+              title="Ver só este grupo"
+            >
+              só isto
+            </button>
+          )}
+        </div>
+        {rightAction && (
+          <button
+            type="button"
+            onClick={rightAction.onClick}
+            className="text-[10px] text-muted-foreground hover:text-primary"
+          >
+            {rightAction.label}
+          </button>
+        )}
+      </div>
+      <div className="py-1">{children}</div>
+    </div>
+  );
+}
+
+function FilterRow({
+  checked, label, count, dotColor, icon, onToggle, onSolo,
+}: {
+  checked: boolean;
+  label: string;
+  count: number;
+  dotColor?: string;
+  icon?: React.ReactNode;
+  onToggle: () => void;
+  onSolo: () => void;
+}) {
+  return (
+    <div
+      className={`group flex items-center gap-2 px-3 py-1.5 text-sm hover:bg-accent/50 transition cursor-pointer ${count === 0 ? "opacity-50" : ""}`}
+      onClick={onToggle}
+    >
+      <span
+        className={`inline-flex h-4 w-4 items-center justify-center rounded border ${
+          checked ? "bg-primary border-primary text-primary-foreground" : "border-input bg-background"
+        }`}
+      >
+        {checked && <Check className="h-3 w-3" />}
+      </span>
+      {icon ?? (dotColor && <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: dotColor }} />)}
+      <span className="flex-1 truncate">{label}</span>
+      <span className="tabular-nums text-[11px] text-muted-foreground">{count}</span>
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); onSolo(); }}
+        className="text-[10px] text-primary opacity-0 group-hover:opacity-100 hover:underline"
+        title="Ver só este"
+      >
+        só
+      </button>
+    </div>
+  );
+}
+
