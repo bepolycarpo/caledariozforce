@@ -33,6 +33,7 @@ import { InstallDialog } from "@/components/InstallDialog";
 import { AppHeader } from "@/components/AppHeader";
 import { FilterChips } from "@/components/FilterChips";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useNotifications } from "@/hooks/use-notifications";
 
 import { Sidebar, type ColorBy } from "@/components/Sidebar";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
