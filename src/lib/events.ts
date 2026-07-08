@@ -1,5 +1,5 @@
 import {
-  Building2, Camera, Cpu, Globe, MapPin, Mic, PartyPopper, Radio, Sparkles, Trophy, Users,
+  Building2, Cake, Camera, Cpu, Globe, MapPin, Mic, PartyPopper, Radio, Sparkles, Trophy, Users, Beer,
   type LucideIcon,
 } from "lucide-react";
 
@@ -11,9 +11,12 @@ export type EventCategory =
   | "gravacao"
   | "reuniao"
   | "festa"
+  | "aniversario"
+  | "role_turma"
   | "esporte"
   | "cultural"
   | "outro";
+
 
 export type EventFormat = "presencial" | "online" | "hibrido";
 
