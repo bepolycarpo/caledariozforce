@@ -1,15 +1,17 @@
 import { Search } from "lucide-react";
 import { NotificationBell } from "@/components/NotificationBell";
 import type { Post } from "@/lib/posts";
+import type { useNotifications } from "@/hooks/use-notifications";
 
 interface Props {
   title: string;
   subtitle?: string;
   onOpenCommandPalette: () => void;
   onOpenPost?: (p: Post) => void;
+  notifications?: ReturnType<typeof useNotifications>;
 }
 
-export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost }: Props) {
+export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, notifications }: Props) {
   return (
     <div className="hidden md:flex items-center gap-3 mb-5 no-print">
       <div className="min-w-0 flex-1">
@@ -39,7 +41,7 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost }:
         <Search className="h-4 w-4" />
       </button>
 
-      <NotificationBell onOpenPost={onOpenPost} />
+      <NotificationBell onOpenPost={onOpenPost} shared={notifications} />
     </div>
   );
 }

@@ -27,7 +27,8 @@ function load(): NotificationItem[] {
   }
 }
 
-export function useNotifications() {
+export function useNotifications(opts: { enabled?: boolean } = {}) {
+  const enabled = opts.enabled ?? true;
   const [items, setItems] = useState<NotificationItem[]>(() => load());
   const [lastRead, setLastRead] = useState<number>(() => {
     const raw = safeStorage.get(READ_KEY);
@@ -37,12 +38,14 @@ export function useNotifications() {
   const readyRef = useRef(false);
 
   useEffect(() => {
+    if (!enabled) return;
     // small delay so realtime backfill doesn't spam notifications on mount
     const t = setTimeout(() => { readyRef.current = true; }, 1200);
     return () => clearTimeout(t);
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
+    if (!enabled) return;
     const channel = supabase
       .channel(`posts-notifications-${Math.random().toString(36).slice(2, 10)}`)
       .on(
@@ -71,7 +74,7 @@ export function useNotifications() {
       )
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, []);
+  }, [enabled]);
 
   const unread = items.filter((it) => it.at > lastRead).length;
 

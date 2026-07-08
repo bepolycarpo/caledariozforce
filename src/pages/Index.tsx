@@ -33,6 +33,7 @@ import { InstallDialog } from "@/components/InstallDialog";
 import { AppHeader } from "@/components/AppHeader";
 import { FilterChips } from "@/components/FilterChips";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useNotifications } from "@/hooks/use-notifications";
 
 import { Sidebar, type ColorBy } from "@/components/Sidebar";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
@@ -84,6 +85,7 @@ const Index = () => {
   const userName = profile?.display_name?.trim() || "Visitante";
 
   const presence = usePresence(userName);
+  const notifications = useNotifications();
   useReminders(posts, reminderHours);
 
   useEffect(() => {
@@ -185,7 +187,7 @@ const Index = () => {
         </Sheet>
         <img src={zforceWordmark.url} alt="ZForce" className="h-7 w-auto" />
         <div className="ml-auto flex items-center gap-1">
-          <NotificationBell onOpenPost={openEdit} />
+          <NotificationBell onOpenPost={openEdit} shared={notifications} />
           <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
             <Search className="h-5 w-5" />
           </Button>
@@ -231,6 +233,7 @@ const Index = () => {
             }
             onOpenCommandPalette={() => setCmdOpen(true)}
             onOpenPost={openEdit}
+            notifications={notifications}
           />
           <div className="flex flex-col gap-4 mb-6 no-print">
             <div className="flex items-center justify-between gap-3 flex-wrap">
