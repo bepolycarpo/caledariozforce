@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
 import { notifyNewPost } from "@/lib/push";
-import { Trash2, Upload, X, CheckCircle2, Mic, Square, Loader2, Plus, Link2, Cake, Search } from "lucide-react";
+import { Trash2, Upload, X, CheckCircle2, Mic, Square, Loader2, Plus, Link2, Cake, Search, Sparkles } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { PostHistory } from "./PostHistory";
@@ -64,9 +64,48 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   const [recurrenceCount, setRecurrenceCount] = useState<number>(4);
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
+  const [improving, setImproving] = useState(false);
+  const captionBackupRef = useRef<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const audioStreamRef = useRef<MediaStream | null>(null);
+
+  const improveCopy = async () => {
+    const text = form.caption.trim();
+    if (!text) { toast.error("Escreva algo primeiro pra IA refinar"); return; }
+    setImproving(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("improve-copy", {
+        body: { text, tone: "natural", platform: form.platforms?.[0] ?? "" },
+      });
+      if (error) {
+        const details = (error as any)?.context ? await (error as any).context.text().catch(() => "") : "";
+        console.error("improve-copy failed:", details || error.message);
+        toast.error("Não consegui melhorar agora", { description: "Tente novamente em instantes." });
+        return;
+      }
+      const improved = (data as { improved?: string })?.improved?.trim();
+      if (!improved || improved === text) { toast.info("O texto já está afiado ✨"); return; }
+      captionBackupRef.current = text;
+      setForm((f) => ({ ...f, caption: improved }));
+      toast.success("Copy refinada pela IA", {
+        description: "Prefere a versão original?",
+        duration: 8000,
+        action: {
+          label: "Desfazer",
+          onClick: () => {
+            if (captionBackupRef.current != null) {
+              setForm((f) => ({ ...f, caption: captionBackupRef.current! }));
+              captionBackupRef.current = null;
+            }
+          },
+        },
+      });
+    } finally {
+      setImproving(false);
+    }
+  };
+
 
   const startRecording = async () => {
     try {
@@ -726,22 +765,39 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               <div className="grid gap-2">
                 <div className="flex items-center justify-between">
                   <Label>Legenda / ideia central</Label>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={recording ? "destructive" : "outline"}
-                    onClick={recording ? stopRecording : startRecording}
-                    disabled={transcribing}
-                    className="h-8"
-                  >
-                    {transcribing ? (
-                      <><Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> Transcrevendo…</>
-                    ) : recording ? (
-                      <><Square className="h-3.5 w-3.5 mr-1.5" /> Parar</>
-                    ) : (
-                      <><Mic className="h-3.5 w-3.5 mr-1.5" /> Ditar</>
-                    )}
-                  </Button>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={improveCopy}
+                      disabled={improving || !form.caption.trim()}
+                      className="h-8"
+                      title="Refina o texto com IA (Gemini Flash Lite — gasto mínimo)"
+                    >
+                      {improving ? (
+                        <><Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> Melhorando…</>
+                      ) : (
+                        <><Sparkles className="h-3.5 w-3.5 mr-1.5" /> Melhorar copy</>
+                      )}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={recording ? "destructive" : "outline"}
+                      onClick={recording ? stopRecording : startRecording}
+                      disabled={transcribing}
+                      className="h-8"
+                    >
+                      {transcribing ? (
+                        <><Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> Transcrevendo…</>
+                      ) : recording ? (
+                        <><Square className="h-3.5 w-3.5 mr-1.5" /> Parar</>
+                      ) : (
+                        <><Mic className="h-3.5 w-3.5 mr-1.5" /> Ditar</>
+                      )}
+                    </Button>
+                  </div>
                 </div>
                 <Textarea rows={3} value={form.caption} onChange={(e) => setForm({ ...form, caption: e.target.value })} />
               </div>

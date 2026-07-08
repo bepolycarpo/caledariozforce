@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, Plus, ChevronDown, ChevronUp, Filter, X, Check } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { MobileAgenda } from "@/components/MobileAgenda";
@@ -35,6 +35,18 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
   const [hoverDate, setHoverDate] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const toggleExpanded = (d: string) => setExpanded((s) => { const n = new Set(s); n.has(d) ? n.delete(d) : n.add(d); return n; });
+
+  // Densidade — preferência lembrada por usuário
+  const DENSITY_KEY = "calendar:density";
+  const [density, setDensity] = useState<"compact" | "comfortable">(() => {
+    try { return (localStorage.getItem(DENSITY_KEY) as "compact" | "comfortable") || "comfortable"; } catch { return "comfortable"; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(DENSITY_KEY, density); } catch { /* noop */ }
+  }, [density]);
+  const cellMinHeight = density === "compact" ? "min-h-[110px] sm:min-h-[140px]" : "min-h-[150px] sm:min-h-[190px]";
+  const cardsBefore = density === "compact" ? 3 : 4;
+
 
   // ---------- FILTROS POR TIPO ----------
   const allPostTypes = useMemo(() => POST_TYPES.map((t) => t.value), []);
@@ -202,6 +214,25 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
           </Button>
         </div>
       )}
+      <div className="flex items-center justify-end gap-1 text-xs text-muted-foreground">
+        <span className="mr-1">Densidade:</span>
+        <button
+          type="button"
+          onClick={() => setDensity("comfortable")}
+          aria-pressed={density === "comfortable"}
+          className={`px-2 py-0.5 rounded border transition-colors ${density === "comfortable" ? "bg-primary/10 border-primary/40 text-foreground font-medium" : "hover:bg-muted/60"}`}
+        >
+          Confortável
+        </button>
+        <button
+          type="button"
+          onClick={() => setDensity("compact")}
+          aria-pressed={density === "compact"}
+          className={`px-2 py-0.5 rounded border transition-colors ${density === "compact" ? "bg-primary/10 border-primary/40 text-foreground font-medium" : "hover:bg-muted/60"}`}
+        >
+          Compacto
+        </button>
+      </div>
       <div className="bg-card rounded-2xl border border-border/70 overflow-hidden shadow-premium">
       <div className="grid grid-cols-7 border-b bg-muted/40">
         {WEEKDAYS.map((d) => (
@@ -229,7 +260,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
               onDragLeave={() => { if (hoverDate === cell.date) setHoverDate(null); }}
               onDrop={(e) => handleDrop(cell.date, e.altKey || dragCopy)}
               onClick={handleOutsideClick}
-              className={`min-h-[150px] sm:min-h-[190px] border-r border-b last:border-r-0 p-2 group transition-colors ${
+              className={`${cellMinHeight} border-r border-b last:border-r-0 p-2 group transition-colors ${
                 cell.outside
                   ? "bg-muted/30 cursor-pointer hover:bg-muted/50"
                   : isHover
@@ -262,7 +293,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                 )}
               </div>
               <div className="space-y-1">
-                {(expanded.has(cell.date) ? dayPosts : dayPosts.slice(0, 4)).map((p) => (
+                {(expanded.has(cell.date) ? dayPosts : dayPosts.slice(0, cardsBefore)).map((p) => (
                   <button
                     key={p.id}
                     draggable
@@ -336,6 +367,15 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                         style={{ backgroundColor: statusColor(p.status) }}
                       />
                       <span className="text-[10px] opacity-90 capitalize truncate">{statusLabel(p.status)}</span>
+                      {p.owner && (
+                        <span
+                          aria-label={`Responsável: ${p.owner}`}
+                          title={`Responsável: ${p.owner}`}
+                          className="ml-1 inline-flex items-center justify-center h-4 w-4 rounded-full bg-white/25 text-[9px] font-bold uppercase leading-none shrink-0"
+                        >
+                          {p.owner.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").slice(0, 2)}
+                        </span>
+                      )}
                       {p.platforms && p.platforms.length > 0 && (
                         <span className="flex items-center gap-0.5 ml-auto shrink-0">
                           {p.platforms.slice(0, 4).map((pv) => {
@@ -356,7 +396,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     </div>
                   </button>
                 ))}
-                {dayPosts.length > 4 && (
+                {dayPosts.length > cardsBefore && (
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); toggleExpanded(cell.date); }}
@@ -367,7 +407,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     {expanded.has(cell.date) ? (
                       <><ChevronUp className="h-3 w-3" /> recolher</>
                     ) : (
-                      <><ChevronDown className="h-3 w-3" /> +{dayPosts.length - 4} mais</>
+                      <><ChevronDown className="h-3 w-3" /> +{dayPosts.length - cardsBefore} mais</>
                     )}
                   </button>
                 )}
