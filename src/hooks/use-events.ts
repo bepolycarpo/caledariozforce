@@ -46,7 +46,7 @@ export function useEvents() {
     return () => { mounted = false; supabase.removeChannel(channel); };
   }, []);
 
-  async function createEvent(input: Omit<EventItem, "id" | "created_at" | "updated_at">) {
+  async function createEvent(input: Partial<EventItem> & { title: string; date: string }) {
     const { error } = await supabase.from("events" as any).insert(input as any);
     if (error) throw error;
   }
@@ -55,6 +55,7 @@ export function useEvents() {
     const { error } = await supabase.from("events" as any).update(patch as any).eq("id", id);
     if (error) throw error;
   }
+
 
   async function deleteEvent(id: string) {
     const { error } = await supabase.from("events" as any).delete().eq("id", id);
