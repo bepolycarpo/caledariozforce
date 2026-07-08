@@ -102,6 +102,19 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
     return acc;
   }, {});
 
+  // Podcast progress: map podcast_id -> Set of completed stages (across all posts, not filtered)
+  const podcastProgress = useMemo(() => {
+    const m = new Map<string, Set<string>>();
+    for (const p of posts) {
+      if (!p.podcast_id || !p.podcast_stage) continue;
+      if (!m.has(p.podcast_id)) m.set(p.podcast_id, new Set());
+      if (p.completed) m.get(p.podcast_id)!.add(p.podcast_stage);
+    }
+    return m;
+  }, [posts]);
+  const STAGE_ORDER: Array<"gravacao" | "edicao" | "publicacao"> = ["gravacao", "edicao", "publicacao"];
+
+
 
 
 
@@ -256,7 +269,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     onDragStart={() => setDragId(p.id)}
                     onDragEnd={() => { setDragId(null); setHoverDate(null); }}
                     onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
-                    className={`w-full text-left text-xs leading-tight rounded px-2 py-1.5 text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex flex-col items-start gap-1 ${p.completed ? "opacity-60" : ""}`}
+                    className={`w-full text-left text-xs leading-tight rounded px-2 py-1.5 text-white hover:opacity-90 hover:-translate-y-px hover:shadow-md transition-all cursor-grab active:cursor-grabbing flex flex-col items-start gap-1 animate-fade-in ${p.completed ? "opacity-60" : ""}`}
                     style={{ backgroundColor: colorFor(p, colorBy) }}
                     title={`${p.type} • ${statusLabel(p.status)} • ${p.title}${p.podcast_stage ? ` • Podcast: ${PODCAST_STAGE_LABEL[p.podcast_stage]}` : ""}${p.completed ? " (concluído)" : ""}`}
                   >
@@ -287,12 +300,33 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                         />
                       ))}
                     </div>
-                    {/* Linha 2: hora */}
-                    <div className="w-full flex items-center min-w-0">
+                    {/* Linha 2: hora + progresso do podcast */}
+                    <div className="w-full flex items-center gap-2 min-w-0">
                       <span className="tabular-nums opacity-90 text-[10px]">
                         {p.time ? p.time.slice(0, 5) : "sem hora"}
                       </span>
+                      {p.podcast_id && (
+                        <span
+                          className="ml-auto flex items-center gap-0.5"
+                          aria-label="Progresso do podcast"
+                          title={`Podcast · ${(podcastProgress.get(p.podcast_id)?.size ?? 0)}/3 etapa(s) concluída(s)`}
+                        >
+                          {STAGE_ORDER.map((stage) => {
+                            const done = podcastProgress.get(p.podcast_id!)?.has(stage);
+                            const isCurrent = p.podcast_stage === stage;
+                            return (
+                              <span
+                                key={stage}
+                                className={`h-1.5 rounded-full transition-all ${
+                                  done ? "bg-white w-3" : isCurrent ? "bg-white/60 w-2.5" : "bg-white/25 w-2"
+                                }`}
+                              />
+                            );
+                          })}
+                        </span>
+                      )}
                     </div>
+
                     {/* Linha 3: legenda (status + plataformas) */}
                     <div className="w-full flex items-center gap-1 min-w-0">
                       <span

@@ -17,6 +17,7 @@ import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
 import { DateQuickShortcuts } from "@/components/DateQuickShortcuts";
 import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
+import { celebratePodcastIfCompleted } from "@/lib/celebrate";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
@@ -401,12 +402,17 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       birthday_user_ids: form.type === "Aniversário integrante ZForce" ? form.birthday_user_ids : [],
     };
     if (post) {
+      const wasCompleted = post.completed;
       const { data, error } = await supabase.from("posts").update(payload as never).eq("id", post.id).select().single();
       if (error) toast.error("Erro ao salvar");
       else {
         toast.success("Postagem atualizada");
         if (data && syncToGoogle) {
           await syncCalendar("upsert", data as Post);
+        }
+        // Confetti quando fecha a última etapa do podcast
+        if (data && !wasCompleted && form.completed && post.podcast_id) {
+          void celebratePodcastIfCompleted(post.podcast_id, post.id);
         }
       }
     } else {
