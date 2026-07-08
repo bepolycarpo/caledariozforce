@@ -68,6 +68,7 @@ const Index = () => {
   const [dailyDialogOpen, setDailyDialogOpen] = useState(false);
   const [editingDaily, setEditingDaily] = useState<DailyItem | null>(null);
   const [dailyDefaultKind, setDailyDefaultKind] = useState<DailyKind>("production");
+  const [contactDialogOpen, setContactDialogOpen] = useState(false);
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
