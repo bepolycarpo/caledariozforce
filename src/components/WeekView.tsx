@@ -1,13 +1,20 @@
 import { useState } from "react";
+import { CalendarClock } from "lucide-react";
 import { colorFor, type Post } from "@/lib/posts";
+import { KIND_META, type DailyItem } from "@/lib/daily";
+import type { EventItem } from "@/lib/events";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 interface Props {
   posts: Post[];
+  events?: EventItem[];
+  dailyItems?: DailyItem[];
   weekStart: Date; // Sunday
   colorBy: "type" | "status";
   onSelectPost: (p: Post) => void;
+  onSelectEvent?: (e: EventItem) => void;
+  onSelectDaily?: (d: DailyItem) => void;
   onCreateAt: (date: string) => void;
 }
 
@@ -16,7 +23,7 @@ const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 06h..21h
 
 function ymd(d: Date) { return d.toISOString().slice(0, 10); }
 
-export function WeekView({ posts, weekStart, colorBy, onSelectPost, onCreateAt }: Props) {
+export function WeekView({ posts, events = [], dailyItems = [], weekStart, colorBy, onSelectPost, onSelectEvent, onSelectDaily, onCreateAt }: Props) {
   const [dragId, setDragId] = useState<string | null>(null);
 
   const days: Date[] = Array.from({ length: 7 }, (_, i) => {
@@ -30,6 +37,14 @@ export function WeekView({ posts, weekStart, colorBy, onSelectPost, onCreateAt }
   const byDay: Record<string, Post[]> = {};
   for (const d of dayStrs) byDay[d] = [];
   for (const p of posts) if (byDay[p.date]) byDay[p.date].push(p);
+
+  const eventsByDay: Record<string, EventItem[]> = {};
+  const dailyByDay: Record<string, DailyItem[]> = {};
+  for (const d of dayStrs) { eventsByDay[d] = []; dailyByDay[d] = []; }
+  for (const e of events) if (eventsByDay[e.date]) eventsByDay[e.date].push(e);
+  for (const it of dailyItems) if (dailyByDay[it.date]) dailyByDay[it.date].push(it);
+
+
 
   const allDayByDay: Record<string, Post[]> = {};
   for (const d of dayStrs) allDayByDay[d] = byDay[d].filter((p) => !p.time);
