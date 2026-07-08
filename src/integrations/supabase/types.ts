@@ -475,6 +475,45 @@ export type Database = {
         }
         Relationships: []
       }
+      important_links: {
+        Row: {
+          category: string
+          created_at: string
+          created_by: string | null
+          id: string
+          label: string
+          notes: string | null
+          password: string | null
+          updated_at: string
+          url: string | null
+          username: string | null
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label: string
+          notes?: string | null
+          password?: string | null
+          updated_at?: string
+          url?: string | null
+          username?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label?: string
+          notes?: string | null
+          password?: string | null
+          updated_at?: string
+          url?: string | null
+          username?: string | null
+        }
+        Relationships: []
+      }
       notification_recipients: {
         Row: {
           active: boolean
