@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { CalendarClock, ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { colorFor, statusColor, sortByTime, type Post } from "@/lib/posts";
+import { colorFor, statusColor, statusLabel, sortByTime, type Post } from "@/lib/posts";
 import { getPlatform } from "@/lib/platforms";
 import { KIND_META, type DailyItem } from "@/lib/daily";
 import type { EventItem } from "@/lib/events";
