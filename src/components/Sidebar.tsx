@@ -111,6 +111,14 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         <UserPlus className="h-4 w-4 mr-2" /> Novo contato
       </Button>
 
+      <Button
+        onClick={onOpenInstagram}
+        size="lg"
+        className="w-full border-0 text-white bg-gradient-to-r from-fuchsia-500 via-pink-500 to-amber-400 hover:opacity-95 shadow-premium"
+      >
+        <Instagram className="h-4 w-4 mr-2" /> Instagram
+      </Button>
+
 
       <button
         type="button"
