@@ -258,12 +258,13 @@ const Index = () => {
         </main>
       </div>
 
-      {/* Mobile Floating Action Button */}
+      {/* Mobile Floating Action Button (respects iOS safe-area) */}
       <Button
         onClick={() => openNew()}
         size="icon"
         aria-label="Nova postagem"
-        className="md:hidden fixed bottom-5 right-5 h-14 w-14 rounded-full shadow-lg z-40 no-print"
+        className="md:hidden fixed right-5 h-14 w-14 rounded-full shadow-lg z-40 no-print"
+        style={{ bottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))" }}
       >
         <Plus className="h-6 w-6" />
       </Button>
