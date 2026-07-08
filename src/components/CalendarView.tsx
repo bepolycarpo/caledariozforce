@@ -111,12 +111,17 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
       <div className="md:hidden">
         <MobileAgenda
           posts={posts}
+          events={events}
+          dailyItems={dailyItems}
           currentMonth={currentMonth}
           colorBy={colorBy}
           onSelectPost={onSelectPost}
+          onSelectEvent={onSelectEvent}
+          onSelectDaily={onSelectDaily}
           onCreateAt={onCreateAt}
         />
       </div>
+
     <div className="hidden md:block bg-card rounded-lg border overflow-hidden">
 
       <div className="grid grid-cols-7 border-b bg-muted/40">
