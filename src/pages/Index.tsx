@@ -155,6 +155,7 @@ const Index = () => {
       isAdmin={isAdmin}
       onSignOut={signOut}
       onNewPost={() => openNew()}
+      onNewPodcast={openNewPodcast}
       onNewContact={() => setContactDialogOpen(true)}
       onOpenInstagram={() => setInstagramDialogOpen(true)}
       onOpenInstall={() => setInstallDialogOpen(true)}
