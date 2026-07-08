@@ -453,13 +453,34 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     if (!post) return;
     const snapshot = post;
     const { error } = await supabase.from("posts").delete().eq("id", post.id);
-    if (error) toast.error("Erro ao excluir");
-    else {
-      toast.success("Postagem excluída");
-      await syncCalendar("delete", snapshot);
-      sendDeletionReport(snapshot);
-      onOpenChange(false);
-    }
+    if (error) { toast.error("Erro ao excluir"); return; }
+    // Fire-and-forget: sync + report do lado remoto
+    void syncCalendar("delete", snapshot);
+    // Report de exclusão é adiado até o desfazer expirar
+    let undone = false;
+    toast.success("Postagem excluída", {
+      description: "Você tem 6 segundos para desfazer.",
+      duration: 6000,
+      action: {
+        label: "Desfazer",
+        onClick: async () => {
+          undone = true;
+          // Reinsere preservando o id original para manter histórico/referências
+          const { id, created_at, updated_at, ...rest } = snapshot as any;
+          const { data, error: reErr } = await supabase
+            .from("posts")
+            .insert({ id, ...rest } as never)
+            .select()
+            .single();
+          if (reErr) { toast.error("Não foi possível desfazer"); return; }
+          toast.success("Postagem restaurada");
+          if (data) void syncCalendar("upsert", data as Post);
+        },
+      },
+    });
+    // Só envia o e-mail de exclusão se ninguém desfizer no tempo
+    setTimeout(() => { if (!undone) sendDeletionReport(snapshot); }, 6500);
+    onOpenChange(false);
   };
 
   return (
