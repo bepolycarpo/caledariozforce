@@ -1,25 +1,32 @@
 import { useState } from "react";
-import { Plus, ChevronDown, ChevronUp } from "lucide-react";
+import { CalendarClock, Plus, ChevronDown, ChevronUp } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { MobileAgenda } from "@/components/MobileAgenda";
 import { Button } from "@/components/ui/button";
 import { colorFor, statusColor, getDriveLinks, sortByTime, type Post } from "@/lib/posts";
 import { getPlatform } from "@/lib/platforms";
+import { KIND_META, type DailyItem } from "@/lib/daily";
+import type { EventItem } from "@/lib/events";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 interface Props {
   posts: Post[];
+  events?: EventItem[];
+  dailyItems?: DailyItem[];
   currentMonth: Date;
   colorBy: "type" | "status";
   onSelectPost: (p: Post) => void;
+  onSelectEvent?: (e: EventItem) => void;
+  onSelectDaily?: (d: DailyItem) => void;
   onCreateAt: (date: string) => void;
   onNavigateMonth?: (date: Date) => void;
 }
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCreateAt, onNavigateMonth }: Props) {
+export function CalendarView({ posts, events = [], dailyItems = [], currentMonth, colorBy, onSelectPost, onSelectEvent, onSelectDaily, onCreateAt, onNavigateMonth }: Props) {
+
   const [dragId, setDragId] = useState<string | null>(null);
   const [dragCopy, setDragCopy] = useState(false);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
