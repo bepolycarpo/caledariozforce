@@ -378,40 +378,100 @@ export type Database = {
       }
       events: {
         Row: {
+          address: string | null
+          capacity: number | null
+          category: Database["public"]["Enums"]["event_category"]
+          city: string | null
+          contact_email: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          cover_url: string | null
           created_at: string
           date: string
+          end_date: string | null
+          end_time: string | null
+          event_url: string | null
+          format: Database["public"]["Enums"]["event_format"]
           id: string
           instagram: string | null
+          is_free: boolean
           location: string | null
+          map_url: string | null
           notes: string | null
+          price_info: string | null
+          state: string | null
+          status: Database["public"]["Enums"]["event_status"]
+          tags: string[]
+          ticket_url: string | null
           time: string | null
           title: string
           updated_at: string
           updated_by: string | null
+          venue: string | null
         }
         Insert: {
+          address?: string | null
+          capacity?: number | null
+          category?: Database["public"]["Enums"]["event_category"]
+          city?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          cover_url?: string | null
           created_at?: string
           date: string
+          end_date?: string | null
+          end_time?: string | null
+          event_url?: string | null
+          format?: Database["public"]["Enums"]["event_format"]
           id?: string
           instagram?: string | null
+          is_free?: boolean
           location?: string | null
+          map_url?: string | null
           notes?: string | null
+          price_info?: string | null
+          state?: string | null
+          status?: Database["public"]["Enums"]["event_status"]
+          tags?: string[]
+          ticket_url?: string | null
           time?: string | null
           title: string
           updated_at?: string
           updated_by?: string | null
+          venue?: string | null
         }
         Update: {
+          address?: string | null
+          capacity?: number | null
+          category?: Database["public"]["Enums"]["event_category"]
+          city?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          cover_url?: string | null
           created_at?: string
           date?: string
+          end_date?: string | null
+          end_time?: string | null
+          event_url?: string | null
+          format?: Database["public"]["Enums"]["event_format"]
           id?: string
           instagram?: string | null
+          is_free?: boolean
           location?: string | null
+          map_url?: string | null
           notes?: string | null
+          price_info?: string | null
+          state?: string | null
+          status?: Database["public"]["Enums"]["event_status"]
+          tags?: string[]
+          ticket_url?: string | null
           time?: string | null
           title?: string
           updated_at?: string
           updated_by?: string | null
+          venue?: string | null
         }
         Relationships: []
       }
@@ -729,6 +789,24 @@ export type Database = {
         | "evento"
         | "influenciador"
         | "outro"
+      event_category:
+        | "feira"
+        | "workshop"
+        | "palestra"
+        | "live"
+        | "gravacao"
+        | "reuniao"
+        | "festa"
+        | "esporte"
+        | "cultural"
+        | "outro"
+      event_format: "presencial" | "online" | "hibrido"
+      event_status:
+        | "planejado"
+        | "confirmado"
+        | "em_andamento"
+        | "concluido"
+        | "cancelado"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -865,6 +943,26 @@ export const Constants = {
         "evento",
         "influenciador",
         "outro",
+      ],
+      event_category: [
+        "feira",
+        "workshop",
+        "palestra",
+        "live",
+        "gravacao",
+        "reuniao",
+        "festa",
+        "esporte",
+        "cultural",
+        "outro",
+      ],
+      event_format: ["presencial", "online", "hibrido"],
+      event_status: [
+        "planejado",
+        "confirmado",
+        "em_andamento",
+        "concluido",
+        "cancelado",
       ],
     },
   },
