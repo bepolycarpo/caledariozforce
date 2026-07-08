@@ -1,14 +1,20 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, Plus } from "lucide-react";
+import { CalendarClock, ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { colorFor, statusColor, sortByTime, type Post } from "@/lib/posts";
 import { getPlatform } from "@/lib/platforms";
+import { KIND_META, type DailyItem } from "@/lib/daily";
+import type { EventItem } from "@/lib/events";
 
 interface Props {
   posts: Post[];
+  events?: EventItem[];
+  dailyItems?: DailyItem[];
   currentMonth: Date;
   colorBy: "type" | "status";
   onSelectPost: (p: Post) => void;
+  onSelectEvent?: (e: EventItem) => void;
+  onSelectDaily?: (d: DailyItem) => void;
   onCreateAt: (date: string) => void;
 }
 
@@ -19,7 +25,8 @@ const MONTH_LONG = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set
  * Mobile agenda: chronological list of days in the selected month with their
  * posts. Replaces the unusable 7-column grid at phone widths.
  */
-export function MobileAgenda({ posts, currentMonth, colorBy, onSelectPost, onCreateAt }: Props) {
+export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth, colorBy, onSelectPost, onSelectEvent, onSelectDaily, onCreateAt }: Props) {
+
   const [collapsedPast, setCollapsedPast] = useState(true);
 
   const year = currentMonth.getFullYear();
@@ -34,7 +41,16 @@ export function MobileAgenda({ posts, currentMonth, colorBy, onSelectPost, onCre
     for (const p of posts) (byDate[p.date] ||= []).push(p);
     for (const k of Object.keys(byDate)) byDate[k] = sortByTime(byDate[k]);
 
-    const days: { date: string; day: number; posts: Post[]; past: boolean; isToday: boolean }[] = [];
+    const evByDate: Record<string, EventItem[]> = {};
+    for (const e of events) (evByDate[e.date] ||= []).push(e);
+    for (const k of Object.keys(evByDate)) {
+      evByDate[k].sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
+    }
+
+    const daByDate: Record<string, DailyItem[]> = {};
+    for (const it of dailyItems) (daByDate[it.date] ||= []).push(it);
+
+    const days: { date: string; day: number; posts: Post[]; events: EventItem[]; daily: DailyItem[]; past: boolean; isToday: boolean }[] = [];
     for (let d = 1; d <= daysInMonth; d++) {
       const dateObj = new Date(year, month, d);
       const date = dateObj.toISOString().slice(0, 10);
@@ -42,15 +58,18 @@ export function MobileAgenda({ posts, currentMonth, colorBy, onSelectPost, onCre
         date,
         day: d,
         posts: byDate[date] || [],
+        events: evByDate[date] || [],
+        daily: daByDate[date] || [],
         past: date < todayStr,
         isToday: date === todayStr,
       });
     }
     return days;
-  }, [posts, year, month, daysInMonth, todayStr]);
+  }, [posts, events, dailyItems, year, month, daysInMonth, todayStr]);
 
-  const upcoming = grouped.filter((d) => !d.past || d.isToday);
+  const upcoming = grouped.filter((d) => !d.past || d.isToday || d.events.length || d.daily.length);
   const past = grouped.filter((d) => d.past && !d.isToday);
+
 
   const renderDay = (d: (typeof grouped)[number]) => {
     const dateObj = new Date(year, month, d.day);
@@ -66,8 +85,15 @@ export function MobileAgenda({ posts, currentMonth, colorBy, onSelectPost, onCre
           <div className="min-w-0 flex-1">
             <div className="text-sm font-medium capitalize truncate">{weekday}{d.isToday && " · hoje"}</div>
             <div className="text-[11px] text-muted-foreground">
-              {d.posts.length === 0 ? "Sem postagens" : `${d.posts.length} postage${d.posts.length === 1 ? "m" : "ns"}`}
+              {(() => {
+                const parts: string[] = [];
+                if (d.posts.length) parts.push(`${d.posts.length} postage${d.posts.length === 1 ? "m" : "ns"}`);
+                if (d.events.length) parts.push(`${d.events.length} evento${d.events.length > 1 ? "s" : ""}`);
+                if (d.daily.length) parts.push(`${d.daily.length} checklist${d.daily.length > 1 ? "s" : ""}`);
+                return parts.length ? parts.join(" · ") : "Sem lançamentos";
+              })()}
             </div>
+
           </div>
           <Button
             size="icon"
@@ -137,6 +163,56 @@ export function MobileAgenda({ posts, currentMonth, colorBy, onSelectPost, onCre
             ))}
           </ul>
         )}
+        {(d.events.length > 0 || d.daily.length > 0) && (
+          <ul className="divide-y">
+            {d.events.map((ev) => (
+              <li key={`ev-${ev.id}`}>
+                <button
+                  type="button"
+                  onClick={() => onSelectEvent?.(ev)}
+                  className="w-full text-left px-3 py-2.5 flex items-center gap-2.5 hover:bg-accent/40 transition-colors"
+                >
+                  <span aria-hidden className="h-9 w-1.5 rounded-full shrink-0 bg-warning" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 text-[13px] font-medium">
+                      <CalendarClock className="h-3.5 w-3.5 text-warning" aria-hidden />
+                      {ev.time && <span className="tabular-nums text-muted-foreground">{ev.time.slice(0,5)}</span>}
+                      <span className="truncate">{ev.title}</span>
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-muted-foreground truncate">
+                      Evento{ev.location ? ` · ${ev.location}` : ""}
+                    </div>
+                  </div>
+                </button>
+              </li>
+            ))}
+            {d.daily.map((it) => {
+              const meta = KIND_META[it.kind];
+              const Icon = meta.icon;
+              return (
+                <li key={`d-${it.id}`}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectDaily?.(it)}
+                    className="w-full text-left px-3 py-2.5 flex items-center gap-2.5 hover:bg-accent/40 transition-colors"
+                  >
+                    <span aria-hidden className={`h-9 w-1.5 rounded-full shrink-0 ${meta.tint}`} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 text-[13px] font-medium">
+                        <Icon className={`h-3.5 w-3.5 ${meta.accent}`} aria-hidden />
+                        <span className={`truncate ${it.progress >= 100 ? "line-through opacity-70" : ""}`}>{it.title}</span>
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-muted-foreground truncate">
+                        {meta.label} · {it.progress}%
+                      </div>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
       </li>
     );
   };

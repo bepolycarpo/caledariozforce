@@ -1,25 +1,32 @@
 import { useState } from "react";
-import { Plus, ChevronDown, ChevronUp } from "lucide-react";
+import { CalendarClock, Plus, ChevronDown, ChevronUp } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { MobileAgenda } from "@/components/MobileAgenda";
 import { Button } from "@/components/ui/button";
 import { colorFor, statusColor, getDriveLinks, sortByTime, type Post } from "@/lib/posts";
 import { getPlatform } from "@/lib/platforms";
+import { KIND_META, type DailyItem } from "@/lib/daily";
+import type { EventItem } from "@/lib/events";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 interface Props {
   posts: Post[];
+  events?: EventItem[];
+  dailyItems?: DailyItem[];
   currentMonth: Date;
   colorBy: "type" | "status";
   onSelectPost: (p: Post) => void;
+  onSelectEvent?: (e: EventItem) => void;
+  onSelectDaily?: (d: DailyItem) => void;
   onCreateAt: (date: string) => void;
   onNavigateMonth?: (date: Date) => void;
 }
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCreateAt, onNavigateMonth }: Props) {
+export function CalendarView({ posts, events = [], dailyItems = [], currentMonth, colorBy, onSelectPost, onSelectEvent, onSelectDaily, onCreateAt, onNavigateMonth }: Props) {
+
   const [dragId, setDragId] = useState<string | null>(null);
   const [dragCopy, setDragCopy] = useState(false);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
@@ -49,6 +56,20 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
     return acc;
   }, {});
   for (const d of Object.keys(postsByDate)) postsByDate[d] = sortByTime(postsByDate[d]);
+
+  const eventsByDate = events.reduce<Record<string, EventItem[]>>((acc, e) => {
+    (acc[e.date] ||= []).push(e);
+    return acc;
+  }, {});
+  for (const d of Object.keys(eventsByDate)) {
+    eventsByDate[d].sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
+  }
+
+  const dailyByDate = dailyItems.reduce<Record<string, DailyItem[]>>((acc, it) => {
+    (acc[it.date] ||= []).push(it);
+    return acc;
+  }, {});
+
 
   const handleDrop = async (date: string, copy: boolean) => {
     if (!dragId) return;
@@ -90,12 +111,17 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
       <div className="md:hidden">
         <MobileAgenda
           posts={posts}
+          events={events}
+          dailyItems={dailyItems}
           currentMonth={currentMonth}
           colorBy={colorBy}
           onSelectPost={onSelectPost}
+          onSelectEvent={onSelectEvent}
+          onSelectDaily={onSelectDaily}
           onCreateAt={onCreateAt}
         />
       </div>
+
     <div className="hidden md:block bg-card rounded-lg border overflow-hidden">
 
       <div className="grid grid-cols-7 border-b bg-muted/40">
@@ -106,6 +132,9 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
       <div className="grid grid-cols-7">
         {cells.map((cell, i) => {
           const dayPosts = postsByDate[cell.date] || [];
+          const dayEvents = eventsByDate[cell.date] || [];
+          const dayDaily = dailyByDate[cell.date] || [];
+
           const isToday = !cell.outside && cell.date === todayStr;
           const isHover = hoverDate === cell.date;
           const handleOutsideClick = () => {
@@ -220,7 +249,36 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
                     )}
                   </button>
                 )}
+                {dayEvents.map((ev) => (
+                  <button
+                    key={`ev-${ev.id}`}
+                    onClick={(e) => { e.stopPropagation(); onSelectEvent?.(ev); }}
+                    className="w-full text-left text-[11px] leading-tight rounded px-2 py-1 border border-warning/60 bg-warning/15 text-warning-foreground hover:bg-warning/25 transition-colors flex items-center gap-1.5"
+                    title={`Evento: ${ev.title}${ev.time ? " • " + ev.time.slice(0,5) : ""}`}
+                  >
+                    <CalendarClock className="h-3 w-3 shrink-0" aria-hidden />
+                    {ev.time && <span className="font-semibold tabular-nums">{ev.time.slice(0,5)}</span>}
+                    <span className="truncate flex-1">{ev.title}</span>
+                  </button>
+                ))}
+                {dayDaily.map((it) => {
+                  const meta = KIND_META[it.kind];
+                  const Icon = meta.icon;
+                  return (
+                    <button
+                      key={`d-${it.id}`}
+                      onClick={(e) => { e.stopPropagation(); onSelectDaily?.(it); }}
+                      className={`w-full text-left text-[11px] leading-tight rounded px-2 py-1 border border-border ${meta.tint} hover:brightness-95 transition flex items-center gap-1.5`}
+                      title={`${meta.label}: ${it.title} · ${it.progress}%`}
+                    >
+                      <Icon className={`h-3 w-3 shrink-0 ${meta.accent}`} aria-hidden />
+                      <span className={`font-medium truncate flex-1 ${it.progress >= 100 ? "line-through opacity-70" : ""}`}>{it.title}</span>
+                      <span className="tabular-nums text-[10px] text-muted-foreground shrink-0">{it.progress}%</span>
+                    </button>
+                  );
+                })}
               </div>
+
             </div>
           );
         })}

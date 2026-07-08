@@ -7,7 +7,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { usePosts } from "@/hooks/use-posts";
 import { useEvents } from "@/hooks/use-events";
+import { useDailyItems } from "@/hooks/use-daily-items";
 import { usePresence } from "@/hooks/use-presence";
+
 import { useReminders } from "@/hooks/use-reminders";
 import { usePostFiltering } from "@/hooks/use-post-filtering";
 import { useCalendarNavigation } from "@/hooks/use-calendar-navigation";
@@ -23,10 +25,14 @@ import { DailyView } from "@/components/DailyView";
 import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { PostDialog } from "@/components/PostDialog";
 import { EventDialog } from "@/components/EventDialog";
+import { DailyItemDialog } from "@/components/DailyItemDialog";
+
 import { Sidebar, type ColorBy } from "@/components/Sidebar";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { type Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
+import type { DailyItem, DailyKind } from "@/lib/daily";
+
 import { exportPostsCsv, printPosts } from "@/lib/export";
 import { CalendarSkeleton, ListSkeleton } from "@/components/LoadingSkeletons";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
@@ -41,6 +47,8 @@ const clampReminder = (v: number) =>
 const Index = () => {
   const { posts, lastUpdate, loading } = usePosts();
   const { events } = useEvents();
+  const { items: dailyItems } = useDailyItems();
+
   const [view, setView] = useState<ViewMode>("calendar");
   const nav = useCalendarNavigation(view === "week" ? "week" : "month");
   const { currentMonth, weekStart, setCurrentMonth, goPrev, goNext, goToday, monthLabel, weekLabel, monthTag, weekTag } = nav;
@@ -55,6 +63,10 @@ const Index = () => {
   const [defaultDate, setDefaultDate] = useState<string | undefined>();
   const [eventDialogOpen, setEventDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
+  const [dailyDialogOpen, setDailyDialogOpen] = useState(false);
+  const [editingDaily, setEditingDaily] = useState<DailyItem | null>(null);
+  const [dailyDefaultKind, setDailyDefaultKind] = useState<DailyKind>("production");
+
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -77,6 +89,9 @@ const Index = () => {
     setDialogOpen(true);
   }, []);
   const openEdit = (p: Post) => { setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true); };
+  const openEvent = (ev: EventItem) => { setEditingEvent(ev); setEventDialogOpen(true); };
+  const openDaily = (it: DailyItem) => { setEditingDaily(it); setDailyDefaultKind(it.kind); setDailyDialogOpen(true); };
+
 
   // Atalhos de teclado: "n" nova postagem, "/" foca busca, Cmd/Ctrl+K abre paleta
   useEffect(() => {
@@ -239,9 +254,10 @@ const Index = () => {
           {loading ? (
             view === "list" ? <ListSkeleton /> : <CalendarSkeleton />
           ) : view === "calendar" ? (
-            <CalendarView posts={gridPosts} currentMonth={currentMonth} colorBy={colorBy} onSelectPost={openEdit} onCreateAt={openNew} onNavigateMonth={setCurrentMonth} />
+            <CalendarView posts={gridPosts} events={events} dailyItems={dailyItems} currentMonth={currentMonth} colorBy={colorBy} onSelectPost={openEdit} onSelectEvent={openEvent} onSelectDaily={openDaily} onCreateAt={openNew} onNavigateMonth={setCurrentMonth} />
           ) : view === "week" ? (
-            <WeekView posts={weekPosts} weekStart={weekStart} colorBy={colorBy} onSelectPost={openEdit} onCreateAt={openNew} />
+            <WeekView posts={weekPosts} events={events} dailyItems={dailyItems} weekStart={weekStart} colorBy={colorBy} onSelectPost={openEdit} onSelectEvent={openEvent} onSelectDaily={openDaily} onCreateAt={openNew} />
+
           ) : view === "events" ? (
             <EventsView
               events={events}
@@ -290,6 +306,14 @@ const Index = () => {
         event={editingEvent}
         defaultUserName={userName}
       />
+      <DailyItemDialog
+        open={dailyDialogOpen}
+        onOpenChange={setDailyDialogOpen}
+        item={editingDaily}
+        defaultKind={dailyDefaultKind}
+        defaultUserName={userName}
+      />
+
       <CommandPalette
         open={cmdOpen}
         onOpenChange={setCmdOpen}
