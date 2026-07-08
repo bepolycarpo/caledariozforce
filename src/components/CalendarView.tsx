@@ -57,6 +57,20 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
   }, {});
   for (const d of Object.keys(postsByDate)) postsByDate[d] = sortByTime(postsByDate[d]);
 
+  const eventsByDate = events.reduce<Record<string, EventItem[]>>((acc, e) => {
+    (acc[e.date] ||= []).push(e);
+    return acc;
+  }, {});
+  for (const d of Object.keys(eventsByDate)) {
+    eventsByDate[d].sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
+  }
+
+  const dailyByDate = dailyItems.reduce<Record<string, DailyItem[]>>((acc, it) => {
+    (acc[it.date] ||= []).push(it);
+    return acc;
+  }, {});
+
+
   const handleDrop = async (date: string, copy: boolean) => {
     if (!dragId) return;
     const post = posts.find((p) => p.id === dragId);
