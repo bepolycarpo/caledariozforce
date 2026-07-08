@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { forwardRef } from "react";
-import { CheckCircle2, FilterX, LogOut, Plus, Search, Shield, UserPlus, Users } from "lucide-react";
+import { CheckCircle2, FilterX, Instagram, LogOut, Plus, Search, Shield, UserPlus, Users } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ interface SidebarProps {
   onSignOut: () => void;
   onNewPost: () => void;
   onNewContact: () => void;
+  onOpenInstagram: () => void;
   onOpenCommandPalette: () => void;
   metrics: { total: number; ideia: number; agendado: number; concluidos: number; concluidosPct: number };
   presence: PresenceUser[];
@@ -49,6 +50,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
     onSignOut,
     onNewPost,
     onNewContact,
+    onOpenInstagram,
     onOpenCommandPalette,
     metrics,
     presence,
@@ -107,6 +109,14 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
 
       <Button onClick={onNewContact} variant="outline" className="w-full" size="lg">
         <UserPlus className="h-4 w-4 mr-2" /> Novo contato
+      </Button>
+
+      <Button
+        onClick={onOpenInstagram}
+        size="lg"
+        className="w-full border-0 text-white bg-gradient-to-r from-fuchsia-500 via-pink-500 to-amber-400 hover:opacity-95 shadow-premium"
+      >
+        <Instagram className="h-4 w-4 mr-2" /> Instagram
       </Button>
 
 
