@@ -10,10 +10,16 @@ import type { Post } from "@/lib/posts";
 
 interface Props {
   onOpenPost?: (post: Post) => void;
+  // Optional shared state — when provided, this bell reads from it instead
+  // of subscribing on its own. Prevents duplicate realtime subscriptions when
+  // multiple bells are mounted (e.g. mobile header + desktop header).
+  shared?: ReturnType<typeof useNotifications>;
 }
 
-export function NotificationBell({ onOpenPost }: Props) {
-  const { items, unread, markAllRead, clearAll } = useNotifications();
+export function NotificationBell({ onOpenPost, shared }: Props) {
+  const own = useNotifications({ enabled: !shared });
+  const source = shared ?? own;
+  const { items, unread, markAllRead, clearAll } = source;
   const [open, setOpen] = useState(false);
 
   const handleOpenChange = (v: boolean) => {
