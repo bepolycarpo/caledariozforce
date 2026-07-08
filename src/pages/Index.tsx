@@ -203,6 +203,9 @@ const Index = () => {
           <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
             <Search className="h-5 w-5" />
           </Button>
+          <Button variant="outline" size="icon" onClick={openNewPodcast} aria-label="Novo podcast" title="Novo podcast">
+            <Mic className="h-4 w-4" />
+          </Button>
           <Button size="sm" onClick={() => openNew()} aria-label="Nova postagem">
             <Plus className="h-4 w-4 sm:mr-1" />
             <span className="hidden sm:inline">Nova</span>
