@@ -277,6 +277,8 @@ const Index = () => {
             <DailyView defaultUserName={userName} />
           ) : view === "contacts" ? (
             <ContactsView defaultUserName={userName} />
+          ) : view === "links" ? (
+            <LinksView />
 
           ) : (
             <ListView posts={filtered} onSelectPost={openEdit} />
