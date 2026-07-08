@@ -20,6 +20,9 @@ interface Props {
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 06h..21h
+const HOUR_H = 56; // px per hour row
+const TIME_COL = 64; // px width for time gutter
+
 
 function ymd(d: Date) { return d.toISOString().slice(0, 10); }
 
