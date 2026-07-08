@@ -226,5 +226,6 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
         })}
       </div>
     </div>
+    </>
   );
 }
