@@ -52,7 +52,26 @@ export function AskGemini() {
     }
   };
 
+  const isInIframe = typeof window !== "undefined" && window.self !== window.top;
+
+  const showMicBlockedToast = () => {
+    toast.error(
+      "Microfone bloqueado no preview. Abra o app em uma nova aba ou teste na URL publicada para permitir o acesso ao microfone.",
+      {
+        duration: 8000,
+        action: {
+          label: "Abrir em nova aba",
+          onClick: () => window.open(window.location.href, "_blank", "noopener,noreferrer"),
+        },
+      },
+    );
+  };
+
   const startRecording = async () => {
+    if (!navigator?.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      showMicBlockedToast();
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
@@ -101,11 +120,12 @@ export function AskGemini() {
       setRecording(true);
     } catch (e) {
       const err = e as { name?: string; message?: string };
-      if (err?.name === "NotAllowedError" || /permission denied/i.test(err?.message ?? "")) {
-        toast.error(
-          "Microfone bloqueado. Abra o app em uma nova aba e permita o acesso ao microfone.",
-          { duration: 6000 },
-        );
+      if (
+        err?.name === "NotAllowedError" ||
+        err?.name === "SecurityError" ||
+        /permission denied|permissions policy/i.test(err?.message ?? "")
+      ) {
+        showMicBlockedToast();
       } else if (err?.name === "NotFoundError") {
         toast.error("Nenhum microfone encontrado no dispositivo.");
       } else {
