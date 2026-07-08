@@ -85,6 +85,7 @@ const Index = () => {
   const userName = profile?.display_name?.trim() || "Visitante";
 
   const presence = usePresence(userName);
+  const notifications = useNotifications();
   useReminders(posts, reminderHours);
 
   useEffect(() => {
