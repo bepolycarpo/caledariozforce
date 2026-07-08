@@ -139,14 +139,31 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
     }
   };
 
+  const filterBar = (
+    <FilterBar
+      postTypes={postTypes} setPostTypes={setPostTypes}
+      eventCats={eventCats} setEventCats={setEventCats}
+      dailyKinds={dailyKinds} setDailyKinds={setDailyKinds}
+      posts={posts} events={events} dailyItems={dailyItems}
+      filteredCount={totalActive} totalCount={totalAll}
+      filtersActive={filtersActive}
+      onReset={() => {
+        setPostTypes(new Set(allPostTypes));
+        setEventCats(new Set(EVENT_CATEGORIES));
+        setDailyKinds(new Set(DAILY_KINDS));
+      }}
+    />
+  );
+
   return (
     <>
       {/* Mobile agenda: 7-col grid is unreadable on phones */}
-      <div className="md:hidden">
+      <div className="md:hidden space-y-3">
+        {filterBar}
         <MobileAgenda
-          posts={posts}
-          events={events}
-          dailyItems={dailyItems}
+          posts={filteredPosts}
+          events={filteredEvents}
+          dailyItems={filteredDaily}
           currentMonth={currentMonth}
           colorBy={colorBy}
           onSelectPost={onSelectPost}
@@ -156,13 +173,15 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
         />
       </div>
 
-    <div className="hidden md:block bg-card rounded-2xl border border-border/70 overflow-hidden shadow-premium">
-
+    <div className="hidden md:block space-y-3">
+      {filterBar}
+      <div className="bg-card rounded-2xl border border-border/70 overflow-hidden shadow-premium">
       <div className="grid grid-cols-7 border-b bg-muted/40">
         {WEEKDAYS.map((d) => (
           <div key={d} className="px-2 py-2 text-xs font-medium text-muted-foreground text-center">{d}</div>
         ))}
       </div>
+
       <div className="grid grid-cols-7">
         {cells.map((cell, i) => {
           const dayPosts = postsByDate[cell.date] || [];
