@@ -18,9 +18,11 @@ interface ChatPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   presence: PresenceUser[];
+  initialUserName?: string | null;
+  onInitialConsumed?: () => void;
 }
 
-export function ChatPanel({ open, onOpenChange, presence }: ChatPanelProps) {
+export function ChatPanel({ open, onOpenChange, presence, initialUserName, onInitialConsumed }: ChatPanelProps) {
   const { user, profile } = useAuth();
   const { profiles } = useApprovedProfiles();
   const { conversations, openOrCreateConversationWith, markRead } = useChat();
