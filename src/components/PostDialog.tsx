@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
 import { DateQuickShortcuts } from "@/components/DateQuickShortcuts";
+import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
@@ -450,7 +451,6 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
 
   const handleDelete = async () => {
     if (!post) return;
-    if (!confirm("Excluir esta postagem?")) return;
     const snapshot = post;
     const { error } = await supabase.from("posts").delete().eq("id", post.id);
     if (error) toast.error("Erro ao excluir");
@@ -797,9 +797,13 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
 
         <DialogFooter className="gap-2 sm:gap-0 flex-col-reverse sm:flex-row">
           {post && (
-            <Button variant="destructive" onClick={handleDelete} className="sm:mr-auto" aria-label="Excluir postagem">
-              <Trash2 className="h-4 w-4 mr-2" /> Excluir
-            </Button>
+            <ConfirmDeleteButton
+              className="sm:mr-auto"
+              triggerAriaLabel="Excluir postagem"
+              title="Excluir esta postagem?"
+              description="Esta ação não pode ser desfeita. A postagem sairá do calendário imediatamente."
+              onConfirm={handleDelete}
+            />
           )}
           {!post && (form.title || form.caption || form.notes) && (
             <Button variant="ghost" onClick={discardDraft} className="sm:mr-auto text-muted-foreground hover:text-destructive" aria-label="Descartar rascunho">
