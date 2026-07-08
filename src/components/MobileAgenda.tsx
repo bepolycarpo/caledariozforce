@@ -1,14 +1,20 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, Plus } from "lucide-react";
+import { CalendarClock, ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { colorFor, statusColor, sortByTime, type Post } from "@/lib/posts";
 import { getPlatform } from "@/lib/platforms";
+import { KIND_META, type DailyItem } from "@/lib/daily";
+import type { EventItem } from "@/lib/events";
 
 interface Props {
   posts: Post[];
+  events?: EventItem[];
+  dailyItems?: DailyItem[];
   currentMonth: Date;
   colorBy: "type" | "status";
   onSelectPost: (p: Post) => void;
+  onSelectEvent?: (e: EventItem) => void;
+  onSelectDaily?: (d: DailyItem) => void;
   onCreateAt: (date: string) => void;
 }
 
@@ -19,7 +25,8 @@ const MONTH_LONG = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set
  * Mobile agenda: chronological list of days in the selected month with their
  * posts. Replaces the unusable 7-column grid at phone widths.
  */
-export function MobileAgenda({ posts, currentMonth, colorBy, onSelectPost, onCreateAt }: Props) {
+export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth, colorBy, onSelectPost, onSelectEvent, onSelectDaily, onCreateAt }: Props) {
+
   const [collapsedPast, setCollapsedPast] = useState(true);
 
   const year = currentMonth.getFullYear();
