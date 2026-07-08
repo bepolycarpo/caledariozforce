@@ -3,7 +3,7 @@ import { AlertTriangle, Check, X, ExternalLink, ChevronDown, ChevronUp } from "l
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import type { Post } from "@/lib/posts";
+import { statusLabel, type Post } from "@/lib/posts";
 
 const DISMISS_KEY = "zforces:overdue-dismissed";
 
@@ -100,7 +100,7 @@ export function OverdueCheckIn({ posts, userName, onOpenPost }: Props) {
               >
                 <div className="text-sm font-medium truncate">{p.title}</div>
                 <div className="text-[11px] text-muted-foreground">
-                  {dateLabel}{p.time ? ` · ${p.time.slice(0, 5)}` : ""} · {p.type} · {p.status}
+                  {dateLabel}{p.time ? ` · ${p.time.slice(0, 5)}` : ""} · {p.type} · {statusLabel(p.status)}
                 </div>
               </button>
               <div className="flex items-center gap-1.5 shrink-0">

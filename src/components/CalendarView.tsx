@@ -5,7 +5,7 @@ import { MobileAgenda } from "@/components/MobileAgenda";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
-import { colorFor, statusColor, getDriveLinks, sortByTime, typeColor, POST_TYPES, type Post } from "@/lib/posts";
+import { colorFor, statusColor, statusLabel, getDriveLinks, sortByTime, typeColor, POST_TYPES, type Post } from "@/lib/posts";
 import { getPlatform } from "@/lib/platforms";
 import { KIND_META, DAILY_KINDS, type DailyItem, type DailyKind } from "@/lib/daily";
 import { EVENT_CATEGORIES, EVENT_CATEGORY_META, type EventCategory, type EventItem } from "@/lib/events";
@@ -238,7 +238,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
                     className={`w-full text-left text-xs leading-tight rounded px-2 py-1.5 text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex flex-col items-start gap-1 ${p.completed ? "opacity-60" : ""}`}
                     style={{ backgroundColor: colorFor(p, colorBy) }}
-                    title={`${p.type} • ${p.status} • ${p.title}${p.completed ? " (concluído)" : ""}`}
+                    title={`${p.type} • ${statusLabel(p.status)} • ${p.title}${p.completed ? " (concluído)" : ""}`}
                   >
                     {/* Linha 1: nome */}
                     <div className="w-full flex items-center gap-1.5 min-w-0">
@@ -268,11 +268,11 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     <div className="w-full flex items-center gap-1 min-w-0">
                       <span
                         aria-hidden
-                        title={`Status: ${p.status}`}
+                        title={`Status: ${statusLabel(p.status)}`}
                         className="h-2.5 w-2.5 rounded-full ring-1 ring-white/70 shadow-sm shrink-0"
                         style={{ backgroundColor: statusColor(p.status) }}
                       />
-                      <span className="text-[10px] opacity-90 capitalize truncate">{p.status}</span>
+                      <span className="text-[10px] opacity-90 capitalize truncate">{statusLabel(p.status)}</span>
                       {p.platforms && p.platforms.length > 0 && (
                         <span className="flex items-center gap-0.5 ml-auto shrink-0">
                           {p.platforms.slice(0, 4).map((pv) => {

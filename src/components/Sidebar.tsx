@@ -150,7 +150,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
           </div>
           <div className="bg-card rounded-xl p-3 text-center border border-border/60 shadow-xs transition-smooth hover:shadow-premium-sm hover:border-primary/30">
             <div className="font-display text-2xl font-bold text-primary tabular-nums">{metrics.ideia}</div>
-            <div className="text-[10px] text-muted-foreground leading-tight mt-1 uppercase tracking-wider">Ideia/Roteiro</div>
+            <div className="text-[10px] text-muted-foreground leading-tight mt-1 uppercase tracking-wider">Em planejamento/Roteiro</div>
           </div>
           <div className="bg-card rounded-xl p-3 text-center border border-border/60 shadow-xs transition-smooth hover:shadow-premium-sm hover:border-primary/30">
             <div className="font-display text-2xl font-bold text-primary tabular-nums">{metrics.agendado}</div>
@@ -213,7 +213,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
           <SelectTrigger aria-label="Filtrar por status"><SelectValue placeholder="Status" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos os status</SelectItem>
-            {POST_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.value}</SelectItem>)}
+            {POST_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={filterCompleted} onValueChange={onFilterCompletedChange}>
@@ -264,7 +264,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
                   style={{ backgroundColor: `hsl(var(--${s.color}))` }}
                   aria-hidden="true"
                 />
-                <span className="text-xs text-foreground truncate">{s.value}</span>
+                <span className="text-xs text-foreground truncate">{s.label}</span>
               </div>
             ))}
           </div>
