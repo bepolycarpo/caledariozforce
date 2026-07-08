@@ -133,7 +133,7 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
                       />
                       <span>{p.type}</span>
                       <span aria-hidden>·</span>
-                      <span>{p.status}</span>
+                      <span>{statusLabel(p.status)}</span>
                       {p.platforms && p.platforms.length > 0 && (
                         <>
                           <span aria-hidden>·</span>
