@@ -36,6 +36,18 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const toggleExpanded = (d: string) => setExpanded((s) => { const n = new Set(s); n.has(d) ? n.delete(d) : n.add(d); return n; });
 
+  // Densidade — preferência lembrada por usuário
+  const DENSITY_KEY = "calendar:density";
+  const [density, setDensity] = useState<"compact" | "comfortable">(() => {
+    try { return (localStorage.getItem(DENSITY_KEY) as "compact" | "comfortable") || "comfortable"; } catch { return "comfortable"; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(DENSITY_KEY, density); } catch { /* noop */ }
+  }, [density]);
+  const cellMinHeight = density === "compact" ? "min-h-[110px] sm:min-h-[140px]" : "min-h-[150px] sm:min-h-[190px]";
+  const cardsBefore = density === "compact" ? 3 : 4;
+
+
   // ---------- FILTROS POR TIPO ----------
   const allPostTypes = useMemo(() => POST_TYPES.map((t) => t.value), []);
   const [postTypes, setPostTypes] = useState<Set<string>>(() => new Set(allPostTypes));
