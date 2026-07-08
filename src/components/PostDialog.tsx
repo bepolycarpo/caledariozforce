@@ -46,7 +46,9 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     drive_links: [] as DriveLink[],
     completed: false,
     platforms: [] as string[],
+    birthday_user_ids: [] as string[],
   });
+  const [profiles, setProfiles] = useState<Array<{ id: string; display_name: string | null; email: string; avatar_url: string | null }>>([]);
   const [saving, setSaving] = useState(false);
   const [recurrence, setRecurrence] = useState<string>("none");
   const [recurrenceCount, setRecurrenceCount] = useState<number>(4);
