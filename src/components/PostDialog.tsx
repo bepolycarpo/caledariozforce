@@ -323,6 +323,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       completed_at: form.completed ? (post?.completed_at ?? new Date().toISOString()) : null,
       completed_by: form.completed ? (post?.completed_by ?? form.updated_by.trim()) : null,
       platforms: form.platforms,
+      birthday_user_ids: form.type === "Aniversário integrante ZForce" ? form.birthday_user_ids : [],
     };
     if (post) {
       const { data, error } = await supabase.from("posts").update(payload as never).eq("id", post.id).select().single();
