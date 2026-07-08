@@ -41,6 +41,10 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { useNotifications } from "@/hooks/use-notifications";
 
 import { Sidebar, type ColorBy } from "@/components/Sidebar";
+import { ChatPanel } from "@/components/ChatPanel";
+import { useChat } from "@/hooks/use-chat";
+import { MessageCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { type Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
