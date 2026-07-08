@@ -185,6 +185,7 @@ const Index = () => {
         </Sheet>
         <img src={zforceWordmark.url} alt="ZForce" className="h-7 w-auto" />
         <div className="ml-auto flex items-center gap-1">
+          <NotificationBell onOpenPost={openEdit} />
           <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
             <Search className="h-5 w-5" />
           </Button>
