@@ -85,8 +85,15 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
           <div className="min-w-0 flex-1">
             <div className="text-sm font-medium capitalize truncate">{weekday}{d.isToday && " · hoje"}</div>
             <div className="text-[11px] text-muted-foreground">
-              {d.posts.length === 0 ? "Sem postagens" : `${d.posts.length} postage${d.posts.length === 1 ? "m" : "ns"}`}
+              {(() => {
+                const parts: string[] = [];
+                if (d.posts.length) parts.push(`${d.posts.length} postage${d.posts.length === 1 ? "m" : "ns"}`);
+                if (d.events.length) parts.push(`${d.events.length} evento${d.events.length > 1 ? "s" : ""}`);
+                if (d.daily.length) parts.push(`${d.daily.length} checklist${d.daily.length > 1 ? "s" : ""}`);
+                return parts.length ? parts.join(" · ") : "Sem lançamentos";
+              })()}
             </div>
+
           </div>
           <Button
             size="icon"
