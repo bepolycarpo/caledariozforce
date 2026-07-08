@@ -121,8 +121,8 @@ function Stat({
       className={`flex items-center gap-2 ${onClick ? "hover:opacity-80 transition-opacity" : ""}`}
     >
       {icon}
-      <span className="tabular-nums font-semibold text-base">{value}</span>
-      <span className="text-muted-foreground text-xs">{label}</span>
+      <span className="tabular-nums font-semibold text-sm">{value}</span>
+      <span className="text-muted-foreground text-[11px]">{label}</span>
     </Cmp>
   );
 }
