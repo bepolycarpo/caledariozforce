@@ -173,34 +173,32 @@ const Index = () => {
 
       <main className="flex-1 p-3 sm:p-4 md:p-6 min-w-0" id="print-area">
           <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 no-print">
-            <div className="flex items-center gap-2">
-              {(view === "calendar" || view === "week") ? (
-                <>
-                  <Button variant="outline" size="icon" aria-label="Anterior" onClick={goPrev}><ChevronLeft className="h-4 w-4" /></Button>
-                  <h2 className="text-lg font-semibold capitalize min-w-[180px] text-center">
-                    {view === "week" ? weekLabel : monthLabel}
+          <div className="flex flex-col gap-3 mb-4 no-print">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap">
+                {(view === "calendar" || view === "week") ? (
+                  <>
+                    <Button variant="outline" size="icon" aria-label="Anterior" onClick={goPrev}><ChevronLeft className="h-4 w-4" /></Button>
+                    <h2 className="text-lg font-semibold capitalize min-w-[180px] text-center">
+                      {view === "week" ? weekLabel : monthLabel}
+                    </h2>
+                    <Button variant="outline" size="icon" aria-label="Próximo" onClick={goNext}><ChevronRight className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="sm" onClick={goToday} className="ml-1">Hoje</Button>
+                  </>
+                ) : (
+                  <h2 className="text-lg font-semibold capitalize">
+                    {view === "list" && "Todas as postagens"}
+                    {view === "events" && "Eventos"}
+                    {view === "equipment" && "Equipamentos ZForce"}
+                    {view === "event-equipment" && "Equipes & Equipamentos"}
+                    {view === "recipients" && "E-mails de notificação"}
+                    {view === "contacts" && "Contatos ZForce"}
                   </h2>
-                  <Button variant="outline" size="icon" aria-label="Próximo" onClick={goNext}><ChevronRight className="h-4 w-4" /></Button>
-                  <Button variant="ghost" size="sm" onClick={goToday} className="ml-1">Hoje</Button>
-                </>
-              ) : (
-                <h2 className="text-lg font-semibold capitalize min-w-[180px]">
-                  {view === "list" && "Todas as postagens"}
-                  {view === "events" && "Eventos"}
-                  {view === "equipment" && "Equipamentos ZForce"}
-                  {view === "event-equipment" && "Equipes & Equipamentos"}
-                  {view === "recipients" && "E-mails de notificação"}
-                  {view === "contacts" && "Contatos ZForce"}
-                </h2>
-              )}
-            </div>
+                )}
+              </div>
 
-            <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap w-full sm:w-auto">
-              <ViewSelector view={view} onChange={setView} />
               {(view === "calendar" || view === "week" || view === "list") && (
-                <>
-                  {/* Desktop: expose CSV & PDF directly */}
+                <div className="flex items-center gap-2">
                   <div className="hidden sm:flex items-center gap-2">
                     <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
                       <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
@@ -209,7 +207,6 @@ const Index = () => {
                       <Printer className="h-4 w-4 mr-1.5" /> PDF
                     </Button>
                   </div>
-                  {/* Mobile: collapse into an overflow menu to save horizontal space */}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" size="icon" className="sm:hidden h-9 w-9 shrink-0" aria-label="Mais ações">
@@ -225,10 +222,15 @@ const Index = () => {
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
-                </>
+                </div>
               )}
             </div>
+
+            <div className="w-full">
+              <ViewSelector view={view} onChange={setView} />
+            </div>
           </div>
+
 
           {(view === "calendar" || view === "week" || view === "list") && (
             <OverdueCheckIn posts={posts} userName={userName} onOpenPost={openEdit} />
