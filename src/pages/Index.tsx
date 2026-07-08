@@ -329,8 +329,12 @@ const Index = () => {
             <OverdueCheckIn posts={posts} userName={userName} onOpenPost={openEdit} />
           )}
           {(view === "calendar" || view === "week" || view === "list") && (
-            <div className="mb-4"><OnboardingTip /></div>
+            <div className="mb-4 space-y-3">
+              <TodaySummary posts={posts} events={events} onOpenPost={openEdit} />
+              <OnboardingTip />
+            </div>
           )}
+
 
 
           {loading ? (
