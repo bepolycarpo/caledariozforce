@@ -16,7 +16,7 @@ import { useCalendarNavigation } from "@/hooks/use-calendar-navigation";
 import { CalendarView } from "@/components/CalendarView";
 import { OnboardingTip } from "@/components/OnboardingTip";
 import { TodaySummary } from "@/components/TodaySummary";
-import { AskGemini } from "@/components/AskGemini";
+
 import { WeekView } from "@/components/WeekView";
 import { ListView } from "@/components/ListView";
 import { EventsView } from "@/components/EventsView";
@@ -333,7 +333,6 @@ const Index = () => {
             <div className="mb-4 space-y-3">
               <TodaySummary posts={posts} events={events} onOpenPost={openEdit} />
               <OnboardingTip />
-              <AskGemini />
             </div>
           )}
 
