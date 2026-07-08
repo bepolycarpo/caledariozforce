@@ -47,6 +47,8 @@ const clampReminder = (v: number) =>
 const Index = () => {
   const { posts, lastUpdate, loading } = usePosts();
   const { events } = useEvents();
+  const { items: dailyItems } = useDailyItems();
+
   const [view, setView] = useState<ViewMode>("calendar");
   const nav = useCalendarNavigation(view === "week" ? "week" : "month");
   const { currentMonth, weekStart, setCurrentMonth, goPrev, goNext, goToday, monthLabel, weekLabel, monthTag, weekTag } = nav;
