@@ -99,9 +99,10 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         </Button>
       </div>
 
-      <Button onClick={onNewPost} className="w-full" size="lg">
+      <Button onClick={onNewPost} className="w-full bg-gradient-primary hover:opacity-95 shadow-premium hover:shadow-glow transition-smooth border-0" size="lg">
         <Plus className="h-4 w-4 mr-2" /> Nova postagem
       </Button>
+
 
       <button
         type="button"
