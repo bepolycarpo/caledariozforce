@@ -41,7 +41,16 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
     for (const p of posts) (byDate[p.date] ||= []).push(p);
     for (const k of Object.keys(byDate)) byDate[k] = sortByTime(byDate[k]);
 
-    const days: { date: string; day: number; posts: Post[]; past: boolean; isToday: boolean }[] = [];
+    const evByDate: Record<string, EventItem[]> = {};
+    for (const e of events) (evByDate[e.date] ||= []).push(e);
+    for (const k of Object.keys(evByDate)) {
+      evByDate[k].sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
+    }
+
+    const daByDate: Record<string, DailyItem[]> = {};
+    for (const it of dailyItems) (daByDate[it.date] ||= []).push(it);
+
+    const days: { date: string; day: number; posts: Post[]; events: EventItem[]; daily: DailyItem[]; past: boolean; isToday: boolean }[] = [];
     for (let d = 1; d <= daysInMonth; d++) {
       const dateObj = new Date(year, month, d);
       const date = dateObj.toISOString().slice(0, 10);
@@ -49,15 +58,18 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
         date,
         day: d,
         posts: byDate[date] || [],
+        events: evByDate[date] || [],
+        daily: daByDate[date] || [],
         past: date < todayStr,
         isToday: date === todayStr,
       });
     }
     return days;
-  }, [posts, year, month, daysInMonth, todayStr]);
+  }, [posts, events, dailyItems, year, month, daysInMonth, todayStr]);
 
-  const upcoming = grouped.filter((d) => !d.past || d.isToday);
+  const upcoming = grouped.filter((d) => !d.past || d.isToday || d.events.length || d.daily.length);
   const past = grouped.filter((d) => d.past && !d.isToday);
+
 
   const renderDay = (d: (typeof grouped)[number]) => {
     const dateObj = new Date(year, month, d.day);
