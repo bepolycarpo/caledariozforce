@@ -482,6 +482,7 @@ function StageRow({
   label,
   date,
   time,
+  min,
   onDateChange,
   onTimeChange,
 }: {
@@ -489,28 +490,37 @@ function StageRow({
   label: string;
   date: string;
   time: string;
+  min?: string;
   onDateChange: (v: string) => void;
   onTimeChange: (v: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-[auto_1fr_1fr_auto] gap-2 items-center">
-      <div className="inline-flex items-center gap-1.5 text-sm font-medium min-w-[110px]">
-        {icon}
-        {label}
+    <div className="space-y-1.5">
+      <div className="grid grid-cols-[auto_1fr_1fr_auto] gap-2 items-center">
+        <div className="inline-flex items-center gap-1.5 text-sm font-medium min-w-[110px]">
+          {icon}
+          {label}
+        </div>
+        <Input type="date" value={date} min={min} onChange={(e) => onDateChange(e.target.value)} aria-label={`Data de ${label.toLowerCase()}`} />
+        <Input type="time" value={time} onChange={(e) => onTimeChange(e.target.value)} disabled={!date} aria-label={`Hora de ${label.toLowerCase()}`} />
+        {date ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={`Limpar ${label.toLowerCase()}`}
+            onClick={() => { onDateChange(""); onTimeChange(""); }}
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        ) : (
+          <span className="w-9" aria-hidden />
+        )}
       </div>
-      <Input type="date" value={date} onChange={(e) => onDateChange(e.target.value)} aria-label={`Data de ${label.toLowerCase()}`} />
-      <Input type="time" value={time} onChange={(e) => onTimeChange(e.target.value)} disabled={!date} aria-label={`Hora de ${label.toLowerCase()}`} />
-      {date && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={`Limpar ${label.toLowerCase()}`}
-          onClick={() => { onDateChange(""); onTimeChange(""); }}
-        >
-          <X className="h-4 w-4" />
-        </Button>
-      )}
+      <div className="pl-[118px]">
+        <DateQuickShortcuts value={date} onChange={onDateChange} min={min} />
+      </div>
     </div>
   );
 }
+
