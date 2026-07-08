@@ -60,6 +60,8 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
     onOpenInstagram,
     onOpenInstall,
     onOpenCommandPalette,
+    onOpenChat,
+    chatUnread,
     metrics,
     presence,
     filtersActive,
