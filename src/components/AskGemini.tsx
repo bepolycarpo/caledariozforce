@@ -1,15 +1,33 @@
-import { useState } from "react";
-import { Sparkles, Loader2, Send } from "lucide-react";
+import { useRef, useState } from "react";
+import { Sparkles, Loader2, Send, Mic, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = reader.result as string;
+      const base64 = result.split(",")[1] ?? "";
+      resolve(base64);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
 export function AskGemini() {
   const [prompt, setPrompt] = useState("");
   const [answer, setAnswer] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
 
   const ask = async () => {
     const q = prompt.trim();
@@ -34,6 +52,66 @@ export function AskGemini() {
     }
   };
 
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const mime = MediaRecorder.isTypeSupported("audio/webm")
+        ? "audio/webm"
+        : MediaRecorder.isTypeSupported("audio/mp4")
+        ? "audio/mp4"
+        : "";
+      const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+      recorder.onstop = async () => {
+        streamRef.current?.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        if (blob.size < 1024) {
+          toast.error("Gravação muito curta. Tente novamente.");
+          return;
+        }
+        setTranscribing(true);
+        try {
+          const base64 = await blobToBase64(blob);
+          const { data, error } = await supabase.functions.invoke("gemini-voice-transcribe", {
+            body: { audioBase64: base64, mimeType: blob.type },
+          });
+          if (error) throw error;
+          if (data?.error) throw new Error(data.error);
+          const text = (data?.text ?? "").trim();
+          if (!text) {
+            toast.error("Não foi possível entender o áudio. Tente novamente.");
+            return;
+          }
+          setPrompt((prev) => (prev ? `${prev} ${text}` : text));
+          toast.success("Transcrito!");
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : "Erro desconhecido";
+          toast.error(msg);
+        } finally {
+          setTranscribing(false);
+        }
+      };
+      recorder.start();
+      recorderRef.current = recorder;
+      setRecording(true);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Erro ao acessar o microfone";
+      toast.error(msg);
+    }
+  };
+
+  const stopRecording = () => {
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      recorderRef.current.stop();
+    }
+    setRecording(false);
+  };
+
   return (
     <Card className="p-4 space-y-3">
       <div className="flex items-center gap-2 text-sm font-medium">
@@ -43,28 +121,65 @@ export function AskGemini() {
       <Textarea
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
-        placeholder="Faça uma pergunta para o Zef..."
+        placeholder={
+          recording
+            ? "🎙️ Gravando... clique em parar quando terminar."
+            : transcribing
+            ? "Transcrevendo áudio..."
+            : "Faça uma pergunta para o Zef..."
+        }
         rows={3}
-        disabled={loading}
+        disabled={loading || transcribing}
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) ask();
         }}
       />
-      <div className="flex justify-between items-center">
-        <span className="text-xs text-muted-foreground">⌘/Ctrl + Enter para enviar</span>
-        <Button onClick={ask} disabled={loading || !prompt.trim()} size="sm">
-          {loading ? (
-            <>
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Pensando...
-            </>
+      <div className="flex justify-between items-center gap-2">
+        <span className="text-xs text-muted-foreground hidden sm:inline">
+          ⌘/Ctrl + Enter para enviar
+        </span>
+        <div className="flex items-center gap-2 ml-auto">
+          {recording ? (
+            <Button
+              type="button"
+              onClick={stopRecording}
+              size="sm"
+              variant="destructive"
+              className="animate-pulse"
+            >
+              <Square className="h-4 w-4 mr-2" />
+              Parar
+            </Button>
           ) : (
-            <>
-              <Send className="h-4 w-4 mr-2" />
-              Enviar
-            </>
+            <Button
+              type="button"
+              onClick={startRecording}
+              size="sm"
+              variant="outline"
+              disabled={loading || transcribing}
+              title="Gravar áudio"
+            >
+              {transcribing ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Mic className="h-4 w-4" />
+              )}
+            </Button>
           )}
-        </Button>
+          <Button onClick={ask} disabled={loading || transcribing || recording || !prompt.trim()} size="sm">
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Pensando...
+              </>
+            ) : (
+              <>
+                <Send className="h-4 w-4 mr-2" />
+                Enviar
+              </>
+            )}
+          </Button>
+        </div>
       </div>
       {answer && (
         <div className="mt-2 p-3 rounded-md bg-muted/50 border text-sm whitespace-pre-wrap animate-fade-in">
