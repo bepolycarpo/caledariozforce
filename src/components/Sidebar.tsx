@@ -51,6 +51,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
     isAdmin,
     onSignOut,
     onNewPost,
+    onNewPodcast,
     onNewContact,
     onOpenInstagram,
     onOpenInstall,
