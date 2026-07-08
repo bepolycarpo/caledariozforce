@@ -30,6 +30,9 @@ import { DailyItemDialog } from "@/components/DailyItemDialog";
 import { ContactDialog } from "@/components/ContactDialog";
 import { InstagramDialog } from "@/components/InstagramDialog";
 import { InstallDialog } from "@/components/InstallDialog";
+import { AppHeader } from "@/components/AppHeader";
+import { FilterChips } from "@/components/FilterChips";
+import { NotificationBell } from "@/components/NotificationBell";
 
 import { Sidebar, type ColorBy } from "@/components/Sidebar";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
