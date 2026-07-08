@@ -157,7 +157,7 @@ export function AskGemini() {
           <img
             src={tobiasMascot}
             alt="Tobias"
-            className="h-12 w-12 sm:h-14 sm:w-14 object-contain drop-shadow-md transition-transform group-hover:scale-105 group-hover:rotate-[-4deg]"
+            className="h-20 w-20 sm:h-24 sm:w-24 object-contain drop-shadow-md transition-transform group-hover:scale-105 group-hover:rotate-[-4deg]"
           />
           <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-background animate-pulse" />
         </div>
