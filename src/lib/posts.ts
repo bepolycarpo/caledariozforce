@@ -90,6 +90,8 @@ export interface Post {
   completed_by?: string | null;
   platforms?: string[] | null;
   birthday_user_ids?: string[] | null;
+  podcast_id?: string | null;
+  podcast_stage?: PodcastStage | null;
   created_at: string;
   updated_at: string;
 }
