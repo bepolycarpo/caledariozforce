@@ -163,6 +163,56 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
             ))}
           </ul>
         )}
+        {(d.events.length > 0 || d.daily.length > 0) && (
+          <ul className="divide-y">
+            {d.events.map((ev) => (
+              <li key={`ev-${ev.id}`}>
+                <button
+                  type="button"
+                  onClick={() => onSelectEvent?.(ev)}
+                  className="w-full text-left px-3 py-2.5 flex items-center gap-2.5 hover:bg-accent/40 transition-colors"
+                >
+                  <span aria-hidden className="h-9 w-1.5 rounded-full shrink-0 bg-warning" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 text-[13px] font-medium">
+                      <CalendarClock className="h-3.5 w-3.5 text-warning" aria-hidden />
+                      {ev.time && <span className="tabular-nums text-muted-foreground">{ev.time.slice(0,5)}</span>}
+                      <span className="truncate">{ev.title}</span>
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-muted-foreground truncate">
+                      Evento{ev.location ? ` · ${ev.location}` : ""}
+                    </div>
+                  </div>
+                </button>
+              </li>
+            ))}
+            {d.daily.map((it) => {
+              const meta = KIND_META[it.kind];
+              const Icon = meta.icon;
+              return (
+                <li key={`d-${it.id}`}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectDaily?.(it)}
+                    className="w-full text-left px-3 py-2.5 flex items-center gap-2.5 hover:bg-accent/40 transition-colors"
+                  >
+                    <span aria-hidden className={`h-9 w-1.5 rounded-full shrink-0 ${meta.tint}`} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 text-[13px] font-medium">
+                        <Icon className={`h-3.5 w-3.5 ${meta.accent}`} aria-hidden />
+                        <span className={`truncate ${it.progress >= 100 ? "line-through opacity-70" : ""}`}>{it.title}</span>
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-muted-foreground truncate">
+                        {meta.label} · {it.progress}%
+                      </div>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
       </li>
     );
   };
