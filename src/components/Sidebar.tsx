@@ -126,6 +126,16 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         <UserPlus className="h-4 w-4 mr-2" /> Novo contato
       </Button>
 
+      <Button onClick={onOpenChat} variant="outline" className="w-full relative" size="lg">
+        <MessageCircle className="h-4 w-4 mr-2" /> Mensagens
+        {chatUnread > 0 && (
+          <Badge className="ml-2 h-5 min-w-5 px-1.5 rounded-full text-[10px]">
+            {chatUnread > 99 ? "99+" : chatUnread}
+          </Badge>
+        )}
+      </Button>
+
+
       <Button
         onClick={onOpenInstagram}
         size="lg"
