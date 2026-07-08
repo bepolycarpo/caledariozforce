@@ -333,7 +333,6 @@ const Index = () => {
             <div className="mb-4 space-y-3">
               <TodaySummary posts={posts} events={events} onOpenPost={openEdit} />
               <OnboardingTip />
-              <AskGemini />
             </div>
           )}
 
