@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { forwardRef } from "react";
-import { CheckCircle2, FilterX, Instagram, LogOut, Plus, Search, Shield, Smartphone, UserPlus, Users } from "lucide-react";
+import { CheckCircle2, FilterX, Instagram, LogOut, Mic, Plus, Search, Shield, Smartphone, UserPlus, Users } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
