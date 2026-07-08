@@ -52,6 +52,13 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   });
   const [profiles, setProfiles] = useState<Array<{ id: string; display_name: string | null; email: string; avatar_url: string | null }>>([]);
   const [saving, setSaving] = useState(false);
+  const GCAL_PREF_KEY = "postdialog:syncGoogleCalendar";
+  const [syncToGoogle, setSyncToGoogle] = useState<boolean>(() => {
+    try { return localStorage.getItem(GCAL_PREF_KEY) !== "0"; } catch { return true; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(GCAL_PREF_KEY, syncToGoogle ? "1" : "0"); } catch { /* noop */ }
+  }, [syncToGoogle]);
   const [recurrence, setRecurrence] = useState<string>("none");
   const [recurrenceCount, setRecurrenceCount] = useState<number>(4);
   const [recording, setRecording] = useState(false);
@@ -398,7 +405,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       if (error) toast.error("Erro ao salvar");
       else {
         toast.success("Postagem atualizada");
-        if (data && confirm("Você quer que essa postagem vá para o Google Calendário?")) {
+        if (data && syncToGoogle) {
           await syncCalendar("upsert", data as Post);
         }
       }
@@ -407,9 +414,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       if (error) toast.error("Erro ao criar");
       else {
         toast.success("Postagem criada");
-        const sendToGoogle = data ? confirm("Você quer que essa postagem vá para o Google Calendário?") : false;
         if (data) {
-          if (sendToGoogle) await syncCalendar("upsert", data as Post);
+          if (syncToGoogle) await syncCalendar("upsert", data as Post);
           notifyByEmail(data as Post);
           const p = data as Post;
           const { data: userRes } = await supabase.auth.getUser();
@@ -435,7 +441,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
             if (recErr) toast.error("Erro ao criar recorrências");
             else {
               toast.success(`${rec?.length ?? copies.length} cópias recorrentes criadas`);
-              if (rec && sendToGoogle) for (const r of rec) syncCalendar("upsert", r as Post).catch(() => {});
+              if (rec && syncToGoogle) for (const r of rec) syncCalendar("upsert", r as Post).catch(() => {});
             }
           }
         }
@@ -815,6 +821,18 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
             </TabsContent>
           )}
         </Tabs>
+
+        <div className="mt-2 flex items-center gap-2 rounded-md border bg-muted/30 px-3 py-2">
+          <Checkbox
+            id="sync-google-calendar"
+            checked={syncToGoogle}
+            onCheckedChange={(v) => setSyncToGoogle(v === true)}
+          />
+          <Label htmlFor="sync-google-calendar" className="text-xs text-muted-foreground cursor-pointer select-none">
+            Enviar também para o Google Calendário ao salvar
+          </Label>
+        </div>
+
 
         <DialogFooter className="gap-2 sm:gap-0 flex-col-reverse sm:flex-row">
           {post && (
