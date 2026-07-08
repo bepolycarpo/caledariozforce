@@ -48,6 +48,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
     isAdmin,
     onSignOut,
     onNewPost,
+    onNewContact,
     onOpenCommandPalette,
     metrics,
     presence,
