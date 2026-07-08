@@ -268,11 +268,11 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     <div className="w-full flex items-center gap-1 min-w-0">
                       <span
                         aria-hidden
-                        title={`Status: ${p.status}`}
+                        title={`Status: ${statusLabel(p.status)}`}
                         className="h-2.5 w-2.5 rounded-full ring-1 ring-white/70 shadow-sm shrink-0"
                         style={{ backgroundColor: statusColor(p.status) }}
                       />
-                      <span className="text-[10px] opacity-90 capitalize truncate">{p.status}</span>
+                      <span className="text-[10px] opacity-90 capitalize truncate">{statusLabel(p.status)}</span>
                       {p.platforms && p.platforms.length > 0 && (
                         <span className="flex items-center gap-0.5 ml-auto shrink-0">
                           {p.platforms.slice(0, 4).map((pv) => {
