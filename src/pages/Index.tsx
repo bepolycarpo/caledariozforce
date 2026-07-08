@@ -14,6 +14,7 @@ import { useReminders } from "@/hooks/use-reminders";
 import { usePostFiltering } from "@/hooks/use-post-filtering";
 import { useCalendarNavigation } from "@/hooks/use-calendar-navigation";
 import { CalendarView } from "@/components/CalendarView";
+import { OnboardingTip } from "@/components/OnboardingTip";
 import { WeekView } from "@/components/WeekView";
 import { ListView } from "@/components/ListView";
 import { EventsView } from "@/components/EventsView";
@@ -326,6 +327,10 @@ const Index = () => {
           {(view === "calendar" || view === "week" || view === "list") && (
             <OverdueCheckIn posts={posts} userName={userName} onOpenPost={openEdit} />
           )}
+          {(view === "calendar" || view === "week" || view === "list") && (
+            <div className="mb-4"><OnboardingTip /></div>
+          )}
+
 
           {loading ? (
             view === "list" ? <ListSkeleton /> : <CalendarSkeleton />
