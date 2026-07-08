@@ -104,7 +104,15 @@ const Index = () => {
     setDefaultDate(date);
     setDialogOpen(true);
   }, []);
-  const openEdit = (p: Post) => { setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true); };
+  const openEdit = (p: Post) => {
+    if (p.podcast_id) {
+      setEditingPodcastId(p.podcast_id);
+      setPodcastDialogOpen(true);
+      return;
+    }
+    setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true);
+  };
+  const openNewPodcast = () => { setEditingPodcastId(null); setPodcastDialogOpen(true); };
   const openEvent = (ev: EventItem) => { setEditingEvent(ev); setEventDialogOpen(true); };
   const openDaily = (it: DailyItem) => { setEditingDaily(it); setDailyDefaultKind(it.kind); setDailyDialogOpen(true); };
 
