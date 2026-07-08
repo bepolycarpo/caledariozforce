@@ -1,6 +1,6 @@
-import { Store, User, Package, Newspaper, PartyPopper, Circle, Sparkles, type LucideIcon } from "lucide-react";
+import { Store, User, Package, Newspaper, PartyPopper, Circle, Sparkles, Star, type LucideIcon } from "lucide-react";
 
-export type ContactCategory = "loja" | "cosplayer" | "fornecedor" | "midia" | "evento" | "influenciador" | "outro";
+export type ContactCategory = "loja" | "cosplayer" | "fornecedor" | "midia" | "evento" | "influenciador" | "personalidade" | "outro";
 
 export interface Contact {
   id: string;
