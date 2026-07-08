@@ -3,7 +3,7 @@ import { AlertTriangle, Check, X, ExternalLink, ChevronDown, ChevronUp } from "l
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import type { Post } from "@/lib/posts";
+import { statusLabel, type Post } from "@/lib/posts";
 
 const DISMISS_KEY = "zforces:overdue-dismissed";
 
