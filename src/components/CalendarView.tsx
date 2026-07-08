@@ -175,6 +175,20 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
 
     <div className="hidden md:block space-y-3">
       {filterBar}
+      {posts.length === 0 && events.length === 0 && dailyItems.length === 0 && (
+        <div className="rounded-xl border border-dashed bg-card/50 p-5 flex items-center gap-4">
+          <div className="text-3xl" aria-hidden>✨</div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold">Este mês está em branco</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Passe o mouse sobre um dia e clique no <span className="inline-flex items-center justify-center h-4 w-4 rounded-full border align-[-3px]"><Plus className="h-2.5 w-2.5" /></span> para criar sua primeira postagem — ou use o atalho <kbd className="px-1.5 py-0.5 rounded border bg-muted text-[10px] font-mono">N</kbd>.
+            </p>
+          </div>
+          <Button size="sm" onClick={() => onCreateAt(todayStr)}>
+            <Plus className="h-4 w-4 mr-1.5" /> Criar postagem de hoje
+          </Button>
+        </div>
+      )}
       <div className="bg-card rounded-2xl border border-border/70 overflow-hidden shadow-premium">
       <div className="grid grid-cols-7 border-b bg-muted/40">
         {WEEKDAYS.map((d) => (
