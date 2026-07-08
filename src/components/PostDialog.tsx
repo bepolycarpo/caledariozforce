@@ -454,6 +454,16 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 </div>
               </div>
 
+              {form.type === "Aniversário integrante ZForce" && (
+                <BirthdayIntegrantesPicker
+                  profiles={profiles}
+                  selectedIds={form.birthday_user_ids}
+                  onChange={(ids) => setForm({ ...form, birthday_user_ids: ids })}
+                />
+              )}
+
+
+
               <div className="grid gap-2">
                 <Label>Onde vai ser postado? <span className="text-muted-foreground text-xs font-normal">(selecione um ou vários)</span></Label>
                 <div className="flex flex-wrap gap-2">
