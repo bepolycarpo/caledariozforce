@@ -1,0 +1,1 @@
+ALTER TABLE public.posts ADD COLUMN IF NOT EXISTS birthday_user_ids uuid[] NOT NULL DEFAULT '{}'::uuid[];
