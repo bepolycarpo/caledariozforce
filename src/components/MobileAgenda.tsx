@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { CalendarClock, ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { colorFor, statusColor, statusLabel, sortByTime, type Post } from "@/lib/posts";
+import { colorFor, statusColor, statusLabel, sortByTime, PODCAST_STAGE_LABEL, PODCAST_STAGE_ICON, type Post } from "@/lib/posts";
 import { getPlatform } from "@/lib/platforms";
 import { KIND_META, type DailyItem } from "@/lib/daily";
 import type { EventItem } from "@/lib/events";
@@ -122,6 +122,15 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-[13px] font-medium">
                       {p.completed && <span aria-hidden>✓</span>}
+                      {p.podcast_stage && (
+                        <span
+                          aria-label={`Podcast: ${PODCAST_STAGE_LABEL[p.podcast_stage]}`}
+                          title={`Podcast · ${PODCAST_STAGE_LABEL[p.podcast_stage]}`}
+                          className="shrink-0 text-[11px] leading-none"
+                        >
+                          {PODCAST_STAGE_ICON[p.podcast_stage]}
+                        </span>
+                      )}
                       {p.time && <span className="tabular-nums text-muted-foreground">{p.time.slice(0, 5)}</span>}
                       <span className={`truncate ${p.completed ? "line-through" : ""}`}>{p.title}</span>
                     </div>
@@ -217,8 +226,28 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
     );
   };
 
+  const monthHasNothing = posts.length === 0 && events.length === 0 && dailyItems.length === 0;
+
   return (
     <div className="space-y-3">
+      {monthHasNothing && (
+        <div className="rounded-xl border bg-card p-6 text-center space-y-3">
+          <div className="text-3xl" aria-hidden>✨</div>
+          <div>
+            <p className="text-sm font-semibold">Mês em branco por aqui</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Toque no <Plus className="inline h-3 w-3 align-[-2px]" /> em qualquer dia para começar seu primeiro lançamento.
+            </p>
+          </div>
+          <Button
+            size="sm"
+            onClick={() => onCreateAt(todayStr)}
+            className="mx-auto"
+          >
+            <Plus className="h-4 w-4 mr-1.5" /> Criar postagem de hoje
+          </Button>
+        </div>
+      )}
       {past.length > 0 && (
         <button
           type="button"
