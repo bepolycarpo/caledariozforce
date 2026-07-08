@@ -36,6 +36,35 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const toggleExpanded = (d: string) => setExpanded((s) => { const n = new Set(s); n.has(d) ? n.delete(d) : n.add(d); return n; });
 
+  // ---------- FILTROS POR TIPO ----------
+  const allPostTypes = useMemo(() => POST_TYPES.map((t) => t.value), []);
+  const [postTypes, setPostTypes] = useState<Set<string>>(() => new Set(allPostTypes));
+  const [eventCats, setEventCats] = useState<Set<EventCategory>>(() => new Set(EVENT_CATEGORIES));
+  const [dailyKinds, setDailyKinds] = useState<Set<DailyKind>>(() => new Set(DAILY_KINDS));
+
+  const filteredPosts = useMemo(
+    () => posts.filter((p) => postTypes.has(p.type)),
+    [posts, postTypes],
+  );
+  const filteredEvents = useMemo(
+    () => events.filter((e) => eventCats.has(e.category)),
+    [events, eventCats],
+  );
+  const filteredDaily = useMemo(
+    () => dailyItems.filter((it) => dailyKinds.has(it.kind)),
+    [dailyItems, dailyKinds],
+  );
+
+  const totalActive =
+    (postTypes.size ? filteredPosts.length : 0) +
+    (eventCats.size ? filteredEvents.length : 0) +
+    (dailyKinds.size ? filteredDaily.length : 0);
+  const totalAll = posts.length + events.length + dailyItems.length;
+  const filtersActive =
+    postTypes.size !== allPostTypes.length ||
+    eventCats.size !== EVENT_CATEGORIES.length ||
+    dailyKinds.size !== DAILY_KINDS.length;
+
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
   const firstDay = new Date(year, month, 1);
@@ -54,13 +83,13 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
     cells.push({ date: d.toISOString().slice(0, 10), day: d.getDate(), outside });
   }
 
-  const postsByDate = posts.reduce<Record<string, Post[]>>((acc, p) => {
+  const postsByDate = filteredPosts.reduce<Record<string, Post[]>>((acc, p) => {
     (acc[p.date] ||= []).push(p);
     return acc;
   }, {});
   for (const d of Object.keys(postsByDate)) postsByDate[d] = sortByTime(postsByDate[d]);
 
-  const eventsByDate = events.reduce<Record<string, EventItem[]>>((acc, e) => {
+  const eventsByDate = filteredEvents.reduce<Record<string, EventItem[]>>((acc, e) => {
     (acc[e.date] ||= []).push(e);
     return acc;
   }, {});
@@ -68,10 +97,12 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
     eventsByDate[d].sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
   }
 
-  const dailyByDate = dailyItems.reduce<Record<string, DailyItem[]>>((acc, it) => {
+  const dailyByDate = filteredDaily.reduce<Record<string, DailyItem[]>>((acc, it) => {
     (acc[it.date] ||= []).push(it);
     return acc;
   }, {});
+
+
 
 
   const handleDrop = async (date: string, copy: boolean) => {
