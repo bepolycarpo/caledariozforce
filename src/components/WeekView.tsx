@@ -109,8 +109,37 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
                 <span className={p.completed ? "line-through" : ""}>{p.title}</span>
               </button>
             ))}
+            {eventsByDay[ds].map((ev) => (
+              <button
+                key={`ev-${ev.id}`}
+                onClick={() => onSelectEvent?.(ev)}
+                className="w-full text-left text-[11px] truncate rounded px-1.5 py-1 border border-warning/60 bg-warning/15 hover:bg-warning/25 flex items-center gap-1"
+                title={`Evento: ${ev.title}${ev.time ? " • " + ev.time.slice(0,5) : ""}`}
+              >
+                <CalendarClock className="h-3 w-3 shrink-0" aria-hidden />
+                {ev.time && <span className="font-semibold tabular-nums">{ev.time.slice(0,5)}</span>}
+                <span className="truncate">{ev.title}</span>
+              </button>
+            ))}
+            {dailyByDay[ds].map((it) => {
+              const meta = KIND_META[it.kind];
+              const Icon = meta.icon;
+              return (
+                <button
+                  key={`d-${it.id}`}
+                  onClick={() => onSelectDaily?.(it)}
+                  className={`w-full text-left text-[11px] truncate rounded px-1.5 py-1 border border-border ${meta.tint} flex items-center gap-1`}
+                  title={`${meta.label}: ${it.title} · ${it.progress}%`}
+                >
+                  <Icon className={`h-3 w-3 shrink-0 ${meta.accent}`} aria-hidden />
+                  <span className={`truncate flex-1 ${it.progress >= 100 ? "line-through opacity-70" : ""}`}>{it.title}</span>
+                  <span className="tabular-nums text-[10px] text-muted-foreground shrink-0">{it.progress}%</span>
+                </button>
+              );
+            })}
           </div>
         ))}
+
 
         {/* hours rows */}
         {HOURS.map((h) => (
