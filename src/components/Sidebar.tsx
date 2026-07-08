@@ -178,8 +178,12 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         )}
       </div>
 
+      <div className="flex justify-center py-1">
+        <AskGemini />
+      </div>
 
       <div className="space-y-2">
+
         <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em] flex items-center gap-1.5">
           <Users className="h-3.5 w-3.5" /> Online agora ({presence.length})
         </h2>
