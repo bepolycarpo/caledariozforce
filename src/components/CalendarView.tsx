@@ -300,12 +300,33 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                         />
                       ))}
                     </div>
-                    {/* Linha 2: hora */}
-                    <div className="w-full flex items-center min-w-0">
+                    {/* Linha 2: hora + progresso do podcast */}
+                    <div className="w-full flex items-center gap-2 min-w-0">
                       <span className="tabular-nums opacity-90 text-[10px]">
                         {p.time ? p.time.slice(0, 5) : "sem hora"}
                       </span>
+                      {p.podcast_id && (
+                        <span
+                          className="ml-auto flex items-center gap-0.5"
+                          aria-label="Progresso do podcast"
+                          title={`Podcast · ${(podcastProgress.get(p.podcast_id)?.size ?? 0)}/3 etapa(s) concluída(s)`}
+                        >
+                          {STAGE_ORDER.map((stage) => {
+                            const done = podcastProgress.get(p.podcast_id!)?.has(stage);
+                            const isCurrent = p.podcast_stage === stage;
+                            return (
+                              <span
+                                key={stage}
+                                className={`h-1.5 rounded-full transition-all ${
+                                  done ? "bg-white w-3" : isCurrent ? "bg-white/60 w-2.5" : "bg-white/25 w-2"
+                                }`}
+                              />
+                            );
+                          })}
+                        </span>
+                      )}
                     </div>
+
                     {/* Linha 3: legenda (status + plataformas) */}
                     <div className="w-full flex items-center gap-1 min-w-0">
                       <span
