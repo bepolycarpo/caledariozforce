@@ -440,6 +440,10 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       }
     }
     setSaving(false);
+    // Clear draft on successful save of a new post
+    if (!post) {
+      try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
+    }
     onOpenChange(false);
   };
 
