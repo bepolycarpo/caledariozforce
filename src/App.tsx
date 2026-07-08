@@ -12,6 +12,8 @@ import Users from "./pages/Users.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
 import Profile from "./pages/Profile.tsx";
 import OAuthConsent from "./pages/OAuthConsent.tsx";
+import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
+import { CookieConsent } from "@/components/CookieConsent";
 
 const queryClient = new QueryClient();
 
@@ -29,8 +31,10 @@ const App = () => (
             <Route path="/usuarios" element={<ProtectedRoute requireAdmin><Users /></ProtectedRoute>} />
             <Route path="/perfil" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
+            <Route path="/privacidade" element={<PrivacyPolicy />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <CookieConsent />
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
