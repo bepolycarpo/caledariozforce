@@ -74,7 +74,7 @@ export function useNotifications(opts: { enabled?: boolean } = {}) {
       )
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, []);
+  }, [enabled]);
 
   const unread = items.filter((it) => it.at > lastRead).length;
 
