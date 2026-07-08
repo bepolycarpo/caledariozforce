@@ -118,41 +118,15 @@ export function useChat() {
     async (otherUserId: string): Promise<string | null> => {
       if (!user || otherUserId === user.id) return null;
 
-      // Try to find an existing 1-1 conversation
-      const { data: mine } = await supabase
-        .from("conversation_participants")
-        .select("conversation_id")
-        .eq("user_id", user.id);
-      const myConvIds = (mine ?? []).map((r) => r.conversation_id);
-
-      if (myConvIds.length > 0) {
-        const { data: shared } = await supabase
-          .from("conversation_participants")
-          .select("conversation_id")
-          .eq("user_id", otherUserId)
-          .in("conversation_id", myConvIds);
-        if (shared && shared.length > 0) {
-          await loadConversations();
-          return shared[0].conversation_id;
-        }
+      const { data, error } = await supabase.rpc("get_or_create_direct_conversation", {
+        _other_user_id: otherUserId,
+      });
+      if (error || !data) {
+        console.error("get_or_create_direct_conversation failed", error);
+        return null;
       }
-
-      // Create new conversation
-      const { data: newConv, error } = await supabase
-        .from("conversations")
-        .insert({})
-        .select("id")
-        .single();
-      if (error || !newConv) return null;
-
-      const { error: partErr } = await supabase.from("conversation_participants").insert([
-        { conversation_id: newConv.id, user_id: user.id },
-        { conversation_id: newConv.id, user_id: otherUserId },
-      ]);
-      if (partErr) return null;
-
       await loadConversations();
-      return newConv.id;
+      return data as string;
     },
     [user, loadConversations],
   );
