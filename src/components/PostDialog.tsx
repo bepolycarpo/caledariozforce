@@ -441,7 +441,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
             if (recErr) toast.error("Erro ao criar recorrências");
             else {
               toast.success(`${rec?.length ?? copies.length} cópias recorrentes criadas`);
-              if (rec && sendToGoogle) for (const r of rec) syncCalendar("upsert", r as Post).catch(() => {});
+              if (rec && syncToGoogle) for (const r of rec) syncCalendar("upsert", r as Post).catch(() => {});
             }
           }
         }
