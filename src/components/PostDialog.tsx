@@ -500,6 +500,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 <div className="grid gap-2">
                   <Label>Data</Label>
                   <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+                  <DateQuickShortcuts value={form.date} onChange={(d) => setForm({ ...form, date: d })} />
                 </div>
                 <div className="grid gap-2">
                   <Label>Hora</Label>
