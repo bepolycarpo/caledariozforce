@@ -19,6 +19,7 @@ interface SidebarProps {
   isAdmin: boolean;
   onSignOut: () => void;
   onNewPost: () => void;
+  onNewContact: () => void;
   onOpenCommandPalette: () => void;
   metrics: { total: number; ideia: number; agendado: number; concluidos: number; concluidosPct: number };
   presence: PresenceUser[];
