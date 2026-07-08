@@ -797,9 +797,13 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
 
         <DialogFooter className="gap-2 sm:gap-0 flex-col-reverse sm:flex-row">
           {post && (
-            <Button variant="destructive" onClick={handleDelete} className="sm:mr-auto" aria-label="Excluir postagem">
-              <Trash2 className="h-4 w-4 mr-2" /> Excluir
-            </Button>
+            <ConfirmDeleteButton
+              className="sm:mr-auto"
+              triggerAriaLabel="Excluir postagem"
+              title="Excluir esta postagem?"
+              description="Esta ação não pode ser desfeita. A postagem sairá do calendário imediatamente."
+              onConfirm={handleDelete}
+            />
           )}
           {!post && (form.title || form.caption || form.notes) && (
             <Button variant="ghost" onClick={discardDraft} className="sm:mr-auto text-muted-foreground hover:text-destructive" aria-label="Descartar rascunho">
