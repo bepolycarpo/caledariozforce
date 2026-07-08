@@ -69,9 +69,11 @@ export interface Post {
   completed_at?: string | null;
   completed_by?: string | null;
   platforms?: string[] | null;
+  birthday_user_ids?: string[] | null;
   created_at: string;
   updated_at: string;
 }
+
 
 export function typeColor(type: string): string {
   const t = POST_TYPES.find((x) => x.value === type);
