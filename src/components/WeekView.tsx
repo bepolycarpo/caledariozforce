@@ -20,6 +20,9 @@ interface Props {
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 06h..21h
+const HOUR_H = 56; // px per hour row
+const TIME_COL = 64; // px width for time gutter
+
 
 function ymd(d: Date) { return d.toISOString().slice(0, 10); }
 
@@ -63,12 +66,14 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
   const postTop = (p: Post) => {
     const [h, m] = (p.time ?? "00:00").split(":").map(Number);
     const totalMin = (h - HOURS[0]) * 60 + m;
-    return (totalMin / 60) * 40; // 40px per hour
+    return (totalMin / 60) * HOUR_H;
   };
 
+
   return (
-    <div className="bg-card rounded-lg border overflow-hidden">
-      <div className="grid" style={{ gridTemplateColumns: "60px repeat(7, 1fr)" }}>
+    <div className="bg-card rounded-2xl border border-border/70 overflow-hidden shadow-premium">
+      <div className="grid" style={{ gridTemplateColumns: `${TIME_COL}px repeat(7, minmax(0, 1fr))` }}>
+        {/* Header row */}
         <div className="border-b border-r bg-muted/40" />
         {days.map((d, i) => {
           const ds = dayStrs[i];
@@ -77,22 +82,22 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
             <button
               key={ds}
               onClick={() => onCreateAt(ds)}
-              className="border-b border-r last:border-r-0 px-2 py-2 text-center hover:bg-accent/40"
+              className="border-b border-r last:border-r-0 px-2 py-2.5 text-center hover:bg-accent/40 transition-colors"
             >
-              <div className="text-[10px] uppercase text-muted-foreground">{WEEKDAYS[d.getDay()]}</div>
-              <div className={`text-sm font-semibold ${isToday ? "text-primary" : ""}`}>{d.getDate()}</div>
+              <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{WEEKDAYS[d.getDay()]}</div>
+              <div className={`font-display text-base font-semibold tabular-nums ${isToday ? "text-primary-foreground bg-primary rounded-full w-7 h-7 flex items-center justify-center mx-auto mt-0.5" : "mt-0.5"}`}>{d.getDate()}</div>
             </button>
           );
         })}
 
         {/* all-day row */}
-        <div className="text-[10px] text-muted-foreground border-r border-b p-1 text-right pr-2">Dia inteiro</div>
+        <div className="text-[10px] text-muted-foreground border-r border-b py-1.5 pr-2 text-right uppercase tracking-wider font-semibold flex items-start justify-end">Dia inteiro</div>
         {dayStrs.map((ds) => (
           <div
             key={`ad-${ds}`}
             onDragOver={(e) => { e.preventDefault(); }}
             onDrop={() => handleDrop(ds)}
-            className="border-r border-b last:border-r-0 p-1 min-h-[40px] space-y-1"
+            className="border-r border-b last:border-r-0 p-1.5 min-h-[44px] space-y-1"
           >
             {allDayByDay[ds].map((p) => (
               <button
@@ -101,7 +106,7 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
                 onDragStart={() => setDragId(p.id)}
                 onDragEnd={() => setDragId(null)}
                 onClick={() => onSelectPost(p)}
-                className={`w-full text-left text-[11px] truncate rounded px-1.5 py-1 text-white ${p.completed ? "opacity-60" : ""}`}
+                className={`w-full text-left text-[11px] truncate rounded-md px-2 py-1 text-white shadow-xs ${p.completed ? "opacity-60" : ""}`}
                 style={{ backgroundColor: colorFor(p, colorBy) }}
                 title={p.completed ? `${p.title} (concluído)` : p.title}
               >
@@ -113,12 +118,12 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
               <button
                 key={`ev-${ev.id}`}
                 onClick={() => onSelectEvent?.(ev)}
-                className="w-full text-left text-[11px] truncate rounded px-1.5 py-1 border border-warning/60 bg-warning/15 hover:bg-warning/25 flex items-center gap-1"
+                className="w-full text-left text-[11px] truncate rounded-md px-2 py-1 border border-warning/60 bg-warning/15 hover:bg-warning/25 flex items-center gap-1.5"
                 title={`Evento: ${ev.title}${ev.time ? " • " + ev.time.slice(0,5) : ""}`}
               >
                 <CalendarClock className="h-3 w-3 shrink-0" aria-hidden />
                 {ev.time && <span className="font-semibold tabular-nums">{ev.time.slice(0,5)}</span>}
-                <span className="truncate">{ev.title}</span>
+                <span className="truncate flex-1">{ev.title}</span>
               </button>
             ))}
             {dailyByDay[ds].map((it) => {
@@ -128,7 +133,7 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
                 <button
                   key={`d-${it.id}`}
                   onClick={() => onSelectDaily?.(it)}
-                  className={`w-full text-left text-[11px] truncate rounded px-1.5 py-1 border border-border ${meta.tint} flex items-center gap-1`}
+                  className={`w-full text-left text-[11px] truncate rounded-md px-2 py-1 border border-border ${meta.tint} flex items-center gap-1.5`}
                   title={`${meta.label}: ${it.title} · ${it.progress}%`}
                 >
                   <Icon className={`h-3 w-3 shrink-0 ${meta.accent}`} aria-hidden />
@@ -139,31 +144,39 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
             })}
           </div>
         ))}
-
-
-        {/* hours rows */}
-        {HOURS.map((h) => (
-          <div key={`h-${h}`} className="contents">
-            <div className="text-[10px] text-muted-foreground border-r p-1 text-right pr-2 h-10">{String(h).padStart(2, "0")}:00</div>
-            {dayStrs.map((ds) => (
-              <div
-                key={`${ds}-${h}`}
-                onDragOver={(e) => { e.preventDefault(); }}
-                onDrop={() => handleDrop(ds)}
-                className="relative border-r border-b last:border-r-0 h-10 hover:bg-accent/20"
-              />
-            ))}
-          </div>
-        ))}
       </div>
 
-      {/* Timed events overlay */}
-      <div className="grid relative" style={{ gridTemplateColumns: "60px repeat(7, 1fr)", marginTop: -HOURS.length * 40 }}>
-        <div />
+      {/* Timed grid: gutter with labels-on-line + day columns with absolute-positioned events */}
+      <div className="relative grid" style={{ gridTemplateColumns: `${TIME_COL}px repeat(7, minmax(0, 1fr))`, height: HOURS.length * HOUR_H }}>
+        {/* Time gutter */}
+        <div className="relative border-r">
+          {HOURS.map((h, idx) => (
+            <div
+              key={`t-${h}`}
+              className="absolute right-2 -translate-y-1/2 text-[10px] font-medium text-muted-foreground tabular-nums"
+              style={{ top: idx * HOUR_H }}
+            >
+              {idx === 0 ? "" : `${String(h).padStart(2, "0")}:00`}
+            </div>
+          ))}
+        </div>
+
+        {/* Day columns */}
         {dayStrs.map((ds) => {
           const timed = byDay[ds].filter((p) => p.time);
           return (
-            <div key={`overlay-${ds}`} className="relative" style={{ height: HOURS.length * 40 }}>
+            <div key={`col-${ds}`} className="relative border-r last:border-r-0">
+              {/* Hour gridlines */}
+              {HOURS.map((h, idx) => (
+                <div
+                  key={`gl-${ds}-${h}`}
+                  onDragOver={(e) => { e.preventDefault(); }}
+                  onDrop={() => handleDrop(ds)}
+                  className="absolute inset-x-0 border-t border-border/60 hover:bg-accent/20"
+                  style={{ top: idx * HOUR_H, height: HOUR_H }}
+                />
+              ))}
+              {/* Timed posts */}
               {timed.map((p) => (
                 <button
                   key={p.id}
@@ -171,13 +184,15 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
                   onDragStart={() => setDragId(p.id)}
                   onDragEnd={() => setDragId(null)}
                   onClick={() => onSelectPost(p)}
-                  className={`absolute left-1 right-1 rounded px-1.5 py-1 text-[11px] text-white text-left truncate shadow ${p.completed ? "opacity-60" : ""}`}
-                  style={{ top: postTop(p), height: 36, backgroundColor: colorFor(p, colorBy) }}
+                  className={`absolute left-1.5 right-1.5 rounded-md px-2 py-1 text-[11px] text-white text-left shadow-premium-sm hover:shadow-premium transition-smooth overflow-hidden ${p.completed ? "opacity-60" : ""}`}
+                  style={{ top: postTop(p) + 2, height: HOUR_H - 4, backgroundColor: colorFor(p, colorBy) }}
                   title={`${p.time?.slice(0,5)} ${p.title}${p.completed ? " (concluído)" : ""}`}
                 >
-                  {p.completed && <span aria-hidden className="mr-1">✓</span>}
-                  <span className="font-semibold mr-1">{p.time?.slice(0,5)}</span>
-                  <span className={p.completed ? "line-through" : ""}>{p.title}</span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    {p.completed && <span aria-hidden className="shrink-0">✓</span>}
+                    <span className="font-semibold tabular-nums shrink-0">{p.time?.slice(0,5)}</span>
+                    <span className={`truncate flex-1 ${p.completed ? "line-through" : ""}`}>{p.title}</span>
+                  </div>
                 </button>
               ))}
             </div>
@@ -186,4 +201,5 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
       </div>
     </div>
   );
+
 }
