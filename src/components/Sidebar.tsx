@@ -12,6 +12,7 @@ import { POST_TYPES, POST_STATUSES } from "@/lib/posts";
 import { PLATFORMS } from "@/lib/platforms";
 import type { PresenceUser } from "@/hooks/use-presence";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
+import { AskGemini } from "@/components/AskGemini";
 
 export type ColorBy = "type" | "status";
 
