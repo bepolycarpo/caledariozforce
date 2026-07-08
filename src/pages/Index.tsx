@@ -15,6 +15,7 @@ import { usePostFiltering } from "@/hooks/use-post-filtering";
 import { useCalendarNavigation } from "@/hooks/use-calendar-navigation";
 import { CalendarView } from "@/components/CalendarView";
 import { OnboardingTip } from "@/components/OnboardingTip";
+import { TodaySummary } from "@/components/TodaySummary";
 import { WeekView } from "@/components/WeekView";
 import { ListView } from "@/components/ListView";
 import { EventsView } from "@/components/EventsView";
