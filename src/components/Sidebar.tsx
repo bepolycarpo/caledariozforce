@@ -121,6 +121,10 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         <Instagram className="h-4 w-4 mr-2" /> Instagram
       </Button>
 
+      <Button onClick={onOpenInstall} variant="outline" className="w-full" size="lg">
+        <Smartphone className="h-4 w-4 mr-2" /> Instalar no celular
+      </Button>
+
 
       <button
         type="button"
