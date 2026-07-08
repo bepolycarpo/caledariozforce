@@ -203,17 +203,23 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
               onDrop={(e) => handleDrop(cell.date, e.altKey || dragCopy)}
               onClick={handleOutsideClick}
               className={`min-h-[150px] sm:min-h-[190px] border-r border-b last:border-r-0 p-2 group transition-colors ${
-                cell.outside ? "bg-muted/30 cursor-pointer hover:bg-muted/50" : isHover ? (dragCopy ? "bg-success/20 ring-2 ring-success/50" : "bg-accent/60") : "bg-card"
+                cell.outside
+                  ? "bg-muted/30 cursor-pointer hover:bg-muted/50"
+                  : isHover
+                    ? (dragCopy ? "bg-success/20 ring-2 ring-success/50" : "bg-accent/60")
+                    : isToday
+                      ? "bg-primary/5 ring-1 ring-inset ring-primary/40"
+                      : "bg-card"
               }`}
             >
               <div className="flex items-center justify-between mb-1">
-                <span className={`text-xs font-medium ${
+                <span className={`text-xs font-semibold ${
                   isToday
-                    ? "bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center"
+                    ? "bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center shadow-sm"
                     : cell.outside
-                      ? "text-muted-foreground/60 px-1"
-                      : "text-muted-foreground px-1"
-                }`}>
+                      ? "text-muted-foreground/60 px-1 font-medium"
+                      : "text-foreground/80 px-1 font-medium"
+                }`} aria-label={isToday ? `Hoje, dia ${cell.day}` : `Dia ${cell.day}`}>
                   {cell.day}
                 </span>
                 {!cell.outside && (
