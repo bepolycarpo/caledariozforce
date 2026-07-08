@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Plus, ChevronDown, ChevronUp } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
+import { MobileAgenda } from "@/components/MobileAgenda";
 import { Button } from "@/components/ui/button";
 import { colorFor, statusColor, getDriveLinks, sortByTime, type Post } from "@/lib/posts";
 import { getPlatform } from "@/lib/platforms";
