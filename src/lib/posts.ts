@@ -5,9 +5,24 @@ export const POST_TYPES = [
   { value: "Post feed", color: "type-feed" },
   { value: "Live", color: "type-live" },
   { value: "Enquete", color: "type-enquete" },
+  { value: "Podcast", color: "type-podcast" },
   { value: "Aniversário integrante ZForce", color: "type-aniversario" },
   { value: "Outros", color: "type-outros" },
 ] as const;
+
+export type PodcastStage = "gravacao" | "edicao" | "publicacao";
+
+export const PODCAST_STAGE_LABEL: Record<PodcastStage, string> = {
+  gravacao: "Gravação",
+  edicao: "Edição",
+  publicacao: "Publicação",
+};
+
+export const PODCAST_STAGE_ICON: Record<PodcastStage, string> = {
+  gravacao: "🎙️",
+  edicao: "✂️",
+  publicacao: "📢",
+};
 
 
 export const POST_STATUSES = [
