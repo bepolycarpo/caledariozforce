@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { forwardRef } from "react";
-import { CheckCircle2, FilterX, Instagram, LogOut, Mic, Plus, Search, Shield, Smartphone, UserPlus, Users } from "lucide-react";
+import { CheckCircle2, FilterX, Instagram, LogOut, MessageCircle, Mic, Plus, Search, Shield, Smartphone, UserPlus, Users } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,8 @@ interface SidebarProps {
   onOpenInstagram: () => void;
   onOpenInstall: () => void;
   onOpenCommandPalette: () => void;
+  onOpenChat: () => void;
+  chatUnread: number;
   metrics: { total: number; ideia: number; agendado: number; concluidos: number; concluidosPct: number };
   presence: PresenceUser[];
   filtersActive: boolean;
@@ -57,6 +60,8 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
     onOpenInstagram,
     onOpenInstall,
     onOpenCommandPalette,
+    onOpenChat,
+    chatUnread,
     metrics,
     presence,
     filtersActive,
@@ -120,6 +125,16 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
       <Button onClick={onNewContact} variant="outline" className="w-full" size="lg">
         <UserPlus className="h-4 w-4 mr-2" /> Novo contato
       </Button>
+
+      <Button onClick={onOpenChat} variant="outline" className="w-full relative" size="lg">
+        <MessageCircle className="h-4 w-4 mr-2" /> Mensagens
+        {chatUnread > 0 && (
+          <Badge className="ml-2 h-5 min-w-5 px-1.5 rounded-full text-[10px]">
+            {chatUnread > 99 ? "99+" : chatUnread}
+          </Badge>
+        )}
+      </Button>
+
 
       <Button
         onClick={onOpenInstagram}

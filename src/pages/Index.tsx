@@ -41,6 +41,10 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { useNotifications } from "@/hooks/use-notifications";
 
 import { Sidebar, type ColorBy } from "@/components/Sidebar";
+import { ChatPanel } from "@/components/ChatPanel";
+import { useChat } from "@/hooks/use-chat";
+import { MessageCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { type Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
@@ -85,7 +89,11 @@ const Index = () => {
   const [podcastDialogOpen, setPodcastDialogOpen] = useState(false);
   const [editingPodcastId, setEditingPodcastId] = useState<string | null>(null);
 
+  const [chatOpen, setChatOpen] = useState(false);
+  const { totalUnread: chatUnread } = useChat();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+
   const [cmdOpen, setCmdOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const { profile, isAdmin, signOut } = useAuth();
@@ -163,6 +171,8 @@ const Index = () => {
       onOpenInstagram={() => setInstagramDialogOpen(true)}
       onOpenInstall={() => setInstallDialogOpen(true)}
       onOpenCommandPalette={() => setCmdOpen(true)}
+      onOpenChat={() => { setChatOpen(true); setMobileNavOpen(false); }}
+      chatUnread={chatUnread}
       metrics={metrics}
       presence={presence}
       filtersActive={filtering.filtersActive}
@@ -207,6 +217,14 @@ const Index = () => {
         <img src={zforceWordmark.url} alt="ZForce" className="h-8 w-auto" />
         <div className="ml-auto flex items-center gap-0.5">
           <NotificationBell onOpenPost={openEdit} shared={notifications} />
+          <Button variant="ghost" size="icon" onClick={() => setChatOpen(true)} aria-label="Abrir mensagens" className="relative">
+            <MessageCircle className="h-5 w-5" />
+            {chatUnread > 0 && (
+              <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full text-[9px] pointer-events-none">
+                {chatUnread > 9 ? "9+" : chatUnread}
+              </Badge>
+            )}
+          </Button>
           <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
             <Search className="h-5 w-5" />
           </Button>
@@ -415,6 +433,7 @@ const Index = () => {
       />
       <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
       <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
+      <ChatPanel open={chatOpen} onOpenChange={setChatOpen} presence={presence} />
 
       <CommandPalette
         open={cmdOpen}
