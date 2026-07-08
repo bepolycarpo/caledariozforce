@@ -274,7 +274,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                 )}
               </div>
               <div className="space-y-1">
-                {(expanded.has(cell.date) ? dayPosts : dayPosts.slice(0, 4)).map((p) => (
+                {(expanded.has(cell.date) ? dayPosts : dayPosts.slice(0, cardsBefore)).map((p) => (
                   <button
                     key={p.id}
                     draggable
