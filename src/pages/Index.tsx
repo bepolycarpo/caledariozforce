@@ -435,7 +435,13 @@ const Index = () => {
       />
       <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
       <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
-      <ChatPanel open={chatOpen} onOpenChange={setChatOpen} presence={presence} />
+      <ChatPanel
+        open={chatOpen}
+        onOpenChange={(o) => { setChatOpen(o); if (!o) setChatInitialName(null); }}
+        presence={presence}
+        initialUserName={chatInitialName}
+        onInitialConsumed={() => setChatInitialName(null)}
+      />
 
       <CommandPalette
         open={cmdOpen}
