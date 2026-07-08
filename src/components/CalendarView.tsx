@@ -102,6 +102,19 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
     return acc;
   }, {});
 
+  // Podcast progress: map podcast_id -> Set of completed stages (across all posts, not filtered)
+  const podcastProgress = useMemo(() => {
+    const m = new Map<string, Set<string>>();
+    for (const p of posts) {
+      if (!p.podcast_id || !p.podcast_stage) continue;
+      if (!m.has(p.podcast_id)) m.set(p.podcast_id, new Set());
+      if (p.completed) m.get(p.podcast_id)!.add(p.podcast_stage);
+    }
+    return m;
+  }, [posts]);
+  const STAGE_ORDER: Array<"gravacao" | "edicao" | "publicacao"> = ["gravacao", "edicao", "publicacao"];
+
+
 
 
 
