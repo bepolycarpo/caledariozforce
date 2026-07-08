@@ -22,6 +22,8 @@ export interface ProductionEquipItem {
   label: string;
   checked: boolean;
   detail?: string; // ex.: "iPhone Pro Max", "2 extensores"
+  equipment_ids?: string[]; // ids de equipamentos cadastrados vinculados a esta linha
+  answer?: "yes" | "no" | null; // para itens sim/não (config e finalização)
 }
 
 export interface ProductionData {
