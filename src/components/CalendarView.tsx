@@ -132,6 +132,9 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
       <div className="grid grid-cols-7">
         {cells.map((cell, i) => {
           const dayPosts = postsByDate[cell.date] || [];
+          const dayEvents = eventsByDate[cell.date] || [];
+          const dayDaily = dailyByDate[cell.date] || [];
+
           const isToday = !cell.outside && cell.date === todayStr;
           const isHover = hoverDate === cell.date;
           const handleOutsideClick = () => {
