@@ -201,18 +201,14 @@ const Index = () => {
             <div className="p-5 space-y-5">{sidebar}</div>
           </SheetContent>
         </Sheet>
-        <img src={zforceWordmark.url} alt="ZForce" className="h-7 w-auto" />
-        <div className="ml-auto flex items-center gap-1">
+        <img src={zforceWordmark.url} alt="ZForce" className="h-8 w-auto" />
+        <div className="ml-auto flex items-center gap-0.5">
           <NotificationBell onOpenPost={openEdit} shared={notifications} />
           <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
             <Search className="h-5 w-5" />
           </Button>
-          <Button variant="outline" size="icon" onClick={openNewPodcast} aria-label="Novo podcast" title="Novo podcast">
-            <Mic className="h-4 w-4" />
-          </Button>
-          <Button size="sm" onClick={() => openNew()} aria-label="Nova postagem">
-            <Plus className="h-4 w-4 sm:mr-1" />
-            <span className="hidden sm:inline">Nova</span>
+          <Button size="icon" onClick={() => openNew()} aria-label="Nova postagem" className="rounded-full h-9 w-9 ml-1">
+            <Plus className="h-4 w-4" />
           </Button>
         </div>
       </header>
@@ -221,7 +217,7 @@ const Index = () => {
         {sidebar}
       </aside>
 
-      <main className="flex-1 p-4 sm:p-6 md:p-8 lg:p-10 min-w-0 max-w-[1600px] mx-auto w-full" id="print-area">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 lg:p-10 pb-28 md:pb-8 min-w-0 max-w-[1600px] mx-auto w-full" id="print-area">
           <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
           <AppHeader
             title={

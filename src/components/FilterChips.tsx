@@ -22,7 +22,8 @@ export function FilterChips({ posts, filterStatus, onFilterStatusChange, filterC
   const doneCount = posts.filter((p) => p.completed).length;
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 no-print">
+    <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 no-print overflow-x-auto sm:overflow-visible -mx-1 px-1 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+
       <ChipButton
         active={filterCompleted === "all" && filterStatus === "all"}
         onClick={() => { onFilterStatusChange("all"); onFilterCompletedChange("all"); }}
@@ -52,7 +53,7 @@ export function FilterChips({ posts, filterStatus, onFilterStatusChange, filterC
             type="button"
             aria-pressed={active}
             onClick={() => onFilterStatusChange(active ? "all" : s.value)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
               active
                 ? "border-transparent text-white shadow-sm"
                 : c === 0
@@ -95,7 +96,7 @@ function ChipButton({ active, onClick, label, tone }: { active: boolean; onClick
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${toneClass}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${toneClass}`}
     >
       {label}
     </button>
