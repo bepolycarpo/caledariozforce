@@ -367,6 +367,15 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                         style={{ backgroundColor: statusColor(p.status) }}
                       />
                       <span className="text-[10px] opacity-90 capitalize truncate">{statusLabel(p.status)}</span>
+                      {p.owner && (
+                        <span
+                          aria-label={`Responsável: ${p.owner}`}
+                          title={`Responsável: ${p.owner}`}
+                          className="ml-1 inline-flex items-center justify-center h-4 w-4 rounded-full bg-white/25 text-[9px] font-bold uppercase leading-none shrink-0"
+                        >
+                          {p.owner.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").slice(0, 2)}
+                        </span>
+                      )}
                       {p.platforms && p.platforms.length > 0 && (
                         <span className="flex items-center gap-0.5 ml-auto shrink-0">
                           {p.platforms.slice(0, 4).map((pv) => {
