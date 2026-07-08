@@ -148,6 +148,18 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     setRecurrenceCount(4);
   }, [post, defaultDate, defaultUserName, open]);
 
+  useEffect(() => {
+    if (!open) return;
+    supabase
+      .from("profiles")
+      .select("id, display_name, email, avatar_url")
+      .eq("approved", true)
+      .order("display_name", { ascending: true })
+      .then(({ data }) => {
+        if (data) setProfiles(data as any);
+      });
+  }, [open]);
+
   const syncCalendar = async (action: "upsert" | "delete", record: Post) => {
     try {
       const { error } = await supabase.functions.invoke("sync-google-calendar", { body: { action, post: record } });
