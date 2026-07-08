@@ -28,6 +28,7 @@ interface SidebarProps {
   onOpenInstall: () => void;
   onOpenCommandPalette: () => void;
   onOpenChat: () => void;
+  onOpenChatWith: (name: string) => void;
   chatUnread: number;
   metrics: { total: number; ideia: number; agendado: number; concluidos: number; concluidosPct: number };
   presence: PresenceUser[];
