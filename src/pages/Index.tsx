@@ -306,6 +306,14 @@ const Index = () => {
         event={editingEvent}
         defaultUserName={userName}
       />
+      <DailyItemDialog
+        open={dailyDialogOpen}
+        onOpenChange={setDailyDialogOpen}
+        item={editingDaily}
+        defaultKind={dailyDefaultKind}
+        defaultUserName={userName}
+      />
+
       <CommandPalette
         open={cmdOpen}
         onOpenChange={setCmdOpen}
