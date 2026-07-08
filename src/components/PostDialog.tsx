@@ -10,8 +10,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
 import { notifyNewPost } from "@/lib/push";
-import { Trash2, Upload, X, CheckCircle2, Mic, Square, Loader2, Plus, Link2 } from "lucide-react";
+import { Trash2, Upload, X, CheckCircle2, Mic, Square, Loader2, Plus, Link2, Cake, Search } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
 import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
 
