@@ -226,8 +226,28 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
     );
   };
 
+  const monthHasNothing = posts.length === 0 && events.length === 0 && dailyItems.length === 0;
+
   return (
     <div className="space-y-3">
+      {monthHasNothing && (
+        <div className="rounded-xl border bg-card p-6 text-center space-y-3">
+          <div className="text-3xl" aria-hidden>✨</div>
+          <div>
+            <p className="text-sm font-semibold">Mês em branco por aqui</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Toque no <Plus className="inline h-3 w-3 align-[-2px]" /> em qualquer dia para começar seu primeiro lançamento.
+            </p>
+          </div>
+          <Button
+            size="sm"
+            onClick={() => onCreateAt(todayStr)}
+            className="mx-auto"
+          >
+            <Plus className="h-4 w-4 mr-1.5" /> Criar postagem de hoje
+          </Button>
+        </div>
+      )}
       {past.length > 0 && (
         <button
           type="button"
