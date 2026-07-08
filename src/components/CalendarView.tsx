@@ -122,7 +122,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
         />
       </div>
 
-    <div className="hidden md:block bg-card rounded-lg border overflow-hidden">
+    <div className="hidden md:block bg-card rounded-2xl border border-border/70 overflow-hidden shadow-premium">
 
       <div className="grid grid-cols-7 border-b bg-muted/40">
         {WEEKDAYS.map((d) => (
