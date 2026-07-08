@@ -18,8 +18,9 @@ export type ColorBy = "type" | "status";
 interface SidebarProps {
   isAdmin: boolean;
   onSignOut: () => void;
-  onNewPost: () => void;
-  onNewContact: () => void;
+ onNewPost: () => void;
+ onNewPodcast: () => void;
+ onNewContact: () => void;
   onOpenInstagram: () => void;
   onOpenInstall: () => void;
   onOpenCommandPalette: () => void;
