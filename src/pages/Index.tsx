@@ -91,6 +91,8 @@ const Index = () => {
 
   const [chatOpen, setChatOpen] = useState(false);
   const { totalUnread: chatUnread } = useChat();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
 
   const [cmdOpen, setCmdOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
