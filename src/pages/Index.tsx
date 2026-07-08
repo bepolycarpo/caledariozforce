@@ -90,6 +90,7 @@ const Index = () => {
   const [editingPodcastId, setEditingPodcastId] = useState<string | null>(null);
 
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatInitialName, setChatInitialName] = useState<string | null>(null);
   const { totalUnread: chatUnread } = useChat();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
@@ -171,7 +172,8 @@ const Index = () => {
       onOpenInstagram={() => setInstagramDialogOpen(true)}
       onOpenInstall={() => setInstallDialogOpen(true)}
       onOpenCommandPalette={() => setCmdOpen(true)}
-      onOpenChat={() => { setChatOpen(true); setMobileNavOpen(false); }}
+      onOpenChat={() => { setChatInitialName(null); setChatOpen(true); setMobileNavOpen(false); }}
+      onOpenChatWith={(name) => { setChatInitialName(name); setChatOpen(true); setMobileNavOpen(false); }}
       chatUnread={chatUnread}
       metrics={metrics}
       presence={presence}
@@ -433,7 +435,13 @@ const Index = () => {
       />
       <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
       <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
-      <ChatPanel open={chatOpen} onOpenChange={setChatOpen} presence={presence} />
+      <ChatPanel
+        open={chatOpen}
+        onOpenChange={(o) => { setChatOpen(o); if (!o) setChatInitialName(null); }}
+        presence={presence}
+        initialUserName={chatInitialName}
+        onInitialConsumed={() => setChatInitialName(null)}
+      />
 
       <CommandPalette
         open={cmdOpen}

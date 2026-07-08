@@ -18,9 +18,11 @@ interface ChatPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   presence: PresenceUser[];
+  initialUserName?: string | null;
+  onInitialConsumed?: () => void;
 }
 
-export function ChatPanel({ open, onOpenChange, presence }: ChatPanelProps) {
+export function ChatPanel({ open, onOpenChange, presence, initialUserName, onInitialConsumed }: ChatPanelProps) {
   const { user, profile } = useAuth();
   const { profiles } = useApprovedProfiles();
   const { conversations, openOrCreateConversationWith, markRead } = useChat();
@@ -67,6 +69,20 @@ export function ChatPanel({ open, onOpenChange, presence }: ChatPanelProps) {
     const id = await openOrCreateConversationWith(otherUserId);
     if (id) setActiveConvId(id);
   };
+
+  // Auto-start chat when opened with a target user (e.g. clicking online avatar)
+  useEffect(() => {
+    if (!open || !initialUserName) return;
+    const target = profiles.find(
+      (p) => (p.display_name || "").toLowerCase() === initialUserName.toLowerCase() && p.id !== user?.id,
+    );
+    if (target) {
+      handleStartChat(target.id);
+      onInitialConsumed?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initialUserName, profiles]);
+
 
   const initials = (name?: string | null) =>
     (name || "?").slice(0, 2).toUpperCase();
