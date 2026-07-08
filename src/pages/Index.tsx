@@ -198,12 +198,31 @@ const Index = () => {
               <ViewSelector view={view} onChange={setView} />
               {(view === "calendar" || view === "week" || view === "list") && (
                 <>
-                  <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
-                    <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => printPosts()} aria-label="Exportar PDF / Imprimir">
-                    <Printer className="h-4 w-4 mr-1.5" /> PDF
-                  </Button>
+                  {/* Desktop: expose CSV & PDF directly */}
+                  <div className="hidden sm:flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
+                      <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => printPosts()} aria-label="Exportar PDF / Imprimir">
+                      <Printer className="h-4 w-4 mr-1.5" /> PDF
+                    </Button>
+                  </div>
+                  {/* Mobile: collapse into an overflow menu to save horizontal space */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="icon" className="sm:hidden h-9 w-9 shrink-0" aria-label="Mais ações">
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={handleExportCsv}>
+                        <FileSpreadsheet className="h-4 w-4 mr-2" /> Exportar CSV
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => printPosts()}>
+                        <Printer className="h-4 w-4 mr-2" /> Exportar PDF
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </>
               )}
             </div>
