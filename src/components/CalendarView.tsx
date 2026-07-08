@@ -269,7 +269,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     onDragStart={() => setDragId(p.id)}
                     onDragEnd={() => { setDragId(null); setHoverDate(null); }}
                     onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
-                    className={`w-full text-left text-xs leading-tight rounded px-2 py-1.5 text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex flex-col items-start gap-1 ${p.completed ? "opacity-60" : ""}`}
+                    className={`w-full text-left text-xs leading-tight rounded px-2 py-1.5 text-white hover:opacity-90 hover:-translate-y-px hover:shadow-md transition-all cursor-grab active:cursor-grabbing flex flex-col items-start gap-1 animate-fade-in ${p.completed ? "opacity-60" : ""}`}
                     style={{ backgroundColor: colorFor(p, colorBy) }}
                     title={`${p.type} • ${statusLabel(p.status)} • ${p.title}${p.podcast_stage ? ` • Podcast: ${PODCAST_STAGE_LABEL[p.podcast_stage]}` : ""}${p.completed ? " (concluído)" : ""}`}
                   >
