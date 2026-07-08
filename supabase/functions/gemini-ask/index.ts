@@ -4,9 +4,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const apiKey = Deno.env.get("GEMINI_API_KEY");
+    const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) {
-      return new Response(JSON.stringify({ error: "GEMINI_API_KEY não configurada" }), {
+      return new Response(JSON.stringify({ error: "LOVABLE_API_KEY não configurada" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -26,27 +26,38 @@ Deno.serve(async (req) => {
       });
     }
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
-    const resp = await fetch(url, {
+    const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Lovable-API-Key": apiKey,
+      },
       body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        model: "google/gemini-2.5-flash",
+        messages: [
+          { role: "system", content: "Você é o Zef, um assistente amigável e direto que ajuda com o calendário editorial da ZFORCE. Responda em português, de forma clara e concisa." },
+          { role: "user", content: prompt },
+        ],
       }),
     });
 
     if (!resp.ok) {
       const details = await resp.text();
-      console.error(`Gemini falhou [${resp.status}]: ${details}`);
-      return new Response(JSON.stringify({ error: "Falha ao chamar Gemini", status: resp.status, details }), {
+      console.error(`Gateway falhou [${resp.status}]: ${details}`);
+      const friendly =
+        resp.status === 429
+          ? "Muitas requisições agora. Tente novamente em alguns segundos."
+          : resp.status === 402
+          ? "Créditos de IA esgotados. Adicione créditos no workspace."
+          : "Falha ao consultar a IA.";
+      return new Response(JSON.stringify({ error: friendly, status: resp.status }), {
         status: resp.status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     const data = await resp.json();
-    const answer =
-      data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
+    const answer = data?.choices?.[0]?.message?.content ?? "";
 
     return new Response(JSON.stringify({ answer }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
