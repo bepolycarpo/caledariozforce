@@ -1,14 +1,17 @@
-import { useState } from "react";
-import { CalendarClock, Plus, ChevronDown, ChevronUp } from "lucide-react";
+import { useMemo, useState } from "react";
+import { CalendarClock, Plus, ChevronDown, ChevronUp, Filter, X, Check } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { MobileAgenda } from "@/components/MobileAgenda";
 import { Button } from "@/components/ui/button";
-import { colorFor, statusColor, getDriveLinks, sortByTime, type Post } from "@/lib/posts";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Badge } from "@/components/ui/badge";
+import { colorFor, statusColor, getDriveLinks, sortByTime, typeColor, POST_TYPES, type Post } from "@/lib/posts";
 import { getPlatform } from "@/lib/platforms";
-import { KIND_META, type DailyItem } from "@/lib/daily";
-import type { EventItem } from "@/lib/events";
+import { KIND_META, DAILY_KINDS, type DailyItem, type DailyKind } from "@/lib/daily";
+import { EVENT_CATEGORIES, EVENT_CATEGORY_META, type EventCategory, type EventItem } from "@/lib/events";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
 
 interface Props {
   posts: Post[];
