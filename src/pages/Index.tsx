@@ -217,6 +217,14 @@ const Index = () => {
         <img src={zforceWordmark.url} alt="ZForce" className="h-8 w-auto" />
         <div className="ml-auto flex items-center gap-0.5">
           <NotificationBell onOpenPost={openEdit} shared={notifications} />
+          <Button variant="ghost" size="icon" onClick={() => setChatOpen(true)} aria-label="Abrir mensagens" className="relative">
+            <MessageCircle className="h-5 w-5" />
+            {chatUnread > 0 && (
+              <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full text-[9px] pointer-events-none">
+                {chatUnread > 9 ? "9+" : chatUnread}
+              </Badge>
+            )}
+          </Button>
           <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
             <Search className="h-5 w-5" />
           </Button>
