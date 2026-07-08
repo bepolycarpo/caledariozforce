@@ -28,9 +28,6 @@ interface SidebarProps {
   onOpenCommandPalette: () => void;
   onOpenChat: () => void;
   chatUnread: number;
-  onOpenInstagram: () => void;
-  onOpenInstall: () => void;
-  onOpenCommandPalette: () => void;
   metrics: { total: number; ideia: number; agendado: number; concluidos: number; concluidosPct: number };
   presence: PresenceUser[];
   filtersActive: boolean;
