@@ -41,7 +41,7 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, n
         <Search className="h-4 w-4" />
       </button>
 
-      <NotificationBell onOpenPost={onOpenPost} />
+      <NotificationBell onOpenPost={onOpenPost} shared={notifications} />
     </div>
   );
 }
