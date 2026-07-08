@@ -368,7 +368,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     </div>
                   </button>
                 ))}
-                {dayPosts.length > 4 && (
+                {dayPosts.length > cardsBefore && (
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); toggleExpanded(cell.date); }}
@@ -379,7 +379,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     {expanded.has(cell.date) ? (
                       <><ChevronUp className="h-3 w-3" /> recolher</>
                     ) : (
-                      <><ChevronDown className="h-3 w-3" /> +{dayPosts.length - 4} mais</>
+                      <><ChevronDown className="h-3 w-3" /> +{dayPosts.length - cardsBefore} mais</>
                     )}
                   </button>
                 )}
