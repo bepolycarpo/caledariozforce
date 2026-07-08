@@ -90,6 +90,7 @@ const Index = () => {
   const [editingPodcastId, setEditingPodcastId] = useState<string | null>(null);
 
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatInitialName, setChatInitialName] = useState<string | null>(null);
   const { totalUnread: chatUnread } = useChat();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
