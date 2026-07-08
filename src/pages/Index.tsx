@@ -31,6 +31,8 @@ import { Sidebar, type ColorBy } from "@/components/Sidebar";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { type Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
+import type { DailyItem, DailyKind } from "@/lib/daily";
+
 import { exportPostsCsv, printPosts } from "@/lib/export";
 import { CalendarSkeleton, ListSkeleton } from "@/components/LoadingSkeletons";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
