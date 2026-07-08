@@ -151,20 +151,18 @@ export function AskGemini() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Abrir chat com o Tobias"
-        className="group flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full transition-transform hover:-translate-y-0.5"
+        className="group flex flex-col items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl transition-transform hover:-translate-y-0.5"
       >
         <div className="relative">
           <img
             src={tobiasMascot}
             alt="Tobias"
-            className="h-28 sm:h-32 w-auto object-contain drop-shadow-md transition-transform group-hover:scale-105 group-hover:rotate-[-4deg]"
+            className="h-20 sm:h-24 w-auto object-contain drop-shadow-md transition-transform group-hover:scale-105 group-hover:rotate-[-4deg]"
           />
-          <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-background animate-pulse" />
+          <span className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-background animate-pulse" />
         </div>
-        <div className="relative">
-          <div className="px-3 py-1.5 rounded-2xl rounded-bl-sm bg-primary text-primary-foreground text-xs sm:text-sm font-medium shadow-sm group-hover:shadow-md transition-shadow">
-            Pergunte ao Tobias
-          </div>
+        <div className="px-2.5 py-1 rounded-full bg-primary text-primary-foreground text-[11px] sm:text-xs font-medium shadow-sm group-hover:shadow-md transition-shadow">
+          Pergunte ao Tobias
         </div>
       </button>
 
