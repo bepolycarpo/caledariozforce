@@ -264,7 +264,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
                   style={{ backgroundColor: `hsl(var(--${s.color}))` }}
                   aria-hidden="true"
                 />
-                <span className="text-xs text-foreground truncate">{s.value}</span>
+                <span className="text-xs text-foreground truncate">{s.label}</span>
               </div>
             ))}
           </div>
