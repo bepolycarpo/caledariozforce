@@ -140,6 +140,7 @@ const Index = () => {
       onNewPost={() => openNew()}
       onNewContact={() => setContactDialogOpen(true)}
       onOpenInstagram={() => setInstagramDialogOpen(true)}
+      onOpenInstall={() => setInstallDialogOpen(true)}
       onOpenCommandPalette={() => setCmdOpen(true)}
       metrics={metrics}
       presence={presence}
