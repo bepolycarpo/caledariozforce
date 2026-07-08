@@ -217,7 +217,7 @@ const Index = () => {
         {sidebar}
       </aside>
 
-      <main className="flex-1 p-4 sm:p-6 md:p-8 lg:p-10 min-w-0 max-w-[1600px] mx-auto w-full" id="print-area">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 lg:p-10 pb-28 md:pb-8 min-w-0 max-w-[1600px] mx-auto w-full" id="print-area">
           <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
           <AppHeader
             title={
