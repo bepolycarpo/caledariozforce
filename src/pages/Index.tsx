@@ -63,6 +63,10 @@ const Index = () => {
   const [defaultDate, setDefaultDate] = useState<string | undefined>();
   const [eventDialogOpen, setEventDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
+  const [dailyDialogOpen, setDailyDialogOpen] = useState(false);
+  const [editingDaily, setEditingDaily] = useState<DailyItem | null>(null);
+  const [dailyDefaultKind, setDailyDefaultKind] = useState<DailyKind>("production");
+
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
