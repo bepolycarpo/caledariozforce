@@ -1,0 +1,45 @@
+import { Search } from "lucide-react";
+import { NotificationBell } from "@/components/NotificationBell";
+import type { Post } from "@/lib/posts";
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  onOpenCommandPalette: () => void;
+  onOpenPost?: (p: Post) => void;
+}
+
+export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost }: Props) {
+  return (
+    <div className="hidden md:flex items-center gap-3 mb-5 no-print">
+      <div className="min-w-0 flex-1">
+        <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">
+          ZForces · {subtitle || "Painel"}
+        </div>
+        <div className="font-display text-xl font-semibold truncate">{title}</div>
+      </div>
+
+      <button
+        type="button"
+        onClick={onOpenCommandPalette}
+        className="hidden lg:flex items-center gap-2 text-xs text-muted-foreground border rounded-full px-3.5 py-2 hover:bg-accent/50 hover:text-foreground transition-colors w-72 max-w-[40vw]"
+        aria-label="Abrir busca global (Ctrl+K)"
+      >
+        <Search className="h-3.5 w-3.5" />
+        <span className="truncate">Buscar postagens, eventos, ações…</span>
+        <kbd className="ml-auto text-[10px] font-mono bg-muted border rounded px-1.5 py-0.5">Ctrl K</kbd>
+      </button>
+
+      <button
+        type="button"
+        onClick={onOpenCommandPalette}
+        className="lg:hidden inline-flex items-center justify-center h-9 w-9 rounded-full border hover:bg-accent/50"
+        aria-label="Abrir busca global"
+      >
+        <Search className="h-4 w-4" />
+      </button>
+
+      <NotificationBell onOpenPost={onOpenPost} />
+    </div>
+  );
+}

@@ -105,7 +105,10 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     setRecording(false);
   };
 
+  const DRAFT_KEY = "zforces:post-draft";
+
   useEffect(() => {
+    if (!open) return;
     if (post) {
       setForm({
         title: post.title,
@@ -125,28 +128,91 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         birthday_user_ids: post.birthday_user_ids ?? [],
       });
     } else {
-      setForm((f) => ({
-        ...f,
-        title: "",
-        date: defaultDate || new Date().toISOString().slice(0, 10),
-        time: "",
-        type: "Post feed",
-        status: "Ideia",
-        owner: "",
-        campaign: "",
-        caption: "",
-        notes: "",
-        updated_by: defaultUserName || "",
-        cover_url: "",
-        drive_links: [],
-        completed: false,
-        platforms: [],
-        birthday_user_ids: [],
-      }));
+      // Try to restore draft
+      let restored = false;
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (raw) {
+          const draft = JSON.parse(raw);
+          if (draft && typeof draft === "object" && (draft.title || draft.caption || draft.notes || (draft.drive_links?.length ?? 0) > 0 || (draft.platforms?.length ?? 0) > 0)) {
+            setForm({
+              title: draft.title ?? "",
+              date: draft.date || defaultDate || new Date().toISOString().slice(0, 10),
+              time: draft.time ?? "",
+              type: draft.type ?? "Post feed",
+              status: draft.status ?? "Ideia",
+              owner: draft.owner ?? "",
+              campaign: draft.campaign ?? "",
+              caption: draft.caption ?? "",
+              notes: draft.notes ?? "",
+              updated_by: draft.updated_by || defaultUserName || "",
+              cover_url: draft.cover_url ?? "",
+              drive_links: Array.isArray(draft.drive_links) ? draft.drive_links : [],
+              completed: false,
+              platforms: Array.isArray(draft.platforms) ? draft.platforms : [],
+              birthday_user_ids: Array.isArray(draft.birthday_user_ids) ? draft.birthday_user_ids : [],
+            });
+            restored = true;
+            toast.info("Rascunho recuperado", { description: "Continuando de onde você parou." });
+          }
+        }
+      } catch { /* ignore */ }
+      if (!restored) {
+        setForm((f) => ({
+          ...f,
+          title: "",
+          date: defaultDate || new Date().toISOString().slice(0, 10),
+          time: "",
+          type: "Post feed",
+          status: "Ideia",
+          owner: "",
+          campaign: "",
+          caption: "",
+          notes: "",
+          updated_by: defaultUserName || "",
+          cover_url: "",
+          drive_links: [],
+          completed: false,
+          platforms: [],
+          birthday_user_ids: [],
+        }));
+      }
     }
     setRecurrence("none");
     setRecurrenceCount(4);
   }, [post, defaultDate, defaultUserName, open]);
+
+  // Auto-save draft for new posts only (debounced)
+  useEffect(() => {
+    if (!open || post) return;
+    const isEmpty = !form.title && !form.caption && !form.notes && (form.drive_links?.length ?? 0) === 0 && (form.platforms?.length ?? 0) === 0;
+    const t = setTimeout(() => {
+      try {
+        if (isEmpty) {
+          localStorage.removeItem(DRAFT_KEY);
+        } else {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+        }
+      } catch { /* ignore */ }
+    }, 600);
+    return () => clearTimeout(t);
+  }, [form, open, post]);
+
+  const discardDraft = () => {
+    try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
+    setForm((f) => ({
+      ...f,
+      title: "",
+      caption: "",
+      notes: "",
+      drive_links: [],
+      platforms: [],
+      cover_url: "",
+      campaign: "",
+      owner: "",
+    }));
+    toast.success("Rascunho descartado");
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -374,6 +440,10 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       }
     }
     setSaving(false);
+    // Clear draft on successful save of a new post
+    if (!post) {
+      try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
+    }
     onOpenChange(false);
   };
 
@@ -727,6 +797,11 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
           {post && (
             <Button variant="destructive" onClick={handleDelete} className="sm:mr-auto" aria-label="Excluir postagem">
               <Trash2 className="h-4 w-4 mr-2" /> Excluir
+            </Button>
+          )}
+          {!post && (form.title || form.caption || form.notes) && (
+            <Button variant="ghost" onClick={discardDraft} className="sm:mr-auto text-muted-foreground hover:text-destructive" aria-label="Descartar rascunho">
+              <Trash2 className="h-4 w-4 mr-2" /> Descartar rascunho
             </Button>
           )}
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>

@@ -30,6 +30,9 @@ import { DailyItemDialog } from "@/components/DailyItemDialog";
 import { ContactDialog } from "@/components/ContactDialog";
 import { InstagramDialog } from "@/components/InstagramDialog";
 import { InstallDialog } from "@/components/InstallDialog";
+import { AppHeader } from "@/components/AppHeader";
+import { FilterChips } from "@/components/FilterChips";
+import { NotificationBell } from "@/components/NotificationBell";
 
 import { Sidebar, type ColorBy } from "@/components/Sidebar";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
@@ -182,6 +185,7 @@ const Index = () => {
         </Sheet>
         <img src={zforceWordmark.url} alt="ZForce" className="h-7 w-auto" />
         <div className="ml-auto flex items-center gap-1">
+          <NotificationBell onOpenPost={openEdit} />
           <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
             <Search className="h-5 w-5" />
           </Button>
@@ -198,6 +202,36 @@ const Index = () => {
 
       <main className="flex-1 p-4 sm:p-6 md:p-8 lg:p-10 min-w-0 max-w-[1600px] mx-auto w-full" id="print-area">
           <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
+          <AppHeader
+            title={
+              view === "calendar" ? monthLabel
+              : view === "week" ? weekLabel
+              : view === "list" ? "Todas as postagens"
+              : view === "events" ? "Eventos"
+              : view === "equipment" ? "Equipamentos ZForce"
+              : view === "event-equipment" ? "Equipes & Equipamentos"
+              : view === "recipients" ? "E-mails de notificação"
+              : view === "contacts" ? "Contatos ZForce"
+              : view === "links" ? "Links importantes"
+              : view === "daily" ? "Dia a Dia ZForce"
+              : ""
+            }
+            subtitle={
+              view === "calendar" ? "Calendário"
+              : view === "week" ? "Semana"
+              : view === "list" ? "Lista"
+              : view === "events" ? "Eventos"
+              : view === "equipment" ? "Equipamentos"
+              : view === "event-equipment" ? "Equipes"
+              : view === "recipients" ? "Destinatários"
+              : view === "contacts" ? "Contatos"
+              : view === "links" ? "Links"
+              : view === "daily" ? "Dia a dia"
+              : "Painel"
+            }
+            onOpenCommandPalette={() => setCmdOpen(true)}
+            onOpenPost={openEdit}
+          />
           <div className="flex flex-col gap-4 mb-6 no-print">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap">
@@ -258,6 +292,17 @@ const Index = () => {
             </div>
           </div>
 
+          {(view === "calendar" || view === "week" || view === "list") && (
+            <div className="mb-4">
+              <FilterChips
+                posts={view === "week" ? weekPosts : view === "list" ? filtered : monthPosts}
+                filterStatus={filtering.filterStatus}
+                onFilterStatusChange={filtering.setFilterStatus}
+                filterCompleted={filtering.filterCompleted}
+                onFilterCompletedChange={filtering.setFilterCompleted}
+              />
+            </div>
+          )}
 
           {(view === "calendar" || view === "week" || view === "list") && (
             <OverdueCheckIn posts={posts} userName={userName} onOpenPost={openEdit} />
