@@ -11,6 +11,7 @@ import { Trash2, Upload, X, Plus, Link2, Mic, Scissors, Megaphone } from "lucide
 import { POST_STATUSES, PODCAST_STAGE_LABEL, PODCAST_STAGE_ICON, type DriveLink, type PodcastStage } from "@/lib/posts";
 import { PLATFORMS } from "@/lib/platforms";
 import { DateQuickShortcuts } from "@/components/DateQuickShortcuts";
+import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
 
 export interface PodcastRow {
   id: string;
