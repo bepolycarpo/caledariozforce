@@ -43,7 +43,7 @@ export function AskGemini() {
       <Textarea
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
-        placeholder="Faça uma pergunta para o Gemini..."
+        placeholder="Faça uma pergunta para o Zef..."
         rows={3}
         disabled={loading}
         onKeyDown={(e) => {
