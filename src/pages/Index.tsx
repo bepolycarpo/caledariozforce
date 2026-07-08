@@ -89,7 +89,9 @@ const Index = () => {
   const [podcastDialogOpen, setPodcastDialogOpen] = useState(false);
   const [editingPodcastId, setEditingPodcastId] = useState<string | null>(null);
 
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const { totalUnread: chatUnread } = useChat();
+
   const [cmdOpen, setCmdOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const { profile, isAdmin, signOut } = useAuth();
