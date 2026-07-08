@@ -822,6 +822,18 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
           )}
         </Tabs>
 
+        <div className="mt-2 flex items-center gap-2 rounded-md border bg-muted/30 px-3 py-2">
+          <Checkbox
+            id="sync-google-calendar"
+            checked={syncToGoogle}
+            onCheckedChange={(v) => setSyncToGoogle(v === true)}
+          />
+          <Label htmlFor="sync-google-calendar" className="text-xs text-muted-foreground cursor-pointer select-none">
+            Enviar também para o Google Calendário ao salvar
+          </Label>
+        </div>
+
+
         <DialogFooter className="gap-2 sm:gap-0 flex-col-reverse sm:flex-row">
           {post && (
             <ConfirmDeleteButton
