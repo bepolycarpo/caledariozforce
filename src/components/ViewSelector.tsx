@@ -21,6 +21,7 @@ interface Props {
 
 const TABS: Array<{ value: ViewMode; label: string; shortLabel: string; icon: typeof Calendar; ariaLabel: string }> = [
   { value: "contacts", label: "Contatos ZForce", shortLabel: "Contatos", icon: BookUser, ariaLabel: "Contatos ZForce" },
+  { value: "links", label: "Links importantes", shortLabel: "Links", icon: KeyRound, ariaLabel: "Links importantes para a ZForce" },
   { value: "daily", label: "Dia a Dia ZForce", shortLabel: "Dia a Dia", icon: ClipboardList, ariaLabel: "Dia a Dia ZForce" },
   { value: "recipients", label: "E-mails", shortLabel: "E-mails", icon: Mail, ariaLabel: "E-mails de notificação" },
   { value: "event-equipment", label: "Equip. Eventos", shortLabel: "Equip. Ev.", icon: Users2, ariaLabel: "Equipamentos ZForce por evento" },
