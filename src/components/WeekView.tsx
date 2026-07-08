@@ -66,8 +66,9 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
   const postTop = (p: Post) => {
     const [h, m] = (p.time ?? "00:00").split(":").map(Number);
     const totalMin = (h - HOURS[0]) * 60 + m;
-    return (totalMin / 60) * 40; // 40px per hour
+    return (totalMin / 60) * HOUR_H;
   };
+
 
   return (
     <div className="bg-card rounded-lg border overflow-hidden">
