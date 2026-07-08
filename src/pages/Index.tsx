@@ -172,7 +172,8 @@ const Index = () => {
       onOpenInstagram={() => setInstagramDialogOpen(true)}
       onOpenInstall={() => setInstallDialogOpen(true)}
       onOpenCommandPalette={() => setCmdOpen(true)}
-      onOpenChat={() => { setChatOpen(true); setMobileNavOpen(false); }}
+      onOpenChat={() => { setChatInitialName(null); setChatOpen(true); setMobileNavOpen(false); }}
+      onOpenChatWith={(name) => { setChatInitialName(name); setChatOpen(true); setMobileNavOpen(false); }}
       chatUnread={chatUnread}
       metrics={metrics}
       presence={presence}
