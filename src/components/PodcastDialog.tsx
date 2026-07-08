@@ -236,7 +236,6 @@ export function PodcastDialog({ open, onOpenChange, podcastId, defaultDate, defa
 
   const handleDelete = async () => {
     if (!podcastId) return;
-    if (!confirm("Excluir este podcast e todas as suas etapas no calendário?")) return;
     const { error } = await supabase.from("podcasts" as never).delete().eq("id", podcastId);
     if (error) { toast.error("Erro ao excluir"); return; }
     toast.success("Podcast excluído");
