@@ -378,6 +378,13 @@ const Index = () => {
         defaultDate={defaultDate}
         defaultUserName={userName}
       />
+      <PodcastDialog
+        open={podcastDialogOpen}
+        onOpenChange={(o) => { setPodcastDialogOpen(o); if (!o) setEditingPodcastId(null); }}
+        podcastId={editingPodcastId}
+        defaultDate={defaultDate}
+        defaultUserName={userName}
+      />
       <EventDialog
         open={eventDialogOpen}
         onOpenChange={setEventDialogOpen}
