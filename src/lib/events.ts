@@ -92,7 +92,7 @@ export const EVENT_STATUS_META: Record<EventStatus, { label: string; className: 
 };
 
 export const EVENT_CATEGORIES: EventCategory[] = [
-  "feira", "workshop", "palestra", "live", "gravacao", "reuniao", "festa", "esporte", "cultural", "outro",
+  "feira", "workshop", "palestra", "live", "gravacao", "reuniao", "festa", "aniversario", "role_turma", "esporte", "cultural", "outro",
 ];
 export const EVENT_FORMATS: EventFormat[] = ["presencial", "online", "hibrido"];
 export const EVENT_STATUSES: EventStatus[] = ["planejado", "confirmado", "em_andamento", "concluido", "cancelado"];
