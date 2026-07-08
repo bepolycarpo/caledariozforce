@@ -1,7 +1,7 @@
 import { CalendarX, CheckCircle2 } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { PlatformBadges } from "@/components/PlatformBadges";
-import { typeColor, statusColor, getDriveLinks, type Post } from "@/lib/posts";
+import { typeColor, statusColor, statusLabel, getDriveLinks, type Post } from "@/lib/posts";
 
 
 interface Props {
