@@ -89,6 +89,9 @@ const Index = () => {
     setDialogOpen(true);
   }, []);
   const openEdit = (p: Post) => { setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true); };
+  const openEvent = (ev: EventItem) => { setEditingEvent(ev); setEventDialogOpen(true); };
+  const openDaily = (it: DailyItem) => { setEditingDaily(it); setDailyDefaultKind(it.kind); setDailyDialogOpen(true); };
+
 
   // Atalhos de teclado: "n" nova postagem, "/" foca busca, Cmd/Ctrl+K abre paleta
   useEffect(() => {
