@@ -206,33 +206,16 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         </h2>
         <div className="flex flex-wrap gap-1.5">
           {presence.slice(0, 12).map((u) => (
-            <Popover key={u.key}>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  title={u.name}
-                  aria-label={`Abrir menu de ${u.name}`}
-                  className="h-7 w-7 rounded-full bg-primary text-primary-foreground text-[11px] font-semibold flex items-center justify-center ring-1 ring-background hover:ring-2 hover:ring-primary/60 transition-all cursor-pointer"
-                >
-                  {(u.name || "?").slice(0, 2).toUpperCase()}
-                </button>
-              </PopoverTrigger>
-              <PopoverContent side="right" align="start" className="w-52 p-2">
-                <div className="px-2 py-1.5 border-b mb-1">
-                  <div className="text-sm font-medium truncate">{u.name}</div>
-                  <div className="text-[10px] text-success flex items-center gap-1">
-                    <span className="h-1.5 w-1.5 rounded-full bg-success" /> Online agora
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onOpenChatWith(u.name)}
-                  className="w-full flex items-center gap-2 px-2 py-1.5 text-sm rounded-md hover:bg-accent transition-colors"
-                >
-                  <Send className="h-3.5 w-3.5" /> Enviar mensagem
-                </button>
-              </PopoverContent>
-            </Popover>
+            <QuickMessagePopover key={u.key} name={u.name} onOpenFull={onOpenChatWith}>
+              <button
+                type="button"
+                title={u.name}
+                aria-label={`Enviar mensagem para ${u.name}`}
+                className="h-7 w-7 rounded-full bg-primary text-primary-foreground text-[11px] font-semibold flex items-center justify-center ring-1 ring-background hover:ring-2 hover:ring-primary/60 transition-all cursor-pointer"
+              >
+                {(u.name || "?").slice(0, 2).toUpperCase()}
+              </button>
+            </QuickMessagePopover>
           ))}
           {presence.length === 0 && <span className="text-xs text-muted-foreground">Apenas você.</span>}
         </div>
