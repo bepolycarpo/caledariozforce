@@ -10,18 +10,19 @@ const STORAGE_KEY = "onboarding:calendar-tip:v1";
  * O usuário pode dispensar; a preferência é lembrada em localStorage.
  */
 export function OnboardingTip() {
-  const [visible, setVisible] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(STORAGE_KEY) !== "1") setVisible(true);
+      if (localStorage.getItem(STORAGE_KEY) === "1") setDismissed(true);
     } catch { /* noop */ }
   }, []);
 
-  if (!visible) return null;
+  if (dismissed) return null;
 
   const dismiss = () => {
-    setVisible(false);
+    setDismissed(true);
     try { localStorage.setItem(STORAGE_KEY, "1"); } catch { /* noop */ }
   };
 
@@ -35,16 +36,23 @@ export function OnboardingTip() {
         <X className="h-4 w-4" />
       </button>
 
-      <div className="flex items-start gap-3">
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        aria-expanded={expanded}
+        className="w-full text-left flex items-center gap-3 pr-8 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
+      >
         <div className="shrink-0 h-9 w-9 rounded-full bg-primary/15 text-primary inline-flex items-center justify-center">
           <Sparkles className="h-4 w-4" aria-hidden />
         </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold">Bem-vindos à ZFORCE, aonde tudo é feito por nerds para nerds 🤓</p>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Três atalhos que economizam muito tempo:
-          </p>
+        <p className="text-sm font-semibold flex-1 min-w-0">
+          Bem-vindos à ZFORCE, aonde tudo é feito por nerds para nerds 🤓
+        </p>
+      </button>
 
+      {expanded && (
+        <div className="mt-4 pl-12 animate-fade-in">
+          <p className="text-xs text-muted-foreground">Três atalhos que economizam muito tempo:</p>
           <ul className="mt-3 grid gap-2 sm:grid-cols-3">
             <Tip
               icon={<Plus className="h-3.5 w-3.5" />}
@@ -64,14 +72,13 @@ export function OnboardingTip() {
               hint="agenda gravação, edição e publicação de uma vez"
             />
           </ul>
-
           <div className="mt-4">
             <Button size="sm" variant="secondary" onClick={dismiss}>
               Entendi, vamos começar
             </Button>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
