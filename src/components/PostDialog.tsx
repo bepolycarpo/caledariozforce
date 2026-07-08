@@ -405,7 +405,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       if (error) toast.error("Erro ao salvar");
       else {
         toast.success("Postagem atualizada");
-        if (data && confirm("Você quer que essa postagem vá para o Google Calendário?")) {
+        if (data && syncToGoogle) {
           await syncCalendar("upsert", data as Post);
         }
       }
@@ -414,9 +414,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       if (error) toast.error("Erro ao criar");
       else {
         toast.success("Postagem criada");
-        const sendToGoogle = data ? confirm("Você quer que essa postagem vá para o Google Calendário?") : false;
         if (data) {
-          if (sendToGoogle) await syncCalendar("upsert", data as Post);
+          if (syncToGoogle) await syncCalendar("upsert", data as Post);
           notifyByEmail(data as Post);
           const p = data as Post;
           const { data: userRes } = await supabase.auth.getUser();
