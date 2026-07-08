@@ -550,6 +550,72 @@ export type Database = {
         }
         Relationships: []
       }
+      podcasts: {
+        Row: {
+          cover_url: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          drive_links: Json | null
+          edit_date: string | null
+          edit_time: string | null
+          guest: string | null
+          id: string
+          owner: string | null
+          platforms: string[] | null
+          publish_date: string | null
+          publish_time: string | null
+          record_date: string | null
+          record_time: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          drive_links?: Json | null
+          edit_date?: string | null
+          edit_time?: string | null
+          guest?: string | null
+          id?: string
+          owner?: string | null
+          platforms?: string[] | null
+          publish_date?: string | null
+          publish_time?: string | null
+          record_date?: string | null
+          record_time?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          drive_links?: Json | null
+          edit_date?: string | null
+          edit_time?: string | null
+          guest?: string | null
+          id?: string
+          owner?: string | null
+          platforms?: string[] | null
+          publish_date?: string | null
+          publish_time?: string | null
+          record_date?: string | null
+          record_time?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       post_history: {
         Row: {
           action: string
@@ -636,6 +702,8 @@ export type Database = {
           notes: string | null
           owner: string | null
           platforms: string[]
+          podcast_id: string | null
+          podcast_stage: string | null
           reminder_15m_sent_at: string | null
           reminder_1h_sent_at: string | null
           reminder_24h_sent_at: string | null
@@ -663,6 +731,8 @@ export type Database = {
           notes?: string | null
           owner?: string | null
           platforms?: string[]
+          podcast_id?: string | null
+          podcast_stage?: string | null
           reminder_15m_sent_at?: string | null
           reminder_1h_sent_at?: string | null
           reminder_24h_sent_at?: string | null
@@ -690,6 +760,8 @@ export type Database = {
           notes?: string | null
           owner?: string | null
           platforms?: string[]
+          podcast_id?: string | null
+          podcast_stage?: string | null
           reminder_15m_sent_at?: string | null
           reminder_1h_sent_at?: string | null
           reminder_24h_sent_at?: string | null
@@ -700,7 +772,15 @@ export type Database = {
           updated_at?: string
           updated_by?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "posts_podcast_id_fkey"
+            columns: ["podcast_id"]
+            isOneToOne: false
+            referencedRelation: "podcasts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
