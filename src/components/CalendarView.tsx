@@ -214,6 +214,25 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
           </Button>
         </div>
       )}
+      <div className="flex items-center justify-end gap-1 text-xs text-muted-foreground">
+        <span className="mr-1">Densidade:</span>
+        <button
+          type="button"
+          onClick={() => setDensity("comfortable")}
+          aria-pressed={density === "comfortable"}
+          className={`px-2 py-0.5 rounded border transition-colors ${density === "comfortable" ? "bg-primary/10 border-primary/40 text-foreground font-medium" : "hover:bg-muted/60"}`}
+        >
+          Confortável
+        </button>
+        <button
+          type="button"
+          onClick={() => setDensity("compact")}
+          aria-pressed={density === "compact"}
+          className={`px-2 py-0.5 rounded border transition-colors ${density === "compact" ? "bg-primary/10 border-primary/40 text-foreground font-medium" : "hover:bg-muted/60"}`}
+        >
+          Compacto
+        </button>
+      </div>
       <div className="bg-card rounded-2xl border border-border/70 overflow-hidden shadow-premium">
       <div className="grid grid-cols-7 border-b bg-muted/40">
         {WEEKDAYS.map((d) => (
