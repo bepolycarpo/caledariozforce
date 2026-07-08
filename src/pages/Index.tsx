@@ -233,6 +233,7 @@ const Index = () => {
             }
             onOpenCommandPalette={() => setCmdOpen(true)}
             onOpenPost={openEdit}
+            notifications={notifications}
           />
           <div className="flex flex-col gap-4 mb-6 no-print">
             <div className="flex items-center justify-between gap-3 flex-wrap">
