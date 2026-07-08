@@ -129,7 +129,22 @@ Deno.serve(async (req) => {
         eventId = null; // recriar
       } else if (!r.ok) {
         const t = await r.text();
-        throw new Error(`Falha ao atualizar evento (${r.status}): ${t}`);
+        // Google impede mudança de tipo de evento (eventTypeRestriction).
+        // Estratégia: apagar o evento antigo e recriar do zero.
+        if (r.status === 400 && t.includes('eventTypeRestriction')) {
+          console.warn('eventTypeRestriction: recriando evento', eventId);
+          const del = await fetch(
+            `${GATEWAY_URL}/calendars/${CALENDAR_ID}/events/${eventId}${qs}`,
+            { method: 'DELETE', headers: gatewayHeaders() },
+          );
+          if (!del.ok && del.status !== 404 && del.status !== 410) {
+            const dt = await del.text();
+            throw new Error(`Falha ao remover evento antigo (${del.status}): ${dt}`);
+          }
+          eventId = null;
+        } else {
+          throw new Error(`Falha ao atualizar evento (${r.status}): ${t}`);
+        }
       }
     }
 
