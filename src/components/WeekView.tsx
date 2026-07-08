@@ -188,12 +188,15 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
                   style={{ top: postTop(p) + 2, height: HOUR_H - 4, backgroundColor: colorFor(p, colorBy) }}
                   title={`${p.time?.slice(0,5)} ${p.title}${p.completed ? " (concluído)" : ""}`}
                 >
-                  <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="flex items-center gap-1 min-w-0 leading-tight">
                     {p.completed && <span aria-hidden className="shrink-0">✓</span>}
-                    <span className="font-semibold tabular-nums shrink-0">{p.time?.slice(0,5)}</span>
-                    <span className={`truncate flex-1 ${p.completed ? "line-through" : ""}`}>{p.title}</span>
+                    <span className="font-semibold tabular-nums text-[10px] opacity-90">{p.time?.slice(0,5)}</span>
+                  </div>
+                  <div className={`truncate leading-tight mt-0.5 ${p.completed ? "line-through" : ""}`}>
+                    {p.title}
                   </div>
                 </button>
+
               ))}
             </div>
           );
