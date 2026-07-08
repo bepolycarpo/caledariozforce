@@ -581,6 +581,7 @@ export type Database = {
       }
       posts: {
         Row: {
+          birthday_user_ids: string[]
           campaign: string | null
           caption: string | null
           completed: boolean
@@ -607,6 +608,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          birthday_user_ids?: string[]
           campaign?: string | null
           caption?: string | null
           completed?: boolean
@@ -633,6 +635,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          birthday_user_ids?: string[]
           campaign?: string | null
           caption?: string | null
           completed?: boolean
