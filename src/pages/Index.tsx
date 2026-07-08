@@ -7,7 +7,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { usePosts } from "@/hooks/use-posts";
 import { useEvents } from "@/hooks/use-events";
+import { useDailyItems } from "@/hooks/use-daily-items";
 import { usePresence } from "@/hooks/use-presence";
+
 import { useReminders } from "@/hooks/use-reminders";
 import { usePostFiltering } from "@/hooks/use-post-filtering";
 import { useCalendarNavigation } from "@/hooks/use-calendar-navigation";
