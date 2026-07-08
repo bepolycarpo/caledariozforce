@@ -244,11 +244,20 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
                     className={`w-full text-left text-xs leading-tight rounded px-2 py-1.5 text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex flex-col items-start gap-1 ${p.completed ? "opacity-60" : ""}`}
                     style={{ backgroundColor: colorFor(p, colorBy) }}
-                    title={`${p.type} • ${statusLabel(p.status)} • ${p.title}${p.completed ? " (concluído)" : ""}`}
+                    title={`${p.type} • ${statusLabel(p.status)} • ${p.title}${p.podcast_stage ? ` • Podcast: ${PODCAST_STAGE_LABEL[p.podcast_stage]}` : ""}${p.completed ? " (concluído)" : ""}`}
                   >
                     {/* Linha 1: nome */}
                     <div className="w-full flex items-center gap-1.5 min-w-0">
                       {p.completed && <span aria-hidden className="shrink-0">✓</span>}
+                      {p.podcast_stage && (
+                        <span
+                          aria-label={`Podcast: ${PODCAST_STAGE_LABEL[p.podcast_stage]}`}
+                          title={`Podcast · ${PODCAST_STAGE_LABEL[p.podcast_stage]}`}
+                          className="shrink-0 inline-flex items-center gap-0.5 rounded-sm bg-white/25 px-1 text-[10px] leading-none font-semibold"
+                        >
+                          <span aria-hidden>{PODCAST_STAGE_ICON[p.podcast_stage]}</span>
+                        </span>
+                      )}
                       {p.cover_url && (
                         <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
                       )}
