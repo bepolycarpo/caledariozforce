@@ -191,6 +191,7 @@ const Index = () => {
                   {view === "equipment" && "Equipamentos ZForce"}
                   {view === "event-equipment" && "Equipes & Equipamentos"}
                   {view === "recipients" && "E-mails de notificação"}
+                  {view === "contacts" && "Contatos ZForce"}
                 </h2>
               )}
             </div>
