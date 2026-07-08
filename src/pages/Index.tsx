@@ -29,6 +29,7 @@ import { EventDialog } from "@/components/EventDialog";
 import { DailyItemDialog } from "@/components/DailyItemDialog";
 import { ContactDialog } from "@/components/ContactDialog";
 import { InstagramDialog } from "@/components/InstagramDialog";
+import { InstallDialog } from "@/components/InstallDialog";
 
 import { Sidebar, type ColorBy } from "@/components/Sidebar";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
@@ -71,6 +72,7 @@ const Index = () => {
   const [dailyDefaultKind, setDailyDefaultKind] = useState<DailyKind>("production");
   const [contactDialogOpen, setContactDialogOpen] = useState(false);
   const [instagramDialogOpen, setInstagramDialogOpen] = useState(false);
+  const [installDialogOpen, setInstallDialogOpen] = useState(false);
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -138,6 +140,7 @@ const Index = () => {
       onNewPost={() => openNew()}
       onNewContact={() => setContactDialogOpen(true)}
       onOpenInstagram={() => setInstagramDialogOpen(true)}
+      onOpenInstall={() => setInstallDialogOpen(true)}
       onOpenCommandPalette={() => setCmdOpen(true)}
       metrics={metrics}
       presence={presence}
@@ -330,6 +333,7 @@ const Index = () => {
         contact={null}
       />
       <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
+      <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
 
       <CommandPalette
         open={cmdOpen}
