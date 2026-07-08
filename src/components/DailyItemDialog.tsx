@@ -329,6 +329,20 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
           {item && (
             <Button
               variant="outline"
+              onClick={() => {
+                const draft = buildEventDraft();
+                const dup = events.some((e) => e.date === draft.date && e.title === draft.title);
+                if (dup) { toast.info("Já existe um evento com este título nesta data."); return; }
+                setPendingCalendar(draft);
+              }}
+              disabled={saving}
+            >
+              <CalendarPlus className="h-4 w-4 mr-1.5" /> Ao calendário
+            </Button>
+          )}
+          {item && (
+            <Button
+              variant="outline"
               onClick={() => printDailyItem(item)}
               disabled={saving}
             >
