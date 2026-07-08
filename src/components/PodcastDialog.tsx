@@ -465,9 +465,15 @@ export function PodcastDialog({ open, onOpenChange, podcastId, defaultDate, defa
 
         <DialogFooter className="gap-2 sm:gap-0 flex-col-reverse sm:flex-row">
           {podcastId && (
-            <Button variant="destructive" onClick={handleDelete} className="sm:mr-auto" aria-label="Excluir podcast">
-              <Trash2 className="h-4 w-4 mr-2" /> Excluir podcast
-            </Button>
+            <ConfirmDeleteButton
+              className="sm:mr-auto"
+              triggerAriaLabel="Excluir podcast"
+              triggerLabel={<><Trash2 className="h-4 w-4 mr-2" /> Excluir podcast</>}
+              title="Excluir este podcast?"
+              description="Todas as três etapas (gravação, edição e publicação) serão removidas do calendário. Esta ação não pode ser desfeita."
+              confirmLabel="Excluir podcast"
+              onConfirm={handleDelete}
+            />
           )}
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
           <Button onClick={handleSave} disabled={saving || !form.updated_by.trim()}>
