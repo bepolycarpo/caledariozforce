@@ -51,8 +51,10 @@ Deno.serve(async (req) => {
         isQuota || isAuth
           ? "Não foi possível transcrever com Gemini. Verifique a cota ou a chave da API."
           : "Falha ao transcrever o áudio. Tente novamente.";
-      return new Response(JSON.stringify({ error: message, status: resp.status }), {
-        status: resp.status,
+      // Retorna 200 para que o cliente consiga ler `data.error` amigável
+      // (supabase-js `invoke` esconde o body em respostas não-2xx).
+      return new Response(JSON.stringify({ error: message, upstreamStatus: resp.status }), {
+        status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
