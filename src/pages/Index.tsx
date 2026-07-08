@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, FileSpreadsheet, Menu, Plus, Printer, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileSpreadsheet, Menu, MoreVertical, Plus, Printer, Search } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
@@ -197,12 +198,31 @@ const Index = () => {
               <ViewSelector view={view} onChange={setView} />
               {(view === "calendar" || view === "week" || view === "list") && (
                 <>
-                  <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
-                    <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => printPosts()} aria-label="Exportar PDF / Imprimir">
-                    <Printer className="h-4 w-4 mr-1.5" /> PDF
-                  </Button>
+                  {/* Desktop: expose CSV & PDF directly */}
+                  <div className="hidden sm:flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
+                      <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => printPosts()} aria-label="Exportar PDF / Imprimir">
+                      <Printer className="h-4 w-4 mr-1.5" /> PDF
+                    </Button>
+                  </div>
+                  {/* Mobile: collapse into an overflow menu to save horizontal space */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="icon" className="sm:hidden h-9 w-9 shrink-0" aria-label="Mais ações">
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={handleExportCsv}>
+                        <FileSpreadsheet className="h-4 w-4 mr-2" /> Exportar CSV
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => printPosts()}>
+                        <Printer className="h-4 w-4 mr-2" /> Exportar PDF
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </>
               )}
             </div>
@@ -238,12 +258,13 @@ const Index = () => {
         </main>
       </div>
 
-      {/* Mobile Floating Action Button */}
+      {/* Mobile Floating Action Button (respects iOS safe-area) */}
       <Button
         onClick={() => openNew()}
         size="icon"
         aria-label="Nova postagem"
-        className="md:hidden fixed bottom-5 right-5 h-14 w-14 rounded-full shadow-lg z-40 no-print"
+        className="md:hidden fixed right-5 h-14 w-14 rounded-full shadow-lg z-40 no-print"
+        style={{ bottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))" }}
       >
         <Plus className="h-6 w-6" />
       </Button>
