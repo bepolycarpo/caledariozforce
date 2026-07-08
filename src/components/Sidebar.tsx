@@ -21,6 +21,7 @@ interface SidebarProps {
   onNewPost: () => void;
   onNewContact: () => void;
   onOpenInstagram: () => void;
+  onOpenInstall: () => void;
   onOpenCommandPalette: () => void;
   metrics: { total: number; ideia: number; agendado: number; concluidos: number; concluidosPct: number };
   presence: PresenceUser[];
