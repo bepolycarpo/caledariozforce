@@ -50,7 +50,7 @@ export function ListView({ posts, onSelectPost }: Props) {
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[10px] font-medium px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: typeColor(p.type) }}>{p.type}</span>
-            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: statusColor(p.status) }}>{p.status}</span>
+            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: statusColor(p.status) }}>{statusLabel(p.status)}</span>
             <PlatformBadges platforms={p.platforms} />
             {p.owner && <span className="text-xs text-muted-foreground">{p.owner}</span>}
             {getDriveLinks(p).map((link, i) => (
