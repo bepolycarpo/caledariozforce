@@ -105,6 +105,10 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         <Plus className="h-4 w-4 mr-2" /> Nova postagem
       </Button>
 
+      <Button onClick={onNewContact} variant="outline" className="w-full" size="lg">
+        <UserPlus className="h-4 w-4 mr-2" /> Novo contato
+      </Button>
+
 
       <button
         type="button"
