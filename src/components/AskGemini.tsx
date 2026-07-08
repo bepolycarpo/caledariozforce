@@ -38,7 +38,7 @@ export function AskGemini() {
     <Card className="p-4 space-y-3">
       <div className="flex items-center gap-2 text-sm font-medium">
         <Sparkles className="h-4 w-4 text-primary" />
-        Pergunte à IA
+        Pergunte para o Zef
       </div>
       <Textarea
         value={prompt}
