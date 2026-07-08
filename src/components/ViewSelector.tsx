@@ -52,14 +52,14 @@ export function ViewSelector({ view, onChange }: Props) {
       </div>
 
       {/* Tablet/desktop: horizontal tab strip */}
-      <div className="hidden sm:flex flex-wrap items-center gap-1 bg-muted rounded-md p-1 w-full">
+      <div className="hidden sm:flex flex-wrap items-center gap-1 bg-muted/60 backdrop-blur-sm border border-border/60 rounded-full p-1 w-full shadow-xs">
         {TABS.map(({ value, shortLabel, icon: Icon, ariaLabel }) => (
           <Button
             key={value}
             variant={view === value ? "default" : "ghost"}
             size="sm"
             onClick={() => onChange(value)}
-            className="h-8 shrink-0"
+            className={`h-8 shrink-0 rounded-full transition-smooth ${view === value ? "shadow-premium-sm" : "hover:bg-background/60"}`}
             aria-label={ariaLabel}
             aria-pressed={view === value}
           >
@@ -67,6 +67,7 @@ export function ViewSelector({ view, onChange }: Props) {
           </Button>
         ))}
       </div>
+
     </>
   );
 }
