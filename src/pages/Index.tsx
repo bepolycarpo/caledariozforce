@@ -292,6 +292,17 @@ const Index = () => {
             </div>
           </div>
 
+          {(view === "calendar" || view === "week" || view === "list") && (
+            <div className="mb-4">
+              <FilterChips
+                posts={view === "week" ? weekPosts : view === "list" ? filtered : monthPosts}
+                filterStatus={filtering.filterStatus}
+                onFilterStatusChange={filtering.setFilterStatus}
+                filterCompleted={filtering.filterCompleted}
+                onFilterCompletedChange={filtering.setFilterCompleted}
+              />
+            </div>
+          )}
 
           {(view === "calendar" || view === "week" || view === "list") && (
             <OverdueCheckIn posts={posts} userName={userName} onOpenPost={openEdit} />
