@@ -178,7 +178,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         )}
       </div>
 
-      <div className="flex justify-center py-1">
+      <div className="py-1">
         <AskGemini />
       </div>
 
