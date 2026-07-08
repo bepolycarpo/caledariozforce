@@ -190,7 +190,10 @@ const Index = () => {
     <>
     <div className="min-h-dvh bg-background flex flex-col md:flex-row">
       {/* Top bar — visible on phones only */}
-      <header className="md:hidden sticky top-0 z-30 bg-card border-b px-3 py-2 flex items-center gap-2 no-print">
+      <header
+        className="md:hidden sticky top-0 z-30 bg-card border-b px-3 py-2 flex items-center gap-2 no-print"
+        style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top, 0px))" }}
+      >
         <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" aria-label="Abrir menu lateral">
