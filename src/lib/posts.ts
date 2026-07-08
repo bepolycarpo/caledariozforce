@@ -5,8 +5,10 @@ export const POST_TYPES = [
   { value: "Post feed", color: "type-feed" },
   { value: "Live", color: "type-live" },
   { value: "Enquete", color: "type-enquete" },
+  { value: "Aniversário integrante ZForce", color: "type-aniversario" },
   { value: "Outros", color: "type-outros" },
 ] as const;
+
 
 export const POST_STATUSES = [
   { value: "Ideia", color: "status-ideia" },
