@@ -1,5 +1,6 @@
 import { Calendar, CalendarDays, ClipboardList, List, Mail, Package, PartyPopper, Users2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export type ViewMode =
   | "calendar"
@@ -16,33 +17,54 @@ interface Props {
   onChange: (v: ViewMode) => void;
 }
 
-const TABS: Array<{ value: ViewMode; label: string; icon: typeof Calendar; ariaLabel: string }> = [
-  { value: "calendar", label: "Mês", icon: Calendar, ariaLabel: "Visualização mensal" },
-  { value: "week", label: "Semana", icon: CalendarDays, ariaLabel: "Visualização semanal" },
-  { value: "list", label: "Lista", icon: List, ariaLabel: "Visualização em lista" },
-  { value: "events", label: "Eventos", icon: PartyPopper, ariaLabel: "Eventos" },
-  { value: "daily", label: "Dia a Dia ZForce", icon: ClipboardList, ariaLabel: "Dia a Dia ZForce" },
-  { value: "equipment", label: "Equipamentos ZForce", icon: Package, ariaLabel: "Equipamentos ZForce" },
-  { value: "event-equipment", label: "Equip. Eventos", icon: Users2, ariaLabel: "Equipamentos ZForce por evento" },
-  { value: "recipients", label: "E-mails", icon: Mail, ariaLabel: "E-mails de notificação" },
+const TABS: Array<{ value: ViewMode; label: string; shortLabel: string; icon: typeof Calendar; ariaLabel: string }> = [
+  { value: "calendar", label: "Mês", shortLabel: "Mês", icon: Calendar, ariaLabel: "Visualização mensal" },
+  { value: "week", label: "Semana", shortLabel: "Semana", icon: CalendarDays, ariaLabel: "Visualização semanal" },
+  { value: "list", label: "Lista", shortLabel: "Lista", icon: List, ariaLabel: "Visualização em lista" },
+  { value: "events", label: "Eventos", shortLabel: "Eventos", icon: PartyPopper, ariaLabel: "Eventos" },
+  { value: "daily", label: "Dia a Dia ZForce", shortLabel: "Dia a Dia", icon: ClipboardList, ariaLabel: "Dia a Dia ZForce" },
+  { value: "equipment", label: "Equipamentos ZForce", shortLabel: "Equip.", icon: Package, ariaLabel: "Equipamentos ZForce" },
+  { value: "event-equipment", label: "Equip. Eventos", shortLabel: "Equip. Ev.", icon: Users2, ariaLabel: "Equipamentos ZForce por evento" },
+  { value: "recipients", label: "E-mails", shortLabel: "E-mails", icon: Mail, ariaLabel: "E-mails de notificação" },
 ];
 
 export function ViewSelector({ view, onChange }: Props) {
   return (
-    <div className="flex items-center gap-1 bg-muted rounded-md p-1 overflow-x-auto max-w-full">
-      {TABS.map(({ value, label, icon: Icon, ariaLabel }) => (
-        <Button
-          key={value}
-          variant={view === value ? "default" : "ghost"}
-          size="sm"
-          onClick={() => onChange(value)}
-          className="h-8 shrink-0"
-          aria-label={ariaLabel}
-          aria-pressed={view === value}
-        >
-          <Icon className="h-4 w-4 mr-1.5" /> {label}
-        </Button>
-      ))}
-    </div>
+    <>
+      {/* Mobile: compact dropdown so all views are reachable in one tap */}
+      <div className="sm:hidden w-full">
+        <Select value={view} onValueChange={(v) => onChange(v as ViewMode)}>
+          <SelectTrigger aria-label="Escolher visualização" className="h-9 w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {TABS.map(({ value, label, icon: Icon }) => (
+              <SelectItem key={value} value={value}>
+                <span className="inline-flex items-center gap-2">
+                  <Icon className="h-4 w-4" /> {label}
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Tablet/desktop: horizontal tab strip */}
+      <div className="hidden sm:flex items-center gap-1 bg-muted rounded-md p-1 overflow-x-auto max-w-full">
+        {TABS.map(({ value, shortLabel, icon: Icon, ariaLabel }) => (
+          <Button
+            key={value}
+            variant={view === value ? "default" : "ghost"}
+            size="sm"
+            onClick={() => onChange(value)}
+            className="h-8 shrink-0"
+            aria-label={ariaLabel}
+            aria-pressed={view === value}
+          >
+            <Icon className="h-4 w-4 mr-1.5" /> <span className="whitespace-nowrap">{shortLabel}</span>
+          </Button>
+        ))}
+      </div>
+    </>
   );
 }
