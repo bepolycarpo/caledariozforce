@@ -19,16 +19,16 @@ interface Props {
 }
 
 const TABS: Array<{ value: ViewMode; label: string; shortLabel: string; icon: typeof Calendar; ariaLabel: string }> = [
+  { value: "contacts", label: "Contatos ZForce", shortLabel: "Contatos", icon: BookUser, ariaLabel: "Contatos ZForce" },
+  { value: "daily", label: "Dia a Dia ZForce", shortLabel: "Dia a Dia", icon: ClipboardList, ariaLabel: "Dia a Dia ZForce" },
+  { value: "recipients", label: "E-mails", shortLabel: "E-mails", icon: Mail, ariaLabel: "E-mails de notificação" },
+  { value: "event-equipment", label: "Equip. Eventos", shortLabel: "Equip. Ev.", icon: Users2, ariaLabel: "Equipamentos ZForce por evento" },
+  { value: "equipment", label: "Equipamentos ZForce", shortLabel: "Equip.", icon: Package, ariaLabel: "Equipamentos ZForce" },
+  { value: "events", label: "Eventos", shortLabel: "Eventos", icon: PartyPopper, ariaLabel: "Eventos" },
+  { value: "list", label: "Lista", shortLabel: "Lista", icon: List, ariaLabel: "Visualização em lista" },
   { value: "calendar", label: "Mês", shortLabel: "Mês", icon: Calendar, ariaLabel: "Visualização mensal" },
   { value: "week", label: "Semana", shortLabel: "Semana", icon: CalendarDays, ariaLabel: "Visualização semanal" },
-  { value: "list", label: "Lista", shortLabel: "Lista", icon: List, ariaLabel: "Visualização em lista" },
-  { value: "events", label: "Eventos", shortLabel: "Eventos", icon: PartyPopper, ariaLabel: "Eventos" },
-  { value: "daily", label: "Dia a Dia ZForce", shortLabel: "Dia a Dia", icon: ClipboardList, ariaLabel: "Dia a Dia ZForce" },
-  { value: "contacts", label: "Contatos ZForce", shortLabel: "Contatos", icon: BookUser, ariaLabel: "Contatos ZForce" },
-  { value: "equipment", label: "Equipamentos ZForce", shortLabel: "Equip.", icon: Package, ariaLabel: "Equipamentos ZForce" },
-  { value: "event-equipment", label: "Equip. Eventos", shortLabel: "Equip. Ev.", icon: Users2, ariaLabel: "Equipamentos ZForce por evento" },
-  { value: "recipients", label: "E-mails", shortLabel: "E-mails", icon: Mail, ariaLabel: "E-mails de notificação" },
-];
+].sort((a, b) => a.shortLabel.localeCompare(b.shortLabel, "pt-BR")) as Array<{ value: ViewMode; label: string; shortLabel: string; icon: typeof Calendar; ariaLabel: string }>;
 
 export function ViewSelector({ view, onChange }: Props) {
   return (
