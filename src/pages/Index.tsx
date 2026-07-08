@@ -321,6 +321,11 @@ const Index = () => {
         defaultKind={dailyDefaultKind}
         defaultUserName={userName}
       />
+      <ContactDialog
+        open={contactDialogOpen}
+        onOpenChange={setContactDialogOpen}
+        contact={null}
+      />
 
       <CommandPalette
         open={cmdOpen}
