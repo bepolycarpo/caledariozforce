@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Trash2, Upload, X, Plus, Link2, Mic, Scissors, Megaphone } from "lucide-react";
 import { POST_STATUSES, PODCAST_STAGE_LABEL, PODCAST_STAGE_ICON, type DriveLink, type PodcastStage } from "@/lib/posts";
 import { PLATFORMS } from "@/lib/platforms";
+import { DateQuickShortcuts } from "@/components/DateQuickShortcuts";
 
 export interface PodcastRow {
   id: string;
@@ -320,6 +321,7 @@ export function PodcastDialog({ open, onOpenChange, podcastId, defaultDate, defa
                 label="Edição"
                 date={form.edit_date}
                 time={form.edit_time}
+                min={form.record_date || undefined}
                 onDateChange={(v) => setForm({ ...form, edit_date: v })}
                 onTimeChange={(v) => setForm({ ...form, edit_time: v })}
               />
@@ -328,6 +330,7 @@ export function PodcastDialog({ open, onOpenChange, podcastId, defaultDate, defa
                 label="Publicação"
                 date={form.publish_date}
                 time={form.publish_time}
+                min={form.edit_date || form.record_date || undefined}
                 onDateChange={(v) => setForm({ ...form, publish_date: v })}
                 onTimeChange={(v) => setForm({ ...form, publish_time: v })}
               />
@@ -481,6 +484,7 @@ function StageRow({
   label,
   date,
   time,
+  min,
   onDateChange,
   onTimeChange,
 }: {
@@ -488,28 +492,37 @@ function StageRow({
   label: string;
   date: string;
   time: string;
+  min?: string;
   onDateChange: (v: string) => void;
   onTimeChange: (v: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-[auto_1fr_1fr_auto] gap-2 items-center">
-      <div className="inline-flex items-center gap-1.5 text-sm font-medium min-w-[110px]">
-        {icon}
-        {label}
+    <div className="space-y-1.5">
+      <div className="grid grid-cols-[auto_1fr_1fr_auto] gap-2 items-center">
+        <div className="inline-flex items-center gap-1.5 text-sm font-medium min-w-[110px]">
+          {icon}
+          {label}
+        </div>
+        <Input type="date" value={date} min={min} onChange={(e) => onDateChange(e.target.value)} aria-label={`Data de ${label.toLowerCase()}`} />
+        <Input type="time" value={time} onChange={(e) => onTimeChange(e.target.value)} disabled={!date} aria-label={`Hora de ${label.toLowerCase()}`} />
+        {date ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={`Limpar ${label.toLowerCase()}`}
+            onClick={() => { onDateChange(""); onTimeChange(""); }}
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        ) : (
+          <span className="w-9" aria-hidden />
+        )}
       </div>
-      <Input type="date" value={date} onChange={(e) => onDateChange(e.target.value)} aria-label={`Data de ${label.toLowerCase()}`} />
-      <Input type="time" value={time} onChange={(e) => onTimeChange(e.target.value)} disabled={!date} aria-label={`Hora de ${label.toLowerCase()}`} />
-      {date && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={`Limpar ${label.toLowerCase()}`}
-          onClick={() => { onDateChange(""); onTimeChange(""); }}
-        >
-          <X className="h-4 w-4" />
-        </Button>
-      )}
+      <div className="pl-[118px]">
+        <DateQuickShortcuts value={date} onChange={onDateChange} min={min} />
+      </div>
     </div>
   );
 }
+

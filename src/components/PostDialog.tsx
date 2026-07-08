@@ -15,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
+import { DateQuickShortcuts } from "@/components/DateQuickShortcuts";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
@@ -499,6 +500,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 <div className="grid gap-2">
                   <Label>Data</Label>
                   <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+                  <DateQuickShortcuts value={form.date} onChange={(d) => setForm({ ...form, date: d })} />
                 </div>
                 <div className="grid gap-2">
                   <Label>Hora</Label>
