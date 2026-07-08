@@ -11,7 +11,8 @@ export type ViewMode =
   | "event-equipment"
   | "recipients"
   | "daily"
-  | "contacts";
+  | "contacts"
+  | "links";
 
 interface Props {
   view: ViewMode;
