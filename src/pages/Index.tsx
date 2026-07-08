@@ -27,6 +27,7 @@ import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { PostDialog } from "@/components/PostDialog";
 import { EventDialog } from "@/components/EventDialog";
 import { DailyItemDialog } from "@/components/DailyItemDialog";
+import { ContactDialog } from "@/components/ContactDialog";
 
 import { Sidebar, type ColorBy } from "@/components/Sidebar";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
