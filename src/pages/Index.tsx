@@ -25,6 +25,8 @@ import { LinksView } from "@/components/LinksView";
 import { DailyView } from "@/components/DailyView";
 import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { PostDialog } from "@/components/PostDialog";
+import { PodcastDialog } from "@/components/PodcastDialog";
+import { Mic } from "lucide-react";
 import { EventDialog } from "@/components/EventDialog";
 import { DailyItemDialog } from "@/components/DailyItemDialog";
 import { ContactDialog } from "@/components/ContactDialog";
@@ -77,6 +79,8 @@ const Index = () => {
   const [contactDialogOpen, setContactDialogOpen] = useState(false);
   const [instagramDialogOpen, setInstagramDialogOpen] = useState(false);
   const [installDialogOpen, setInstallDialogOpen] = useState(false);
+  const [podcastDialogOpen, setPodcastDialogOpen] = useState(false);
+  const [editingPodcastId, setEditingPodcastId] = useState<string | null>(null);
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -100,7 +104,15 @@ const Index = () => {
     setDefaultDate(date);
     setDialogOpen(true);
   }, []);
-  const openEdit = (p: Post) => { setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true); };
+  const openEdit = (p: Post) => {
+    if (p.podcast_id) {
+      setEditingPodcastId(p.podcast_id);
+      setPodcastDialogOpen(true);
+      return;
+    }
+    setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true);
+  };
+  const openNewPodcast = () => { setEditingPodcastId(null); setPodcastDialogOpen(true); };
   const openEvent = (ev: EventItem) => { setEditingEvent(ev); setEventDialogOpen(true); };
   const openDaily = (it: DailyItem) => { setEditingDaily(it); setDailyDefaultKind(it.kind); setDailyDialogOpen(true); };
 
@@ -143,6 +155,7 @@ const Index = () => {
       isAdmin={isAdmin}
       onSignOut={signOut}
       onNewPost={() => openNew()}
+      onNewPodcast={openNewPodcast}
       onNewContact={() => setContactDialogOpen(true)}
       onOpenInstagram={() => setInstagramDialogOpen(true)}
       onOpenInstall={() => setInstallDialogOpen(true)}
@@ -190,6 +203,9 @@ const Index = () => {
           <NotificationBell onOpenPost={openEdit} shared={notifications} />
           <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
             <Search className="h-5 w-5" />
+          </Button>
+          <Button variant="outline" size="icon" onClick={openNewPodcast} aria-label="Novo podcast" title="Novo podcast">
+            <Mic className="h-4 w-4" />
           </Button>
           <Button size="sm" onClick={() => openNew()} aria-label="Nova postagem">
             <Plus className="h-4 w-4 sm:mr-1" />
@@ -359,6 +375,13 @@ const Index = () => {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         post={editingPost}
+        defaultDate={defaultDate}
+        defaultUserName={userName}
+      />
+      <PodcastDialog
+        open={podcastDialogOpen}
+        onOpenChange={(o) => { setPodcastDialogOpen(o); if (!o) setEditingPodcastId(null); }}
+        podcastId={editingPodcastId}
         defaultDate={defaultDate}
         defaultUserName={userName}
       />

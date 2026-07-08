@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { forwardRef } from "react";
-import { CheckCircle2, FilterX, Instagram, LogOut, Plus, Search, Shield, Smartphone, UserPlus, Users } from "lucide-react";
+import { CheckCircle2, FilterX, Instagram, LogOut, Mic, Plus, Search, Shield, Smartphone, UserPlus, Users } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -18,8 +18,9 @@ export type ColorBy = "type" | "status";
 interface SidebarProps {
   isAdmin: boolean;
   onSignOut: () => void;
-  onNewPost: () => void;
-  onNewContact: () => void;
+ onNewPost: () => void;
+ onNewPodcast: () => void;
+ onNewContact: () => void;
   onOpenInstagram: () => void;
   onOpenInstall: () => void;
   onOpenCommandPalette: () => void;
@@ -50,6 +51,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
     isAdmin,
     onSignOut,
     onNewPost,
+    onNewPodcast,
     onNewContact,
     onOpenInstagram,
     onOpenInstall,
@@ -108,6 +110,11 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
       <Button onClick={onNewPost} className="w-full bg-gradient-primary hover:opacity-95 shadow-premium hover:shadow-glow transition-smooth border-0" size="lg">
         <Plus className="h-4 w-4 mr-2" /> Nova postagem
       </Button>
+
+      <Button onClick={onNewPodcast} variant="outline" className="w-full border-primary/40 hover:bg-primary/5" size="lg">
+        <Mic className="h-4 w-4 mr-2" /> Novo podcast
+      </Button>
+
 
       <Button onClick={onNewContact} variant="outline" className="w-full" size="lg">
         <UserPlus className="h-4 w-4 mr-2" /> Novo contato
