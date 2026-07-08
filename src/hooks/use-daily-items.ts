@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { computeProgress, type DailyItem, type DailyKind } from "@/lib/daily";
+import { cloneItemDataReset, computeProgress, type DailyItem, type DailyKind } from "@/lib/daily";
 import { toast } from "sonner";
 
 export function useDailyItems() {
@@ -96,5 +96,20 @@ export function useDailyItems() {
     if (error) throw error;
   }
 
-  return { items, loading, createItem, updateItem, deleteItem };
+  async function duplicateItem(id: string): Promise<DailyItem | null> {
+    const src = items.find((i) => i.id === id);
+    if (!src) return null;
+    const clonedData = cloneItemDataReset(src.kind, src.data ?? {});
+    return await createItem({
+      kind: src.kind,
+      title: `${src.title} (cópia)`,
+      date: src.date,
+      responsible: src.responsible,
+      notes: src.notes,
+      data: clonedData,
+      updated_by: src.updated_by,
+    });
+  }
+
+  return { items, loading, createItem, updateItem, deleteItem, duplicateItem };
 }

@@ -228,3 +228,91 @@ export function defaultDataFor(kind: DailyKind): Record<string, unknown> {
   if (kind === "script") return defaultScriptData() as unknown as Record<string, unknown>;
   return defaultRecordingDayData() as unknown as Record<string, unknown>;
 }
+
+// ---------- STATUS DERIVADO ----------
+
+export type DailyStatus = "new" | "in_progress" | "done" | "overdue";
+
+export interface StatusMeta {
+  label: string;
+  short: string;
+  cls: string;      // pill class
+  ring: string;     // outline class on cards
+  dot: string;      // dot background
+}
+
+export const STATUS_META: Record<DailyStatus, StatusMeta> = {
+  new:         { label: "Novo",          short: "Novo",  cls: "bg-muted text-muted-foreground",            ring: "",                            dot: "bg-muted-foreground/60" },
+  in_progress: { label: "Em andamento",  short: "Ativo", cls: "bg-sky-500/15 text-sky-700 dark:text-sky-300", ring: "",                          dot: "bg-sky-500" },
+  done:        { label: "Concluído",     short: "OK",    cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300", ring: "",              dot: "bg-emerald-500" },
+  overdue:     { label: "Atrasado",      short: "Atrasado", cls: "bg-destructive/15 text-destructive",     ring: "ring-1 ring-destructive/60",  dot: "bg-destructive" },
+};
+
+function todayISO(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+export function deriveStatus(item: Pick<DailyItem, "progress" | "date">): DailyStatus {
+  if (item.progress >= 100) return "done";
+  if (item.date < todayISO() && item.progress < 100) return "overdue";
+  if (item.progress > 0) return "in_progress";
+  return "new";
+}
+
+// ---------- CLONE ----------
+
+/** Deep-clone data with checkboxes reset (útil para "Duplicar") */
+export function cloneItemDataReset(kind: DailyKind, data: Record<string, unknown>): Record<string, unknown> {
+  const cloned = JSON.parse(JSON.stringify(data ?? {})) as Record<string, unknown>;
+  const uncheck = (arr: unknown) => {
+    if (Array.isArray(arr)) {
+      for (const it of arr) {
+        if (it && typeof it === "object") {
+          const o = it as { checked?: boolean; done?: boolean };
+          if ("checked" in o) o.checked = false;
+          if ("done" in o) o.done = false;
+        }
+      }
+    }
+  };
+  if (kind === "production") {
+    const d = cloned as unknown as ProductionData;
+    uncheck(d.cameras); uncheck(d.audio); uncheck(d.stabilization);
+    uncheck(d.lighting); uncheck(d.energy); uncheck(d.config);
+    uncheck(d.finalization); uncheck(d.extra_equipment);
+  } else if (kind === "script") {
+    const d = cloned as unknown as ScriptData;
+    uncheck(d.checklist);
+    d.notified_actor_ids = [];
+  } else {
+    const d = cloned as unknown as RecordingDayData;
+    uncheck(d.videos);
+  }
+  return cloned;
+}
+
+// ---------- METADADOS DE CARD ----------
+
+/** Resumo curto (2-3 tokens) exibido no card, específico por kind. */
+export function cardMeta(item: Pick<DailyItem, "kind" | "data">): string[] {
+  const out: string[] = [];
+  if (item.kind === "production") {
+    const d = item.data as unknown as ProductionData;
+    if (d.usage) out.push(d.usage);
+    const linked = (d.linked_equipment_ids ?? []).length;
+    const extras = (d.extra_equipment ?? []).length;
+    if (linked || extras) out.push(`${linked + extras} equip.`);
+  } else if (item.kind === "script") {
+    const d = item.data as unknown as ScriptData;
+    if (d.estimated_duration_min) out.push(`${d.estimated_duration_min} min`);
+    const actors = (d.actor_ids ?? []).length;
+    if (actors) out.push(`${actors} ator${actors > 1 ? "es" : ""}`);
+  } else {
+    const d = item.data as unknown as RecordingDayData;
+    if (d.location) out.push(d.location);
+    if (d.start_time) out.push(d.start_time.slice(0, 5));
+  }
+  return out;
+}
+
