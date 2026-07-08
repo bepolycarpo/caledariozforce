@@ -25,6 +25,8 @@ import { LinksView } from "@/components/LinksView";
 import { DailyView } from "@/components/DailyView";
 import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { PostDialog } from "@/components/PostDialog";
+import { PodcastDialog } from "@/components/PodcastDialog";
+import { Mic } from "lucide-react";
 import { EventDialog } from "@/components/EventDialog";
 import { DailyItemDialog } from "@/components/DailyItemDialog";
 import { ContactDialog } from "@/components/ContactDialog";
