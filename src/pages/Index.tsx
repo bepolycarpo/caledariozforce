@@ -137,6 +137,7 @@ const Index = () => {
       onSignOut={signOut}
       onNewPost={() => openNew()}
       onNewContact={() => setContactDialogOpen(true)}
+      onOpenInstagram={() => setInstagramDialogOpen(true)}
       onOpenCommandPalette={() => setCmdOpen(true)}
       metrics={metrics}
       presence={presence}
