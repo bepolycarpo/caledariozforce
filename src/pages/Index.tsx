@@ -18,6 +18,7 @@ import { EventsView } from "@/components/EventsView";
 import { EquipmentView } from "@/components/EquipmentView";
 import { EventEquipmentView } from "@/components/EventEquipmentView";
 import { RecipientsView } from "@/components/RecipientsView";
+import { ContactsView } from "@/components/ContactsView";
 import { DailyView } from "@/components/DailyView";
 import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { PostDialog } from "@/components/PostDialog";
@@ -190,6 +191,7 @@ const Index = () => {
                   {view === "equipment" && "Equipamentos ZForce"}
                   {view === "event-equipment" && "Equipes & Equipamentos"}
                   {view === "recipients" && "E-mails de notificação"}
+                  {view === "contacts" && "Contatos ZForce"}
                 </h2>
               )}
             </div>
@@ -252,6 +254,9 @@ const Index = () => {
             <RecipientsView />
           ) : view === "daily" ? (
             <DailyView defaultUserName={userName} />
+          ) : view === "contacts" ? (
+            <ContactsView defaultUserName={userName} />
+
           ) : (
             <ListView posts={filtered} onSelectPost={openEdit} />
           )}

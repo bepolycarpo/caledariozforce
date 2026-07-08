@@ -1,4 +1,4 @@
-import { Calendar, CalendarDays, ClipboardList, List, Mail, Package, PartyPopper, Users2 } from "lucide-react";
+import { BookUser, Calendar, CalendarDays, ClipboardList, List, Mail, Package, PartyPopper, Users2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -10,7 +10,8 @@ export type ViewMode =
   | "equipment"
   | "event-equipment"
   | "recipients"
-  | "daily";
+  | "daily"
+  | "contacts";
 
 interface Props {
   view: ViewMode;
@@ -23,6 +24,7 @@ const TABS: Array<{ value: ViewMode; label: string; shortLabel: string; icon: ty
   { value: "list", label: "Lista", shortLabel: "Lista", icon: List, ariaLabel: "Visualização em lista" },
   { value: "events", label: "Eventos", shortLabel: "Eventos", icon: PartyPopper, ariaLabel: "Eventos" },
   { value: "daily", label: "Dia a Dia ZForce", shortLabel: "Dia a Dia", icon: ClipboardList, ariaLabel: "Dia a Dia ZForce" },
+  { value: "contacts", label: "Contatos ZForce", shortLabel: "Contatos", icon: BookUser, ariaLabel: "Contatos ZForce" },
   { value: "equipment", label: "Equipamentos ZForce", shortLabel: "Equip.", icon: Package, ariaLabel: "Equipamentos ZForce" },
   { value: "event-equipment", label: "Equip. Eventos", shortLabel: "Equip. Ev.", icon: Users2, ariaLabel: "Equipamentos ZForce por evento" },
   { value: "recipients", label: "E-mails", shortLabel: "E-mails", icon: Mail, ariaLabel: "E-mails de notificação" },
