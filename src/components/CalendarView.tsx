@@ -85,7 +85,19 @@ export function CalendarView({ posts, currentMonth, colorBy, onSelectPost, onCre
   };
 
   return (
-    <div className="bg-card rounded-lg border overflow-hidden">
+    <>
+      {/* Mobile agenda: 7-col grid is unreadable on phones */}
+      <div className="md:hidden">
+        <MobileAgenda
+          posts={posts}
+          currentMonth={currentMonth}
+          colorBy={colorBy}
+          onSelectPost={onSelectPost}
+          onCreateAt={onCreateAt}
+        />
+      </div>
+    <div className="hidden md:block bg-card rounded-lg border overflow-hidden">
+
       <div className="grid grid-cols-7 border-b bg-muted/40">
         {WEEKDAYS.map((d) => (
           <div key={d} className="px-2 py-2 text-xs font-medium text-muted-foreground text-center">{d}</div>
