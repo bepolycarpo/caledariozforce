@@ -99,9 +99,10 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         </Button>
       </div>
 
-      <Button onClick={onNewPost} className="w-full" size="lg">
+      <Button onClick={onNewPost} className="w-full bg-gradient-primary hover:opacity-95 shadow-premium hover:shadow-glow transition-smooth border-0" size="lg">
         <Plus className="h-4 w-4 mr-2" /> Nova postagem
       </Button>
+
 
       <button
         type="button"
@@ -114,37 +115,38 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         <kbd className="ml-auto text-[10px] font-mono bg-muted border rounded px-1.5 py-0.5">Ctrl K</kbd>
       </button>
 
-      <div className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Resumo do mês</h2>
+      <div className="space-y-2.5">
+        <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em]">Resumo do mês</h2>
         <div className="grid grid-cols-2 gap-2">
-          <div className="bg-accent/50 rounded-md p-2.5 text-center">
-            <div className="text-xl font-bold text-primary">{metrics.total}</div>
-            <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Total</div>
+          <div className="bg-card rounded-xl p-3 text-center border border-border/60 shadow-xs transition-smooth hover:shadow-premium-sm hover:border-primary/30">
+            <div className="font-display text-2xl font-bold text-primary tabular-nums">{metrics.total}</div>
+            <div className="text-[10px] text-muted-foreground leading-tight mt-1 uppercase tracking-wider">Total</div>
           </div>
-          <div className="bg-accent/50 rounded-md p-2.5 text-center">
-            <div className="text-xl font-bold text-primary">{metrics.ideia}</div>
-            <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Ideia/Roteiro</div>
+          <div className="bg-card rounded-xl p-3 text-center border border-border/60 shadow-xs transition-smooth hover:shadow-premium-sm hover:border-primary/30">
+            <div className="font-display text-2xl font-bold text-primary tabular-nums">{metrics.ideia}</div>
+            <div className="text-[10px] text-muted-foreground leading-tight mt-1 uppercase tracking-wider">Ideia/Roteiro</div>
           </div>
-          <div className="bg-accent/50 rounded-md p-2.5 text-center">
-            <div className="text-xl font-bold text-primary">{metrics.agendado}</div>
-            <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Agendado</div>
+          <div className="bg-card rounded-xl p-3 text-center border border-border/60 shadow-xs transition-smooth hover:shadow-premium-sm hover:border-primary/30">
+            <div className="font-display text-2xl font-bold text-primary tabular-nums">{metrics.agendado}</div>
+            <div className="text-[10px] text-muted-foreground leading-tight mt-1 uppercase tracking-wider">Agendado</div>
           </div>
-          <div className="bg-success/10 rounded-md p-2.5 text-center">
-            <div className="text-xl font-bold text-success flex items-center justify-center gap-1">
+          <div className="bg-success/10 rounded-xl p-3 text-center border border-success/25 shadow-xs transition-smooth hover:shadow-premium-sm">
+            <div className="font-display text-2xl font-bold text-success flex items-center justify-center gap-1 tabular-nums">
               <CheckCircle2 className="h-4 w-4" /> {metrics.concluidos}
             </div>
-            <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">Concluídos ({concluidosPct}%)</div>
+            <div className="text-[10px] text-muted-foreground leading-tight mt-1 uppercase tracking-wider">Concluídos ({concluidosPct}%)</div>
           </div>
         </div>
         {metrics.total > 0 && (
           <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" role="progressbar" aria-valuenow={concluidosPct} aria-valuemin={0} aria-valuemax={100} aria-label={`${concluidosPct}% concluídos`}>
-            <div className="h-full bg-success transition-all" style={{ width: `${concluidosPct}%` }} />
+            <div className="h-full bg-gradient-to-r from-success to-success/70 transition-all" style={{ width: `${concluidosPct}%` }} />
           </div>
         )}
       </div>
 
+
       <div className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide flex items-center gap-1.5">
+        <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em] flex items-center gap-1.5">
           <Users className="h-3.5 w-3.5" /> Online agora ({presence.length})
         </h2>
         <div className="flex flex-wrap gap-1.5">
@@ -163,7 +165,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Filtros</h2>
+          <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em]">Filtros</h2>
           {filtersActive && (
             <Button variant="ghost" size="sm" onClick={onClearFilters} className="h-6 px-1.5 text-[11px]" aria-label="Limpar filtros">
               <FilterX className="h-3 w-3 mr-1" /> Limpar
@@ -199,7 +201,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Aparência</h2>
+        <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em]">Aparência</h2>
         <Select value={colorBy} onValueChange={(v) => onColorByChange(v as ColorBy)}>
           <SelectTrigger aria-label="Colorir por"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -265,7 +267,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">Lembretes</h2>
+        <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em]">Lembretes</h2>
         <div className="flex items-center gap-2">
           <Input
             type="number"

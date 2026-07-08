@@ -182,26 +182,26 @@ const Index = () => {
         </div>
       </header>
 
-      <aside className="hidden md:flex flex-col w-72 lg:w-80 border-r bg-card p-4 lg:p-5 space-y-5 shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh">
+      <aside className="hidden md:flex flex-col w-72 lg:w-[19rem] border-r border-border/70 bg-sidebar/80 backdrop-blur-xl p-5 lg:p-6 space-y-6 shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh shadow-[inset_-1px_0_0_0_hsl(var(--border)/0.4)]">
         {sidebar}
       </aside>
 
-      <main className="flex-1 p-3 sm:p-4 md:p-6 min-w-0" id="print-area">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 lg:p-10 min-w-0 max-w-[1600px] mx-auto w-full" id="print-area">
           <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
-          <div className="flex flex-col gap-3 mb-4 no-print">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex flex-col gap-4 mb-6 no-print">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap">
                 {(view === "calendar" || view === "week") ? (
                   <>
-                    <Button variant="outline" size="icon" aria-label="Anterior" onClick={goPrev}><ChevronLeft className="h-4 w-4" /></Button>
-                    <h2 className="text-lg font-semibold capitalize min-w-[180px] text-center">
+                    <Button variant="outline" size="icon" aria-label="Anterior" onClick={goPrev} className="rounded-full h-9 w-9"><ChevronLeft className="h-4 w-4" /></Button>
+                    <h2 className="font-display text-2xl md:text-[1.75rem] font-semibold capitalize min-w-[200px] text-center tracking-tight">
                       {view === "week" ? weekLabel : monthLabel}
                     </h2>
-                    <Button variant="outline" size="icon" aria-label="Próximo" onClick={goNext}><ChevronRight className="h-4 w-4" /></Button>
-                    <Button variant="ghost" size="sm" onClick={goToday} className="ml-1">Hoje</Button>
+                    <Button variant="outline" size="icon" aria-label="Próximo" onClick={goNext} className="rounded-full h-9 w-9"><ChevronRight className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="sm" onClick={goToday} className="ml-1 rounded-full">Hoje</Button>
                   </>
                 ) : (
-                  <h2 className="text-lg font-semibold capitalize">
+                  <h2 className="font-display text-2xl md:text-[1.75rem] font-semibold capitalize tracking-tight">
                     {view === "list" && "Todas as postagens"}
                     {view === "events" && "Eventos"}
                     {view === "equipment" && "Equipamentos ZForce"}
@@ -211,6 +211,7 @@ const Index = () => {
                   </h2>
                 )}
               </div>
+
 
               {(view === "calendar" || view === "week" || view === "list") && (
                 <div className="flex items-center gap-2">
