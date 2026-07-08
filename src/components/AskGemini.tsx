@@ -1,10 +1,11 @@
 import { useRef, useState } from "react";
-import { Sparkles, Loader2, Send, Mic, Square } from "lucide-react";
+import { Loader2, Send, Mic, Square, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import tobiasMascot from "@/assets/tobias-mascot.png";
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -20,6 +21,7 @@ function blobToBase64(blob: Blob): Promise<string> {
 }
 
 export function AskGemini() {
+  const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [answer, setAnswer] = useState<string>("");
   const [loading, setLoading] = useState(false);
@@ -28,6 +30,21 @@ export function AskGemini() {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
+
+  const isInIframe = typeof window !== "undefined" && window.self !== window.top;
+
+  const showMicBlockedToast = () => {
+    toast.error(
+      "Microfone bloqueado no preview. Abra o app em uma nova aba ou teste na URL publicada para permitir o acesso ao microfone.",
+      {
+        duration: 8000,
+        action: {
+          label: "Abrir em nova aba",
+          onClick: () => window.open(window.location.href, "_blank", "noopener,noreferrer"),
+        },
+      },
+    );
+  };
 
   const ask = async () => {
     const q = prompt.trim();
@@ -46,25 +63,10 @@ export function AskGemini() {
       setAnswer(data?.answer ?? "");
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Erro desconhecido";
-      toast.error(`Falha ao consultar a IA: ${msg}`);
+      toast.error(`Falha ao consultar o Tobias: ${msg}`);
     } finally {
       setLoading(false);
     }
-  };
-
-  const isInIframe = typeof window !== "undefined" && window.self !== window.top;
-
-  const showMicBlockedToast = () => {
-    toast.error(
-      "Microfone bloqueado no preview. Abra o app em uma nova aba ou teste na URL publicada para permitir o acesso ao microfone.",
-      {
-        duration: 8000,
-        action: {
-          label: "Abrir em nova aba",
-          onClick: () => window.open(window.location.href, "_blank", "noopener,noreferrer"),
-        },
-      },
-    );
   };
 
   const startRecording = async () => {
@@ -142,92 +144,124 @@ export function AskGemini() {
   };
 
   return (
-    <Card className="p-4 space-y-3">
-      <div className="flex items-center gap-2 text-sm font-medium">
-        <Sparkles className="h-4 w-4 text-primary" />
-        Pergunte para o Zef
-      </div>
-      <Textarea
-        value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
-        placeholder={
-          recording
-            ? "🎙️ Gravando... clique em parar quando terminar."
-            : transcribing
-            ? "Transcrevendo áudio..."
-            : "Faça uma pergunta para o Zef..."
-        }
-        rows={3}
-        disabled={loading || transcribing}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) ask();
-        }}
-      />
-      <div className="flex justify-between items-center gap-2">
-        <span className="text-xs text-muted-foreground hidden sm:inline">
-          {isInIframe ? (
-            <>
-              🎙️ Microfone só funciona{" "}
-              <button
-                type="button"
-                onClick={() => window.open(window.location.href, "_blank", "noopener,noreferrer")}
-                className="underline hover:text-foreground"
-              >
-                em nova aba
-              </button>
-            </>
-          ) : (
-            "⌘/Ctrl + Enter para enviar"
-          )}
-        </span>
-        <div className="flex items-center gap-2 ml-auto">
-          {recording ? (
-            <Button
-              type="button"
-              onClick={stopRecording}
-              size="sm"
-              variant="destructive"
-              className="animate-pulse"
-            >
-              <Square className="h-4 w-4 mr-2" />
-              Parar
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              onClick={startRecording}
-              size="sm"
-              variant="outline"
+    <>
+      {/* Mascote: gatilho do chat */}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Abrir chat com o Tobias"
+        className="group flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full transition-transform hover:-translate-y-0.5"
+      >
+        <div className="relative">
+          <img
+            src={tobiasMascot}
+            alt="Tobias"
+            className="h-12 w-12 sm:h-14 sm:w-14 object-contain drop-shadow-md transition-transform group-hover:scale-105 group-hover:rotate-[-4deg]"
+          />
+          <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-background animate-pulse" />
+        </div>
+        <div className="relative">
+          <div className="px-3 py-1.5 rounded-2xl rounded-bl-sm bg-primary text-primary-foreground text-xs sm:text-sm font-medium shadow-sm group-hover:shadow-md transition-shadow">
+            Pergunte ao Tobias
+          </div>
+        </div>
+      </button>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <img src={tobiasMascot} alt="" className="h-7 w-7 object-contain" />
+              Tobias
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-3">
+            <Textarea
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              placeholder={
+                recording
+                  ? "🎙️ Gravando... clique em parar quando terminar."
+                  : transcribing
+                  ? "Transcrevendo áudio..."
+                  : "No que posso ajudar hoje?"
+              }
+              rows={3}
               disabled={loading || transcribing}
-              title="Gravar áudio"
-            >
-              {transcribing ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Mic className="h-4 w-4" />
-              )}
-            </Button>
-          )}
-          <Button onClick={ask} disabled={loading || transcribing || recording || !prompt.trim()} size="sm">
-            {loading ? (
-              <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Pensando...
-              </>
-            ) : (
-              <>
-                <Send className="h-4 w-4 mr-2" />
-                Enviar
-              </>
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) ask();
+              }}
+            />
+            <div className="flex justify-between items-center gap-2">
+              <span className="text-xs text-muted-foreground hidden sm:inline">
+                {isInIframe ? (
+                  <>
+                    🎙️ Microfone só funciona{" "}
+                    <button
+                      type="button"
+                      onClick={() => window.open(window.location.href, "_blank", "noopener,noreferrer")}
+                      className="underline hover:text-foreground"
+                    >
+                      em nova aba
+                    </button>
+                  </>
+                ) : (
+                  "⌘/Ctrl + Enter para enviar"
+                )}
+              </span>
+              <div className="flex items-center gap-2 ml-auto">
+                {recording ? (
+                  <Button
+                    type="button"
+                    onClick={stopRecording}
+                    size="sm"
+                    variant="destructive"
+                    className="animate-pulse"
+                  >
+                    <Square className="h-4 w-4 mr-2" />
+                    Parar
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    onClick={startRecording}
+                    size="sm"
+                    variant="outline"
+                    disabled={loading || transcribing}
+                    title="Gravar áudio"
+                  >
+                    {transcribing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic className="h-4 w-4" />}
+                  </Button>
+                )}
+                <Button
+                  onClick={ask}
+                  disabled={loading || transcribing || recording || !prompt.trim()}
+                  size="sm"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Pensando...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4 mr-2" />
+                      Enviar
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+            {answer && (
+              <div className="mt-2 p-3 rounded-md bg-muted/50 border text-sm whitespace-pre-wrap animate-fade-in max-h-[40vh] overflow-y-auto">
+                {answer}
+              </div>
             )}
-          </Button>
-        </div>
-      </div>
-      {answer && (
-        <div className="mt-2 p-3 rounded-md bg-muted/50 border text-sm whitespace-pre-wrap animate-fade-in">
-          {answer}
-        </div>
-      )}
-    </Card>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
