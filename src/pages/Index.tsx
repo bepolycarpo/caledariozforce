@@ -254,9 +254,10 @@ const Index = () => {
           {loading ? (
             view === "list" ? <ListSkeleton /> : <CalendarSkeleton />
           ) : view === "calendar" ? (
-            <CalendarView posts={gridPosts} currentMonth={currentMonth} colorBy={colorBy} onSelectPost={openEdit} onCreateAt={openNew} onNavigateMonth={setCurrentMonth} />
+            <CalendarView posts={gridPosts} events={events} dailyItems={dailyItems} currentMonth={currentMonth} colorBy={colorBy} onSelectPost={openEdit} onSelectEvent={openEvent} onSelectDaily={openDaily} onCreateAt={openNew} onNavigateMonth={setCurrentMonth} />
           ) : view === "week" ? (
-            <WeekView posts={weekPosts} weekStart={weekStart} colorBy={colorBy} onSelectPost={openEdit} onCreateAt={openNew} />
+            <WeekView posts={weekPosts} events={events} dailyItems={dailyItems} weekStart={weekStart} colorBy={colorBy} onSelectPost={openEdit} onSelectEvent={openEvent} onSelectDaily={openDaily} onCreateAt={openNew} />
+
           ) : view === "events" ? (
             <EventsView
               events={events}
