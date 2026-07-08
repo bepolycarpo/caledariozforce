@@ -433,6 +433,7 @@ const Index = () => {
       />
       <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
       <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
+      <ChatPanel open={chatOpen} onOpenChange={setChatOpen} presence={presence} />
 
       <CommandPalette
         open={cmdOpen}
