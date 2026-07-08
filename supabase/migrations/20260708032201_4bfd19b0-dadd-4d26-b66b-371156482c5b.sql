@@ -1,0 +1,1 @@
+ALTER TYPE public.contact_category ADD VALUE IF NOT EXISTS 'personalidade';

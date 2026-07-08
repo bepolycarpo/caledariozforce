@@ -946,6 +946,7 @@ export type Database = {
         | "evento"
         | "influenciador"
         | "outro"
+        | "personalidade"
       event_category:
         | "feira"
         | "workshop"
@@ -1100,6 +1101,7 @@ export const Constants = {
         "evento",
         "influenciador",
         "outro",
+        "personalidade",
       ],
       event_category: [
         "feira",
