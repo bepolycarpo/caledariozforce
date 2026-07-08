@@ -70,6 +70,20 @@ export function ChatPanel({ open, onOpenChange, presence, initialUserName, onIni
     if (id) setActiveConvId(id);
   };
 
+  // Auto-start chat when opened with a target user (e.g. clicking online avatar)
+  useEffect(() => {
+    if (!open || !initialUserName) return;
+    const target = profiles.find(
+      (p) => (p.display_name || "").toLowerCase() === initialUserName.toLowerCase() && p.id !== user?.id,
+    );
+    if (target) {
+      handleStartChat(target.id);
+      onInitialConsumed?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initialUserName, profiles]);
+
+
   const initials = (name?: string | null) =>
     (name || "?").slice(0, 2).toUpperCase();
 
