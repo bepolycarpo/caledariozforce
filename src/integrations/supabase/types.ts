@@ -35,6 +35,93 @@ export type Database = {
         }
         Relationships: []
       }
+      contacts: {
+        Row: {
+          address: string | null
+          category: Database["public"]["Enums"]["contact_category"]
+          city: string | null
+          country: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          facebook: string | null
+          id: string
+          instagram: string | null
+          is_favorite: boolean
+          name: string
+          nickname: string | null
+          notes: string | null
+          phone: string | null
+          photo_url: string | null
+          rating: number | null
+          state: string | null
+          store_type: string | null
+          tags: string[]
+          tiktok: string | null
+          updated_at: string
+          updated_by: string | null
+          website: string | null
+          whatsapp: string | null
+          youtube: string | null
+        }
+        Insert: {
+          address?: string | null
+          category?: Database["public"]["Enums"]["contact_category"]
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          facebook?: string | null
+          id?: string
+          instagram?: string | null
+          is_favorite?: boolean
+          name: string
+          nickname?: string | null
+          notes?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          rating?: number | null
+          state?: string | null
+          store_type?: string | null
+          tags?: string[]
+          tiktok?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          website?: string | null
+          whatsapp?: string | null
+          youtube?: string | null
+        }
+        Update: {
+          address?: string | null
+          category?: Database["public"]["Enums"]["contact_category"]
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          facebook?: string | null
+          id?: string
+          instagram?: string | null
+          is_favorite?: boolean
+          name?: string
+          nickname?: string | null
+          notes?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          rating?: number | null
+          state?: string | null
+          store_type?: string | null
+          tags?: string[]
+          tiktok?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          website?: string | null
+          whatsapp?: string | null
+          youtube?: string | null
+        }
+        Relationships: []
+      }
       daily_items: {
         Row: {
           created_at: string
@@ -634,6 +721,13 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "member"
+      contact_category:
+        | "loja"
+        | "cosplayer"
+        | "fornecedor"
+        | "midia"
+        | "evento"
+        | "outro"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -762,6 +856,14 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "member"],
+      contact_category: [
+        "loja",
+        "cosplayer",
+        "fornecedor",
+        "midia",
+        "evento",
+        "outro",
+      ],
     },
   },
 } as const
