@@ -63,6 +63,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
     onOpenInstall,
     onOpenCommandPalette,
     onOpenChat,
+    onOpenChatWith,
     chatUnread,
     metrics,
     presence,
