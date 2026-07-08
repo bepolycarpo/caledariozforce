@@ -122,6 +122,15 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-[13px] font-medium">
                       {p.completed && <span aria-hidden>✓</span>}
+                      {p.podcast_stage && (
+                        <span
+                          aria-label={`Podcast: ${PODCAST_STAGE_LABEL[p.podcast_stage]}`}
+                          title={`Podcast · ${PODCAST_STAGE_LABEL[p.podcast_stage]}`}
+                          className="shrink-0 text-[11px] leading-none"
+                        >
+                          {PODCAST_STAGE_ICON[p.podcast_stage]}
+                        </span>
+                      )}
                       {p.time && <span className="tabular-nums text-muted-foreground">{p.time.slice(0, 5)}</span>}
                       <span className={`truncate ${p.completed ? "line-through" : ""}`}>{p.title}</span>
                     </div>
