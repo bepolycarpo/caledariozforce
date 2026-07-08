@@ -1,6 +1,6 @@
-import { Store, User, Package, Newspaper, PartyPopper, Circle, type LucideIcon } from "lucide-react";
+import { Store, User, Package, Newspaper, PartyPopper, Circle, Sparkles, type LucideIcon } from "lucide-react";
 
-export type ContactCategory = "loja" | "cosplayer" | "fornecedor" | "midia" | "evento" | "outro";
+export type ContactCategory = "loja" | "cosplayer" | "fornecedor" | "midia" | "evento" | "influenciador" | "outro";
 
 export interface Contact {
   id: string;
@@ -36,17 +36,19 @@ export interface CategoryMeta {
   label: string;
   plural: string;
   icon: LucideIcon;
-  color: string; // tailwind ring/bg utility
+  color: string; // tailwind bg utility (badge dot)
   badge: string; // badge classes
+  hint: string;  // used in empty states / dialog
 }
 
 export const CATEGORIES: CategoryMeta[] = [
-  { value: "loja",       label: "Loja",       plural: "Lojas",       icon: Store,       color: "bg-amber-500",   badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30" },
-  { value: "cosplayer",  label: "Cosplayer",  plural: "Cosplayers",  icon: User,        color: "bg-pink-500",    badge: "bg-pink-500/15 text-pink-700 dark:text-pink-300 border-pink-500/30" },
-  { value: "fornecedor", label: "Fornecedor", plural: "Fornecedores",icon: Package,     color: "bg-emerald-500", badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30" },
-  { value: "midia",      label: "Mídia",      plural: "Mídia",       icon: Newspaper,   color: "bg-sky-500",     badge: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30" },
-  { value: "evento",     label: "Evento",     plural: "Eventos",     icon: PartyPopper, color: "bg-violet-500",  badge: "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30" },
-  { value: "outro",      label: "Outro",      plural: "Outros",      icon: Circle,      color: "bg-slate-500",   badge: "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30" },
+  { value: "loja",          label: "Loja",          plural: "Lojas",          icon: Store,       color: "bg-amber-500",   badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",     hint: "Lojas parceiras, pontos de venda, revendas" },
+  { value: "cosplayer",     label: "Cosplayer",     plural: "Cosplayers",     icon: User,        color: "bg-pink-500",    badge: "bg-pink-500/15 text-pink-700 dark:text-pink-300 border-pink-500/30",         hint: "Cosplayers, modelos e talentos" },
+  { value: "influenciador", label: "Influenciador", plural: "Influenciadores",icon: Sparkles,    color: "bg-fuchsia-500", badge: "bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/30", hint: "Criadores de conteúdo, streamers, digital influencers" },
+  { value: "fornecedor",    label: "Fornecedor",    plural: "Fornecedores",   icon: Package,     color: "bg-emerald-500", badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30", hint: "Materiais, impressão, produção, serviços" },
+  { value: "midia",         label: "Mídia",         plural: "Mídia",          icon: Newspaper,   color: "bg-sky-500",     badge: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30",             hint: "Imprensa, portais, jornalistas" },
+  { value: "evento",        label: "Evento",        plural: "Eventos",        icon: PartyPopper, color: "bg-violet-500",  badge: "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30", hint: "Produtoras, convenções, feiras" },
+  { value: "outro",         label: "Outro",         plural: "Outros",         icon: Circle,      color: "bg-slate-500",   badge: "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30",     hint: "Qualquer outro contato" },
 ];
 
 export function getCategoryMeta(v: ContactCategory): CategoryMeta {
@@ -112,3 +114,77 @@ export function telUrl(v: string | null | undefined) {
   const digits = v.replace(/[^\d+]/g, "");
   return digits ? `tel:${digits}` : "";
 }
+
+export function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+// Stable color for avatar background based on name — matches Tailwind palette
+const AVATAR_COLORS = [
+  "bg-rose-500", "bg-orange-500", "bg-amber-500", "bg-lime-500",
+  "bg-emerald-500", "bg-teal-500", "bg-cyan-500", "bg-sky-500",
+  "bg-indigo-500", "bg-violet-500", "bg-fuchsia-500", "bg-pink-500",
+];
+export function avatarColor(name: string): string {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+
+function vcardEscape(v: string) {
+  return v.replace(/([\\,;])/g, "\\$1").replace(/\r?\n/g, "\\n");
+}
+
+export function contactToVcard(c: Contact): string {
+  const lines = ["BEGIN:VCARD", "VERSION:3.0"];
+  lines.push(`FN:${vcardEscape(c.name)}`);
+  const last = c.name.trim().split(/\s+/).slice(-1)[0] ?? "";
+  const first = c.name.trim().split(/\s+/).slice(0, -1).join(" ");
+  lines.push(`N:${vcardEscape(last)};${vcardEscape(first)};;;`);
+  if (c.nickname) lines.push(`NICKNAME:${vcardEscape(c.nickname)}`);
+  if (c.store_type) lines.push(`ORG:${vcardEscape(c.store_type)}`);
+  if (c.notes) lines.push(`NOTE:${vcardEscape(c.notes)}`);
+  if (c.phone) lines.push(`TEL;TYPE=voice:${c.phone}`);
+  if (c.whatsapp) lines.push(`TEL;TYPE=cell:${c.whatsapp}`);
+  if (c.email) lines.push(`EMAIL:${c.email}`);
+  const addr = [c.address, c.city, c.state, c.country].filter(Boolean).join(", ");
+  if (addr) lines.push(`ADR:;;${vcardEscape(addr)};;;;`);
+  if (c.website) lines.push(`URL:${websiteUrl(c.website)}`);
+  if (c.instagram) lines.push(`URL;TYPE=Instagram:${instagramUrl(c.instagram)}`);
+  if (c.tiktok) lines.push(`URL;TYPE=TikTok:${tiktokUrl(c.tiktok)}`);
+  if (c.youtube) lines.push(`URL;TYPE=YouTube:${youtubeUrl(c.youtube)}`);
+  if (c.facebook) lines.push(`URL;TYPE=Facebook:${facebookUrl(c.facebook)}`);
+  if (c.tags?.length) lines.push(`CATEGORIES:${c.tags.map(vcardEscape).join(",")}`);
+  lines.push("END:VCARD");
+  return lines.join("\r\n");
+}
+
+export function downloadVcard(c: Contact) {
+  const blob = new Blob([contactToVcard(c)], { type: "text/vcard;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${c.name.replace(/[^a-z0-9-_]+/gi, "_")}.vcf`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Cheap duplicate signal: same normalized phone digits or same instagram handle
+export function findDuplicates(list: Contact[], target: Partial<Contact>, ignoreId?: string): Contact[] {
+  const phone = (target.phone || target.whatsapp || "").replace(/\D+/g, "");
+  const ig = normalizeInstagram(target.instagram ?? "").toLowerCase();
+  const nameKey = (target.name ?? "").trim().toLowerCase();
+  if (!phone && !ig && !nameKey) return [];
+  return list.filter((c) => {
+    if (ignoreId && c.id === ignoreId) return false;
+    const cPhone = ((c.phone ?? "") + (c.whatsapp ?? "")).replace(/\D+/g, "");
+    if (phone && cPhone.includes(phone)) return true;
+    if (ig && normalizeInstagram(c.instagram ?? "").toLowerCase() === ig) return true;
+    if (nameKey && c.name.trim().toLowerCase() === nameKey) return true;
+    return false;
+  });
+}
+

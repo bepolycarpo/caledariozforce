@@ -727,6 +727,7 @@ export type Database = {
         | "fornecedor"
         | "midia"
         | "evento"
+        | "influenciador"
         | "outro"
     }
     CompositeTypes: {
@@ -862,6 +863,7 @@ export const Constants = {
         "fornecedor",
         "midia",
         "evento",
+        "influenciador",
         "outro",
       ],
     },
