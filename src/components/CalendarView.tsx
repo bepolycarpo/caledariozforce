@@ -240,15 +240,13 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     style={{ backgroundColor: colorFor(p, colorBy) }}
                     title={`${p.type} • ${p.status} • ${p.title}${p.completed ? " (concluído)" : ""}`}
                   >
+                    {/* Linha 1: nome */}
                     <div className="w-full flex items-center gap-1.5 min-w-0">
                       {p.completed && <span aria-hidden className="shrink-0">✓</span>}
                       {p.cover_url && (
                         <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
                       )}
-                      {p.time && (
-                        <span className="shrink-0 font-semibold tabular-nums opacity-90">{p.time.slice(0, 5)}</span>
-                      )}
-                      <span className={`truncate flex-1 ${p.completed ? "line-through" : ""}`}>{p.title}</span>
+                      <span className={`truncate flex-1 font-medium ${p.completed ? "line-through" : ""}`}>{p.title}</span>
                       {getDriveLinks(p).slice(0, 3).map((link, i) => (
                         <DriveLinkPreview
                           key={i}
@@ -260,15 +258,23 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                         />
                       ))}
                     </div>
-                    <div className="flex items-center gap-1 shrink-0">
+                    {/* Linha 2: hora */}
+                    <div className="w-full flex items-center min-w-0">
+                      <span className="tabular-nums opacity-90 text-[10px]">
+                        {p.time ? p.time.slice(0, 5) : "sem hora"}
+                      </span>
+                    </div>
+                    {/* Linha 3: legenda (status + plataformas) */}
+                    <div className="w-full flex items-center gap-1 min-w-0">
                       <span
                         aria-hidden
                         title={`Status: ${p.status}`}
-                        className="h-2.5 w-2.5 rounded-full ring-1 ring-white/70 shadow-sm"
+                        className="h-2.5 w-2.5 rounded-full ring-1 ring-white/70 shadow-sm shrink-0"
                         style={{ backgroundColor: statusColor(p.status) }}
                       />
+                      <span className="text-[10px] opacity-90 capitalize truncate">{p.status}</span>
                       {p.platforms && p.platforms.length > 0 && (
-                        <span className="flex items-center gap-0.5">
+                        <span className="flex items-center gap-0.5 ml-auto shrink-0">
                           {p.platforms.slice(0, 4).map((pv) => {
                             const pl = getPlatform(pv);
                             if (!pl) return null;
