@@ -330,6 +330,7 @@ export function PodcastDialog({ open, onOpenChange, podcastId, defaultDate, defa
                 label="Publicação"
                 date={form.publish_date}
                 time={form.publish_time}
+                min={form.edit_date || form.record_date || undefined}
                 onDateChange={(v) => setForm({ ...form, publish_date: v })}
                 onTimeChange={(v) => setForm({ ...form, publish_time: v })}
               />
