@@ -165,7 +165,20 @@ export function AskGemini() {
       />
       <div className="flex justify-between items-center gap-2">
         <span className="text-xs text-muted-foreground hidden sm:inline">
-          ⌘/Ctrl + Enter para enviar
+          {isInIframe ? (
+            <>
+              🎙️ Microfone só funciona{" "}
+              <button
+                type="button"
+                onClick={() => window.open(window.location.href, "_blank", "noopener,noreferrer")}
+                className="underline hover:text-foreground"
+              >
+                em nova aba
+              </button>
+            </>
+          ) : (
+            "⌘/Ctrl + Enter para enviar"
+          )}
         </span>
         <div className="flex items-center gap-2 ml-auto">
           {recording ? (
