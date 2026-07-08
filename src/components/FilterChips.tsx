@@ -65,7 +65,7 @@ export function FilterChips({ posts, filterStatus, onFilterStatusChange, filterC
               className="h-2 w-2 rounded-full shrink-0"
               style={{ backgroundColor: active ? "rgba(255,255,255,0.85)" : `hsl(var(--${s.color}))` }}
             />
-            {s.value} <span className="tabular-nums opacity-80">{c}</span>
+            {s.label} <span className="tabular-nums opacity-80">{c}</span>
           </button>
         );
       })}
