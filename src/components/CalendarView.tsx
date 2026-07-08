@@ -249,7 +249,36 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     )}
                   </button>
                 )}
+                {dayEvents.map((ev) => (
+                  <button
+                    key={`ev-${ev.id}`}
+                    onClick={(e) => { e.stopPropagation(); onSelectEvent?.(ev); }}
+                    className="w-full text-left text-[11px] leading-tight rounded px-2 py-1 border border-warning/60 bg-warning/15 text-warning-foreground hover:bg-warning/25 transition-colors flex items-center gap-1.5"
+                    title={`Evento: ${ev.title}${ev.time ? " • " + ev.time.slice(0,5) : ""}`}
+                  >
+                    <CalendarClock className="h-3 w-3 shrink-0" aria-hidden />
+                    {ev.time && <span className="font-semibold tabular-nums">{ev.time.slice(0,5)}</span>}
+                    <span className="truncate flex-1">{ev.title}</span>
+                  </button>
+                ))}
+                {dayDaily.map((it) => {
+                  const meta = KIND_META[it.kind];
+                  const Icon = meta.icon;
+                  return (
+                    <button
+                      key={`d-${it.id}`}
+                      onClick={(e) => { e.stopPropagation(); onSelectDaily?.(it); }}
+                      className={`w-full text-left text-[11px] leading-tight rounded px-2 py-1 border border-border ${meta.tint} hover:brightness-95 transition flex items-center gap-1.5`}
+                      title={`${meta.label}: ${it.title} · ${it.progress}%`}
+                    >
+                      <Icon className={`h-3 w-3 shrink-0 ${meta.accent}`} aria-hidden />
+                      <span className={`font-medium truncate flex-1 ${it.progress >= 100 ? "line-through opacity-70" : ""}`}>{it.title}</span>
+                      <span className="tabular-nums text-[10px] text-muted-foreground shrink-0">{it.progress}%</span>
+                    </button>
+                  );
+                })}
               </div>
+
             </div>
           );
         })}
