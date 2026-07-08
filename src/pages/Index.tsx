@@ -134,6 +134,7 @@ const Index = () => {
       isAdmin={isAdmin}
       onSignOut={signOut}
       onNewPost={() => openNew()}
+      onNewContact={() => setContactDialogOpen(true)}
       onOpenCommandPalette={() => setCmdOpen(true)}
       metrics={metrics}
       presence={presence}
