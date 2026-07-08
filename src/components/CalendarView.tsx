@@ -5,7 +5,7 @@ import { MobileAgenda } from "@/components/MobileAgenda";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
-import { colorFor, statusColor, statusLabel, getDriveLinks, sortByTime, typeColor, POST_TYPES, type Post } from "@/lib/posts";
+import { colorFor, statusColor, statusLabel, getDriveLinks, sortByTime, typeColor, POST_TYPES, PODCAST_STAGE_LABEL, PODCAST_STAGE_ICON, type Post } from "@/lib/posts";
 import { getPlatform } from "@/lib/platforms";
 import { KIND_META, DAILY_KINDS, type DailyItem, type DailyKind } from "@/lib/daily";
 import { EVENT_CATEGORIES, EVENT_CATEGORY_META, type EventCategory, type EventItem } from "@/lib/events";
@@ -203,17 +203,23 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
               onDrop={(e) => handleDrop(cell.date, e.altKey || dragCopy)}
               onClick={handleOutsideClick}
               className={`min-h-[150px] sm:min-h-[190px] border-r border-b last:border-r-0 p-2 group transition-colors ${
-                cell.outside ? "bg-muted/30 cursor-pointer hover:bg-muted/50" : isHover ? (dragCopy ? "bg-success/20 ring-2 ring-success/50" : "bg-accent/60") : "bg-card"
+                cell.outside
+                  ? "bg-muted/30 cursor-pointer hover:bg-muted/50"
+                  : isHover
+                    ? (dragCopy ? "bg-success/20 ring-2 ring-success/50" : "bg-accent/60")
+                    : isToday
+                      ? "bg-primary/5 ring-1 ring-inset ring-primary/40"
+                      : "bg-card"
               }`}
             >
               <div className="flex items-center justify-between mb-1">
-                <span className={`text-xs font-medium ${
+                <span className={`text-xs font-semibold ${
                   isToday
-                    ? "bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center"
+                    ? "bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center shadow-sm"
                     : cell.outside
-                      ? "text-muted-foreground/60 px-1"
-                      : "text-muted-foreground px-1"
-                }`}>
+                      ? "text-muted-foreground/60 px-1 font-medium"
+                      : "text-foreground/80 px-1 font-medium"
+                }`} aria-label={isToday ? `Hoje, dia ${cell.day}` : `Dia ${cell.day}`}>
                   {cell.day}
                 </span>
                 {!cell.outside && (
@@ -238,11 +244,20 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
                     className={`w-full text-left text-xs leading-tight rounded px-2 py-1.5 text-white hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing flex flex-col items-start gap-1 ${p.completed ? "opacity-60" : ""}`}
                     style={{ backgroundColor: colorFor(p, colorBy) }}
-                    title={`${p.type} • ${statusLabel(p.status)} • ${p.title}${p.completed ? " (concluído)" : ""}`}
+                    title={`${p.type} • ${statusLabel(p.status)} • ${p.title}${p.podcast_stage ? ` • Podcast: ${PODCAST_STAGE_LABEL[p.podcast_stage]}` : ""}${p.completed ? " (concluído)" : ""}`}
                   >
                     {/* Linha 1: nome */}
                     <div className="w-full flex items-center gap-1.5 min-w-0">
                       {p.completed && <span aria-hidden className="shrink-0">✓</span>}
+                      {p.podcast_stage && (
+                        <span
+                          aria-label={`Podcast: ${PODCAST_STAGE_LABEL[p.podcast_stage]}`}
+                          title={`Podcast · ${PODCAST_STAGE_LABEL[p.podcast_stage]}`}
+                          className="shrink-0 inline-flex items-center gap-0.5 rounded-sm bg-white/25 px-1 text-[10px] leading-none font-semibold"
+                        >
+                          <span aria-hidden>{PODCAST_STAGE_ICON[p.podcast_stage]}</span>
+                        </span>
+                      )}
                       {p.cover_url && (
                         <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
                       )}
