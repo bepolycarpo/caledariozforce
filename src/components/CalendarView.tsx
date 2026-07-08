@@ -5,7 +5,7 @@ import { MobileAgenda } from "@/components/MobileAgenda";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
-import { colorFor, statusColor, getDriveLinks, sortByTime, typeColor, POST_TYPES, type Post } from "@/lib/posts";
+import { colorFor, statusColor, statusLabel, getDriveLinks, sortByTime, typeColor, POST_TYPES, type Post } from "@/lib/posts";
 import { getPlatform } from "@/lib/platforms";
 import { KIND_META, DAILY_KINDS, type DailyItem, type DailyKind } from "@/lib/daily";
 import { EVENT_CATEGORIES, EVENT_CATEGORY_META, type EventCategory, type EventItem } from "@/lib/events";
