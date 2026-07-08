@@ -27,6 +27,7 @@ import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { PostDialog } from "@/components/PostDialog";
 import { EventDialog } from "@/components/EventDialog";
 import { DailyItemDialog } from "@/components/DailyItemDialog";
+import { ContactDialog } from "@/components/ContactDialog";
 
 import { Sidebar, type ColorBy } from "@/components/Sidebar";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
@@ -67,6 +68,7 @@ const Index = () => {
   const [dailyDialogOpen, setDailyDialogOpen] = useState(false);
   const [editingDaily, setEditingDaily] = useState<DailyItem | null>(null);
   const [dailyDefaultKind, setDailyDefaultKind] = useState<DailyKind>("production");
+  const [contactDialogOpen, setContactDialogOpen] = useState(false);
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -132,6 +134,7 @@ const Index = () => {
       isAdmin={isAdmin}
       onSignOut={signOut}
       onNewPost={() => openNew()}
+      onNewContact={() => setContactDialogOpen(true)}
       onOpenCommandPalette={() => setCmdOpen(true)}
       metrics={metrics}
       presence={presence}
@@ -317,6 +320,11 @@ const Index = () => {
         item={editingDaily}
         defaultKind={dailyDefaultKind}
         defaultUserName={userName}
+      />
+      <ContactDialog
+        open={contactDialogOpen}
+        onOpenChange={setContactDialogOpen}
+        contact={null}
       />
 
       <CommandPalette

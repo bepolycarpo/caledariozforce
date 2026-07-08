@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { forwardRef } from "react";
-import { CheckCircle2, FilterX, LogOut, Plus, Search, Shield, Users } from "lucide-react";
+import { CheckCircle2, FilterX, LogOut, Plus, Search, Shield, UserPlus, Users } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ interface SidebarProps {
   isAdmin: boolean;
   onSignOut: () => void;
   onNewPost: () => void;
+  onNewContact: () => void;
   onOpenCommandPalette: () => void;
   metrics: { total: number; ideia: number; agendado: number; concluidos: number; concluidosPct: number };
   presence: PresenceUser[];
@@ -47,6 +48,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
     isAdmin,
     onSignOut,
     onNewPost,
+    onNewContact,
     onOpenCommandPalette,
     metrics,
     presence,
@@ -101,6 +103,10 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
 
       <Button onClick={onNewPost} className="w-full bg-gradient-primary hover:opacity-95 shadow-premium hover:shadow-glow transition-smooth border-0" size="lg">
         <Plus className="h-4 w-4 mr-2" /> Nova postagem
+      </Button>
+
+      <Button onClick={onNewContact} variant="outline" className="w-full" size="lg">
+        <UserPlus className="h-4 w-4 mr-2" /> Novo contato
       </Button>
 
 
