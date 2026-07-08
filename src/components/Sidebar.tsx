@@ -20,6 +20,7 @@ interface SidebarProps {
   onSignOut: () => void;
   onNewPost: () => void;
   onNewContact: () => void;
+  onOpenInstagram: () => void;
   onOpenCommandPalette: () => void;
   metrics: { total: number; ideia: number; agendado: number; concluidos: number; concluidosPct: number };
   presence: PresenceUser[];
