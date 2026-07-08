@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
 import { forwardRef } from "react";
-import { CheckCircle2, FilterX, Instagram, LogOut, MessageCircle, Mic, Plus, Search, Send, Shield, Smartphone, UserPlus, Users } from "lucide-react";
+import { CheckCircle2, FilterX, Instagram, LogOut, MessageCircle, Mic, Plus, Search, Shield, Smartphone, UserPlus, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -15,6 +14,7 @@ import { PLATFORMS } from "@/lib/platforms";
 import type { PresenceUser } from "@/hooks/use-presence";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
 import { AskGemini } from "@/components/AskGemini";
+import { QuickMessagePopover } from "@/components/QuickMessagePopover";
 
 export type ColorBy = "type" | "status";
 
