@@ -21,6 +21,7 @@ import { EquipmentView } from "@/components/EquipmentView";
 import { EventEquipmentView } from "@/components/EventEquipmentView";
 import { RecipientsView } from "@/components/RecipientsView";
 import { ContactsView } from "@/components/ContactsView";
+import { LinksView } from "@/components/LinksView";
 import { DailyView } from "@/components/DailyView";
 import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { PostDialog } from "@/components/PostDialog";
