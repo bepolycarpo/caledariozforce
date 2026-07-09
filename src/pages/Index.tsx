@@ -26,6 +26,7 @@ import { RecipientsView } from "@/components/RecipientsView";
 import { ContactsView } from "@/components/ContactsView";
 import { LinksView } from "@/components/LinksView";
 import { DailyView } from "@/components/DailyView";
+import { ZNewsView } from "@/components/ZNewsView";
 import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { PostDialog } from "@/components/PostDialog";
 import { PodcastDialog } from "@/components/PodcastDialog";
@@ -254,6 +255,7 @@ const Index = () => {
               : view === "contacts" ? "Contatos ZForce"
               : view === "links" ? "Links importantes"
               : view === "daily" ? "Dia a Dia ZForce"
+              : view === "z-news" ? "Z News"
               : ""
             }
             subtitle={
@@ -267,6 +269,7 @@ const Index = () => {
               : view === "contacts" ? "Contatos"
               : view === "links" ? "Links"
               : view === "daily" ? "Dia a dia"
+              : view === "z-news" ? "Notícias nerd"
               : "Painel"
             }
             onOpenCommandPalette={() => setCmdOpen(true)}
@@ -382,6 +385,9 @@ const Index = () => {
             <ContactsView defaultUserName={userName} />
           ) : view === "links" ? (
             <LinksView />
+          ) : view === "z-news" ? (
+            <ZNewsView />
+
 
           ) : (
             <ListView posts={filtered} onSelectPost={openEdit} />

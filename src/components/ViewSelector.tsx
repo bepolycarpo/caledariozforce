@@ -1,4 +1,4 @@
-import { BookUser, Calendar, CalendarDays, ClipboardList, KeyRound, List, Mail, Package, PartyPopper, Users2 } from "lucide-react";
+import { BookUser, Calendar, CalendarDays, ClipboardList, KeyRound, List, Mail, Newspaper, Package, PartyPopper, Users2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -12,7 +12,8 @@ export type ViewMode =
   | "recipients"
   | "daily"
   | "contacts"
-  | "links";
+  | "links"
+  | "z-news";
 
 interface Props {
   view: ViewMode;
@@ -30,6 +31,7 @@ const TABS: Array<{ value: ViewMode; label: string; shortLabel: string; icon: ty
   { value: "list", label: "Lista", shortLabel: "Lista", icon: List, ariaLabel: "Visualização em lista" },
   { value: "calendar", label: "Mês", shortLabel: "Mês", icon: Calendar, ariaLabel: "Visualização mensal" },
   { value: "week", label: "Semana", shortLabel: "Semana", icon: CalendarDays, ariaLabel: "Visualização semanal" },
+  { value: "z-news", label: "Z News", shortLabel: "Z News", icon: Newspaper, ariaLabel: "Z News — novidades do mundo nerd" },
 ].sort((a, b) => a.shortLabel.localeCompare(b.shortLabel, "pt-BR")) as Array<{ value: ViewMode; label: string; shortLabel: string; icon: typeof Calendar; ariaLabel: string }>;
 
 export function ViewSelector({ view, onChange }: Props) {

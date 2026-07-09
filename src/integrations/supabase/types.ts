@@ -1121,6 +1121,105 @@ export type Database = {
         }
         Relationships: []
       }
+      z_news_items: {
+        Row: {
+          caption_suggestion: string | null
+          category: string | null
+          created_at: string
+          created_by: string | null
+          editorial_status: string
+          hook_suggestion: string | null
+          id: string
+          image_url: string | null
+          original_url: string | null
+          published_at: string | null
+          relevance: string
+          source_name: string | null
+          source_url: string | null
+          suggested_format: string | null
+          summary: string | null
+          title: string
+          updated_at: string
+          zforce_angle: string | null
+        }
+        Insert: {
+          caption_suggestion?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          editorial_status?: string
+          hook_suggestion?: string | null
+          id?: string
+          image_url?: string | null
+          original_url?: string | null
+          published_at?: string | null
+          relevance?: string
+          source_name?: string | null
+          source_url?: string | null
+          suggested_format?: string | null
+          summary?: string | null
+          title: string
+          updated_at?: string
+          zforce_angle?: string | null
+        }
+        Update: {
+          caption_suggestion?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          editorial_status?: string
+          hook_suggestion?: string | null
+          id?: string
+          image_url?: string | null
+          original_url?: string | null
+          published_at?: string | null
+          relevance?: string
+          source_name?: string | null
+          source_url?: string | null
+          suggested_format?: string | null
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          zforce_angle?: string | null
+        }
+        Relationships: []
+      }
+      z_news_settings: {
+        Row: {
+          categories: string[]
+          created_at: string
+          daily_update_time: string
+          id: string
+          keywords: string[]
+          max_items_per_day: number
+          sources: string[]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          categories?: string[]
+          created_at?: string
+          daily_update_time?: string
+          id?: string
+          keywords?: string[]
+          max_items_per_day?: number
+          sources?: string[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          categories?: string[]
+          created_at?: string
+          daily_update_time?: string
+          id?: string
+          keywords?: string[]
+          max_items_per_day?: number
+          sources?: string[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
