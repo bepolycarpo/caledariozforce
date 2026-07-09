@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Newspaper, Plus, Settings, ExternalLink, Bookmark, Trash2, Sparkles, Filter } from "lucide-react";
+import { Newspaper, Plus, Settings, ExternalLink, Bookmark, Trash2, Sparkles, Filter, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +41,24 @@ export function ZNewsView() {
   const [editing, setEditing] = useState<ZNewsItem | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [fetching, setFetching] = useState(false);
+
+  const runFetch = async () => {
+    setFetching(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("z-news-fetch");
+      if (error) throw error;
+      const d = data as { inserted?: number; fresh_48h?: number; duplicates_skipped?: number };
+      toast({
+        title: d?.inserted ? `${d.inserted} nova(s) notícia(s) 🎉` : "Nenhuma novidade agora",
+        description: `Encontradas ${d?.fresh_48h ?? 0} nas últimas 48h · ${d?.duplicates_skipped ?? 0} já existiam.`,
+      });
+    } catch (e: any) {
+      toast({ title: "Erro ao buscar novidades", description: e?.message ?? String(e), variant: "destructive" });
+    } finally {
+      setFetching(false);
+    }
+  };
 
   const sources = useMemo(() => Array.from(new Set(items.map((i) => i.source_name).filter(Boolean) as string[])).sort(), [items]);
 
@@ -109,11 +127,17 @@ export function ZNewsView() {
           <h2 className="font-display text-2xl md:text-3xl font-bold mt-1">Z News</h2>
           <p className="text-sm text-muted-foreground">Novidades do mundo nerd transformadas em pautas para a ZFORCE</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           {isAdmin && (
-            <Button variant="outline" onClick={() => setSettingsOpen(true)}>
-              <Settings className="h-4 w-4 mr-1.5" /> Configurações
-            </Button>
+            <>
+              <Button variant="outline" onClick={runFetch} disabled={fetching}>
+                <RefreshCw className={`h-4 w-4 mr-1.5 ${fetching ? "animate-spin" : ""}`} />
+                {fetching ? "Buscando…" : "Buscar novidades"}
+              </Button>
+              <Button variant="outline" onClick={() => setSettingsOpen(true)}>
+                <Settings className="h-4 w-4 mr-1.5" /> Configurações
+              </Button>
+            </>
           )}
           <Button onClick={openNew} className="bg-gradient-primary">
             <Plus className="h-4 w-4 mr-1.5" /> Nova notícia
