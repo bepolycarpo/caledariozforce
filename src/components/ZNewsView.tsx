@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { format } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Newspaper, Plus, Settings, ExternalLink, Bookmark, Trash2, Sparkles, Filter, RefreshCw } from "lucide-react";
+import { Newspaper, Plus, Settings, ExternalLink, Bookmark, Trash2, Sparkles, Filter, RefreshCw, Clock } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -61,6 +62,14 @@ export function ZNewsView() {
   };
 
   const sources = useMemo(() => Array.from(new Set(items.map((i) => i.source_name).filter(Boolean) as string[])).sort(), [items]);
+
+  const lastUpdate = useMemo(() => {
+    const ts = items
+      .map((i) => Date.parse((i as any).created_at ?? i.published_at ?? ""))
+      .filter((n) => Number.isFinite(n));
+    return ts.length ? new Date(Math.max(...ts)) : null;
+  }, [items]);
+
 
   const filtered = useMemo(() => {
     return items.filter((i) => {
@@ -126,6 +135,13 @@ export function ZNewsView() {
           </div>
           <h2 className="font-display text-2xl md:text-3xl font-bold mt-1">Z News</h2>
           <p className="text-sm text-muted-foreground">Novidades do mundo nerd transformadas em pautas para a ZFORCE</p>
+          <p className="text-xs text-muted-foreground/80 mt-1 inline-flex items-center gap-1.5">
+            <Clock className="h-3 w-3" />
+            {lastUpdate
+              ? <>Última atualização {formatDistanceToNow(lastUpdate, { addSuffix: true, locale: ptBR })} · coleta automática todo dia às 8h</>
+              : <>Coleta automática todo dia às 8h</>}
+          </p>
+
         </div>
         <div className="flex gap-2 flex-wrap">
           {isAdmin && (
