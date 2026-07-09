@@ -46,7 +46,7 @@ export function ZNewsView() {
   const runFetch = async () => {
     setFetching(true);
     try {
-      const { data, error } = await supabase.functions.invoke("z-news-fetch");
+      const { data, error } = await supabase.functions.invoke("fetch-z-news");
       if (error) throw error;
       const d = data as { inserted?: number; fresh_48h?: number; duplicates_skipped?: number };
       toast({
