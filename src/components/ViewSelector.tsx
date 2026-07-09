@@ -12,7 +12,8 @@ export type ViewMode =
   | "recipients"
   | "daily"
   | "contacts"
-  | "links";
+  | "links"
+  | "z-news";
 
 interface Props {
   view: ViewMode;
