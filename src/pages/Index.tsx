@@ -269,6 +269,7 @@ const Index = () => {
               : view === "contacts" ? "Contatos"
               : view === "links" ? "Links"
               : view === "daily" ? "Dia a dia"
+              : view === "z-news" ? "Notícias nerd"
               : "Painel"
             }
             onOpenCommandPalette={() => setCmdOpen(true)}
