@@ -1,4 +1,4 @@
-import { BookUser, Calendar, CalendarDays, ClipboardList, KeyRound, List, Mail, Newspaper, Package, PartyPopper, Users2 } from "lucide-react";
+import { BookUser, Calendar, CalendarDays, ClipboardList, KeyRound, List, Mail, Package, PartyPopper, Users2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
