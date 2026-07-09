@@ -63,6 +63,14 @@ export function ZNewsView() {
 
   const sources = useMemo(() => Array.from(new Set(items.map((i) => i.source_name).filter(Boolean) as string[])).sort(), [items]);
 
+  const lastUpdate = useMemo(() => {
+    const ts = items
+      .map((i) => Date.parse((i as any).created_at ?? i.published_at ?? ""))
+      .filter((n) => Number.isFinite(n));
+    return ts.length ? new Date(Math.max(...ts)) : null;
+  }, [items]);
+
+
   const filtered = useMemo(() => {
     return items.filter((i) => {
       if (q && !`${i.title} ${i.summary ?? ""}`.toLowerCase().includes(q.toLowerCase())) return false;
