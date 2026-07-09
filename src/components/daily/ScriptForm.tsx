@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import type { ProductionEquipItem, ScriptData } from "@/lib/daily";
 import { useApprovedProfiles } from "@/hooks/use-profiles";
 import { supabase } from "@/integrations/supabase/client";
+import { TobiasScriptAssistant } from "./TobiasScriptAssistant";
 
 interface Props {
   value: ScriptData;
@@ -93,15 +94,32 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, invitedBy
   return (
     <div className="space-y-5">
       <div>
-        <Label htmlFor="script_text" className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
-          Roteiro
-        </Label>
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <Label htmlFor="script_text" className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
+            Roteiro
+          </Label>
+          <TobiasScriptAssistant
+            scriptTitle={scriptTitle}
+            scriptText={value.script_text}
+            estimatedDurationMin={value.estimated_duration_min}
+            onInsert={(text, mode) => {
+              const current = value.script_text ?? "";
+              const next =
+                mode === "replace"
+                  ? text
+                  : current.trim()
+                    ? `${current.trimEnd()}\n\n${text}`
+                    : text;
+              onChange({ ...value, script_text: next });
+            }}
+          />
+        </div>
         <Textarea
           id="script_text"
           value={value.script_text}
           onChange={(e) => onChange({ ...value, script_text: e.target.value })}
           rows={14}
-          className="mt-1.5 font-mono text-sm leading-relaxed"
+          className="font-mono text-sm leading-relaxed"
           placeholder={`Escreva aqui o roteiro/fala completa.\n\nEx.:\nINTRO — 0:00\n"E aí galera, bem-vindos ao..."\n\nCORPO — 0:30\n...\n\nCTA — final\n"Se inscreva no canal e ativa o sininho..."`}
         />
       </div>
