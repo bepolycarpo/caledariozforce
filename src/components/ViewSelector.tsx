@@ -12,7 +12,6 @@ export type ViewMode =
   | "recipients"
   | "daily"
   | "contacts"
-  | "links"
   | "links";
 
 interface Props {
