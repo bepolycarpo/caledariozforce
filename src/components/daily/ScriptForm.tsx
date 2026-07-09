@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import type { ProductionEquipItem, ScriptData } from "@/lib/daily";
 import { useApprovedProfiles } from "@/hooks/use-profiles";
 import { supabase } from "@/integrations/supabase/client";
+import { TobiasScriptAssistant } from "./TobiasScriptAssistant";
 
 interface Props {
   value: ScriptData;
