@@ -840,6 +840,22 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                     <Button
                       type="button"
                       size="sm"
+                      variant="outline"
+                      onClick={() => setCaptionsDialogOpen(true)}
+                      disabled={form.platforms.length === 0 || (!form.title.trim() && !form.caption.trim())}
+                      className="h-8"
+                      title={
+                        form.platforms.length === 0
+                          ? "Selecione uma plataforma primeiro"
+                          : "Gera uma legenda adaptada pra cada rede selecionada"
+                      }
+                    >
+                      <Sparkles className="h-3.5 w-3.5 mr-1.5 text-primary" />
+                      Por plataforma
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
                       variant={recording ? "destructive" : "outline"}
                       onClick={recording ? stopRecording : startRecording}
                       disabled={transcribing}
