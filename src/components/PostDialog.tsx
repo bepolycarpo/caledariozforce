@@ -66,7 +66,10 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [improving, setImproving] = useState(false);
+  const [improvingTitle, setImprovingTitle] = useState(false);
+  const [captionsDialogOpen, setCaptionsDialogOpen] = useState(false);
   const captionBackupRef = useRef<string | null>(null);
+  const titleBackupRef = useRef<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const audioStreamRef = useRef<MediaStream | null>(null);
