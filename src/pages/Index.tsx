@@ -26,6 +26,7 @@ import { RecipientsView } from "@/components/RecipientsView";
 import { ContactsView } from "@/components/ContactsView";
 import { LinksView } from "@/components/LinksView";
 import { DailyView } from "@/components/DailyView";
+import { ZNewsView } from "@/components/ZNewsView";
 import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { PostDialog } from "@/components/PostDialog";
 import { PodcastDialog } from "@/components/PodcastDialog";
