@@ -31,7 +31,7 @@ const TABS: Array<{ value: ViewMode; label: string; shortLabel: string; icon: ty
   { value: "list", label: "Lista", shortLabel: "Lista", icon: List, ariaLabel: "Visualização em lista" },
   { value: "calendar", label: "Mês", shortLabel: "Mês", icon: Calendar, ariaLabel: "Visualização mensal" },
   { value: "week", label: "Semana", shortLabel: "Semana", icon: CalendarDays, ariaLabel: "Visualização semanal" },
-  { value: "z-news", label: "Z News", shortLabel: "Z News", icon: Newspaper, ariaLabel: "Z News — novidades do mundo nerd" },
+  
 ].sort((a, b) => a.shortLabel.localeCompare(b.shortLabel, "pt-BR")) as Array<{ value: ViewMode; label: string; shortLabel: string; icon: typeof Calendar; ariaLabel: string }>;
 
 export function ViewSelector({ view, onChange }: Props) {
