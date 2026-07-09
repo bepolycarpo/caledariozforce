@@ -603,7 +603,25 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
 
               <div className="grid gap-2">
                 <Label>Título</Label>
-                <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Ex: Reels sobre tendências" />
+                <div className="flex gap-2">
+                  <Input
+                    className="flex-1"
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    placeholder="Ex: Reels sobre tendências"
+                  />
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="outline"
+                    onClick={improveTitle}
+                    disabled={improvingTitle || !form.title.trim()}
+                    title="Melhorar título com IA"
+                    aria-label="Melhorar título com IA"
+                  >
+                    {improvingTitle ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
+                  </Button>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
