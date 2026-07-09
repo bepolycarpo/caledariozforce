@@ -18,6 +18,7 @@ import { PLATFORMS } from "@/lib/platforms";
 import { DateQuickShortcuts } from "@/components/DateQuickShortcuts";
 import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
 import { celebratePodcastIfCompleted } from "@/lib/celebrate";
+import { PlatformCaptionsDialog } from "./PlatformCaptionsDialog";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
@@ -65,7 +66,10 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [improving, setImproving] = useState(false);
+  const [improvingTitle, setImprovingTitle] = useState(false);
+  const [captionsDialogOpen, setCaptionsDialogOpen] = useState(false);
   const captionBackupRef = useRef<string | null>(null);
+  const titleBackupRef = useRef<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const audioStreamRef = useRef<MediaStream | null>(null);
@@ -103,6 +107,40 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       });
     } finally {
       setImproving(false);
+    }
+  };
+
+  const improveTitle = async () => {
+    const text = form.title.trim();
+    if (!text) { toast.error("Escreva um título primeiro"); return; }
+    setImprovingTitle(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("improve-copy", {
+        body: { text, tone: "título curto, direto e chamativo para post de rede social", platform: form.platforms?.[0] ?? "" },
+      });
+      if (error) {
+        toast.error("Não consegui melhorar agora", { description: "Tente novamente em instantes." });
+        return;
+      }
+      const improved = (data as { improved?: string })?.improved?.trim();
+      if (!improved || improved === text) { toast.info("O título já está afiado ✨"); return; }
+      titleBackupRef.current = text;
+      setForm((f) => ({ ...f, title: improved }));
+      toast.success("Título refinado pela IA", {
+        description: "Prefere o original?",
+        duration: 8000,
+        action: {
+          label: "Desfazer",
+          onClick: () => {
+            if (titleBackupRef.current != null) {
+              setForm((f) => ({ ...f, title: titleBackupRef.current! }));
+              titleBackupRef.current = null;
+            }
+          },
+        },
+      });
+    } finally {
+      setImprovingTitle(false);
     }
   };
 
@@ -565,7 +603,25 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
 
               <div className="grid gap-2">
                 <Label>Título</Label>
-                <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Ex: Reels sobre tendências" />
+                <div className="flex gap-2">
+                  <Input
+                    className="flex-1"
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    placeholder="Ex: Reels sobre tendências"
+                  />
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="outline"
+                    onClick={improveTitle}
+                    disabled={improvingTitle || !form.title.trim()}
+                    title="Melhorar título com IA"
+                    aria-label="Melhorar título com IA"
+                  >
+                    {improvingTitle ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
+                  </Button>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -784,6 +840,22 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                     <Button
                       type="button"
                       size="sm"
+                      variant="outline"
+                      onClick={() => setCaptionsDialogOpen(true)}
+                      disabled={form.platforms.length === 0 || (!form.title.trim() && !form.caption.trim())}
+                      className="h-8"
+                      title={
+                        form.platforms.length === 0
+                          ? "Selecione uma plataforma primeiro"
+                          : "Gera uma legenda adaptada pra cada rede selecionada"
+                      }
+                    >
+                      <Sparkles className="h-3.5 w-3.5 mr-1.5 text-primary" />
+                      Por plataforma
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
                       variant={recording ? "destructive" : "outline"}
                       onClick={recording ? stopRecording : startRecording}
                       disabled={transcribing}
@@ -917,6 +989,20 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      <PlatformCaptionsDialog
+        open={captionsDialogOpen}
+        onOpenChange={setCaptionsDialogOpen}
+        title={form.title}
+        caption={form.caption}
+        notes={form.notes}
+        type={form.type}
+        platforms={form.platforms}
+        onUseAsMain={(text) => {
+          captionBackupRef.current = form.caption;
+          setForm((f) => ({ ...f, caption: text }));
+        }}
+      />
     </Dialog>
   );
 }
