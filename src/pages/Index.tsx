@@ -1,22 +1,45 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, FileSpreadsheet, Menu, MoreVertical, Plus, Printer, Search } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  FileSpreadsheet,
+  Menu,
+  MessageCircle,
+  MoreVertical,
+  Plus,
+  Printer,
+  Search,
+} from "lucide-react";
+
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { CommandPalette } from "@/components/CommandPalette";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+import { useAuth } from "@/hooks/use-auth";
 import { usePosts } from "@/hooks/use-posts";
 import { useEvents } from "@/hooks/use-events";
 import { useDailyItems } from "@/hooks/use-daily-items";
 import { usePresence } from "@/hooks/use-presence";
-
 import { useReminders } from "@/hooks/use-reminders";
 import { usePostFiltering } from "@/hooks/use-post-filtering";
 import { useCalendarNavigation } from "@/hooks/use-calendar-navigation";
-import { CalendarView } from "@/components/CalendarView";
+import { useNotifications } from "@/hooks/use-notifications";
+import { useChat } from "@/hooks/use-chat";
+
+import { AppHeader } from "@/components/AppHeader";
+import { FilterChips } from "@/components/FilterChips";
+import { NotificationBell } from "@/components/NotificationBell";
+import { Sidebar, type ColorBy } from "@/components/Sidebar";
+import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
+import { CommandPalette } from "@/components/CommandPalette";
+import { ChatPanel } from "@/components/ChatPanel";
 import { OnboardingTip } from "@/components/OnboardingTip";
 import { TodaySummary } from "@/components/TodaySummary";
+import { OverdueCheckIn } from "@/components/OverdueCheckIn";
+import { CalendarSkeleton, ListSkeleton } from "@/components/LoadingSkeletons";
 
+import { CalendarView } from "@/components/CalendarView";
 import { WeekView } from "@/components/WeekView";
 import { ListView } from "@/components/ListView";
 import { EventsView } from "@/components/EventsView";
@@ -27,76 +50,197 @@ import { ContactsView } from "@/components/ContactsView";
 import { LinksView } from "@/components/LinksView";
 import { DailyView } from "@/components/DailyView";
 
-import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { PostDialog } from "@/components/PostDialog";
 import { PodcastDialog } from "@/components/PodcastDialog";
-import { Mic } from "lucide-react";
 import { EventDialog } from "@/components/EventDialog";
 import { DailyItemDialog } from "@/components/DailyItemDialog";
 import { ContactDialog } from "@/components/ContactDialog";
 import { InstagramDialog } from "@/components/InstagramDialog";
 import { InstallDialog } from "@/components/InstallDialog";
-import { AppHeader } from "@/components/AppHeader";
-import { FilterChips } from "@/components/FilterChips";
-import { NotificationBell } from "@/components/NotificationBell";
-import { useNotifications } from "@/hooks/use-notifications";
 
-import { Sidebar, type ColorBy } from "@/components/Sidebar";
-import { ChatPanel } from "@/components/ChatPanel";
-import { useChat } from "@/hooks/use-chat";
-import { MessageCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { type Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
 import type { DailyItem, DailyKind } from "@/lib/daily";
-
 import { exportPostsCsv, printPosts } from "@/lib/export";
-import { CalendarSkeleton, ListSkeleton } from "@/components/LoadingSkeletons";
-import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
 import { safeStorage } from "@/lib/safe-storage";
+import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
+
+// ============================================================
+// Constants & helpers
+// ============================================================
 
 const REMINDER_MIN = 0;
 const REMINDER_MAX = 72;
 const REMINDER_STEP = 0.5;
+
 const clampReminder = (v: number) =>
   Math.min(REMINDER_MAX, Math.max(REMINDER_MIN, Number.isFinite(v) ? v : 0));
 
+type ViewHeader = { title: string; subtitle: string };
+
+function getViewHeader(view: ViewMode, monthLabel: string, weekLabel: string): ViewHeader {
+  switch (view) {
+    case "calendar":        return { title: monthLabel,                  subtitle: "Calendário"   };
+    case "week":            return { title: weekLabel,                   subtitle: "Semana"       };
+    case "list":            return { title: "Todas as postagens",        subtitle: "Lista"        };
+    case "events":          return { title: "Eventos",                   subtitle: "Eventos"      };
+    case "equipment":       return { title: "Equipamentos ZForce",       subtitle: "Equipamentos" };
+    case "event-equipment": return { title: "Equipes & Equipamentos",    subtitle: "Equipes"      };
+    case "recipients":      return { title: "E-mails de notificação",    subtitle: "Destinatários"};
+    case "contacts":        return { title: "Contatos ZForce",           subtitle: "Contatos"     };
+    case "links":           return { title: "Links importantes",         subtitle: "Links"        };
+    case "daily":           return { title: "Dia a Dia ZForce",          subtitle: "Dia a dia"    };
+    default:                return { title: "",                          subtitle: "Painel"       };
+  }
+}
+
+const isPostViewMode = (view: ViewMode) =>
+  view === "calendar" || view === "week" || view === "list";
+
+// ============================================================
+// Main view renderer — keeps the JSX in Index clean
+// ============================================================
+
+type MainViewProps = {
+  view: ViewMode;
+  loading: boolean;
+  posts: Post[];
+  events: EventItem[];
+  dailyItems: DailyItem[];
+  gridPosts: Post[];
+  weekPosts: Post[];
+  monthPosts: Post[];
+  filtered: Post[];
+  currentMonth: Date;
+  weekStart: Date;
+  colorBy: ColorBy;
+  userName: string;
+  onNavigateMonth: (d: Date) => void;
+  onSelectPost: (p: Post) => void;
+  onSelectEvent: (ev: EventItem) => void;
+  onSelectDaily: (it: DailyItem) => void;
+  onCreatePostAt: (date?: string) => void;
+  onCreateEvent: () => void;
+};
+
+function renderMainView(p: MainViewProps) {
+  const isPostView = isPostViewMode(p.view);
+
+  if (p.loading && isPostView) {
+    return p.view === "list" ? <ListSkeleton /> : <CalendarSkeleton />;
+  }
+
+  switch (p.view) {
+    case "calendar":
+      return (
+        <CalendarView
+          posts={p.gridPosts}
+          events={p.events}
+          dailyItems={p.dailyItems}
+          currentMonth={p.currentMonth}
+          colorBy={p.colorBy}
+          onSelectPost={p.onSelectPost}
+          onSelectEvent={p.onSelectEvent}
+          onSelectDaily={p.onSelectDaily}
+          onCreateAt={p.onCreatePostAt}
+          onNavigateMonth={p.onNavigateMonth}
+        />
+      );
+    case "week":
+      return (
+        <WeekView
+          posts={p.weekPosts}
+          events={p.events}
+          dailyItems={p.dailyItems}
+          weekStart={p.weekStart}
+          colorBy={p.colorBy}
+          onSelectPost={p.onSelectPost}
+          onSelectEvent={p.onSelectEvent}
+          onSelectDaily={p.onSelectDaily}
+          onCreateAt={p.onCreatePostAt}
+        />
+      );
+    case "list":
+      return <ListView posts={p.filtered} onSelectPost={p.onSelectPost} />;
+    case "events":
+      return (
+        <EventsView
+          events={p.events}
+          onSelectEvent={p.onSelectEvent}
+          onCreate={p.onCreateEvent}
+        />
+      );
+    case "equipment":
+      return <EquipmentView />;
+    case "event-equipment":
+      return <EventEquipmentView events={p.events} />;
+    case "recipients":
+      return <RecipientsView />;
+    case "daily":
+      return <DailyView defaultUserName={p.userName} />;
+    case "contacts":
+      return <ContactsView defaultUserName={p.userName} />;
+    case "links":
+      return <LinksView />;
+    default:
+      return null;
+  }
+}
+
+// ============================================================
+// Index page
+// ============================================================
+
 const Index = () => {
+  // Data hooks
   const { posts, lastUpdate, loading } = usePosts();
   const { events } = useEvents();
   const { items: dailyItems } = useDailyItems();
 
+  // View + calendar navigation
   const [view, setView] = useState<ViewMode>("calendar");
   const nav = useCalendarNavigation(view === "week" ? "week" : "month");
-  const { currentMonth, weekStart, setCurrentMonth, goPrev, goNext, goToday, monthLabel, weekLabel, monthTag, weekTag } = nav;
+  const {
+    currentMonth, weekStart, setCurrentMonth,
+    goPrev, goNext, goToday,
+    monthLabel, weekLabel, monthTag, weekTag,
+  } = nav;
+
+  // UI state
   const [colorBy, setColorBy] = useState<ColorBy>("type");
   const [reminderHours, setReminderHours] = useState<number>(() => {
     const raw = safeStorage.get("zforces:reminderHours");
     const v = Number(raw);
     return raw !== null && Number.isFinite(v) ? clampReminder(v) : 1;
   });
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+
+  // Dialog state
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
   const [defaultDate, setDefaultDate] = useState<string | undefined>();
+
   const [eventDialogOpen, setEventDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
+
   const [dailyDialogOpen, setDailyDialogOpen] = useState(false);
   const [editingDaily, setEditingDaily] = useState<DailyItem | null>(null);
   const [dailyDefaultKind, setDailyDefaultKind] = useState<DailyKind>("production");
+
   const [contactDialogOpen, setContactDialogOpen] = useState(false);
   const [instagramDialogOpen, setInstagramDialogOpen] = useState(false);
   const [installDialogOpen, setInstallDialogOpen] = useState(false);
+
   const [podcastDialogOpen, setPodcastDialogOpen] = useState(false);
   const [editingPodcastId, setEditingPodcastId] = useState<string | null>(null);
 
+  // Chat state
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialName, setChatInitialName] = useState<string | null>(null);
   const { totalUnread: chatUnread } = useChat();
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-
-  const [cmdOpen, setCmdOpen] = useState(false);
+  // Refs / auth / derived hooks
   const searchInputRef = useRef<HTMLInputElement>(null);
   const { profile, isAdmin, signOut } = useAuth();
   const userName = profile?.display_name?.trim() || "Visitante";
@@ -112,34 +256,63 @@ const Index = () => {
   const filtering = usePostFiltering(posts, currentMonth, weekStart);
   const { filtered, monthPosts, gridPosts, weekPosts, metrics } = filtering;
 
+  // ==========================================================
+  // Modal handlers
+  // ==========================================================
   const openNew = useCallback((date?: string) => {
     setEditingPost(null);
     setDefaultDate(date);
     setDialogOpen(true);
   }, []);
-  const openEdit = (p: Post) => {
+
+  const openEdit = useCallback((p: Post) => {
     if (p.podcast_id) {
       setEditingPodcastId(p.podcast_id);
       setPodcastDialogOpen(true);
       return;
     }
-    setEditingPost(p); setDefaultDate(undefined); setDialogOpen(true);
-  };
-  const openNewPodcast = () => { setEditingPodcastId(null); setPodcastDialogOpen(true); };
-  const openEvent = (ev: EventItem) => { setEditingEvent(ev); setEventDialogOpen(true); };
-  const openDaily = (it: DailyItem) => { setEditingDaily(it); setDailyDefaultKind(it.kind); setDailyDialogOpen(true); };
+    setEditingPost(p);
+    setDefaultDate(undefined);
+    setDialogOpen(true);
+  }, []);
 
+  const openNewPodcast = useCallback(() => {
+    setEditingPodcastId(null);
+    setPodcastDialogOpen(true);
+  }, []);
 
-  // Atalhos de teclado: "n" nova postagem, "/" foca busca, Cmd/Ctrl+K abre paleta
+  const openEvent = useCallback((ev: EventItem) => {
+    setEditingEvent(ev);
+    setEventDialogOpen(true);
+  }, []);
+
+  const openNewEvent = useCallback(() => {
+    setEditingEvent(null);
+    setEventDialogOpen(true);
+  }, []);
+
+  const openDaily = useCallback((it: DailyItem) => {
+    setEditingDaily(it);
+    setDailyDefaultKind(it.kind);
+    setDailyDialogOpen(true);
+  }, []);
+
+  // ==========================================================
+  // Keyboard shortcuts: "n" new post · "/" focus search · Ctrl/Cmd+K palette
+  // ==========================================================
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault(); setCmdOpen((v) => !v); return;
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+        return;
       }
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
-      if (e.key === "n" || e.key === "N") { e.preventDefault(); openNew(); }
-      else if (e.key === "/") {
+      if (e.key === "n" || e.key === "N") {
+        e.preventDefault();
+        openNew();
+      } else if (e.key === "/") {
         e.preventDefault();
         if (window.matchMedia("(max-width: 767px)").matches) {
           setMobileNavOpen(true);
@@ -153,8 +326,14 @@ const Index = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [openNew]);
 
-
-
+  // ==========================================================
+  // Derived UI helpers
+  // ==========================================================
+  const isPostView = isPostViewMode(view);
+  const viewHeader = useMemo(
+    () => getViewHeader(view, monthLabel, weekLabel),
+    [view, monthLabel, weekLabel],
+  );
 
   const handleExportCsv = () => {
     const base = view === "week" ? weekPosts : view === "list" ? filtered : monthPosts;
@@ -199,110 +378,90 @@ const Index = () => {
     />
   );
 
+  const chipsBase = view === "week" ? weekPosts : view === "list" ? filtered : monthPosts;
+
   return (
     <>
-    <div className="min-h-dvh bg-background flex flex-col md:flex-row">
-      {/* Top bar — visible on phones only */}
-      <header
-        className="md:hidden sticky top-0 z-30 bg-card border-b px-3 py-2 flex items-center gap-2 no-print"
-        style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top, 0px))" }}
-      >
-        <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="Abrir menu lateral">
-              <Menu className="h-5 w-5" />
+      <div className="min-h-dvh bg-background flex flex-col md:flex-row">
+        {/* ================= Mobile top bar ================= */}
+        <header
+          className="md:hidden sticky top-0 z-30 bg-card border-b px-3 py-2 flex items-center gap-2 no-print"
+          style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top, 0px))" }}
+        >
+          <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Abrir menu lateral">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[88vw] max-w-sm p-0 overflow-y-auto">
+              <div className="p-5 space-y-5">{sidebar}</div>
+            </SheetContent>
+          </Sheet>
+          <img src={zforceWordmark.url} alt="ZForce" className="h-8 w-auto" />
+          <div className="ml-auto flex items-center gap-0.5">
+            <NotificationBell onOpenPost={openEdit} shared={notifications} />
+            <Button variant="ghost" size="icon" onClick={() => setChatOpen(true)} aria-label="Abrir mensagens" className="relative">
+              <MessageCircle className="h-5 w-5" />
+              {chatUnread > 0 && (
+                <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full text-[9px] pointer-events-none">
+                  {chatUnread > 9 ? "9+" : chatUnread}
+                </Badge>
+              )}
             </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="w-[88vw] max-w-sm p-0 overflow-y-auto">
-            <div className="p-5 space-y-5">{sidebar}</div>
-          </SheetContent>
-        </Sheet>
-        <img src={zforceWordmark.url} alt="ZForce" className="h-8 w-auto" />
-        <div className="ml-auto flex items-center gap-0.5">
-          <NotificationBell onOpenPost={openEdit} shared={notifications} />
-          <Button variant="ghost" size="icon" onClick={() => setChatOpen(true)} aria-label="Abrir mensagens" className="relative">
-            <MessageCircle className="h-5 w-5" />
-            {chatUnread > 0 && (
-              <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full text-[9px] pointer-events-none">
-                {chatUnread > 9 ? "9+" : chatUnread}
-              </Badge>
-            )}
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
-            <Search className="h-5 w-5" />
-          </Button>
-          <Button size="icon" onClick={() => openNew()} aria-label="Nova postagem" className="rounded-full h-9 w-9 ml-1">
-            <Plus className="h-4 w-4" />
-          </Button>
-        </div>
-      </header>
+            <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
+              <Search className="h-5 w-5" />
+            </Button>
+            <Button size="icon" onClick={() => openNew()} aria-label="Nova postagem" className="rounded-full h-9 w-9 ml-1">
+              <Plus className="h-4 w-4" />
+            </Button>
+          </div>
+        </header>
 
-      <aside className="hidden md:flex flex-col w-72 lg:w-[19rem] border-r border-border/70 bg-sidebar/80 backdrop-blur-xl p-5 lg:p-6 space-y-6 shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh shadow-[inset_-1px_0_0_0_hsl(var(--border)/0.4)]">
-        {sidebar}
-      </aside>
+        {/* ================= Desktop sidebar ================= */}
+        <aside className="hidden md:flex flex-col w-72 lg:w-[19rem] border-r border-border/70 bg-sidebar/80 backdrop-blur-xl p-5 lg:p-6 space-y-6 shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh shadow-[inset_-1px_0_0_0_hsl(var(--border)/0.4)]">
+          {sidebar}
+        </aside>
 
-      <main className="flex-1 p-4 sm:p-6 md:p-8 lg:p-10 pb-28 md:pb-8 min-w-0 max-w-[1600px] mx-auto w-full" id="print-area">
+        {/* ================= Main content ================= */}
+        <main
+          className="flex-1 p-4 sm:p-6 md:p-8 lg:p-10 pb-28 md:pb-8 min-w-0 max-w-[1600px] mx-auto w-full"
+          id="print-area"
+        >
           <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
+
           <AppHeader
-            title={
-              view === "calendar" ? monthLabel
-              : view === "week" ? weekLabel
-              : view === "list" ? "Todas as postagens"
-              : view === "events" ? "Eventos"
-              : view === "equipment" ? "Equipamentos ZForce"
-              : view === "event-equipment" ? "Equipes & Equipamentos"
-              : view === "recipients" ? "E-mails de notificação"
-              : view === "contacts" ? "Contatos ZForce"
-              : view === "links" ? "Links importantes"
-              : view === "daily" ? "Dia a Dia ZForce"
-              
-              : ""
-            }
-            subtitle={
-              view === "calendar" ? "Calendário"
-              : view === "week" ? "Semana"
-              : view === "list" ? "Lista"
-              : view === "events" ? "Eventos"
-              : view === "equipment" ? "Equipamentos"
-              : view === "event-equipment" ? "Equipes"
-              : view === "recipients" ? "Destinatários"
-              : view === "contacts" ? "Contatos"
-              : view === "links" ? "Links"
-              : view === "daily" ? "Dia a dia"
-              
-              : "Painel"
-            }
+            title={viewHeader.title}
+            subtitle={viewHeader.subtitle}
             onOpenCommandPalette={() => setCmdOpen(true)}
             onOpenPost={openEdit}
             notifications={notifications}
           />
+
           <div className="flex flex-col gap-4 mb-6 no-print">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap">
                 {(view === "calendar" || view === "week") ? (
                   <>
-                    <Button variant="outline" size="icon" aria-label="Anterior" onClick={goPrev} className="rounded-full h-9 w-9"><ChevronLeft className="h-4 w-4" /></Button>
+                    <Button variant="outline" size="icon" aria-label="Anterior" onClick={goPrev} className="rounded-full h-9 w-9">
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
                     <h2 className="font-display text-2xl md:text-[1.75rem] font-semibold capitalize min-w-[200px] text-center tracking-tight">
                       {view === "week" ? weekLabel : monthLabel}
                     </h2>
-                    <Button variant="outline" size="icon" aria-label="Próximo" onClick={goNext} className="rounded-full h-9 w-9"><ChevronRight className="h-4 w-4" /></Button>
+                    <Button variant="outline" size="icon" aria-label="Próximo" onClick={goNext} className="rounded-full h-9 w-9">
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
                     <Button variant="ghost" size="sm" onClick={goToday} className="ml-1 rounded-full">Hoje</Button>
                   </>
                 ) : (
                   <h2 className="font-display text-2xl md:text-[1.75rem] font-semibold capitalize tracking-tight">
-                    {view === "list" && "Todas as postagens"}
-                    {view === "events" && "Eventos"}
-                    {view === "equipment" && "Equipamentos ZForce"}
-                    {view === "event-equipment" && "Equipes & Equipamentos"}
-                    {view === "recipients" && "E-mails de notificação"}
-                    {view === "contacts" && "Contatos ZForce"}
-                    {view === "links" && "Links importantes"}
+                    {viewHeader.title}
                   </h2>
                 )}
               </div>
 
-
-              {(view === "calendar" || view === "week" || view === "list") && (
+              {isPostView && (
                 <div className="flex items-center gap-2">
                   <div className="hidden sm:flex items-center gap-2">
                     <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
@@ -336,58 +495,48 @@ const Index = () => {
             </div>
           </div>
 
-          {(view === "calendar" || view === "week" || view === "list") && (
-            <div className="mb-4">
-              <FilterChips
-                posts={view === "week" ? weekPosts : view === "list" ? filtered : monthPosts}
-                filterStatus={filtering.filterStatus}
-                onFilterStatusChange={filtering.setFilterStatus}
-                filterCompleted={filtering.filterCompleted}
-                onFilterCompletedChange={filtering.setFilterCompleted}
-              />
-            </div>
+          {isPostView && (
+            <>
+              <div className="mb-4">
+                <FilterChips
+                  posts={chipsBase}
+                  filterStatus={filtering.filterStatus}
+                  onFilterStatusChange={filtering.setFilterStatus}
+                  filterCompleted={filtering.filterCompleted}
+                  onFilterCompletedChange={filtering.setFilterCompleted}
+                />
+              </div>
+
+              <OverdueCheckIn posts={posts} userName={userName} onOpenPost={openEdit} />
+
+              <div className="mb-4 space-y-3">
+                <TodaySummary posts={posts} events={events} onOpenPost={openEdit} />
+                <OnboardingTip />
+              </div>
+            </>
           )}
 
-          {(view === "calendar" || view === "week" || view === "list") && (
-            <OverdueCheckIn posts={posts} userName={userName} onOpenPost={openEdit} />
-          )}
-          {(view === "calendar" || view === "week" || view === "list") && (
-            <div className="mb-4 space-y-3">
-              <TodaySummary posts={posts} events={events} onOpenPost={openEdit} />
-              <OnboardingTip />
-            </div>
-          )}
-
-
-
-          {loading ? (
-            view === "list" ? <ListSkeleton /> : <CalendarSkeleton />
-          ) : view === "calendar" ? (
-            <CalendarView posts={gridPosts} events={events} dailyItems={dailyItems} currentMonth={currentMonth} colorBy={colorBy} onSelectPost={openEdit} onSelectEvent={openEvent} onSelectDaily={openDaily} onCreateAt={openNew} onNavigateMonth={setCurrentMonth} />
-          ) : view === "week" ? (
-            <WeekView posts={weekPosts} events={events} dailyItems={dailyItems} weekStart={weekStart} colorBy={colorBy} onSelectPost={openEdit} onSelectEvent={openEvent} onSelectDaily={openDaily} onCreateAt={openNew} />
-
-          ) : view === "events" ? (
-            <EventsView
-              events={events}
-              onSelectEvent={(ev) => { setEditingEvent(ev); setEventDialogOpen(true); }}
-              onCreate={() => { setEditingEvent(null); setEventDialogOpen(true); }}
-            />
-          ) : view === "equipment" ? (
-            <EquipmentView />
-          ) : view === "event-equipment" ? (
-            <EventEquipmentView events={events} />
-          ) : view === "recipients" ? (
-            <RecipientsView />
-          ) : view === "daily" ? (
-            <DailyView defaultUserName={userName} />
-          ) : view === "contacts" ? (
-            <ContactsView defaultUserName={userName} />
-          ) : view === "links" ? (
-            <LinksView />
-          ) : (
-            <ListView posts={filtered} onSelectPost={openEdit} />
-          )}
+          {renderMainView({
+            view,
+            loading,
+            posts,
+            events,
+            dailyItems,
+            gridPosts,
+            weekPosts,
+            monthPosts,
+            filtered,
+            currentMonth,
+            weekStart,
+            colorBy,
+            userName,
+            onNavigateMonth: setCurrentMonth,
+            onSelectPost: openEdit,
+            onSelectEvent: openEvent,
+            onSelectDaily: openDaily,
+            onCreatePostAt: openNew,
+            onCreateEvent: openNewEvent,
+          })}
         </main>
       </div>
 
@@ -402,7 +551,7 @@ const Index = () => {
         <Plus className="h-6 w-6" />
       </Button>
 
-
+      {/* ================= Dialogs & overlays ================= */}
       <PostDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
@@ -437,6 +586,7 @@ const Index = () => {
       />
       <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
       <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
+
       <ChatPanel
         open={chatOpen}
         onOpenChange={(o) => { setChatOpen(o); if (!o) setChatInitialName(null); }}
@@ -452,9 +602,9 @@ const Index = () => {
         events={events}
         isAdmin={isAdmin}
         onNewPost={() => openNew()}
-        onNewEvent={() => { setEditingEvent(null); setEventDialogOpen(true); }}
+        onNewEvent={openNewEvent}
         onOpenPost={openEdit}
-        onOpenEvent={(ev) => { setEditingEvent(ev); setEventDialogOpen(true); }}
+        onOpenEvent={openEvent}
         onChangeView={(v) => setView(v)}
         onGoToday={goToday}
         onExportCsv={handleExportCsv}
