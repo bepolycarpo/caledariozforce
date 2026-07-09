@@ -385,10 +385,6 @@ const Index = () => {
             <ContactsView defaultUserName={userName} />
           ) : view === "links" ? (
             <LinksView />
-          ) : view === "z-news" ? (
-            <ZNewsView />
-
-
           ) : (
             <ListView posts={filtered} onSelectPost={openEdit} />
           )}
