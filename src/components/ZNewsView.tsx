@@ -135,6 +135,13 @@ export function ZNewsView() {
           </div>
           <h2 className="font-display text-2xl md:text-3xl font-bold mt-1">Z News</h2>
           <p className="text-sm text-muted-foreground">Novidades do mundo nerd transformadas em pautas para a ZFORCE</p>
+          <p className="text-xs text-muted-foreground/80 mt-1 inline-flex items-center gap-1.5">
+            <Clock className="h-3 w-3" />
+            {lastUpdate
+              ? <>Última atualização {formatDistanceToNow(lastUpdate, { addSuffix: true, locale: ptBR })} · coleta automática todo dia às 8h</>
+              : <>Coleta automática todo dia às 8h</>}
+          </p>
+
         </div>
         <div className="flex gap-2 flex-wrap">
           {isAdmin && (
