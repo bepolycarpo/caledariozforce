@@ -989,6 +989,20 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      <PlatformCaptionsDialog
+        open={captionsDialogOpen}
+        onOpenChange={setCaptionsDialogOpen}
+        title={form.title}
+        caption={form.caption}
+        notes={form.notes}
+        type={form.type}
+        platforms={form.platforms}
+        onUseAsMain={(text) => {
+          captionBackupRef.current = form.caption;
+          setForm((f) => ({ ...f, caption: text }));
+        }}
+      />
     </Dialog>
   );
 }
