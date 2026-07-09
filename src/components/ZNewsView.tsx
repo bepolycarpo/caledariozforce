@@ -127,11 +127,17 @@ export function ZNewsView() {
           <h2 className="font-display text-2xl md:text-3xl font-bold mt-1">Z News</h2>
           <p className="text-sm text-muted-foreground">Novidades do mundo nerd transformadas em pautas para a ZFORCE</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           {isAdmin && (
-            <Button variant="outline" onClick={() => setSettingsOpen(true)}>
-              <Settings className="h-4 w-4 mr-1.5" /> Configurações
-            </Button>
+            <>
+              <Button variant="outline" onClick={runFetch} disabled={fetching}>
+                <RefreshCw className={`h-4 w-4 mr-1.5 ${fetching ? "animate-spin" : ""}`} />
+                {fetching ? "Buscando…" : "Buscar novidades"}
+              </Button>
+              <Button variant="outline" onClick={() => setSettingsOpen(true)}>
+                <Settings className="h-4 w-4 mr-1.5" /> Configurações
+              </Button>
+            </>
           )}
           <Button onClick={openNew} className="bg-gradient-primary">
             <Plus className="h-4 w-4 mr-1.5" /> Nova notícia
