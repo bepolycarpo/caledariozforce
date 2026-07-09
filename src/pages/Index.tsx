@@ -255,7 +255,7 @@ const Index = () => {
               : view === "contacts" ? "Contatos ZForce"
               : view === "links" ? "Links importantes"
               : view === "daily" ? "Dia a Dia ZForce"
-              : view === "z-news" ? "Z News"
+              
               : ""
             }
             subtitle={
