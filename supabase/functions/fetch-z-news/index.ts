@@ -133,7 +133,7 @@ Devolva o JSON no formato descrito.`;
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt },
         ],
-        response_format: { type: "json_object" },
+        max_tokens: 8192,
       }),
     });
 
