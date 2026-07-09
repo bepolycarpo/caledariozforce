@@ -110,6 +110,40 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     }
   };
 
+  const improveTitle = async () => {
+    const text = form.title.trim();
+    if (!text) { toast.error("Escreva um título primeiro"); return; }
+    setImprovingTitle(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("improve-copy", {
+        body: { text, tone: "título curto, direto e chamativo para post de rede social", platform: form.platforms?.[0] ?? "" },
+      });
+      if (error) {
+        toast.error("Não consegui melhorar agora", { description: "Tente novamente em instantes." });
+        return;
+      }
+      const improved = (data as { improved?: string })?.improved?.trim();
+      if (!improved || improved === text) { toast.info("O título já está afiado ✨"); return; }
+      titleBackupRef.current = text;
+      setForm((f) => ({ ...f, title: improved }));
+      toast.success("Título refinado pela IA", {
+        description: "Prefere o original?",
+        duration: 8000,
+        action: {
+          label: "Desfazer",
+          onClick: () => {
+            if (titleBackupRef.current != null) {
+              setForm((f) => ({ ...f, title: titleBackupRef.current! }));
+              titleBackupRef.current = null;
+            }
+          },
+        },
+      });
+    } finally {
+      setImprovingTitle(false);
+    }
+  };
+
 
   const startRecording = async () => {
     try {
