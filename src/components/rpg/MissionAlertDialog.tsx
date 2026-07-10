@@ -16,6 +16,7 @@ import { ptBR } from "date-fns/locale";
 export function MissionAlertDialog() {
   const { openMissions, silenced, silence, toggleTopic, loading } = useMissions();
   const [dismissed, setDismissed] = useState(false);
+  const shownRef = useRef(false);
   useMissionAttention();
 
   const alerting = useMemo(
@@ -23,12 +24,15 @@ export function MissionAlertDialog() {
     [openMissions, silenced],
   );
 
-  // Sempre que aparecer uma nova missão não silenciada, força reabrir
+  // Mostra apenas UMA VEZ por sessão, quando o usuário entra e há missões abertas.
+  // Depois de fechado, não abre de novo mesmo que apareçam novas missões.
   useEffect(() => {
-    if (alerting.length > 0) setDismissed(false);
-  }, [alerting.length]);
+    if (!loading && !shownRef.current && alerting.length > 0) {
+      shownRef.current = true;
+    }
+  }, [loading, alerting.length]);
 
-  const open = !loading && alerting.length > 0 && !dismissed;
+  const open = shownRef.current && alerting.length > 0 && !dismissed;
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && setDismissed(true)}>
