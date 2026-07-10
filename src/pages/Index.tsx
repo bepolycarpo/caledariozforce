@@ -229,6 +229,7 @@ const Index = () => {
   const [contactDialogOpen, setContactDialogOpen] = useState(false);
   const [instagramDialogOpen, setInstagramDialogOpen] = useState(false);
   const [installDialogOpen, setInstallDialogOpen] = useState(false);
+  const [linkDialogOpen, setLinkDialogOpen] = useState(false);
 
   const [podcastDialogOpen, setPodcastDialogOpen] = useState(false);
   const [editingPodcastId, setEditingPodcastId] = useState<string | null>(null);
@@ -350,9 +351,7 @@ const Index = () => {
       ref={searchInputRef}
       isAdmin={isAdmin}
       onSignOut={signOut}
-      onNewPost={() => openNew()}
-      onNewPodcast={openNewPodcast}
-      onNewContact={() => setContactDialogOpen(true)}
+      onCreateNew={handleCreateNew}
       onOpenInstagram={() => setInstagramDialogOpen(true)}
       onOpenInstall={() => setInstallDialogOpen(true)}
       onOpenCommandPalette={() => setCmdOpen(true)}
