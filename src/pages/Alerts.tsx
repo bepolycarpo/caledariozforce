@@ -91,27 +91,7 @@ export default function Alerts() {
   );
 }
 
-/* ------------- Automáticos ------------- */
-function AutomationsTab() {
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold">Automações de alerta</h2>
-          <p className="text-sm text-muted-foreground">Regras que disparam alertas automaticamente.</p>
-        </div>
-        <Button onClick={() => toast.info("Em breve: construtor de automações")}>
-          <Plus className="h-4 w-4 mr-1.5" /> Nova Automação
-        </Button>
-      </div>
-      <EmptyState
-        icon={Zap}
-        title="Nenhuma automação criada"
-        hints={["Automações permitirão disparar alertas a partir de eventos como novas tarefas ou prazos vencidos."]}
-      />
-    </div>
-  );
-}
+/* Automações tab lives in src/components/alerts/AutomationsTab.tsx */
 
 /* ------------- Manuais ------------- */
 function ManualTab() {
