@@ -485,7 +485,7 @@ const Index = () => {
                       <DropdownMenuItem onClick={handleExportCsv}>
                         <FileSpreadsheet className="h-4 w-4 mr-2" /> Exportar CSV
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => printPosts()}>
+                      <DropdownMenuItem onClick={handlePrint}>
                         <Printer className="h-4 w-4 mr-2" /> Exportar PDF
                       </DropdownMenuItem>
                     </DropdownMenuContent>
