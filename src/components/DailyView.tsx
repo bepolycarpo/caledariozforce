@@ -55,6 +55,7 @@ export function DailyView({ defaultUserName }: Props) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<DailyItem | null>(null);
   const [dialogKind, setDialogKind] = useState<DailyKind>("production");
+  const [section, setSection] = useState<"productions" | "rpg">("productions");
 
   // filtros
   const [search, setSearch] = useState("");
