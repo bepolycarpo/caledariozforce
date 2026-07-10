@@ -418,6 +418,11 @@ export default function Profile() {
                   Para receber alertas no iPhone ou Android, instale a Agenda ZFORCE como app/PWA e permita notificações.
                 </p>
               </div>
+
+              {/* Preferências por tipo de alerta */}
+              <div className="pt-2 border-t border-border/60">
+                <AlertPreferences />
+              </div>
             </div>
           </div>
         </section>
