@@ -57,6 +57,8 @@ import { DailyItemDialog } from "@/components/DailyItemDialog";
 import { ContactDialog } from "@/components/ContactDialog";
 import { InstagramDialog } from "@/components/InstagramDialog";
 import { InstallDialog } from "@/components/InstallDialog";
+import { LinkDialog } from "@/components/LinkDialog";
+import { CreateNewMenu, type CreateNewKind } from "@/components/CreateNewMenu";
 
 import { type Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
