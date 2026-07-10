@@ -18,11 +18,11 @@ export function MissionsHomeBanner() {
   return (
     <section
       aria-label="Missões da guilda"
-      className="relative rounded-2xl border-2 border-primary/40 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent p-5 sm:p-6 shadow-md"
+      className="mission-attention relative rounded-2xl border-2 border-primary/40 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent p-5 sm:p-6 shadow-md"
     >
       <header className="flex items-center gap-3 mb-4">
         <div className="h-11 w-11 rounded-full bg-primary/20 text-primary inline-flex items-center justify-center shrink-0">
-          <ShieldAlert className="h-5 w-5" />
+          <ShieldAlert className="h-5 w-5 mission-bell-ring" />
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-lg sm:text-xl font-bold flex items-center gap-2">
