@@ -1,5 +1,7 @@
-// Sintetiza um rugido de dragão usando WebAudio (sem API externa, sem asset).
-// Combina um sub-bass descendente, ruído filtrado (garganta/fôlego) e um growl distorcido.
+// Sons do chat sintetizados via WebAudio (sem API, sem asset).
+// - playDragonRoar: sopro/rugido de dragão para mensagens RECEBIDAS.
+// - playSoftSend: "swoosh" curto e discreto para mensagens ENVIADAS.
+
 
 let ctx: AudioContext | null = null;
 
