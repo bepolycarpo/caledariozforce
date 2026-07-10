@@ -191,7 +191,7 @@ export function CharacterSheetDialog({ open, onOpenChange, sheet }: Props) {
                   {draft.character_name || "Sem nome"}
                 </DialogTitle>
                 <DialogDescription className="mt-0.5">
-                  {draft.class_name || "Sem classe"} · Nível {draft.level}
+                  {draft.class_name || "Sem poder"} · Nível {draft.level}
                   {draft.player_name && ` · 🎭 ${draft.player_name}`}
                 </DialogDescription>
                 <div className="mt-2 flex flex-wrap gap-2">
