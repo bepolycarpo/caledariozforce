@@ -210,6 +210,16 @@ const Index = () => {
     monthLabel, weekLabel, monthTag, weekTag,
   } = nav;
 
+  // Home button: sempre volta ao calendário do mês atual
+  useEffect(() => {
+    const handler = () => {
+      setView("calendar");
+      goToday();
+    };
+    window.addEventListener("zforce:go-home", handler);
+    return () => window.removeEventListener("zforce:go-home", handler);
+  }, [goToday]);
+
   // UI state
   const [colorBy, setColorBy] = useState<ColorBy>("type");
   const [reminderHours, setReminderHours] = useState<number>(() => {
@@ -424,8 +434,9 @@ const Index = () => {
           <div className="ml-auto flex items-center gap-0.5">
             <Link
               to="/"
+              onClick={() => window.dispatchEvent(new CustomEvent("zforce:go-home"))}
               className="inline-flex items-center justify-center h-9 w-9 rounded-md hover:bg-accent/50"
-              aria-label="Ir para a página inicial (calendário)"
+              aria-label="Ir para a página inicial (calendário do mês)"
               title="Página inicial"
             >
               <Home className="h-5 w-5" />

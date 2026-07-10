@@ -44,8 +44,9 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, n
 
       <Link
         to="/"
+        onClick={() => window.dispatchEvent(new CustomEvent("zforce:go-home"))}
         className="inline-flex items-center justify-center h-9 w-9 rounded-full border hover:bg-accent/50"
-        aria-label="Ir para a página inicial (calendário)"
+        aria-label="Ir para a página inicial (calendário do mês)"
         title="Página inicial"
       >
         <Home className="h-4 w-4" />
