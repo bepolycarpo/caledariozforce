@@ -196,9 +196,10 @@ export function CharacterSheetDialog({ open, onOpenChange, sheet }: Props) {
                 </DialogDescription>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <StatChip icon={Heart} tone="text-destructive" label="Vida" value={`${draft.hp_current}/${draft.hp_max}`} />
-                  <StatChip icon={Shield} tone="text-sky-500" label="Def" value={draft.defense} />
+                  <StatChip icon={Shield} tone="text-sky-500" label="CA" value={derived.armorClass} />
                   <StatChip icon={Zap} tone="text-amber-500" label="Energia" value={draft.energy} />
                   <StatChip icon={Sparkles} tone="text-primary" label="XP" value={draft.xp} />
+                  <StatChip icon={Sparkles} tone="text-emerald-500" label="Inic." value={formatMod(derived.initiative)} />
                 </div>
                 <div className="mt-2 h-1.5 w-full bg-muted rounded-full overflow-hidden">
                   <div
