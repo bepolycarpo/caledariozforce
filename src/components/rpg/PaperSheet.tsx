@@ -545,12 +545,31 @@ function Shield({
       title={`Rolar 1d20 ${formatMod(mod)}`}
       className="group relative w-full max-w-[110px] hover:brightness-95"
     >
-      <svg viewBox="0 0 100 120" className="w-full h-auto drop-shadow-[3px_3px_0_rgba(0,0,0,0.35)]">
+      <svg viewBox="0 0 100 120" className="w-full h-auto drop-shadow-[3px_4px_0_rgba(60,30,10,0.35)]">
+        <defs>
+          <linearGradient id="shieldFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#faedc4" />
+            <stop offset="55%" stopColor="#f2dda0" />
+            <stop offset="100%" stopColor="#e2c37a" />
+          </linearGradient>
+          <linearGradient id="shieldRim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#d4b063" />
+            <stop offset="100%" stopColor="#7a5320" />
+          </linearGradient>
+        </defs>
         <path
           d="M50 4 L92 18 L92 62 Q92 96 50 116 Q8 96 8 62 L8 18 Z"
-          fill="#fdfaf1"
-          stroke="#111"
-          strokeWidth="3"
+          fill="url(#shieldFill)"
+          stroke="url(#shieldRim)"
+          strokeWidth="2.5"
+        />
+        <path
+          d="M50 10 L86 22 L86 62 Q86 92 50 108 Q14 92 14 62 L14 22 Z"
+          fill="none"
+          stroke="#7a1a20"
+          strokeOpacity="0.55"
+          strokeWidth="0.8"
+          strokeDasharray="2 2"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
