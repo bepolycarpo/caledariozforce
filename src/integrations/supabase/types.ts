@@ -1703,6 +1703,20 @@ export type Database = {
           phone: string
         }[]
       }
+      admin_list_profiles: {
+        Args: never
+        Returns: {
+          approved: boolean
+          avatar_url: string
+          bio: string
+          created_at: string
+          display_name: string
+          email: string
+          google_calendar_email: string
+          id: string
+          phone: string
+        }[]
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
