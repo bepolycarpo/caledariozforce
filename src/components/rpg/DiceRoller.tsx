@@ -22,7 +22,7 @@ export function DiceRoller() {
     formula: string; total: number; results: DieResult[]; modifier: number; advantage?: string;
   } | null>(null);
 
-  async function roll(formula: string, note?: string) {
+  async function roll(formula: string, note?: string, rollType?: string) {
     try {
       const bd = parseAndRoll(formula);
       setLastLocal({
@@ -32,7 +32,7 @@ export function DiceRoller() {
         modifier: bd.modifier,
         advantage: bd.advantage,
       });
-      await record(bd, visibility, { note });
+      await record(bd, visibility, { note, rollType });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Fórmula inválida");
     }
@@ -97,11 +97,11 @@ export function DiceRoller() {
         {/* Botões rápidos */}
         <div>
           <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Atalhos</div>
-          <div className="grid gap-2 grid-cols-2 sm:grid-cols-3">
+          <div className="grid gap-2 grid-cols-2 sm:grid-cols-4">
             {QUICK_ROLLS.map((q) => (
               <button
                 key={q.label}
-                onClick={() => roll(q.formula, q.label)}
+                onClick={() => roll(q.formula, q.label, q.type)}
                 className={`btn-press rounded-xl border bg-gradient-to-br p-3 text-left hover:shadow-glow transition ${q.tone}`}
               >
                 <div className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground">{q.label}</div>

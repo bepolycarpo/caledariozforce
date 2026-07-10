@@ -47,7 +47,7 @@ export function useRpgDice() {
   }, [reload]);
 
   const record = useCallback(
-    async (breakdown: RollBreakdown, visibility: "public" | "private", opts?: { characterSheetId?: string; note?: string }) => {
+    async (breakdown: RollBreakdown, visibility: "public" | "private", opts?: { characterSheetId?: string; note?: string; rollType?: string }) => {
       if (!user) throw new Error("Precisa estar autenticado.");
       const { error, data } = await supabase
         .from("rpg_dice_rolls")
@@ -60,6 +60,7 @@ export function useRpgDice() {
           total: breakdown.total,
           visibility,
           note: opts?.note ?? null,
+          roll_type: opts?.rollType ?? (breakdown.advantage ?? "custom"),
         })
         .select()
         .single();

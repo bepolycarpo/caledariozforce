@@ -118,6 +118,9 @@ export type Weapon = {
   damage?: string; // ex: 1d6, 2d8+2
   range?: string;
   bonus?: string;
+  critical?: string;
+  ammo?: string;
+  equipped?: boolean;
   description?: string;
 };
 
@@ -130,21 +133,133 @@ export type Equipment = {
   description?: string;
 };
 
+export type Rarity = "comum" | "incomum" | "raro" | "epico" | "lendario";
+
 export type InvItem = {
   id: string;
   name: string;
+  category?: string;
   quantity?: number;
+  weight?: string;
+  rarity?: Rarity;
+  equipped?: boolean;
   description?: string;
 };
 
 export type Skill = {
   id: string;
   name: string;
-  type?: string;
+  type?: string;                // passiva/ativa/diaria/etc
   cost?: string;
-  usage?: "passiva" | "ativa" | "diaria" | "especial";
+  dice?: string;                // ex: 1d6, 2d8+1
+  effect?: string;              // efeito mecânico
+  uses?: string;                // livre / 1x cena / 1x dia
   description?: string;
+  notes?: string;
+  usage?: "passiva" | "ativa" | "diaria" | "especial";
 };
+
+export type Notebook = {
+  id: string;
+  name: string;                 // Caderno 1, 2, ...
+  ability_name?: string;
+  cost?: string;
+  text?: string;
+};
+
+export const DEFAULT_NOTEBOOKS: Notebook[] = Array.from({ length: 6 }, (_, i) => ({
+  id: `notebook_${i + 1}`,
+  name: `Caderno ${i + 1}`,
+}));
+
+export type CombatAbility = {
+  id: string;
+  name: string;
+  bonus?: string;
+  damage?: string;
+  critical?: string;
+  type?: "corpo" | "distancia" | "defesa" | "suporte" | "especial";
+  notes?: string;
+};
+
+export type MeleeCombatJson = {
+  base_bonus?: number;
+  attr?: AttrKey;
+  proficiency?: number;
+  damage?: string;
+  critical?: string;
+  notes?: string;
+};
+
+export type RangedCombatJson = {
+  base_bonus?: number;
+  attr?: AttrKey;
+  proficiency?: number;
+  damage?: string;
+  range?: string;
+  critical?: string;
+  notes?: string;
+};
+
+export type ValuablesJson = {
+  pc?: number;
+  pp?: number;
+  po?: number;
+  jewels?: string;
+  others?: string;
+};
+
+export type ResistancesJson = {
+  physical?: string;
+  mental?: string;
+  magical?: string;
+  tech?: string;
+  social?: string;
+  emotional?: string;
+  other?: string;
+};
+
+export type Proficiency = {
+  id: string;
+  name: string;
+  attr?: AttrKey;
+  trained?: boolean;
+  bonus?: number;
+  notes?: string;
+};
+
+export const DEFAULT_PROFICIENCIES: { name: string; attr: AttrKey }[] = [
+  { name: "Acrobacia", attr: "des" },
+  { name: "Atletismo", attr: "for" },
+  { name: "Furtividade", attr: "des" },
+  { name: "Percepção", attr: "sab" },
+  { name: "Investigação", attr: "int" },
+  { name: "Intuição", attr: "sab" },
+  { name: "Diplomacia", attr: "car" },
+  { name: "Intimidação", attr: "car" },
+  { name: "Enganação", attr: "car" },
+  { name: "Tecnologia", attr: "tec" },
+  { name: "Pilotagem", attr: "tec" },
+  { name: "Medicina", attr: "int" },
+  { name: "Sobrevivência", attr: "sab" },
+  { name: "Ocultismo", attr: "int" },
+  { name: "Tática", attr: "int" },
+  { name: "Vontade", attr: "sab" },
+  { name: "Reflexos", attr: "des" },
+  { name: "Pontaria", attr: "des" },
+  { name: "Luta", attr: "for" },
+  { name: "Profissão", attr: "int" },
+];
+
+export function buildDefaultProficiencies(): Proficiency[] {
+  return DEFAULT_PROFICIENCIES.map((p, i) => ({
+    id: `prof_${i}_${p.name.toLowerCase()}`,
+    name: p.name,
+    attr: p.attr,
+    trained: false,
+    bonus: 0,
+  }));
+}
 
 export type NotesJson = {
   history?: string;
@@ -277,13 +392,15 @@ function rollDie(sides: number): number {
   return Math.floor(Math.random() * sides) + 1;
 }
 
-export const QUICK_ROLLS: { label: string; formula: string; tone: string }[] = [
-  { label: "Teste d20", formula: "1d20", tone: "from-primary/20 to-primary/5 border-primary/40" },
-  { label: "Dano leve", formula: "1d6", tone: "from-emerald-500/20 to-emerald-500/5 border-emerald-500/40" },
-  { label: "Dano médio", formula: "2d8", tone: "from-amber-500/20 to-amber-500/5 border-amber-500/40" },
-  { label: "Dano pesado", formula: "3d10", tone: "from-orange-500/20 to-orange-500/5 border-orange-500/40" },
-  { label: "Sorte", formula: "1d100", tone: "from-fuchsia-500/20 to-fuchsia-500/5 border-fuchsia-500/40" },
-  { label: "Caos", formula: "1d20", tone: "from-rose-500/20 to-rose-500/5 border-rose-500/40" },
+export const QUICK_ROLLS: { label: string; formula: string; tone: string; type: string }[] = [
+  { label: "Teste d20", formula: "1d20", tone: "from-primary/20 to-primary/5 border-primary/40", type: "test" },
+  { label: "Vantagem", formula: "2d20 vantagem", tone: "from-emerald-500/25 to-emerald-500/5 border-emerald-500/40", type: "advantage" },
+  { label: "Desvantagem", formula: "2d20 desvantagem", tone: "from-rose-500/25 to-rose-500/5 border-rose-500/40", type: "disadvantage" },
+  { label: "Dano leve", formula: "1d6", tone: "from-emerald-500/20 to-emerald-500/5 border-emerald-500/40", type: "damage" },
+  { label: "Dano médio", formula: "2d8", tone: "from-amber-500/20 to-amber-500/5 border-amber-500/40", type: "damage" },
+  { label: "Dano pesado", formula: "3d10", tone: "from-orange-500/20 to-orange-500/5 border-orange-500/40", type: "damage" },
+  { label: "Sorte", formula: "1d100", tone: "from-fuchsia-500/20 to-fuchsia-500/5 border-fuchsia-500/40", type: "luck" },
+  { label: "Caos", formula: "1d20", tone: "from-rose-500/20 to-rose-500/5 border-rose-500/40", type: "chaos" },
 ];
 
 export const DICE_SIDES = [4, 6, 8, 10, 12, 20, 100] as const;
