@@ -466,11 +466,20 @@ export function PaperSheet({ draft, set, onRoll, canEdit }: Props) {
 
 function PaperPage({ number, title, children }: { number: number; title: string; children: React.ReactNode }) {
   return (
-    <section className="paper-page">
-      <div className="flex items-baseline justify-between mb-3 border-b-2 border-black/70 pb-2">
-        <span className="text-[10px] uppercase tracking-[0.3em] font-bold opacity-70">Página {number} / 4</span>
-        <h3 className="font-display font-bold uppercase tracking-wider text-sm">{title}</h3>
+    <section className="paper-page relative">
+      <span data-corner="tl" className="paper-corner-tl" />
+      <span data-corner="tr" className="paper-corner-tr" />
+      <span data-corner="bl" className="paper-corner-bl" />
+      <span data-corner="br" className="paper-corner-br" />
+      <div className="flex items-baseline justify-between mb-1">
+        <span className="text-[10px] uppercase tracking-[0.35em] font-bold opacity-70" style={{ fontFamily: "'Cinzel', serif", color: "var(--wine-deep)" }}>
+          Fólio {number} · IV
+        </span>
+        <h3 className="display font-bold uppercase tracking-[0.16em] text-[13px]" style={{ fontFamily: "'Cinzel', serif" }}>
+          {title}
+        </h3>
       </div>
+      <div className="paper-divider" />
       {children}
     </section>
   );
@@ -478,27 +487,26 @@ function PaperPage({ number, title, children }: { number: number; title: string;
 
 function PaperBox({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`border-2 border-black rounded-md bg-white/60 ${className}`}>{children}</div>
+    <div className={`paper-frame ${className}`}>
+      <span data-corner="tl" />
+      <span data-corner="tr" />
+      <span data-corner="bl" />
+      <span data-corner="br" />
+      {children}
+    </div>
   );
 }
 
 function PaperTag({ children }: { children: React.ReactNode }) {
-  // "cápsula" preta no topo simulando a tarja rasgada da ficha
   return (
-    <div className="relative">
-      <div className="border-2 border-black rounded-2xl bg-white px-3 py-1 shadow-[3px_3px_0_0_rgba(0,0,0,0.7)]">
-        {children}
-      </div>
+    <div className="paper-section-title" style={{ display: "inline-flex" }}>
+      {children}
     </div>
   );
 }
 
 function SectionTag({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-block border-2 border-black rounded-full px-3 py-0.5 text-xs font-bold uppercase tracking-wider bg-white shadow-[2px_2px_0_0_rgba(0,0,0,0.7)]">
-      {children}
-    </span>
-  );
+  return <span className="paper-section-title">{children}</span>;
 }
 
 function PaperInput({ value, onChange, big }: { value: string; onChange: (v: string) => void; big?: boolean }) {
