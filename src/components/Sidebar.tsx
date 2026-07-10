@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { forwardRef } from "react";
-import { CheckCircle2, ChevronDown, FilterX, Instagram, LogOut, MessageCircle, Plus, Search, Shield, Smartphone, Users } from "lucide-react";
+import { BellRing, CheckCircle2, ChevronDown, FilterX, Instagram, LogOut, MessageCircle, Plus, Search, Shield, Smartphone, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
