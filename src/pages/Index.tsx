@@ -471,7 +471,7 @@ const Index = () => {
                     <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
                       <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => printPosts()} aria-label="Exportar PDF / Imprimir">
+                    <Button variant="outline" size="sm" onClick={handlePrint} aria-label="Exportar PDF / Imprimir">
                       <Printer className="h-4 w-4 mr-1.5" /> PDF
                     </Button>
                   </div>
