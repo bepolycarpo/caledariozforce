@@ -42,6 +42,15 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, n
         <Search className="h-4 w-4" />
       </button>
 
+      <Link
+        to="/"
+        className="inline-flex items-center justify-center h-9 w-9 rounded-full border hover:bg-accent/50"
+        aria-label="Ir para a página inicial (calendário)"
+        title="Página inicial"
+      >
+        <Home className="h-4 w-4" />
+      </Link>
+
       <NotificationBell onOpenPost={onOpenPost} shared={notifications} />
     </div>
   );
