@@ -92,8 +92,6 @@ export function useChat() {
     setLoading(false);
   }, [user]);
 
-  const firstLoadRef = useRef(true);
-
   useEffect(() => {
     if (!user) return;
     firstLoadRef.current = true;
