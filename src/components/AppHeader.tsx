@@ -1,6 +1,7 @@
 import { Home, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { NotificationBell } from "@/components/NotificationBell";
+import { EnableNotificationsButton } from "@/components/EnableNotificationsButton";
 import type { Post } from "@/lib/posts";
 import type { useNotifications } from "@/hooks/use-notifications";
 
