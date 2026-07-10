@@ -110,6 +110,13 @@ export function CharacterSheetDialog({ open, onOpenChange, sheet }: Props) {
     [draft.hp_current, draft.hp_max],
   );
 
+  // ⚡ Núcleo do sistema: modificadores dos atributos + stats derivados
+  // recalculam a ficha inteira sempre que você mexer em Força, Destreza, etc.
+  const derived = useMemo(
+    () => computeDerived(draft.attributes, draft.level, draft.combat),
+    [draft.attributes, draft.level, draft.combat],
+  );
+
   async function handleSave() {
     if (!sheet) return;
     try {
