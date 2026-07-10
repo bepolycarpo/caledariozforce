@@ -113,18 +113,18 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         </Button>
       </div>
 
-      <Button onClick={onNewPost} className="w-full bg-gradient-primary hover:opacity-95 shadow-premium hover:shadow-glow transition-smooth border-0" size="lg">
-        <Plus className="h-4 w-4 mr-2" /> Nova postagem
-      </Button>
-
-      <Button onClick={onNewPodcast} variant="outline" className="w-full border-primary/40 hover:bg-primary/5" size="lg">
-        <Mic className="h-4 w-4 mr-2" /> Novo podcast
-      </Button>
-
-
-      <Button onClick={onNewContact} variant="outline" className="w-full" size="lg">
-        <UserPlus className="h-4 w-4 mr-2" /> Novo contato
-      </Button>
+      <CreateNewMenu onSelect={onCreateNew}>
+        <Button
+          className="w-full bg-gradient-primary hover:opacity-95 shadow-premium hover:shadow-glow transition-smooth border-0 justify-between group"
+          size="lg"
+          aria-label="Criar novo"
+        >
+          <span className="inline-flex items-center">
+            <Plus className="h-4 w-4 mr-2" /> Criar novo
+          </span>
+          <ChevronDown className="h-4 w-4 opacity-80 group-data-[state=open]:rotate-180 transition-transform" />
+        </Button>
+      </CreateNewMenu>
 
       <Button onClick={onOpenChat} variant="outline" className="w-full relative" size="lg">
         <MessageCircle className="h-4 w-4 mr-2" /> Mensagens
