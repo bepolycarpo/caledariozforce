@@ -10,7 +10,7 @@ import { MissionsPanel } from "./MissionsPanel";
  * Subabas: Missões (link para Produções), Fichas, Dados, Ranking.
  */
 export function RpgSection() {
-  const [tab, setTab] = useState("fichas");
+  const [tab, setTab] = useState("missoes");
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/[0.08] via-background to-primary/[0.03] p-5 sm:p-6 shadow-premium">
