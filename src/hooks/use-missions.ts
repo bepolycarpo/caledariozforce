@@ -148,8 +148,8 @@ export function useMissions() {
 
   const updateMission = useCallback(
     async (id: string, patch: Partial<Pick<Mission, "title" | "description" | "priority" | "topics" | "status">>) => {
-      const cleaned: Record<string, unknown> = { ...patch };
-      if (patch.topics) cleaned.topics = patch.topics as unknown as never;
+      const cleaned: MissionUpdate = { ...patch };
+      if (patch.topics) cleaned.topics = patch.topics as unknown as Json;
       const { error } = await supabase.from("rpg_missions").update(cleaned).eq("id", id);
       if (error) console.error("update mission failed:", error);
     },
