@@ -77,13 +77,13 @@
     --status-agendado: 215 70% 55%;
     --status-publicado: 145 55% 42%;
 
-    --sidebar-background: 270 40% 98%;
-    --sidebar-foreground: 270 20% 25%;
+    --sidebar-background: 270 20% 99%;
+    --sidebar-foreground: 270 15% 25%;
     --sidebar-primary: 270 65% 28%;
     --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 270 35% 94%;
-    --sidebar-accent-foreground: 270 65% 22%;
-    --sidebar-border: 270 20% 89%;
+    --sidebar-accent: 270 15% 95%;
+    --sidebar-accent-foreground: 270 60% 22%;
+    --sidebar-border: 270 12% 91%;
     --sidebar-ring: 270 65% 28%;
   }
 
