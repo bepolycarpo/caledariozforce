@@ -18,6 +18,7 @@ import { useRpgSheets, type CharacterSheet } from "@/hooks/use-rpg-sheets";
 import { useRpgDice } from "@/hooks/use-rpg-dice";
 import {
   RPG_CLASSES, RPG_ATTRIBUTES, BODY_PARTS, BODY_CONDITION_META,
+  attrMod, formatMod, computeDerived,
   type AttrKey, type AttributesJson, type CombatJson, type Weapon, type Equipment, type InvItem, type Skill,
   type NotesJson, type BodyDamageJson, type BodyCondition, type BodyKey,
   newId, parseAndRoll,
