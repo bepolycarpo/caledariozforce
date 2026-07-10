@@ -471,11 +471,11 @@ function PaperPage({ number, title, children }: { number: number; title: string;
       <span data-corner="tr" className="paper-corner-tr" />
       <span data-corner="bl" className="paper-corner-bl" />
       <span data-corner="br" className="paper-corner-br" />
-      <div className="flex items-baseline justify-between mb-1">
-        <span className="text-[10px] uppercase tracking-[0.35em] font-bold opacity-70" style={{ fontFamily: "'Cinzel', serif", color: "var(--wine-deep)" }}>
+      <div className="flex items-baseline justify-between mb-0.5">
+        <span className="text-[10px] uppercase tracking-[0.28em] font-semibold text-muted-foreground" style={{ fontFamily: "'Cinzel', serif" }}>
           Fólio {number} · IV
         </span>
-        <h3 className="display font-bold uppercase tracking-[0.16em] text-[13px]" style={{ fontFamily: "'Cinzel', serif" }}>
+        <h3 className="display font-bold uppercase tracking-[0.16em] text-[12px] text-primary" style={{ fontFamily: "'Cinzel', serif" }}>
           {title}
         </h3>
       </div>
