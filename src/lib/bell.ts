@@ -74,3 +74,54 @@ export function playBellChime(volume = 0.35) {
   noise.start(now);
   noise.stop(now + 0.06);
 }
+
+/**
+ * Ping curto de notificação — duas notas suaves ascendentes (C6 → E6),
+ * bem diferente do sino grave das missões.
+ */
+export function playNotificationPing(volume = 0.28) {
+  const ac = getCtx();
+  if (!ac) return;
+  const now = ac.currentTime;
+
+  const master = ac.createGain();
+  master.gain.setValueAtTime(0, now);
+  master.gain.linearRampToValueAtTime(volume, now + 0.005);
+  master.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+  master.connect(ac.destination);
+
+  // Duas notas curtas em sequência (arpejo suave)
+  const notes: { freq: number; start: number; dur: number }[] = [
+    { freq: 1046.5, start: 0.0,  dur: 0.35 },  // C6
+    { freq: 1318.5, start: 0.12, dur: 0.55 },  // E6
+  ];
+
+  notes.forEach((n) => {
+    const t0 = now + n.start;
+    // Oscilador principal
+    const osc = ac.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.value = n.freq;
+    // Harmônico sutil pra brilho
+    const osc2 = ac.createOscillator();
+    osc2.type = "sine";
+    osc2.frequency.value = n.freq * 2;
+
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(1, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + n.dur);
+
+    const g2 = ac.createGain();
+    g2.gain.value = 0.25;
+
+    osc.connect(g).connect(master);
+    osc2.connect(g2).connect(g);
+
+    osc.start(t0);
+    osc2.start(t0);
+    osc.stop(t0 + n.dur + 0.02);
+    osc2.stop(t0 + n.dur + 0.02);
+  });
+}
+
