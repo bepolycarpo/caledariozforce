@@ -198,6 +198,102 @@ export type Database = {
         }
         Relationships: []
       }
+      alert_whatsapp_logs: {
+        Row: {
+          alert_id: string | null
+          automation_run_id: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          is_test: boolean
+          message_body: string
+          provider_message_id: string | null
+          recipient_name: string | null
+          recipient_phone: string | null
+          status: string
+        }
+        Insert: {
+          alert_id?: string | null
+          automation_run_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          is_test?: boolean
+          message_body: string
+          provider_message_id?: string | null
+          recipient_name?: string | null
+          recipient_phone?: string | null
+          status: string
+        }
+        Update: {
+          alert_id?: string | null
+          automation_run_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          is_test?: boolean
+          message_body?: string
+          provider_message_id?: string | null
+          recipient_name?: string | null
+          recipient_phone?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      alert_whatsapp_settings: {
+        Row: {
+          business_account_id: string | null
+          channel_name: string
+          created_at: string
+          default_group_name: string | null
+          default_recipient_type: string
+          id: string
+          is_active: boolean
+          last_error: string | null
+          last_test_at: string | null
+          phone_number_id: string | null
+          phone_number_label: string | null
+          simulation_mode: boolean
+          status: string
+          test_phone_number: string | null
+          updated_at: string
+        }
+        Insert: {
+          business_account_id?: string | null
+          channel_name?: string
+          created_at?: string
+          default_group_name?: string | null
+          default_recipient_type?: string
+          id?: string
+          is_active?: boolean
+          last_error?: string | null
+          last_test_at?: string | null
+          phone_number_id?: string | null
+          phone_number_label?: string | null
+          simulation_mode?: boolean
+          status?: string
+          test_phone_number?: string | null
+          updated_at?: string
+        }
+        Update: {
+          business_account_id?: string | null
+          channel_name?: string
+          created_at?: string
+          default_group_name?: string | null
+          default_recipient_type?: string
+          id?: string
+          is_active?: boolean
+          last_error?: string | null
+          last_test_at?: string | null
+          phone_number_id?: string | null
+          phone_number_label?: string | null
+          simulation_mode?: boolean
+          status?: string
+          test_phone_number?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       app_announcements: {
         Row: {
           created_at: string
