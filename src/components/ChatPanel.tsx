@@ -13,7 +13,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useApprovedProfiles, type ProfileLite } from "@/hooks/use-profiles";
 import { usePresence, type PresenceUser } from "@/hooks/use-presence";
 import { useChat, useConversationMessages, type ChatConversation } from "@/hooks/use-chat";
-import { playDragonRoar } from "@/lib/dragon-roar";
+import { playSoftSend } from "@/lib/dragon-roar";
 
 interface ChatPanelProps {
   open: boolean;
@@ -258,7 +258,7 @@ function ChatConversationView({
     setText("");
     try {
       await sendMessage(content, currentUserId);
-      playDragonRoar(0.45);
+      playSoftSend();
     } finally {
       setSending(false);
     }
