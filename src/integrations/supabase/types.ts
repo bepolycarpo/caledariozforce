@@ -1693,35 +1693,16 @@ export type Database = {
       }
     }
     Views: {
-      profiles_directory: {
-        Row: {
-          approved: boolean | null
-          avatar_url: string | null
-          bio: string | null
-          display_name: string | null
-          email: string | null
-          id: string | null
-        }
-        Insert: {
-          approved?: boolean | null
-          avatar_url?: string | null
-          bio?: string | null
-          display_name?: string | null
-          email?: string | null
-          id?: string | null
-        }
-        Update: {
-          approved?: boolean | null
-          avatar_url?: string | null
-          bio?: string | null
-          display_name?: string | null
-          email?: string | null
-          id?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
+      admin_get_user_contact: {
+        Args: { _user_id: string }
+        Returns: {
+          google_calendar_email: string
+          phone: string
+        }[]
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
@@ -1730,6 +1711,13 @@ export type Database = {
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
+      }
+      get_my_contact: {
+        Args: never
+        Returns: {
+          google_calendar_email: string
+          phone: string
+        }[]
       }
       get_or_create_direct_conversation: {
         Args: { _other_user_id: string }
