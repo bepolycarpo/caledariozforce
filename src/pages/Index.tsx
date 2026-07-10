@@ -60,6 +60,7 @@ import { InstallDialog } from "@/components/InstallDialog";
 import { LinkDialog } from "@/components/LinkDialog";
 import type { CreateNewKind } from "@/components/CreateNewMenu";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { MissionAlertDialog } from "@/components/rpg/MissionAlertDialog";
 
 import { type Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
