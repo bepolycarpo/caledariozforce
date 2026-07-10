@@ -257,6 +257,7 @@ function ChatConversationView({
     setText("");
     try {
       await sendMessage(content, currentUserId);
+      playDragonRoar(0.45);
     } finally {
       setSending(false);
     }
