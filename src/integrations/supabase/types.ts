@@ -1693,7 +1693,33 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      profiles_directory: {
+        Row: {
+          approved: boolean | null
+          avatar_url: string | null
+          bio: string | null
+          display_name: string | null
+          email: string | null
+          id: string | null
+        }
+        Insert: {
+          approved?: boolean | null
+          avatar_url?: string | null
+          bio?: string | null
+          display_name?: string | null
+          email?: string | null
+          id?: string | null
+        }
+        Update: {
+          approved?: boolean | null
+          avatar_url?: string | null
+          bio?: string | null
+          display_name?: string | null
+          email?: string | null
+          id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       delete_email: {
