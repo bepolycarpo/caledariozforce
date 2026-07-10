@@ -96,3 +96,45 @@ export function playDragonRoar(volume = 0.5) {
   master.disconnect();
   master.connect(lp).connect(ac.destination);
 }
+
+// "Swoosh" suave para mensagem enviada — curto, agudo-para-médio, discreto.
+export function playSoftSend(volume = 0.18) {
+  const ac = getCtx();
+  if (!ac) return;
+  const now = ac.currentTime;
+  const dur = 0.22;
+
+  const master = ac.createGain();
+  master.gain.setValueAtTime(0, now);
+  master.gain.linearRampToValueAtTime(volume, now + 0.02);
+  master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  master.connect(ac.destination);
+
+  // Ruído filtrado (swoosh)
+  const buf = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.5;
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+  const bp = ac.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.Q.value = 6;
+  bp.frequency.setValueAtTime(2600, now);
+  bp.frequency.exponentialRampToValueAtTime(900, now + dur);
+  src.connect(bp).connect(master);
+  src.start(now);
+  src.stop(now + dur);
+
+  // Bip senoidal quase inaudível pra dar corpo
+  const osc = ac.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(880, now);
+  osc.frequency.exponentialRampToValueAtTime(520, now + dur);
+  const og = ac.createGain();
+  og.gain.setValueAtTime(0, now);
+  og.gain.linearRampToValueAtTime(volume * 0.35, now + 0.02);
+  og.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  osc.connect(og).connect(ac.destination);
+  osc.start(now);
+  osc.stop(now + dur);
+}
