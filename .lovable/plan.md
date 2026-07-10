@@ -1,120 +1,76 @@
-# Dia a Dia ZForce — nova aba com checklists
+## Objetivo
+Configurar 10 tipos de "Alerta ZFORCE" (push em segundo plano), com preferências por usuário e sem duplicatas.
 
-## O que vai ser construído
+## 1. Nova tabela de preferências
+`notification_preferences` (1 linha por usuário) com um booleano por tipo:
+- `notify_chat_message` (padrão: on)
+- `notify_task_assigned` (on)
+- `notify_post_assigned` (on)
+- `notify_post_upcoming` (on) — 30 min antes
+- `notify_post_late` (on) — 15 min depois sem publicar
+- `notify_event_upcoming` (on) — 1 h antes
+- `notify_recording_upcoming` (on) — 1 h antes de gravação (podcast)
+- `notify_daily_pending` (on) — item do dia pendente ao fim do dia
+- `notify_review_submitted` (on) — só admins/revisores
+- `notify_review_decided` (on) — aprovação/alteração
 
-Uma nova aba **"Dia a Dia ZForce"** na barra de visualizações, ao lado de Mês, Semana, Eventos etc. Dentro dela, um único fluxo para criar e gerenciar **três tipos de item**:
+Criada automaticamente no primeiro acesso (upsert defensivo).
 
-1. **Produção de Vídeo** — reproduz o checklist do papel à risca
-2. **Roteiro** — para escrever roteiros e planejar a fala
-3. **Dia de Gravação** — planejamento de tudo que será gravado num dia
+## 2. Nova UI em /Perfil
+Bloco "Preferências de alerta" dentro da seção "Alerta ZFORCE" já existente, com um toggle por tipo, agrupados por tema (Chat • Conteúdo • Agenda • Revisão).
 
-Todos os itens ficam listados numa mesma tela, filtráveis por tipo, data ou responsável, com busca e ordenação.
+## 3. Gatilhos INSTANTÂNEOS (triggers do banco → pg_net → send-web-push)
 
-## 1. Checklist de Produção de Vídeo (fiel ao papel)
+| # | Evento | Condição | Destinatário |
+|---|--------|----------|--------------|
+| 1 | Chat: nova mensagem | `INSERT em messages` | todos os participantes da conversa exceto o remetente |
+| 2 | Tarefa atribuída | `INSERT/UPDATE em rpg_missions` com `assigned_to` alterado | usuário atribuído |
+| 3 | Post atribuído | `INSERT/UPDATE em posts` com `owner` mudando ou post criado com owner | usuário dono (por nome/email → resolver via profiles) |
+| 9 | Enviado p/ revisão | `UPDATE posts` com `status → "Revisão"` | admins |
+| 10 | Aprovado / alteração | `UPDATE posts` com `status → "Aprovado"` ou `"Alteração solicitada"` | dono do post |
 
-Estrutura idêntica à foto enviada:
+Anti-duplicação: comparar OLD/NEW no trigger — só dispara se realmente mudou.
 
-**Informações do projeto**
-- Nome do vídeo · Utilização · Data · Responsável
+## 4. Gatilhos POR TEMPO (cron a cada 5 min → nova função `send-push-scheduled`)
 
-**Equipamentos** (5 colunas)
-- Câmeras: Câmera Principal · Câmera Secundária
-- Áudio: Microfone
-- Estabilização: Tripé · Cabeça · Joelho
-- Iluminação: Luz LED · Softbox
-- Energia: Baterias carregadas · Powerbank · Espaço disponível para gravação
+| # | Evento | Janela | Destinatário |
+|---|--------|--------|--------------|
+| 4 | Post próximo do horário | 25–35 min antes do `date+time` | dono do post |
+| 5 | Post atrasado | 10–20 min depois sem `status='Publicado'` | dono do post |
+| 6 | Evento próximo | 55–65 min antes | todos os aprovados |
+| 7 | Lembrete de gravação | 55–65 min antes de podcast com `recording_at` | responsável |
+| 8 | Dia a Dia pendente | 20h–20h05 se `progress<100` | dono do item |
 
-Cada item = checkbox + campo pequeno de detalhe opcional (para anotar modelo/quantidade, ex.: "iPhone Pro Max", "2 extensores", "T4S"). Isso reproduz as anotações à mão da foto.
+Anti-duplicação: novas colunas `push_upcoming_sent_at`, `push_late_sent_at`, etc. nas tabelas relevantes. A função só envia se coluna estiver NULL, depois marca timestamp.
 
-**Configuração de gravação**
-- Bateria conferida · Cartão inserido · Resolução configurada · Áudio testado · Enquadramento conferido
+## 5. Ajustes na função `send-web-push`
+- Já aceita `onlyUserId` — reutilizar.
+- Adicionar leitura de `notification_preferences` e filtrar por tipo (novo campo `prefKey` no body).
+- Título fixo: **"Alerta ZFORCE"**. Body = mensagem do evento.
 
-**Finalização**
-- Todas as cenas gravadas · Áudios conferidos · Arquivos salvos
+## 6. Cron
+Um job `every 5 minutes` chamando `send-push-scheduled` (que processa todos os tipos temporais em uma varredura).
 
-**Observações** (texto livre, ex.: "Salvo na pasta Drive 'Bom Dia Minecraft' em vídeos brutos")
+## Detalhes técnicos importantes
 
-Barra de progresso mostrando % de itens marcados.
+**Problema conhecido — `posts.owner` é texto, não user_id.** Para itens 3, 4, 5, 10 vou resolver o `owner` (nome/email) contra `profiles.display_name`/`profiles.email` na função de envio. Se não bater, o push é ignorado (sem erro).
 
-## 2. Checklist de Roteiro
+**`rpg_missions` como "tarefa":** confirmar se é isso mesmo que o usuário considera "tarefa". Se houver outra entidade em mente, ajustar depois.
 
-- Título · Data · Responsável
-- Editor de texto grande (multi-linha) para escrever o roteiro/fala
-- Sub-checklist opcional: Introdução escrita · Corpo escrito · CTA · Revisado · Cronometrado
-- Duração estimada (min)
-- Observações
+**Realtime não é usado** para push — usamos triggers do banco chamando `pg_net.http_post` diretamente para a edge function. É mais confiável (funciona offline no cliente).
 
-## 3. Checklist de Dia de Gravação
+**Volume:** com 10 tipos e preferências, cada envio faz 1 query em `notification_preferences` + 1 em `push_subscriptions`. Aceitável.
 
-- Título (ex.: "Gravações 21/06") · Data · Responsável
-- **Lista de vídeos a gravar** (repetidor: adicionar/remover linhas)
-  - Cada linha: nome do vídeo · duração estimada · concluído (checkbox)
-- Local
-- Horário de início / fim
-- Observações
+## Arquivos afetados
+- migration: `notification_preferences` + colunas `push_*_sent_at` + triggers + cron
+- edge function nova: `supabase/functions/send-push-scheduled/index.ts`
+- edge function editada: `supabase/functions/send-web-push/index.ts` (respeitar preferências)
+- UI: `src/pages/Profile.tsx` (bloco de preferências)
+- hook novo: `src/hooks/use-notification-prefs.ts`
 
-## Estrutura visual da aba
-
-```text
-┌─────────────────────────────────────────────────────┐
-│ Dia a Dia ZForce               [ + Novo checklist ▼]│
-│                                                     │
-│ [Buscar…]  [Tipo ▾] [Data ▾]  [Responsável ▾]      │
-│                                                     │
-│ ── PRODUÇÃO DE VÍDEO ──────────────────────────────  │
-│  📹 Bom Dia Minecraft    20/06/26 · Aly  · 12/14 ✓ │
-│  📹 Reels Novo Curso     18/06/26 · João · 8/14    │
-│                                                     │
-│ ── ROTEIRO ────────────────────────────────────────  │
-│  📝 Roteiro Live Junho   22/06/26 · Aly  · 3/5     │
-│                                                     │
-│ ── DIA DE GRAVAÇÃO ────────────────────────────────  │
-│  🎬 Bloco de sábado      21/06/26 · João · 2/4 vid │
-└─────────────────────────────────────────────────────┘
-```
-
-Ao clicar num item, abre um diálogo lateral/modal com o formulário completo daquele tipo.
-
-## Detalhes técnicos
-
-### Banco de dados
-Uma tabela única `daily_items` no Lovable Cloud:
-
-- Campos comuns: `kind` ('production' | 'script' | 'recording_day'), `title`, `date`, `responsible`, `notes`, `owner_id`, `created_at`, `updated_at`
-- Campo `data jsonb` guarda os campos específicos de cada tipo (checkboxes, detalhes, lista de vídeos, texto do roteiro). Isso mantém o schema simples e flexível para eu adicionar novos itens no futuro sem migration.
-- Campo derivado `progress` (0–100) para mostrar % concluído na lista.
-- RLS: usuários autenticados podem ler/criar/editar/excluir (mesmo padrão de `posts`).
-- Realtime habilitado (para colaboração ao vivo, igual às postagens).
-
-### Arquivos
-
-**Novos:**
-- `src/lib/daily.ts` — tipos, esquema dos 3 kinds, defaults, cálculo de progresso
-- `src/hooks/use-daily-items.ts` — CRUD + realtime + assinatura
-- `src/components/DailyView.tsx` — aba principal (lista agrupada por tipo + filtros)
-- `src/components/DailyItemDialog.tsx` — diálogo com formulários dos 3 tipos
-- `src/components/daily/ProductionForm.tsx` — formulário do checklist de produção
-- `src/components/daily/ScriptForm.tsx` — formulário de roteiro
-- `src/components/daily/RecordingDayForm.tsx` — formulário de dia de gravação
-
-**Alterados:**
-- `src/components/ViewSelector.tsx` — adiciona a tab "Dia a Dia ZForce" (ícone ClipboardList)
-- `src/pages/Index.tsx` — renderiza `DailyView` quando `view === 'daily'`
-- `src/components/CommandPalette.tsx` — adiciona atalho para pular pra aba
-- `supabase/migrations/…sql` — cria tabela, RLS, grants, realtime
-
-### O que fica de fora nesta primeira entrega
-- Exportar checklist como PDF (dá pra adicionar depois, se pedir)
-- Anexar arquivos/imagens ao checklist (nada na foto sugere isso)
-- Assinaturas ou approval flow
-- Integração com as postagens/eventos existentes (pode vir numa segunda fase se fizer sentido)
-
-## Ordem de implementação
-
-1. Migration da tabela `daily_items` (aguarda sua aprovação)
-2. `lib/daily.ts` + hook `use-daily-items.ts`
-3. `DailyView` com lista, filtros e agrupamento
-4. Formulário do tipo **Produção de Vídeo** (o mais crítico — fiel ao papel)
-5. Formulário de **Roteiro**
-6. Formulário de **Dia de Gravação**
-7. Integração no `ViewSelector`, `Index` e `CommandPalette`
+## Confirmações que preciso antes de codar
+1. **"Tarefa" = `rpg_missions`?** (é a única tabela que tem "atribuição a usuário" — as outras opções seriam `daily_items` ou `posts`.)
+2. **"Postagem próxima do horário" = 30 minutos antes?** (posso usar outro valor)
+3. **"Postagem atrasada" = 15 minutos depois sem status "Publicado"?**
+4. **"Evento próximo" e "gravação" = 1 hora antes?**
+5. **"Item do Dia a Dia pendente" = alerta às 20h se não estiver 100%?**
