@@ -365,7 +365,7 @@ function MissionDialog({
         onOpenChange(o);
       }}
     >
-      <DialogContent className="max-w-lg" key={key}>
+      <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>{mission ? "Editar missão" : "Nova missão"}</DialogTitle>
         </DialogHeader>
