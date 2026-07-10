@@ -610,6 +610,179 @@ function NoteArea({ label, value, onChange }: { label: string; value: string; on
   );
 }
 
+/* ---------- Fórmula ATRIB + MOD + BÔNUS = TOTAL ---------- */
+type FormulaPart = {
+  k: string;
+  v: number;
+  editable?: boolean;
+  onChange?: (v: number) => void;
+};
+
+function DerivedFormula({
+  label, parts, total, action,
+}: {
+  label: string;
+  parts: FormulaPart[];
+  total: number;
+  action?: { label: string; onClick: () => void };
+}) {
+  return (
+    <div className="rounded-xl border border-border/70 bg-card/70 p-3">
+      <div className="text-[10px] uppercase tracking-widest font-semibold text-muted-foreground mb-2">{label}</div>
+      <div className="flex items-center gap-1 flex-wrap">
+        {parts.map((p, i) => (
+          <div key={p.k} className="flex items-center gap-1">
+            {i > 0 && <span className="text-muted-foreground text-sm">+</span>}
+            <div className="flex flex-col items-center">
+              {p.editable ? (
+                <input
+                  type="number"
+                  value={p.v}
+                  onChange={(e) => p.onChange?.(parseInt(e.target.value || "0", 10))}
+                  className="w-12 h-8 text-center rounded-md border border-input bg-background text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/40"
+                />
+              ) : (
+                <div className="w-12 h-8 flex items-center justify-center rounded-md border border-border bg-muted/40 text-sm font-semibold tabular-nums">
+                  {p.v >= 0 ? p.v : p.v}
+                </div>
+              )}
+              <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">{p.k}</div>
+            </div>
+          </div>
+        ))}
+        <span className="text-muted-foreground text-sm mx-1">=</span>
+        <div className="flex flex-col items-center">
+          <div className="min-w-14 h-9 px-2 flex items-center justify-center rounded-md border-2 border-primary/60 bg-primary/10 text-primary text-base font-display font-bold tabular-nums">
+            {formatMod(total)}
+          </div>
+          <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">total</div>
+        </div>
+      </div>
+      {action && (
+        <button
+          type="button"
+          onClick={action.onClick}
+          className="mt-2 text-[11px] text-primary hover:underline"
+        >
+          → {action.label}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function AttackFormula({
+  label, attrLabel, attrValue, mod, level, bonus, onBonusChange, total, onRoll,
+}: {
+  label: string;
+  attrLabel: string;
+  attrValue: number;
+  mod: number;
+  level: number;
+  bonus: number;
+  onBonusChange: (v: number) => void;
+  total: number;
+  onRoll: () => void;
+}) {
+  return (
+    <div className="rounded-xl border border-border/70 bg-card/70 p-3">
+      <div className="flex items-center justify-between mb-2">
+        <div className="text-[10px] uppercase tracking-widest font-semibold text-muted-foreground">{label}</div>
+        <button
+          type="button"
+          onClick={onRoll}
+          className="text-[10px] font-semibold text-primary hover:underline inline-flex items-center gap-1"
+          title="Rolar 1d20 + total"
+        >
+          <Dices className="h-3 w-3" /> Rolar
+        </button>
+      </div>
+      <div className="flex items-center gap-1 flex-wrap">
+        <FormulaBox label={attrLabel} value={attrValue} readonly />
+        <span className="text-muted-foreground">+</span>
+        <FormulaBox label="MOD" value={mod} readonly highlight />
+        <span className="text-muted-foreground">+</span>
+        <FormulaBox label="Nível" value={level} readonly />
+        <span className="text-muted-foreground">+</span>
+        <FormulaBox label="Bônus" value={bonus} onChange={onBonusChange} />
+        <span className="text-muted-foreground">=</span>
+        <FormulaBox label="Total" value={total} readonly primary />
+      </div>
+    </div>
+  );
+}
+
+function FormulaBox({
+  label, value, onChange, readonly, highlight, primary,
+}: {
+  label: string;
+  value: number;
+  onChange?: (v: number) => void;
+  readonly?: boolean;
+  highlight?: boolean;
+  primary?: boolean;
+}) {
+  const cls = primary
+    ? "border-primary/60 bg-primary/10 text-primary font-display font-bold"
+    : highlight
+    ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold"
+    : readonly
+    ? "border-border bg-muted/40"
+    : "border-input bg-background";
+  return (
+    <div className="flex flex-col items-center">
+      {readonly ? (
+        <div className={`min-w-12 h-9 px-2 flex items-center justify-center rounded-md border-2 text-sm tabular-nums ${cls}`}>
+          {value >= 0 || label === "Total" ? (label === "Total" ? formatMod(value) : value) : value}
+        </div>
+      ) : (
+        <input
+          type="number"
+          value={value}
+          onChange={(e) => onChange?.(parseInt(e.target.value || "0", 10))}
+          className={`w-14 h-9 text-center rounded-md border-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/40 ${cls}`}
+        />
+      )}
+      <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">{label}</div>
+    </div>
+  );
+}
+
+function ArmorClassCard({
+  mod, bonus, onBonusChange, total,
+}: {
+  mod: number;
+  bonus: number;
+  onBonusChange: (v: number) => void;
+  total: number;
+}) {
+  return (
+    <div className="relative rounded-xl border-2 border-primary/40 bg-gradient-to-br from-primary/15 via-card to-card p-3 overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full bg-primary/20 blur-2xl" />
+      <div className="relative">
+        <div className="text-[10px] uppercase tracking-widest font-semibold text-primary mb-2 flex items-center gap-1">
+          <Shield className="h-3 w-3" /> Classe de Armadura
+        </div>
+        <div className="flex items-center gap-1 flex-wrap">
+          <FormulaBox label="Base" value={10} readonly />
+          <span className="text-muted-foreground">+</span>
+          <FormulaBox label="MOD.DES" value={mod} readonly highlight />
+          <span className="text-muted-foreground">+</span>
+          <FormulaBox label="Bônus" value={bonus} onChange={onBonusChange} />
+          <span className="text-muted-foreground">=</span>
+          <div className="relative flex flex-col items-center ml-1">
+            <div className="relative h-14 w-12 flex items-center justify-center">
+              <Shield className="absolute inset-0 h-full w-full text-primary" strokeWidth={1.5} />
+              <span className="relative font-display text-lg font-bold text-primary tabular-nums">{total}</span>
+            </div>
+            <div className="text-[9px] uppercase tracking-wider text-primary font-semibold">CA</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function RowList<T extends { id: string }>({
   items, onChange, newItem, render, emptyLabel, addLabel,
 }: {
