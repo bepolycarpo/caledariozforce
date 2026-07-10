@@ -563,17 +563,17 @@ function Shield({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pt-1">
-        <div className="text-[8px] font-bold uppercase tracking-[0.18em]" style={{ fontFamily: "'Cinzel', serif", color: "var(--wine-deep)" }}>{label}</div>
+        <div className="text-[8px] font-bold uppercase tracking-[0.16em]" style={{ fontFamily: "'Cinzel', serif", color: "hsl(var(--primary))" }}>{label}</div>
         <input
           value={value}
           type="number"
           onClick={(e) => e.stopPropagation()}
           onChange={(e) => onChange(parseInt(e.target.value || "0", 10))}
-          className="w-14 text-center bg-transparent text-3xl font-bold tabular-nums pointer-events-auto focus:outline-none"
-          style={{ fontFamily: "'Cinzel', serif", color: "var(--ink)" }}
+          className="w-14 text-center bg-transparent text-2xl font-bold tabular-nums pointer-events-auto focus:outline-none text-foreground"
+          style={{ fontFamily: "'Cinzel', serif" }}
         />
-        <div className="text-[8px] font-bold uppercase tracking-[0.18em]" style={{ fontFamily: "'Cinzel', serif", color: "var(--wine-deep)" }}>MOD</div>
-        <div className="text-base font-bold tabular-nums" style={{ fontFamily: "'Cinzel', serif" }}>{formatMod(mod)}</div>
+        <div className="text-[8px] font-bold uppercase tracking-[0.16em] text-muted-foreground" style={{ fontFamily: "'Cinzel', serif" }}>MOD</div>
+        <div className="text-sm font-bold tabular-nums text-foreground" style={{ fontFamily: "'Cinzel', serif" }}>{formatMod(mod)}</div>
       </div>
     </button>
   );
