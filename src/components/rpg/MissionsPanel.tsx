@@ -291,17 +291,22 @@ function MissionDialog({
   const [topics, setTopics] = useState<{ id: string; text: string; done: boolean }[]>([]);
   const [saving, setSaving] = useState(false);
 
-  // Sincroniza quando abrir
-  useState(() => {}); // placeholder to keep hooks order
-  // Efeito manual via key: reset ao abrir
-  const key = mission?.id ?? "new";
-  if (open && (title === "" && description === "" && topics.length === 0) && mission) {
-    // hydrate from mission once
-    setTitle(mission.title);
-    setDescription(mission.description ?? "");
-    setPriority(mission.priority);
-    setTopics(mission.topics.map((t) => ({ id: t.id, text: t.text, done: t.done })));
-  }
+  // Sincroniza estado com a missão ao abrir
+  useEffect(() => {
+    if (!open) return;
+    if (mission) {
+      setTitle(mission.title);
+      setDescription(mission.description ?? "");
+      setPriority(mission.priority);
+      setTopics(mission.topics.map((t) => ({ id: t.id, text: t.text, done: t.done })));
+    } else {
+      setTitle("");
+      setDescription("");
+      setPriority("normal");
+      setTopics([]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, mission?.id]);
 
   const reset = () => {
     setTitle("");
