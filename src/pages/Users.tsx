@@ -17,10 +17,7 @@ export default function Users() {
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("id,email,display_name,approved,created_at,google_calendar_email,phone,avatar_url,bio")
-      .order("created_at", { ascending: false });
+    const { data, error } = await supabase.rpc("admin_list_profiles");
     if (error) toast.error(error.message);
     setRows((data ?? []) as Row[]);
     setLoading(false);
