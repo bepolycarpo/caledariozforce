@@ -131,7 +131,7 @@ export function useMissions() {
         .insert({
           title: input.title.trim(),
           description: input.description?.trim() || null,
-          topics: topics as unknown as never,
+          topics: topics as unknown as Json,
           priority: input.priority ?? "normal",
           created_by: user.id,
         })
