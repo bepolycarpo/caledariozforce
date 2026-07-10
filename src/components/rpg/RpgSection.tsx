@@ -3,6 +3,7 @@ import { Swords, Dice6, Users, Trophy, Sparkles } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { CharacterSheetList } from "./CharacterSheetList";
 import { DiceRoller } from "./DiceRoller";
+import { MissionsPanel } from "./MissionsPanel";
 
 /**
  * RPG ZFORCE — módulo dentro da view Dia a Dia.
