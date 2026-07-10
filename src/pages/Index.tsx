@@ -334,9 +334,15 @@ const Index = () => {
   );
 
   const handleExportCsv = () => {
+    if (!isPostView) return;
     const base = view === "week" ? weekPosts : view === "list" ? filtered : monthPosts;
     const tag = view === "list" ? "lista_completa" : view === "week" ? weekTag : monthTag;
     exportPostsCsv(base, `zforces_${tag}`);
+  };
+
+  const handlePrint = () => {
+    if (!isPostView) return;
+    printPosts();
   };
 
   const sidebar = (
