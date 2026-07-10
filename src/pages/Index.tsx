@@ -523,12 +523,10 @@ const Index = () => {
           {renderMainView({
             view,
             loading,
-            posts,
             events,
             dailyItems,
             gridPosts,
             weekPosts,
-            monthPosts,
             filtered,
             currentMonth,
             weekStart,
