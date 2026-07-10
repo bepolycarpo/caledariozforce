@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { forwardRef } from "react";
-import { CheckCircle2, FilterX, Instagram, LogOut, MessageCircle, Mic, Plus, Search, Shield, Smartphone, UserPlus, Users } from "lucide-react";
+import { CheckCircle2, ChevronDown, FilterX, Instagram, LogOut, MessageCircle, Plus, Search, Shield, Smartphone, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -15,15 +15,14 @@ import type { PresenceUser } from "@/hooks/use-presence";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
 import { AskGemini } from "@/components/AskGemini";
 import { QuickMessagePopover } from "@/components/QuickMessagePopover";
+import { CreateNewMenu, type CreateNewKind } from "@/components/CreateNewMenu";
 
 export type ColorBy = "type" | "status";
 
 interface SidebarProps {
   isAdmin: boolean;
   onSignOut: () => void;
- onNewPost: () => void;
- onNewPodcast: () => void;
- onNewContact: () => void;
+  onCreateNew: (kind: CreateNewKind) => void;
   onOpenInstagram: () => void;
   onOpenInstall: () => void;
   onOpenCommandPalette: () => void;
@@ -56,9 +55,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
   {
     isAdmin,
     onSignOut,
-    onNewPost,
-    onNewPodcast,
-    onNewContact,
+    onCreateNew,
     onOpenInstagram,
     onOpenInstall,
     onOpenCommandPalette,
