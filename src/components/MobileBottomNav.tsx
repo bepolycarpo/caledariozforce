@@ -1,4 +1,4 @@
-import { CalendarDays, Home, Menu, Plus, Sparkles, Ticket } from "lucide-react";
+import { CalendarDays, Menu, Plus, Sparkles, Ticket, type LucideIcon } from "lucide-react";
 import { CreateNewMenu, type CreateNewKind } from "@/components/CreateNewMenu";
 import type { ViewMode } from "@/components/ViewSelector";
 
@@ -99,7 +99,7 @@ function NavButton({
   onClick,
 }: {
   label: string;
-  icon: typeof Home;
+  icon: LucideIcon;
   active: boolean;
   onClick: () => void;
 }) {
