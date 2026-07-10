@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { forwardRef } from "react";
-import { CheckCircle2, ChevronDown, FilterX, Instagram, LogOut, MessageCircle, Plus, Search, Shield, Smartphone, Users } from "lucide-react";
+import { BellRing, CheckCircle2, ChevronDown, FilterX, Instagram, LogOut, MessageCircle, Plus, Search, Shield, Smartphone, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -108,6 +108,11 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         {isAdmin && (
           <Button asChild variant="outline" size="sm" className="flex-1">
             <Link to="/usuarios"><Shield className="h-4 w-4 mr-1.5" /> Usuários</Link>
+          </Button>
+        )}
+        {isAdmin && (
+          <Button asChild variant="outline" size="sm" className="flex-1">
+            <Link to="/alertas"><BellRing className="h-4 w-4 mr-1.5" /> Alertas</Link>
           </Button>
         )}
         <Button variant="outline" size="sm" onClick={onSignOut} className="flex-1">
