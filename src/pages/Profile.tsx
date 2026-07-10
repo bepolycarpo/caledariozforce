@@ -313,30 +313,113 @@ export default function Profile() {
           </div>
         </section>
 
-        <section className="bg-card border rounded-lg p-5 sm:p-6 space-y-4">
-          <div>
-            <h2 className="text-lg font-semibold flex items-center gap-2">
-              {pushOn ? <Bell className="h-4 w-4 text-primary" /> : <BellOff className="h-4 w-4" />} Notificações push
+        <section className="space-y-3">
+          <div className="flex items-center gap-2 px-1">
+            <Sparkles className="h-4 w-4 text-primary" />
+            <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Alerta ZFORCE
             </h2>
-            <p className="text-xs text-muted-foreground">
-              Receba um alerta no celular / desktop quando uma nova postagem for criada — mesmo com a ZForce fechada.
-            </p>
           </div>
-          {!pushSupported ? (
-            <p className="text-sm text-muted-foreground">Este navegador não suporta notificações push. Tente pelo Chrome, Edge, Firefox ou Safari (iOS 16.4+).</p>
-          ) : pushPerm === "denied" ? (
-            <p className="text-sm text-destructive">Permissão bloqueada no navegador. Ative nas configurações do site e recarregue a página.</p>
-          ) : (
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <span className="text-sm">
-                Status: <strong className={pushOn ? "text-success" : "text-muted-foreground"}>{pushOn ? "Ativadas neste dispositivo" : "Desativadas"}</strong>
-              </span>
-              <Button onClick={togglePush} disabled={pushBusy} variant={pushOn ? "outline" : "default"}>
-                {pushBusy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : pushOn ? <BellOff className="h-4 w-4 mr-2" /> : <Bell className="h-4 w-4 mr-2" />}
-                {pushOn ? "Desativar" : "Ativar notificações"}
-              </Button>
+
+          <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-surface shadow-lg">
+            {/* Glow decorativo */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -bottom-32 -left-24 h-64 w-64 rounded-full bg-primary/10 blur-3xl"
+            />
+
+            <div className="relative p-6 sm:p-8 space-y-6">
+              {/* Header do card */}
+              <div className="flex items-start gap-4">
+                <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border shadow-sm transition-smooth ${
+                  pushOn
+                    ? "bg-primary text-primary-foreground border-primary/40 shadow-glow"
+                    : "bg-background/80 text-primary border-primary/20"
+                }`}>
+                  {pushOn ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                    Ativar Alerta ZFORCE
+                  </h3>
+                  <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
+                    Receba avisos sobre tarefas, mensagens, posts atrasados, eventos próximos e lembretes importantes da equipe.
+                  </p>
+                </div>
+              </div>
+
+              {/* Estados */}
+              {!pushSupported ? (
+                <div className="rounded-xl border border-border/60 bg-background/60 p-4 text-sm text-muted-foreground">
+                  Este navegador não suporta notificações push. Use Chrome, Edge, Firefox ou Safari (iOS 16.4+).
+                </div>
+              ) : pushPerm === "denied" ? (
+                <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive-foreground">
+                  <p className="font-medium text-destructive">Notificações bloqueadas</p>
+                  <p className="mt-1 text-destructive/90">
+                    As notificações estão bloqueadas no navegador. Ative nas permissões do site para receber alertas.
+                  </p>
+                </div>
+              ) : pushOn ? (
+                <div className="flex items-center gap-3 rounded-xl border border-success/30 bg-success/10 p-4 text-sm">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />
+                  <span className="font-medium text-success">
+                    Notificações ativadas neste dispositivo
+                  </span>
+                </div>
+              ) : null}
+
+              {/* Ações */}
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <Button
+                  onClick={togglePush}
+                  disabled={pushBusy || !pushSupported || pushPerm === "denied"}
+                  size="lg"
+                  variant={pushOn ? "outline" : "default"}
+                  className={`flex-1 font-semibold ${!pushOn ? "shadow-md" : ""}`}
+                >
+                  {pushBusy ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : pushOn ? (
+                    <BellOff className="h-4 w-4 mr-2" />
+                  ) : (
+                    <Bell className="h-4 w-4 mr-2" />
+                  )}
+                  {pushOn ? "Desativar notificações" : "Ativar notificações"}
+                </Button>
+
+                {pushOn && (
+                  <Button
+                    onClick={sendTestNotification}
+                    disabled={testBusy}
+                    size="lg"
+                    variant="secondary"
+                    className="flex-1"
+                  >
+                    {testBusy ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Send className="h-4 w-4 mr-2" />
+                    )}
+                    Enviar notificação de teste
+                  </Button>
+                )}
+              </div>
+
+              {/* Instruções para celular */}
+              <div className="flex items-start gap-3 rounded-xl border border-border/60 bg-background/50 p-4">
+                <Smartphone className="h-5 w-5 shrink-0 text-primary mt-0.5" />
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  <span className="font-medium text-foreground">No celular?</span>{" "}
+                  Para receber alertas no iPhone ou Android, instale a Agenda ZFORCE como app/PWA e permita notificações.
+                </p>
+              </div>
             </div>
-          )}
+          </div>
         </section>
 
 
