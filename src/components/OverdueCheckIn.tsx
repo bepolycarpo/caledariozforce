@@ -73,13 +73,14 @@ export function OverdueCheckIn({ posts, userName, onOpenPost }: Props) {
   };
 
   return (
-    <div className="mb-4 rounded-lg border border-warning/60 bg-warning/10 p-3 sm:p-4 no-print">
+    <div className="mb-4 rounded-2xl border border-destructive/40 bg-destructive/[0.06] p-3 sm:p-4 no-print animate-fade-in shadow-premium-sm">
       <div className="flex items-center gap-2 mb-2">
-        <AlertTriangle className="h-4 w-4 text-warning shrink-0" aria-hidden />
+        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-destructive shrink-0 ping-soft" aria-hidden />
+        <AlertTriangle className="h-4 w-4 text-destructive shrink-0" aria-hidden />
         <h3 className="text-sm font-semibold">
           {overdue.length === 1
-            ? "1 postagem atrasada — foi realizada?"
-            : `${overdue.length} postagens atrasadas — foram realizadas?`}
+            ? "1 missão atrasada — foi realizada?"
+            : `${overdue.length} missões atrasadas — foram realizadas?`}
         </h3>
       </div>
       <ul className="space-y-2">
