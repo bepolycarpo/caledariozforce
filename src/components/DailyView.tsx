@@ -459,6 +459,8 @@ export function DailyView({ defaultUserName }: Props) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      </>
+      )}
     </div>
   );
 }
