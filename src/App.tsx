@@ -11,6 +11,7 @@ import Auth from "./pages/Auth.tsx";
 import Users from "./pages/Users.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
 import Profile from "./pages/Profile.tsx";
+import Alerts from "./pages/Alerts.tsx";
 import OAuthConsent from "./pages/OAuthConsent.tsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
 import { CookieConsent } from "@/components/CookieConsent";
