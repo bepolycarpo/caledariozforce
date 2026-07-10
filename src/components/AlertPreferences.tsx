@@ -91,9 +91,10 @@ export function AlertPreferences() {
         .maybeSingle();
       if (data) {
         const merged = { ...DEFAULTS };
+        const row = data as unknown as Record<string, unknown>;
         for (const k of Object.keys(DEFAULTS) as PrefKey[]) {
-          if (typeof (data as Record<string, unknown>)[k] === "boolean") {
-            merged[k] = (data as Record<string, boolean>)[k];
+          if (typeof row[k] === "boolean") {
+            merged[k] = row[k] as boolean;
           }
         }
         setPrefs(merged);
