@@ -16,6 +16,7 @@ import { ptBR } from "date-fns/locale";
 export function MissionAlertDialog() {
   const { openMissions, silenced, silence, toggleTopic, loading } = useMissions();
   const [dismissed, setDismissed] = useState(false);
+  useMissionAttention();
 
   const alerting = useMemo(
     () => openMissions.filter((m) => !silenced.has(m.id)),
