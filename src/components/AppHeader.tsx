@@ -53,6 +53,7 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, n
         <Home className="h-4 w-4" />
       </Link>
 
+      <EnableNotificationsButton compact />
       <NotificationBell onOpenPost={onOpenPost} shared={notifications} />
     </div>
   );
