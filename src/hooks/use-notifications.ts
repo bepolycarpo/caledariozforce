@@ -69,6 +69,8 @@ export function useNotifications(opts: { enabled?: boolean } = {}) {
               ...prev,
             ].slice(0, MAX_ITEMS);
             safeStorage.set(STORAGE_KEY, JSON.stringify(next));
+            // Toca o ping curto (som diferente do sino de missões)
+            try { playNotificationPing(); } catch { /* noop */ }
             return next;
           });
         }
