@@ -104,12 +104,10 @@ const isPostViewMode = (view: ViewMode) =>
 type MainViewProps = {
   view: ViewMode;
   loading: boolean;
-  posts: Post[];
   events: EventItem[];
   dailyItems: DailyItem[];
   gridPosts: Post[];
   weekPosts: Post[];
-  monthPosts: Post[];
   filtered: Post[];
   currentMonth: Date;
   weekStart: Date;
@@ -336,9 +334,15 @@ const Index = () => {
   );
 
   const handleExportCsv = () => {
+    if (!isPostView) return;
     const base = view === "week" ? weekPosts : view === "list" ? filtered : monthPosts;
     const tag = view === "list" ? "lista_completa" : view === "week" ? weekTag : monthTag;
     exportPostsCsv(base, `zforces_${tag}`);
+  };
+
+  const handlePrint = () => {
+    if (!isPostView) return;
+    printPosts();
   };
 
   const sidebar = (
@@ -428,7 +432,7 @@ const Index = () => {
           className="flex-1 p-4 sm:p-6 md:p-8 lg:p-10 pb-28 md:pb-8 min-w-0 max-w-[1600px] mx-auto w-full"
           id="print-area"
         >
-          <h1 className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</h1>
+          <h1 className="sr-only">Agenda ZFORCE — Calendário editorial colaborativo</h1>
 
           <AppHeader
             title={viewHeader.title}
@@ -467,7 +471,7 @@ const Index = () => {
                     <Button variant="outline" size="sm" onClick={handleExportCsv} aria-label="Exportar CSV">
                       <FileSpreadsheet className="h-4 w-4 mr-1.5" /> CSV
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => printPosts()} aria-label="Exportar PDF / Imprimir">
+                    <Button variant="outline" size="sm" onClick={handlePrint} aria-label="Exportar PDF / Imprimir">
                       <Printer className="h-4 w-4 mr-1.5" /> PDF
                     </Button>
                   </div>
@@ -481,7 +485,7 @@ const Index = () => {
                       <DropdownMenuItem onClick={handleExportCsv}>
                         <FileSpreadsheet className="h-4 w-4 mr-2" /> Exportar CSV
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => printPosts()}>
+                      <DropdownMenuItem onClick={handlePrint}>
                         <Printer className="h-4 w-4 mr-2" /> Exportar PDF
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -519,12 +523,10 @@ const Index = () => {
           {renderMainView({
             view,
             loading,
-            posts,
             events,
             dailyItems,
             gridPosts,
             weekPosts,
-            monthPosts,
             filtered,
             currentMonth,
             weekStart,
@@ -608,7 +610,7 @@ const Index = () => {
         onChangeView={(v) => setView(v)}
         onGoToday={goToday}
         onExportCsv={handleExportCsv}
-        onPrint={() => printPosts()}
+        onPrint={handlePrint}
         onSignOut={signOut}
       />
     </>
