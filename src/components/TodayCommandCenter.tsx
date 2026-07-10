@@ -156,7 +156,7 @@ export function TodayCommandCenter({
     );
 
     const upcomingEvents = events.filter((e) => e.date >= todayStr && e.date <= in7);
-    const pendingDaily = dailyItems.filter((it) => it.status !== "done");
+    const pendingDaily = dailyItems.filter((it) => (it.progress ?? 0) < 100);
 
     const nextEventLabel = upcomingEvents
       .slice()
