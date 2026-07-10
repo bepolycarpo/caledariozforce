@@ -71,14 +71,15 @@ export default function Profile() {
       if (pushOn) {
         await unsubscribeFromPush();
         setPushOn(false);
-        toast.success("Notificações desativadas");
+        toast.success("Alerta ZFORCE desativado neste dispositivo");
       } else {
         const sub = await subscribeToPush(user.id);
         if (sub) {
           setPushOn(true);
           setPushPerm("granted");
-          toast.success("Notificações ativadas neste dispositivo");
+          toast.success("Alerta ZFORCE ativado neste dispositivo");
         } else {
+          setPushPerm(await getPushPermission());
           toast.error("Permissão negada pelo navegador");
         }
       }
@@ -86,6 +87,28 @@ export default function Profile() {
       toast.error(e instanceof Error ? e.message : "Falha ao alterar notificações");
     } finally {
       setPushBusy(false);
+    }
+  };
+
+  const sendTestNotification = async () => {
+    if (!user) return;
+    setTestBusy(true);
+    try {
+      const { error } = await supabase.functions.invoke("send-web-push", {
+        body: {
+          onlyUserId: user.id,
+          title: "Alerta ZFORCE",
+          body: "Tudo certo! Suas notificações estão funcionando. 🎯",
+          url: "/",
+          tag: "zforce-test",
+        },
+      });
+      if (error) throw error;
+      toast.success("Notificação de teste enviada");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Falha ao enviar teste");
+    } finally {
+      setTestBusy(false);
     }
   };
 
