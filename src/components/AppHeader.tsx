@@ -1,4 +1,5 @@
-import { Search } from "lucide-react";
+import { Home, Search } from "lucide-react";
+import { Link } from "react-router-dom";
 import { NotificationBell } from "@/components/NotificationBell";
 import type { Post } from "@/lib/posts";
 import type { useNotifications } from "@/hooks/use-notifications";
