@@ -27,9 +27,9 @@ export function useRpgSheets() {
   useEffect(() => {
     reload();
     const ch = supabase
-      .channel("rpg_sheets")
-      .on("postgres_changes", { event: "*", schema: "public", table: "rpg_character_sheets" }, () => reload())
-      .subscribe();
+      .channel(`rpg_sheets_${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "rpg_character_sheets" }, () => reload());
+    ch.subscribe();
     return () => {
       supabase.removeChannel(ch);
     };
