@@ -38,9 +38,9 @@ export function useRpgDice() {
   useEffect(() => {
     reload();
     const ch = supabase
-      .channel("rpg_dice_rolls")
-      .on("postgres_changes", { event: "*", schema: "public", table: "rpg_dice_rolls" }, () => reload())
-      .subscribe();
+      .channel(`rpg_dice_rolls_${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "rpg_dice_rolls" }, () => reload());
+    ch.subscribe();
     return () => {
       supabase.removeChannel(ch);
     };
