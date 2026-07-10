@@ -422,6 +422,14 @@ const Index = () => {
           </Sheet>
           <img src={zforceWordmark.url} alt="ZForce" className="h-8 w-auto" />
           <div className="ml-auto flex items-center gap-0.5">
+            <Link
+              to="/"
+              className="inline-flex items-center justify-center h-9 w-9 rounded-md hover:bg-accent/50"
+              aria-label="Ir para a página inicial (calendário)"
+              title="Página inicial"
+            >
+              <Home className="h-5 w-5" />
+            </Link>
             <NotificationBell onOpenPost={openEdit} shared={notifications} />
             <Button variant="ghost" size="icon" onClick={() => setChatOpen(true)} aria-label="Abrir mensagens" className="relative">
               <MessageCircle className="h-5 w-5" />
