@@ -52,6 +52,7 @@ export default function Profile() {
   const [pushSupported, setPushSupported] = useState(false);
   const [pushOn, setPushOn] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
+  const [testBusy, setTestBusy] = useState(false);
   const [pushPerm, setPushPerm] = useState<NotificationPermission>("default");
 
   useEffect(() => {
