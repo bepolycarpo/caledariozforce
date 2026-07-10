@@ -3,6 +3,7 @@ import { BellOff, Check, ShieldAlert, Trophy } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useMissions, type Mission, type MissionTopic } from "@/hooks/use-missions";
+import { useMissionAttention } from "@/hooks/use-mission-attention";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
