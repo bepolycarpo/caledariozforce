@@ -37,6 +37,7 @@ import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { CommandPalette } from "@/components/CommandPalette";
 import { ChatPanel } from "@/components/ChatPanel";
 import { OnboardingTip } from "@/components/OnboardingTip";
+import { MissionsHomeBanner } from "@/components/rpg/MissionsHomeBanner";
 import { TodayCommandCenter } from "@/components/TodayCommandCenter";
 import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { CalendarSkeleton, ListSkeleton } from "@/components/LoadingSkeletons";
