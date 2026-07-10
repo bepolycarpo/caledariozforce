@@ -298,6 +298,18 @@ const Index = () => {
     setDailyDialogOpen(true);
   }, []);
 
+  const handleCreateNew = useCallback((kind: CreateNewKind) => {
+    switch (kind) {
+      case "post":     openNew(); break;
+      case "podcast":  openNewPodcast(); break;
+      case "event":    openNewEvent(); break;
+      case "daily":    setEditingDaily(null); setDailyDefaultKind("production"); setDailyDialogOpen(true); break;
+      case "contact":  setContactDialogOpen(true); break;
+      case "link":     setLinkDialogOpen(true); break;
+    }
+    setMobileNavOpen(false);
+  }, [openNew, openNewPodcast, openNewEvent]);
+
   // ==========================================================
   // Keyboard shortcuts: "n" new post · "/" focus search · Ctrl/Cmd+K palette
   // ==========================================================
