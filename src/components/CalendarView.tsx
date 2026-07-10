@@ -201,15 +201,15 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
     <div className="hidden md:block space-y-3">
       {filterBar}
       {posts.length === 0 && events.length === 0 && dailyItems.length === 0 && (
-        <div className="rounded-xl border border-dashed bg-card/50 p-5 flex items-center gap-4">
-          <div className="text-3xl" aria-hidden>✨</div>
+        <div className="rounded-2xl border border-dashed border-primary/25 bg-gradient-to-br from-primary/5 via-card to-card p-5 flex items-center gap-4 animate-fade-in">
+          <div className="text-3xl" aria-hidden>🛸</div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold">Este mês está em branco</p>
+            <p className="text-sm font-semibold">Este mês está em branco — território novo pra desbravar.</p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Passe o mouse sobre um dia e clique no <span className="inline-flex items-center justify-center h-4 w-4 rounded-full border align-[-3px]"><Plus className="h-2.5 w-2.5" /></span> para criar sua primeira postagem — ou use o atalho <kbd className="px-1.5 py-0.5 rounded border bg-muted text-[10px] font-mono">N</kbd>.
+              Passe o mouse sobre um dia e clique no <span className="inline-flex items-center justify-center h-4 w-4 rounded-full border align-[-3px]"><Plus className="h-2.5 w-2.5" /></span> para criar a primeira missão — ou use o atalho <kbd className="px-1.5 py-0.5 rounded border bg-muted text-[10px] font-mono">N</kbd>.
             </p>
           </div>
-          <Button size="sm" onClick={() => onCreateAt(todayStr)}>
+          <Button size="sm" onClick={() => onCreateAt(todayStr)} className="btn-press">
             <Plus className="h-4 w-4 mr-1.5" /> Criar postagem de hoje
           </Button>
         </div>

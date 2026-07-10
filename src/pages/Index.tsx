@@ -58,7 +58,8 @@ import { ContactDialog } from "@/components/ContactDialog";
 import { InstagramDialog } from "@/components/InstagramDialog";
 import { InstallDialog } from "@/components/InstallDialog";
 import { LinkDialog } from "@/components/LinkDialog";
-import { CreateNewMenu, type CreateNewKind } from "@/components/CreateNewMenu";
+import type { CreateNewKind } from "@/components/CreateNewMenu";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 
 import { type Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
@@ -582,21 +583,14 @@ const Index = () => {
         </main>
       </div>
 
-      {/* Mobile Floating Action Button (respects iOS safe-area) */}
-      <div
-        className="md:hidden fixed right-5 z-40 no-print"
-        style={{ bottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))" }}
-      >
-        <CreateNewMenu onSelect={handleCreateNew}>
-          <Button
-            size="icon"
-            aria-label="Criar novo"
-            className="h-14 w-14 rounded-full shadow-lg bg-gradient-primary hover:opacity-95 hover:shadow-glow transition-smooth border-0"
-          >
-            <Plus className="h-6 w-6" />
-          </Button>
-        </CreateNewMenu>
-      </div>
+      {/* Mobile bottom navigation (substitui o FAB solto) */}
+      <MobileBottomNav
+        view={view}
+        onChangeView={setView}
+        onGoToday={goToday}
+        onOpenMenu={() => setMobileNavOpen(true)}
+        onCreateNew={handleCreateNew}
+      />
 
       {/* ================= Dialogs & overlays ================= */}
       <PostDialog

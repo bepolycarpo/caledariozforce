@@ -28,9 +28,9 @@ export const PODCAST_STAGE_ICON: Record<PodcastStage, string> = {
 export const POST_STATUSES = [
   { value: "Ideia", label: "Em planejamento", color: "status-ideia" },
   { value: "Roteiro", label: "Roteiro", color: "status-roteiro" },
-  { value: "Produção", label: "Produção", color: "status-producao" },
-  { value: "Editando", label: "Editando", color: "status-editando" },
-  { value: "Edição finalizada", label: "Edição finalizada", color: "status-edicao-finalizada" },
+  { value: "Produção", label: "Gravando", color: "status-producao" },
+  { value: "Editando", label: "Em edição", color: "status-editando" },
+  { value: "Edição finalizada", label: "Em revisão", color: "status-edicao-finalizada" },
   { value: "Agendado", label: "Agendado", color: "status-agendado" },
   { value: "Publicado", label: "Publicado", color: "status-publicado" },
 ] as const;
@@ -38,6 +38,32 @@ export const POST_STATUSES = [
 export function statusLabel(status: string): string {
   const s = POST_STATUSES.find((x) => x.value === status);
   return s?.label ?? status;
+}
+
+/** True when a post's date is in the past and it isn't published/completed. */
+export function isPostOverdue(p: Pick<Post, "date" | "status" | "completed">): boolean {
+  if (p.completed) return false;
+  if (p.status === "Publicado") return false;
+  const today = new Date().toISOString().slice(0, 10);
+  return p.date < today;
+}
+
+/**
+ * Display metadata for the status chip (label + tone + overdue override).
+ * Overdue posts render as a red "Atrasado" chip regardless of the real status.
+ */
+export function getDisplayStatus(p: Pick<Post, "date" | "status" | "completed">) {
+  const overdue = isPostOverdue(p);
+  if (overdue) {
+    return { label: "Atrasado", color: "hsl(var(--destructive))", overdue: true, real: p.status };
+  }
+  const s = POST_STATUSES.find((x) => x.value === p.status);
+  return {
+    label: s?.label ?? p.status,
+    color: s ? `hsl(var(--${s.color}))` : "hsl(var(--status-ideia))",
+    overdue: false,
+    real: p.status,
+  };
 }
 
 export type PostType = typeof POST_TYPES[number]["value"];

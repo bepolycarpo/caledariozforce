@@ -93,9 +93,11 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
     <>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <img src={zforceWordmark.url} alt="ZForce" className="h-9 w-auto mb-1.5" />
-          <p className="sr-only">Calendários e ZForces — Calendário editorial colaborativo</p>
-          <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Calendário editorial</p>
+          <img src={zforceWordmark.url} alt="ZForce" className="h-9 w-auto mb-1" />
+          <p className="sr-only">Agenda ZFORCE — Command Center editorial colaborativo</p>
+          <p className="text-[10px] uppercase tracking-[0.18em] text-primary/80 font-bold flex items-center gap-1.5">
+            <span className="h-1 w-1 rounded-full bg-primary animate-pulse" /> Command Center
+          </p>
         </div>
         <ThemeToggle />
       </div>
@@ -112,6 +114,9 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
           <LogOut className="h-4 w-4 mr-1.5" /> Sair
         </Button>
       </div>
+
+      <SectionLabel>Central</SectionLabel>
+
 
       <CreateNewMenu onSelect={onCreateNew}>
         <Button
@@ -197,7 +202,9 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         <AskGemini />
       </div>
 
+      <SectionLabel>Equipe</SectionLabel>
       <div className="space-y-2">
+
         <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em] flex items-center gap-1.5">
           <Users className="h-3.5 w-3.5" /> Online agora ({presence.length})
         </h2>
@@ -337,8 +344,10 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         </div>
       </div>
 
+      <SectionLabel>Sistema</SectionLabel>
       <div className="space-y-2">
         <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em]">Lembretes</h2>
+
         <div className="flex items-center gap-2">
           <Input
             type="number"
@@ -362,3 +371,13 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
     </>
   );
 });
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 pt-1 -mb-1">
+      <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-primary/30 to-transparent" />
+      <span className="text-[9px] font-bold uppercase tracking-[0.22em] text-primary/70">{children}</span>
+      <span aria-hidden className="h-px flex-1 bg-gradient-to-l from-primary/10 to-transparent" />
+    </div>
+  );
+}

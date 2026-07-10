@@ -279,24 +279,37 @@ export function EventsView({ events, onSelectEvent, onCreate }: Props) {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div>
-          <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Agenda ZForce</p>
-          <h2 className="text-2xl font-bold leading-tight">Eventos</h2>
-        </div>
-        <div className="flex items-center gap-2">
-          {filtered.length > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => downloadICS(filtered, "eventos-zforce.ics")}
-              title="Exportar para Google Calendar / Outlook / Apple"
-            >
-              <Download className="h-4 w-4 mr-1.5" /> .ics
-            </Button>
-          )}
-          <Button onClick={onCreate} size="sm"><Plus className="h-4 w-4 mr-1.5" /> Novo evento</Button>
+      {/* Header — Modo Cobertura */}
+      <div className="relative overflow-hidden rounded-2xl border border-border/70 bg-gradient-to-br from-card via-card to-primary/[0.05] p-4 sm:p-5 shadow-premium-sm">
+        <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-warning/15 blur-3xl" />
+        <div className="relative flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="inline-flex items-center justify-center h-10 w-10 rounded-xl bg-gradient-brand text-white shadow-glow">
+              <Ticket className="h-5 w-5" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] font-bold text-warning border border-warning/40 bg-warning/10 rounded-full px-2 py-0.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-warning animate-pulse" /> Modo Cobertura
+                </span>
+              </div>
+              <h2 className="font-display text-2xl font-semibold leading-tight tracking-tight mt-1">Eventos & Missões</h2>
+              <p className="text-[12px] text-muted-foreground">Coberturas ZForce, presenciais ou remotas.</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {filtered.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => downloadICS(filtered, "eventos-zforce.ics")}
+                title="Exportar para Google Calendar / Outlook / Apple"
+              >
+                <Download className="h-4 w-4 mr-1.5" /> .ics
+              </Button>
+            )}
+            <Button onClick={onCreate} size="sm" className="btn-press"><Plus className="h-4 w-4 mr-1.5" /> Nova cobertura</Button>
+          </div>
         </div>
       </div>
 
@@ -398,15 +411,19 @@ export function EventsView({ events, onSelectEvent, onCreate }: Props) {
 
       {/* Results */}
       {filtered.length === 0 ? (
-        <div className="bg-card border rounded-lg p-12 text-center">
+        <div className="rounded-2xl border border-dashed border-border/70 bg-card/60 p-10 text-center animate-fade-in">
           <CalendarDays className="h-10 w-10 mx-auto text-muted-foreground/60 mb-3" aria-hidden />
-          <p className="text-sm font-medium">Nenhum evento encontrado</p>
+          <p className="font-display text-base font-semibold">
+            {filtersActive ? "Nada nesse recorte." : "Nenhuma cobertura no radar."}
+          </p>
           <p className="text-xs text-muted-foreground mt-1">
-            {filtersActive ? "Tente limpar os filtros." : "Cadastre o primeiro evento para começar."}
+            {filtersActive
+              ? "Tente afrouxar os filtros — pode ter missão escondida ali."
+              : "Bora agendar a próxima missão ZForce?"}
           </p>
           {!filtersActive && (
-            <Button onClick={onCreate} className="mt-4" size="sm">
-              <Plus className="h-4 w-4 mr-1.5" /> Criar evento
+            <Button onClick={onCreate} className="mt-4 btn-press" size="sm">
+              <Plus className="h-4 w-4 mr-1.5" /> Criar cobertura
             </Button>
           )}
         </div>
