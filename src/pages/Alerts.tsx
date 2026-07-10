@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/EmptyState";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import AutomationsTab from "@/components/alerts/AutomationsTab";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -74,7 +75,7 @@ export default function Alerts() {
 
         <Tabs defaultValue="auto" className="w-full">
           <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
-            <TabsTrigger value="auto"><Zap className="h-4 w-4 mr-1.5" />Automáticos</TabsTrigger>
+            <TabsTrigger value="auto"><Zap className="h-4 w-4 mr-1.5" />Automações</TabsTrigger>
             <TabsTrigger value="manual"><Send className="h-4 w-4 mr-1.5" />Manuais</TabsTrigger>
             <TabsTrigger value="templates"><FileText className="h-4 w-4 mr-1.5" />Modelos</TabsTrigger>
             <TabsTrigger value="history"><History className="h-4 w-4 mr-1.5" />Histórico</TabsTrigger>
@@ -90,27 +91,7 @@ export default function Alerts() {
   );
 }
 
-/* ------------- Automáticos ------------- */
-function AutomationsTab() {
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold">Automações de alerta</h2>
-          <p className="text-sm text-muted-foreground">Regras que disparam alertas automaticamente.</p>
-        </div>
-        <Button onClick={() => toast.info("Em breve: construtor de automações")}>
-          <Plus className="h-4 w-4 mr-1.5" /> Nova Automação
-        </Button>
-      </div>
-      <EmptyState
-        icon={Zap}
-        title="Nenhuma automação criada"
-        hints={["Automações permitirão disparar alertas a partir de eventos como novas tarefas ou prazos vencidos."]}
-      />
-    </div>
-  );
-}
+/* Automações tab lives in src/components/alerts/AutomationsTab.tsx */
 
 /* ------------- Manuais ------------- */
 function ManualTab() {
