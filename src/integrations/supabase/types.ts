@@ -1006,29 +1006,41 @@ export type Database = {
           body_damage_json: Json
           character_name: string
           class_name: string | null
+          combat_abilities_json: Json
           combat_json: Json
+          conditions_json: Json
           created_at: string
           defense: number
           description: string | null
           energy: number
+          energy_max: number
           equipment_json: Json
           hp_current: number
           hp_max: number
+          hp_temporary: number
           id: string
           initiative: number
           items_json: Json
           level: number
           luck: number
+          melee_combat_json: Json
           movement: number
+          notebooks_json: Json
           notes_json: Json
           origin: string | null
           player_name: string | null
+          proficiencies_json: Json
           pronoun: string | null
+          ranged_combat_json: Json
+          resistances_json: Json
+          short_description: string | null
           skills_json: Json
           updated_at: string
           user_id: string
+          valuables_json: Json
           weapons_json: Json
           xp: number
+          xp_to_next_level: number
         }
         Insert: {
           archetype?: string | null
@@ -1037,29 +1049,41 @@ export type Database = {
           body_damage_json?: Json
           character_name?: string
           class_name?: string | null
+          combat_abilities_json?: Json
           combat_json?: Json
+          conditions_json?: Json
           created_at?: string
           defense?: number
           description?: string | null
           energy?: number
+          energy_max?: number
           equipment_json?: Json
           hp_current?: number
           hp_max?: number
+          hp_temporary?: number
           id?: string
           initiative?: number
           items_json?: Json
           level?: number
           luck?: number
+          melee_combat_json?: Json
           movement?: number
+          notebooks_json?: Json
           notes_json?: Json
           origin?: string | null
           player_name?: string | null
+          proficiencies_json?: Json
           pronoun?: string | null
+          ranged_combat_json?: Json
+          resistances_json?: Json
+          short_description?: string | null
           skills_json?: Json
           updated_at?: string
           user_id: string
+          valuables_json?: Json
           weapons_json?: Json
           xp?: number
+          xp_to_next_level?: number
         }
         Update: {
           archetype?: string | null
@@ -1068,29 +1092,41 @@ export type Database = {
           body_damage_json?: Json
           character_name?: string
           class_name?: string | null
+          combat_abilities_json?: Json
           combat_json?: Json
+          conditions_json?: Json
           created_at?: string
           defense?: number
           description?: string | null
           energy?: number
+          energy_max?: number
           equipment_json?: Json
           hp_current?: number
           hp_max?: number
+          hp_temporary?: number
           id?: string
           initiative?: number
           items_json?: Json
           level?: number
           luck?: number
+          melee_combat_json?: Json
           movement?: number
+          notebooks_json?: Json
           notes_json?: Json
           origin?: string | null
           player_name?: string | null
+          proficiencies_json?: Json
           pronoun?: string | null
+          ranged_combat_json?: Json
+          resistances_json?: Json
+          short_description?: string | null
           skills_json?: Json
           updated_at?: string
           user_id?: string
+          valuables_json?: Json
           weapons_json?: Json
           xp?: number
+          xp_to_next_level?: number
         }
         Relationships: []
       }
@@ -1103,6 +1139,7 @@ export type Database = {
           id: string
           modifier: number
           note: string | null
+          roll_type: string
           total: number
           user_id: string
           visibility: string
@@ -1115,6 +1152,7 @@ export type Database = {
           id?: string
           modifier?: number
           note?: string | null
+          roll_type?: string
           total?: number
           user_id: string
           visibility?: string
@@ -1127,6 +1165,7 @@ export type Database = {
           id?: string
           modifier?: number
           note?: string | null
+          roll_type?: string
           total?: number
           user_id?: string
           visibility?: string
