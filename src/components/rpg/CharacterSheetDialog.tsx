@@ -191,7 +191,7 @@ export function CharacterSheetDialog({ open, onOpenChange, sheet }: Props) {
                   {draft.character_name || "Sem nome"}
                 </DialogTitle>
                 <DialogDescription className="mt-0.5">
-                  {draft.class_name || "Sem classe"} · Nível {draft.level}
+                  {draft.class_name || "Sem poder"} · Nível {draft.level}
                   {draft.player_name && ` · 🎭 ${draft.player_name}`}
                 </DialogDescription>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -233,11 +233,11 @@ export function CharacterSheetDialog({ open, onOpenChange, sheet }: Props) {
                 <Field label="Nome do personagem" value={draft.character_name} onChange={(v) => set("character_name", v)} />
                 <Field label="Nome do jogador" value={draft.player_name} onChange={(v) => set("player_name", v)} />
                 <div>
-                  <Label className="text-xs">Classe</Label>
+                  <Label className="text-xs">Poder</Label>
                   <Select value={draft.class_name || "__none__"} onValueChange={(v) => set("class_name", v === "__none__" ? "" : v)}>
-                    <SelectTrigger className="h-9"><SelectValue placeholder="Selecionar classe" /></SelectTrigger>
+                    <SelectTrigger className="h-9"><SelectValue placeholder="Selecionar poder" /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="__none__">Sem classe</SelectItem>
+                      <SelectItem value="__none__">Sem poder</SelectItem>
                       {RPG_CLASSES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                     </SelectContent>
                   </Select>

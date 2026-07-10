@@ -218,7 +218,7 @@ function SheetCard({
         <div className="min-w-0 flex-1">
           <h4 className="font-display text-base font-semibold leading-tight truncate">{sheet.character_name}</h4>
           <div className="text-xs text-muted-foreground truncate">
-            {sheet.class_name ?? "Sem classe"} · Nível {sheet.level}
+            {sheet.class_name ?? "Sem poder"} · Nível {sheet.level}
           </div>
           {sheet.player_name && (
             <div className="text-[11px] text-muted-foreground/80 truncate mt-0.5">🎭 {sheet.player_name}</div>
