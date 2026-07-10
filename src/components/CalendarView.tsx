@@ -260,14 +260,14 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
               onDragLeave={() => { if (hoverDate === cell.date) setHoverDate(null); }}
               onDrop={(e) => handleDrop(cell.date, e.altKey || dragCopy)}
               onClick={handleOutsideClick}
-              className={`${cellMinHeight} border-r border-b last:border-r-0 p-2 group transition-colors ${
+              className={`${cellMinHeight} border-r border-b last:border-r-0 p-2 group transition-all duration-200 ${
                 cell.outside
                   ? "bg-muted/30 cursor-pointer hover:bg-muted/50"
                   : isHover
                     ? (dragCopy ? "bg-success/20 ring-2 ring-success/50" : "bg-accent/60")
                     : isToday
-                      ? "bg-primary/5 ring-1 ring-inset ring-primary/40"
-                      : "bg-card"
+                      ? "today-cell"
+                      : "bg-card hover:bg-accent/20"
               }`}
             >
               <div className="flex items-center justify-between mb-1">
