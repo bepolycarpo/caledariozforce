@@ -118,6 +118,9 @@ export type Weapon = {
   damage?: string; // ex: 1d6, 2d8+2
   range?: string;
   bonus?: string;
+  critical?: string;
+  ammo?: string;
+  equipped?: boolean;
   description?: string;
 };
 
@@ -130,21 +133,133 @@ export type Equipment = {
   description?: string;
 };
 
+export type Rarity = "comum" | "incomum" | "raro" | "epico" | "lendario";
+
 export type InvItem = {
   id: string;
   name: string;
+  category?: string;
   quantity?: number;
+  weight?: string;
+  rarity?: Rarity;
+  equipped?: boolean;
   description?: string;
 };
 
 export type Skill = {
   id: string;
   name: string;
-  type?: string;
+  type?: string;                // passiva/ativa/diaria/etc
   cost?: string;
-  usage?: "passiva" | "ativa" | "diaria" | "especial";
+  dice?: string;                // ex: 1d6, 2d8+1
+  effect?: string;              // efeito mecânico
+  uses?: string;                // livre / 1x cena / 1x dia
   description?: string;
+  notes?: string;
+  usage?: "passiva" | "ativa" | "diaria" | "especial";
 };
+
+export type Notebook = {
+  id: string;
+  name: string;                 // Caderno 1, 2, ...
+  ability_name?: string;
+  cost?: string;
+  text?: string;
+};
+
+export const DEFAULT_NOTEBOOKS: Notebook[] = Array.from({ length: 6 }, (_, i) => ({
+  id: `notebook_${i + 1}`,
+  name: `Caderno ${i + 1}`,
+}));
+
+export type CombatAbility = {
+  id: string;
+  name: string;
+  bonus?: string;
+  damage?: string;
+  critical?: string;
+  type?: "corpo" | "distancia" | "defesa" | "suporte" | "especial";
+  notes?: string;
+};
+
+export type MeleeCombatJson = {
+  base_bonus?: number;
+  attr?: AttrKey;
+  proficiency?: number;
+  damage?: string;
+  critical?: string;
+  notes?: string;
+};
+
+export type RangedCombatJson = {
+  base_bonus?: number;
+  attr?: AttrKey;
+  proficiency?: number;
+  damage?: string;
+  range?: string;
+  critical?: string;
+  notes?: string;
+};
+
+export type ValuablesJson = {
+  pc?: number;
+  pp?: number;
+  po?: number;
+  jewels?: string;
+  others?: string;
+};
+
+export type ResistancesJson = {
+  physical?: string;
+  mental?: string;
+  magical?: string;
+  tech?: string;
+  social?: string;
+  emotional?: string;
+  other?: string;
+};
+
+export type Proficiency = {
+  id: string;
+  name: string;
+  attr?: AttrKey;
+  trained?: boolean;
+  bonus?: number;
+  notes?: string;
+};
+
+export const DEFAULT_PROFICIENCIES: { name: string; attr: AttrKey }[] = [
+  { name: "Acrobacia", attr: "des" },
+  { name: "Atletismo", attr: "for" },
+  { name: "Furtividade", attr: "des" },
+  { name: "Percepção", attr: "sab" },
+  { name: "Investigação", attr: "int" },
+  { name: "Intuição", attr: "sab" },
+  { name: "Diplomacia", attr: "car" },
+  { name: "Intimidação", attr: "car" },
+  { name: "Enganação", attr: "car" },
+  { name: "Tecnologia", attr: "tec" },
+  { name: "Pilotagem", attr: "tec" },
+  { name: "Medicina", attr: "int" },
+  { name: "Sobrevivência", attr: "sab" },
+  { name: "Ocultismo", attr: "int" },
+  { name: "Tática", attr: "int" },
+  { name: "Vontade", attr: "sab" },
+  { name: "Reflexos", attr: "des" },
+  { name: "Pontaria", attr: "des" },
+  { name: "Luta", attr: "for" },
+  { name: "Profissão", attr: "int" },
+];
+
+export function buildDefaultProficiencies(): Proficiency[] {
+  return DEFAULT_PROFICIENCIES.map((p, i) => ({
+    id: `prof_${i}_${p.name.toLowerCase()}`,
+    name: p.name,
+    attr: p.attr,
+    trained: false,
+    bonus: 0,
+  }));
+}
 
 export type NotesJson = {
   history?: string;
