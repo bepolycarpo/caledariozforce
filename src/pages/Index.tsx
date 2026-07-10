@@ -104,12 +104,10 @@ const isPostViewMode = (view: ViewMode) =>
 type MainViewProps = {
   view: ViewMode;
   loading: boolean;
-  posts: Post[];
   events: EventItem[];
   dailyItems: DailyItem[];
   gridPosts: Post[];
   weekPosts: Post[];
-  monthPosts: Post[];
   filtered: Post[];
   currentMonth: Date;
   weekStart: Date;
