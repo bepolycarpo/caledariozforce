@@ -3,6 +3,7 @@ import { BellOff, Check, ShieldAlert, Trophy } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useMissions, type Mission, type MissionTopic } from "@/hooks/use-missions";
+import { useMissionAttention } from "@/hooks/use-mission-attention";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -15,6 +16,7 @@ import { ptBR } from "date-fns/locale";
 export function MissionAlertDialog() {
   const { openMissions, silenced, silence, toggleTopic, loading } = useMissions();
   const [dismissed, setDismissed] = useState(false);
+  useMissionAttention();
 
   const alerting = useMemo(
     () => openMissions.filter((m) => !silenced.has(m.id)),
@@ -30,11 +32,11 @@ export function MissionAlertDialog() {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && setDismissed(true)}>
-      <DialogContent className="max-w-2xl p-0 overflow-hidden gap-0">
+      <DialogContent className="max-w-2xl p-0 overflow-hidden gap-0 mission-attention border-2">
         {/* Cabeçalho de alerta */}
         <div className="bg-primary/10 border-b border-primary/30 px-6 py-4 flex items-center gap-3">
-          <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center animate-pulse">
-            <ShieldAlert className="h-6 w-6 text-primary" />
+          <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center">
+            <ShieldAlert className="h-6 w-6 text-primary mission-bell-ring" />
           </div>
           <div className="min-w-0 flex-1">
             <DialogHeader>
