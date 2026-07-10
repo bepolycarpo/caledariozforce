@@ -110,6 +110,11 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
             <Link to="/usuarios"><Shield className="h-4 w-4 mr-1.5" /> Usuários</Link>
           </Button>
         )}
+        {isAdmin && (
+          <Button asChild variant="outline" size="sm" className="flex-1">
+            <Link to="/alertas"><BellRing className="h-4 w-4 mr-1.5" /> Alertas</Link>
+          </Button>
+        )}
         <Button variant="outline" size="sm" onClick={onSignOut} className="flex-1">
           <LogOut className="h-4 w-4 mr-1.5" /> Sair
         </Button>
