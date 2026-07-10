@@ -170,7 +170,7 @@ export function useMissions() {
           : t,
       );
       const allDone = topics.length > 0 && topics.every((t) => t.done);
-      const patch: Record<string, unknown> = { topics: topics as unknown as never };
+      const patch: MissionUpdate = { topics: topics as unknown as Json };
       if (allDone && mission.status !== "done") {
         patch.status = "done";
         patch.completed_at = new Date().toISOString();
