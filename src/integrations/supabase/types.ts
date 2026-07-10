@@ -206,6 +206,7 @@ export type Database = {
           notes: string | null
           owner_id: string | null
           progress: number
+          push_pending_sent_at: string | null
           responsible: string | null
           title: string
           updated_at: string
@@ -220,6 +221,7 @@ export type Database = {
           notes?: string | null
           owner_id?: string | null
           progress?: number
+          push_pending_sent_at?: string | null
           responsible?: string | null
           title: string
           updated_at?: string
@@ -234,6 +236,7 @@ export type Database = {
           notes?: string | null
           owner_id?: string | null
           progress?: number
+          push_pending_sent_at?: string | null
           responsible?: string | null
           title?: string
           updated_at?: string
@@ -473,6 +476,7 @@ export type Database = {
           map_url: string | null
           notes: string | null
           price_info: string | null
+          push_upcoming_sent_at: string | null
           state: string | null
           status: Database["public"]["Enums"]["event_status"]
           tags: string[]
@@ -505,6 +509,7 @@ export type Database = {
           map_url?: string | null
           notes?: string | null
           price_info?: string | null
+          push_upcoming_sent_at?: string | null
           state?: string | null
           status?: Database["public"]["Enums"]["event_status"]
           tags?: string[]
@@ -537,6 +542,7 @@ export type Database = {
           map_url?: string | null
           notes?: string | null
           price_info?: string | null
+          push_upcoming_sent_at?: string | null
           state?: string | null
           status?: Database["public"]["Enums"]["event_status"]
           tags?: string[]
@@ -620,6 +626,54 @@ export type Database = {
           },
         ]
       }
+      notification_preferences: {
+        Row: {
+          created_at: string
+          notify_chat_message: boolean
+          notify_daily_pending: boolean
+          notify_event_upcoming: boolean
+          notify_post_assigned: boolean
+          notify_post_late: boolean
+          notify_post_upcoming: boolean
+          notify_recording_upcoming: boolean
+          notify_review_decided: boolean
+          notify_review_submitted: boolean
+          notify_task_assigned: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          notify_chat_message?: boolean
+          notify_daily_pending?: boolean
+          notify_event_upcoming?: boolean
+          notify_post_assigned?: boolean
+          notify_post_late?: boolean
+          notify_post_upcoming?: boolean
+          notify_recording_upcoming?: boolean
+          notify_review_decided?: boolean
+          notify_review_submitted?: boolean
+          notify_task_assigned?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          notify_chat_message?: boolean
+          notify_daily_pending?: boolean
+          notify_event_upcoming?: boolean
+          notify_post_assigned?: boolean
+          notify_post_late?: boolean
+          notify_post_upcoming?: boolean
+          notify_recording_upcoming?: boolean
+          notify_review_decided?: boolean
+          notify_review_submitted?: boolean
+          notify_task_assigned?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notification_recipients: {
         Row: {
           active: boolean
@@ -671,6 +725,7 @@ export type Database = {
           platforms: string[] | null
           publish_date: string | null
           publish_time: string | null
+          push_recording_sent_at: string | null
           record_date: string | null
           record_time: string | null
           status: string
@@ -692,6 +747,7 @@ export type Database = {
           platforms?: string[] | null
           publish_date?: string | null
           publish_time?: string | null
+          push_recording_sent_at?: string | null
           record_date?: string | null
           record_time?: string | null
           status?: string
@@ -713,6 +769,7 @@ export type Database = {
           platforms?: string[] | null
           publish_date?: string | null
           publish_time?: string | null
+          push_recording_sent_at?: string | null
           record_date?: string | null
           record_time?: string | null
           status?: string
@@ -810,6 +867,8 @@ export type Database = {
           platforms: string[]
           podcast_id: string | null
           podcast_stage: string | null
+          push_late_sent_at: string | null
+          push_upcoming_sent_at: string | null
           reminder_15m_sent_at: string | null
           reminder_1h_sent_at: string | null
           reminder_24h_sent_at: string | null
@@ -839,6 +898,8 @@ export type Database = {
           platforms?: string[]
           podcast_id?: string | null
           podcast_stage?: string | null
+          push_late_sent_at?: string | null
+          push_upcoming_sent_at?: string | null
           reminder_15m_sent_at?: string | null
           reminder_1h_sent_at?: string | null
           reminder_24h_sent_at?: string | null
@@ -868,6 +929,8 @@ export type Database = {
           platforms?: string[]
           podcast_id?: string | null
           podcast_stage?: string | null
+          push_late_sent_at?: string | null
+          push_upcoming_sent_at?: string | null
           reminder_15m_sent_at?: string | null
           reminder_1h_sent_at?: string | null
           reminder_24h_sent_at?: string | null
@@ -1483,6 +1546,7 @@ export type Database = {
         }
         Returns: number
       }
+      push_dispatch: { Args: { payload: Json }; Returns: undefined }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
