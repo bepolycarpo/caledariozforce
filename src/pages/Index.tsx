@@ -210,6 +210,16 @@ const Index = () => {
     monthLabel, weekLabel, monthTag, weekTag,
   } = nav;
 
+  // Home button: sempre volta ao calendário do mês atual
+  useEffect(() => {
+    const handler = () => {
+      setView("calendar");
+      goToday();
+    };
+    window.addEventListener("zforce:go-home", handler);
+    return () => window.removeEventListener("zforce:go-home", handler);
+  }, [goToday]);
+
   // UI state
   const [colorBy, setColorBy] = useState<ColorBy>("type");
   const [reminderHours, setReminderHours] = useState<number>(() => {
