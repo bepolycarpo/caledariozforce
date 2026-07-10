@@ -160,6 +160,34 @@ export function DailyView({ defaultUserName }: Props) {
 
   return (
     <div className="space-y-5">
+      {/* ---------- SECTION SWITCH ---------- */}
+      <div className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/60 backdrop-blur p-1 shadow-premium-sm">
+        <button
+          type="button"
+          onClick={() => setSection("productions")}
+          aria-pressed={section === "productions"}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+            section === "productions" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <ClipboardCheck className="h-3.5 w-3.5" /> Produções
+        </button>
+        <button
+          type="button"
+          onClick={() => setSection("rpg")}
+          aria-pressed={section === "rpg"}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+            section === "rpg" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <Swords className="h-3.5 w-3.5" /> RPG ZFORCE
+        </button>
+      </div>
+
+      {section === "rpg" ? (
+        <RpgSection />
+      ) : (
+      <>
       {/* ---------- HEADER ---------- */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
