@@ -35,6 +35,7 @@ export function useChat() {
   const { user } = useAuth();
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [loading, setLoading] = useState(true);
+  const firstLoadRef = useRef(true);
 
   const loadConversations = useCallback(async () => {
     if (!user) return;
@@ -90,8 +91,6 @@ export function useChat() {
     setConversations(list);
     setLoading(false);
   }, [user]);
-
-  const firstLoadRef = useRef(true);
 
   useEffect(() => {
     if (!user) return;
