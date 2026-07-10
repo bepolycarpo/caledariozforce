@@ -3,7 +3,9 @@ import {
   Plus, Search, ChevronDown, CalendarIcon, Printer, Trash2, Copy,
   MoreHorizontal, LayoutGrid, List as ListIcon, Download, Filter, X,
   CircleDashed, CirclePlay, CircleCheck, CircleAlert, FileText, Video, ClipboardList,
+  ClipboardCheck, Swords,
 } from "lucide-react";
+import { RpgSection } from "@/components/rpg/RpgSection";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
