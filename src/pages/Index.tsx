@@ -35,7 +35,7 @@ import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { CommandPalette } from "@/components/CommandPalette";
 import { ChatPanel } from "@/components/ChatPanel";
 import { OnboardingTip } from "@/components/OnboardingTip";
-import { TodaySummary } from "@/components/TodaySummary";
+import { TodayCommandCenter } from "@/components/TodayCommandCenter";
 import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { CalendarSkeleton, ListSkeleton } from "@/components/LoadingSkeletons";
 
@@ -514,7 +514,34 @@ const Index = () => {
               <OverdueCheckIn posts={posts} userName={userName} onOpenPost={openEdit} />
 
               <div className="mb-4 space-y-3">
-                <TodaySummary posts={posts} events={events} onOpenPost={openEdit} />
+                <TodayCommandCenter
+                  posts={posts}
+                  events={events}
+                  dailyItems={dailyItems}
+                  onOpenToday={() => {
+                    filtering.clearFilters();
+                    filtering.setFilterCompleted("open");
+                    setView("week");
+                    goToday();
+                  }}
+                  onOpenOverdue={() => {
+                    filtering.clearFilters();
+                    filtering.setFilterCompleted("open");
+                    setView("list");
+                  }}
+                  onOpenEditing={() => {
+                    filtering.clearFilters();
+                    filtering.setFilterStatus("Editando");
+                    setView("list");
+                  }}
+                  onOpenAwaitingReview={() => {
+                    filtering.clearFilters();
+                    filtering.setFilterStatus("Edição finalizada");
+                    setView("list");
+                  }}
+                  onOpenUpcomingEvents={() => setView("events")}
+                  onOpenPendingDaily={() => setView("daily")}
+                />
                 <OnboardingTip />
               </div>
             </>
