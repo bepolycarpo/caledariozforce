@@ -159,8 +159,8 @@
     font-feature-settings: 'cv11', 'ss01', 'ss03';
     letter-spacing: -0.005em;
     background-image:
-      radial-gradient(ellipse 60% 50% at 15% 0%, hsl(var(--primary) / 0.10) 0, transparent 55%),
-      radial-gradient(ellipse 50% 50% at 85% 100%, hsl(var(--primary-glow) / 0.08) 0, transparent 55%);
+      radial-gradient(ellipse 70% 55% at 12% -5%, hsl(var(--primary) / 0.07) 0, transparent 60%),
+      radial-gradient(ellipse 55% 55% at 90% 105%, hsl(var(--primary-glow) / 0.06) 0, transparent 60%);
     background-attachment: fixed;
   }
   .dark body {
