@@ -115,6 +115,9 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         </Button>
       </div>
 
+      <SectionLabel>Central</SectionLabel>
+
+
       <CreateNewMenu onSelect={onCreateNew}>
         <Button
           className="w-full bg-gradient-primary hover:opacity-95 shadow-premium hover:shadow-glow transition-smooth border-0 justify-between group"
@@ -199,7 +202,9 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         <AskGemini />
       </div>
 
+      <SectionLabel>Equipe</SectionLabel>
       <div className="space-y-2">
+
         <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em] flex items-center gap-1.5">
           <Users className="h-3.5 w-3.5" /> Online agora ({presence.length})
         </h2>
@@ -339,8 +344,10 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         </div>
       </div>
 
+      <SectionLabel>Sistema</SectionLabel>
       <div className="space-y-2">
         <h2 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-[0.14em]">Lembretes</h2>
+
         <div className="flex items-center gap-2">
           <Input
             type="number"
