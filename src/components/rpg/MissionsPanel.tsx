@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BellOff, Check, Pencil, Plus, ShieldAlert, Trash2, Trophy, X } from "lucide-react";
 import { useMissions, type Mission, type MissionTopic } from "@/hooks/use-missions";
 import { useAuth } from "@/hooks/use-auth";
