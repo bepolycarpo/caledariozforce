@@ -401,6 +401,7 @@ const Index = () => {
 
   return (
     <>
+      <MissionAlertDialog />
       <div className="min-h-dvh bg-background flex flex-col md:flex-row">
         {/* ================= Mobile top bar ================= */}
         <header
