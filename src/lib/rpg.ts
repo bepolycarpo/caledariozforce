@@ -392,13 +392,15 @@ function rollDie(sides: number): number {
   return Math.floor(Math.random() * sides) + 1;
 }
 
-export const QUICK_ROLLS: { label: string; formula: string; tone: string }[] = [
-  { label: "Teste d20", formula: "1d20", tone: "from-primary/20 to-primary/5 border-primary/40" },
-  { label: "Dano leve", formula: "1d6", tone: "from-emerald-500/20 to-emerald-500/5 border-emerald-500/40" },
-  { label: "Dano médio", formula: "2d8", tone: "from-amber-500/20 to-amber-500/5 border-amber-500/40" },
-  { label: "Dano pesado", formula: "3d10", tone: "from-orange-500/20 to-orange-500/5 border-orange-500/40" },
-  { label: "Sorte", formula: "1d100", tone: "from-fuchsia-500/20 to-fuchsia-500/5 border-fuchsia-500/40" },
-  { label: "Caos", formula: "1d20", tone: "from-rose-500/20 to-rose-500/5 border-rose-500/40" },
+export const QUICK_ROLLS: { label: string; formula: string; tone: string; type: string }[] = [
+  { label: "Teste d20", formula: "1d20", tone: "from-primary/20 to-primary/5 border-primary/40", type: "test" },
+  { label: "Vantagem", formula: "2d20 vantagem", tone: "from-emerald-500/25 to-emerald-500/5 border-emerald-500/40", type: "advantage" },
+  { label: "Desvantagem", formula: "2d20 desvantagem", tone: "from-rose-500/25 to-rose-500/5 border-rose-500/40", type: "disadvantage" },
+  { label: "Dano leve", formula: "1d6", tone: "from-emerald-500/20 to-emerald-500/5 border-emerald-500/40", type: "damage" },
+  { label: "Dano médio", formula: "2d8", tone: "from-amber-500/20 to-amber-500/5 border-amber-500/40", type: "damage" },
+  { label: "Dano pesado", formula: "3d10", tone: "from-orange-500/20 to-orange-500/5 border-orange-500/40", type: "damage" },
+  { label: "Sorte", formula: "1d100", tone: "from-fuchsia-500/20 to-fuchsia-500/5 border-fuchsia-500/40", type: "luck" },
+  { label: "Caos", formula: "1d20", tone: "from-rose-500/20 to-rose-500/5 border-rose-500/40", type: "chaos" },
 ];
 
 export const DICE_SIDES = [4, 6, 8, 10, 12, 20, 100] as const;
