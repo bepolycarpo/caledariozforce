@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Bell, BellOff, Camera, KeyRound, Loader2, LogOut, MessageCircle, Save, Trash2, User as UserIcon } from "lucide-react";
+import { ArrowLeft, Bell, BellOff, Camera, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, Save, Send, Smartphone, Sparkles, Trash2, User as UserIcon } from "lucide-react";
 import { isPushSupported, subscribeToPush, unsubscribeFromPush, isCurrentlySubscribed, getPushPermission } from "@/lib/push";
 import { z } from "zod";
 import { toast } from "sonner";
