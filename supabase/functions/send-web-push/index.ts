@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
     const notifJson = JSON.stringify(notif);
 
     let sent = 0, removed = 0, failed = 0;
-    for (const s of subs ?? []) {
+    for (const s of filteredSubs) {
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ sent, removed, failed, total: subs?.length ?? 0 }), {
+    return new Response(JSON.stringify({ sent, removed, failed, total: filteredSubs.length }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
