@@ -75,7 +75,7 @@ export default function Alerts() {
 
         <Tabs defaultValue="auto" className="w-full">
           <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
-            <TabsTrigger value="auto"><Zap className="h-4 w-4 mr-1.5" />Automáticos</TabsTrigger>
+            <TabsTrigger value="auto"><Zap className="h-4 w-4 mr-1.5" />Automações</TabsTrigger>
             <TabsTrigger value="manual"><Send className="h-4 w-4 mr-1.5" />Manuais</TabsTrigger>
             <TabsTrigger value="templates"><FileText className="h-4 w-4 mr-1.5" />Modelos</TabsTrigger>
             <TabsTrigger value="history"><History className="h-4 w-4 mr-1.5" />Histórico</TabsTrigger>
