@@ -20,7 +20,16 @@ interface Body {
   time?: string | null;
   excludeUserId?: string;
   onlyUserId?: string;
+  /** chave em notification_preferences que precisa estar true; se não passar, envia para todos */
+  prefKey?: string;
 }
+
+const ALLOWED_PREFS = new Set([
+  "notify_chat_message","notify_task_assigned","notify_post_assigned",
+  "notify_post_upcoming","notify_post_late","notify_event_upcoming",
+  "notify_recording_upcoming","notify_daily_pending",
+  "notify_review_submitted","notify_review_decided",
+]);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -33,6 +42,23 @@ Deno.serve(async (req) => {
     else if (payload.excludeUserId) query = query.neq("user_id", payload.excludeUserId);
     const { data: subs, error } = await query;
     if (error) throw error;
+
+    // Filtrar por preferência do usuário
+    let filteredSubs = subs ?? [];
+    if (payload.prefKey && ALLOWED_PREFS.has(payload.prefKey) && filteredSubs.length > 0) {
+      const userIds = Array.from(new Set(filteredSubs.map((s) => s.user_id).filter(Boolean)));
+      const { data: prefs } = await supabase
+        .from("notification_preferences")
+        .select(`user_id, ${payload.prefKey}`)
+        .in("user_id", userIds);
+      // Se usuário tem pref explícita como false, remove. Sem row = padrão true.
+      const disabled = new Set(
+        (prefs ?? [])
+          .filter((p: Record<string, unknown>) => p[payload.prefKey!] === false)
+          .map((p: Record<string, unknown>) => p.user_id as string),
+      );
+      filteredSubs = filteredSubs.filter((s) => !disabled.has(s.user_id));
+    }
 
     const title = payload.title || (payload.postId ? "Nova postagem" : "ZForce");
     const bodyText = payload.body
