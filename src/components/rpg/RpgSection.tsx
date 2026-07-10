@@ -3,13 +3,14 @@ import { Swords, Dice6, Users, Trophy, Sparkles } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { CharacterSheetList } from "./CharacterSheetList";
 import { DiceRoller } from "./DiceRoller";
+import { MissionsPanel } from "./MissionsPanel";
 
 /**
  * RPG ZFORCE — módulo dentro da view Dia a Dia.
  * Subabas: Missões (link para Produções), Fichas, Dados, Ranking.
  */
 export function RpgSection() {
-  const [tab, setTab] = useState("fichas");
+  const [tab, setTab] = useState("missoes");
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/[0.08] via-background to-primary/[0.03] p-5 sm:p-6 shadow-premium">
@@ -55,14 +56,7 @@ export function RpgSection() {
         </TabsList>
 
         <TabsContent value="missoes" className="mt-5">
-          <div className="rounded-xl border border-dashed border-border/70 bg-card/60 backdrop-blur-sm p-8 text-center">
-            <Trophy className="h-8 w-8 mx-auto mb-2 text-primary/80" />
-            <h3 className="font-display text-lg font-semibold">Missões da guilda</h3>
-            <p className="text-sm text-muted-foreground mt-1 max-w-md mx-auto">
-              As produções, roteiros e dias de gravação da aba <strong>Produções</strong> viram missões da guilda.
-              Cada checklist concluído gera XP para os personagens envolvidos — em breve.
-            </p>
-          </div>
+          <MissionsPanel />
         </TabsContent>
 
         <TabsContent value="fichas" className="mt-5">
