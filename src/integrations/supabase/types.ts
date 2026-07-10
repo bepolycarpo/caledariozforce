@@ -14,38 +14,123 @@ export type Database = {
   }
   public: {
     Tables: {
+      alert_automation_runs: {
+        Row: {
+          automation_id: string
+          channel: string
+          created_at: string
+          error_message: string | null
+          generated_message: string
+          generated_title: string | null
+          id: string
+          is_test: boolean
+          related_item_id: string | null
+          related_item_type: string | null
+          status: string
+          target_user_id: string | null
+        }
+        Insert: {
+          automation_id: string
+          channel?: string
+          created_at?: string
+          error_message?: string | null
+          generated_message: string
+          generated_title?: string | null
+          id?: string
+          is_test?: boolean
+          related_item_id?: string | null
+          related_item_type?: string | null
+          status?: string
+          target_user_id?: string | null
+        }
+        Update: {
+          automation_id?: string
+          channel?: string
+          created_at?: string
+          error_message?: string | null
+          generated_message?: string
+          generated_title?: string | null
+          id?: string
+          is_test?: boolean
+          related_item_id?: string | null
+          related_item_type?: string | null
+          status?: string
+          target_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alert_automation_runs_automation_id_fkey"
+            columns: ["automation_id"]
+            isOneToOne: false
+            referencedRelation: "alert_automations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alert_automations: {
         Row: {
+          audience_type: string
+          audience_user_id: string | null
+          channels: string[]
           config: Json
           created_at: string
           created_by: string
+          description: string | null
           enabled: boolean
           id: string
+          last_run_at: string | null
           name: string
+          status: string
+          template_id: string | null
+          trigger_offset_minutes: number
           trigger_type: string
           updated_at: string
         }
         Insert: {
+          audience_type?: string
+          audience_user_id?: string | null
+          channels?: string[]
           config?: Json
           created_at?: string
           created_by: string
+          description?: string | null
           enabled?: boolean
           id?: string
+          last_run_at?: string | null
           name: string
+          status?: string
+          template_id?: string | null
+          trigger_offset_minutes?: number
           trigger_type?: string
           updated_at?: string
         }
         Update: {
+          audience_type?: string
+          audience_user_id?: string | null
+          channels?: string[]
           config?: Json
           created_at?: string
           created_by?: string
+          description?: string | null
           enabled?: boolean
           id?: string
+          last_run_at?: string | null
           name?: string
+          status?: string
+          template_id?: string | null
+          trigger_offset_minutes?: number
           trigger_type?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "alert_automations_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "alert_templates"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       alert_history: {
         Row: {
