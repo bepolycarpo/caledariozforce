@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AlertPreferences } from "@/components/AlertPreferences";
 
 const profileSchema = z.object({
   display_name: z.string().trim().min(2, "Nome muito curto").max(80, "Máx. 80 caracteres"),
