@@ -56,14 +56,7 @@ export function RpgSection() {
         </TabsList>
 
         <TabsContent value="missoes" className="mt-5">
-          <div className="rounded-xl border border-dashed border-border/70 bg-card/60 backdrop-blur-sm p-8 text-center">
-            <Trophy className="h-8 w-8 mx-auto mb-2 text-primary/80" />
-            <h3 className="font-display text-lg font-semibold">Missões da guilda</h3>
-            <p className="text-sm text-muted-foreground mt-1 max-w-md mx-auto">
-              As produções, roteiros e dias de gravação da aba <strong>Produções</strong> viram missões da guilda.
-              Cada checklist concluído gera XP para os personagens envolvidos — em breve.
-            </p>
-          </div>
+          <MissionsPanel />
         </TabsContent>
 
         <TabsContent value="fichas" className="mt-5">
