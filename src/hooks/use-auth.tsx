@@ -32,11 +32,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const loadProfile = async (userId: string) => {
-    const [{ data: prof }, { data: roles }] = await Promise.all([
-      supabase.from("profiles").select("id,email,display_name,approved,avatar_url,bio,phone,google_calendar_email").eq("id", userId).maybeSingle(),
+    const [{ data: prof }, { data: roles }, { data: contact }] = await Promise.all([
+      supabase.from("profiles").select("id,email,display_name,approved,avatar_url,bio").eq("id", userId).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", userId),
+      supabase.rpc("get_my_contact").maybeSingle(),
     ]);
-    setProfile(prof as Profile | null);
+    const c = (contact ?? {}) as { phone?: string | null; google_calendar_email?: string | null };
+    setProfile(prof ? ({ ...(prof as object), phone: c.phone ?? null, google_calendar_email: c.google_calendar_email ?? null } as Profile) : null);
     setIsAdmin(!!roles?.some((r: { role: string }) => r.role === "admin"));
   };
 
