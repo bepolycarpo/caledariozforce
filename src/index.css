@@ -294,3 +294,62 @@
   #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 16px; }
   .no-print { display: none !important; }
 }
+
+/* ===== Paper Sheet (ficha RPG estilo papel) ===== */
+.paper-sheet {
+  background:
+    radial-gradient(1200px 400px at 50% -100px, rgba(0,0,0,0.05), transparent 60%),
+    #fdfaf1;
+  color: #111;
+  font-family: 'Sora','Manrope',ui-sans-serif,system-ui,sans-serif;
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+}
+.paper-page {
+  background:
+    linear-gradient(#00000005 1px, transparent 1px) 0 0 / 100% 26px,
+    #fffdf5;
+  border: 2px solid #111;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.15);
+}
+.paper-sheet input[type=text],
+.paper-sheet input[type=number],
+.paper-sheet input:not([type]),
+.paper-sheet .paper-input {
+  background: transparent;
+  color: #111;
+  border: 2px solid #111;
+  border-radius: 0.375rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  font-size: 0.85rem;
+}
+.paper-sheet .paper-input:focus,
+.paper-sheet input:focus { outline: 2px solid #a78bfa; outline-offset: 1px; }
+.paper-sheet .paper-textarea,
+.paper-sheet textarea {
+  background: transparent;
+  color: #111;
+  border: 2px solid #111;
+  border-radius: 0.375rem;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.85rem;
+  width: 100%;
+}
+.paper-sheet select {
+  background: #fff;
+  color: #111;
+  border: 1px solid #111;
+  border-radius: 0.25rem;
+  padding: 0 0.2rem;
+}
+.paper-sheet .paper-button {
+  background: #fff;
+  color: #111;
+  border: 2px solid #111;
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+}
+.paper-sheet .paper-button:hover { background: #f4efe0; }
