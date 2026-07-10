@@ -126,7 +126,7 @@ export function PaperSheet({ draft, set, onRoll, canEdit }: Props) {
   const commonItems = draft.items.filter((it) => !(it.category ?? "").toLowerCase().includes("mág"));
 
   return (
-    <div className="paper-sheet space-y-6" data-can-edit={canEdit}>
+    <div className="paper-sheet space-y-3" data-can-edit={canEdit}>
       {/* ================= PÁGINA 1 ================= */}
       <PaperPage number={1} title="Identificação · Atributos · Derivados">
         {/* Topo: nome + bloco identidade */}
@@ -206,7 +206,7 @@ export function PaperSheet({ draft, set, onRoll, canEdit }: Props) {
               />
               <div className="text-[9px] text-center opacity-70 mt-1">VA: variável é o atributo variável do poder</div>
             </div>
-            <div className="flex items-center justify-center gap-6 mt-2">
+            <div className="flex items-center justify-center gap-4 mt-1">
               <CircleField label="PI" value={extras.pi ?? draft.energy} onChange={(v) => { setExtra("pi", v); set("energy", v); }} />
               <CircleField label="PP" value={extras.pp ?? draft.energy_max} onChange={(v) => { setExtra("pp", v); set("energy_max", v); }} />
             </div>
@@ -280,7 +280,7 @@ export function PaperSheet({ draft, set, onRoll, canEdit }: Props) {
               <PlusSign />
               <ShieldMini label="VARIÁVEL" value={extras.ac_var ?? 0} onChange={(v) => setExtra("ac_var", v)} />
             </div>
-            <div className="flex items-end justify-center gap-6 mt-4">
+            <div className="flex items-end justify-center gap-4 mt-2">
               <ShieldMini label="ACC" value={ca - (extras.ac_shield ?? 0)} readonly small />
               <BigShieldCA value={ca} />
               <ShieldMini label="AAD" value={ca + (extras.ac_shield ?? 0)} readonly small />
