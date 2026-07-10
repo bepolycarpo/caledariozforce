@@ -610,7 +610,7 @@ const Index = () => {
         onChangeView={(v) => setView(v)}
         onGoToday={goToday}
         onExportCsv={handleExportCsv}
-        onPrint={() => printPosts()}
+        onPrint={handlePrint}
         onSignOut={signOut}
       />
     </>
