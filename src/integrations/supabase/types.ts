@@ -998,6 +998,149 @@ export type Database = {
         }
         Relationships: []
       }
+      rpg_character_sheets: {
+        Row: {
+          archetype: string | null
+          attributes_json: Json
+          avatar_url: string | null
+          body_damage_json: Json
+          character_name: string
+          class_name: string | null
+          combat_json: Json
+          created_at: string
+          defense: number
+          description: string | null
+          energy: number
+          equipment_json: Json
+          hp_current: number
+          hp_max: number
+          id: string
+          initiative: number
+          items_json: Json
+          level: number
+          luck: number
+          movement: number
+          notes_json: Json
+          origin: string | null
+          player_name: string | null
+          pronoun: string | null
+          skills_json: Json
+          updated_at: string
+          user_id: string
+          weapons_json: Json
+          xp: number
+        }
+        Insert: {
+          archetype?: string | null
+          attributes_json?: Json
+          avatar_url?: string | null
+          body_damage_json?: Json
+          character_name?: string
+          class_name?: string | null
+          combat_json?: Json
+          created_at?: string
+          defense?: number
+          description?: string | null
+          energy?: number
+          equipment_json?: Json
+          hp_current?: number
+          hp_max?: number
+          id?: string
+          initiative?: number
+          items_json?: Json
+          level?: number
+          luck?: number
+          movement?: number
+          notes_json?: Json
+          origin?: string | null
+          player_name?: string | null
+          pronoun?: string | null
+          skills_json?: Json
+          updated_at?: string
+          user_id: string
+          weapons_json?: Json
+          xp?: number
+        }
+        Update: {
+          archetype?: string | null
+          attributes_json?: Json
+          avatar_url?: string | null
+          body_damage_json?: Json
+          character_name?: string
+          class_name?: string | null
+          combat_json?: Json
+          created_at?: string
+          defense?: number
+          description?: string | null
+          energy?: number
+          equipment_json?: Json
+          hp_current?: number
+          hp_max?: number
+          id?: string
+          initiative?: number
+          items_json?: Json
+          level?: number
+          luck?: number
+          movement?: number
+          notes_json?: Json
+          origin?: string | null
+          player_name?: string | null
+          pronoun?: string | null
+          skills_json?: Json
+          updated_at?: string
+          user_id?: string
+          weapons_json?: Json
+          xp?: number
+        }
+        Relationships: []
+      }
+      rpg_dice_rolls: {
+        Row: {
+          character_sheet_id: string | null
+          created_at: string
+          dice_results_json: Json
+          formula: string
+          id: string
+          modifier: number
+          note: string | null
+          total: number
+          user_id: string
+          visibility: string
+        }
+        Insert: {
+          character_sheet_id?: string | null
+          created_at?: string
+          dice_results_json?: Json
+          formula: string
+          id?: string
+          modifier?: number
+          note?: string | null
+          total?: number
+          user_id: string
+          visibility?: string
+        }
+        Update: {
+          character_sheet_id?: string | null
+          created_at?: string
+          dice_results_json?: Json
+          formula?: string
+          id?: string
+          modifier?: number
+          note?: string | null
+          total?: number
+          user_id?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rpg_dice_rolls_character_sheet_id_fkey"
+            columns: ["character_sheet_id"]
+            isOneToOne: false
+            referencedRelation: "rpg_character_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       social_accounts: {
         Row: {
           account_name: string | null
