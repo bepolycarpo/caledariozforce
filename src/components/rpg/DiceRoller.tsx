@@ -22,7 +22,7 @@ export function DiceRoller() {
     formula: string; total: number; results: DieResult[]; modifier: number; advantage?: string;
   } | null>(null);
 
-  async function roll(formula: string, note?: string) {
+  async function roll(formula: string, note?: string, rollType?: string) {
     try {
       const bd = parseAndRoll(formula);
       setLastLocal({
@@ -32,7 +32,7 @@ export function DiceRoller() {
         modifier: bd.modifier,
         advantage: bd.advantage,
       });
-      await record(bd, visibility, { note });
+      await record(bd, visibility, { note, rollType });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Fórmula inválida");
     }
