@@ -371,3 +371,13 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
     </>
   );
 });
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 pt-1 -mb-1">
+      <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-primary/30 to-transparent" />
+      <span className="text-[9px] font-bold uppercase tracking-[0.22em] text-primary/70">{children}</span>
+      <span aria-hidden className="h-px flex-1 bg-gradient-to-l from-primary/10 to-transparent" />
+    </div>
+  );
+}
