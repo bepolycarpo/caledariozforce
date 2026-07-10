@@ -32,6 +32,7 @@ import { useChat } from "@/hooks/use-chat";
 import { AppHeader } from "@/components/AppHeader";
 import { FilterChips } from "@/components/FilterChips";
 import { NotificationBell } from "@/components/NotificationBell";
+import { EnableNotificationsButton } from "@/components/EnableNotificationsButton";
 import { Sidebar, type ColorBy } from "@/components/Sidebar";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -442,6 +443,7 @@ const Index = () => {
             >
               <Home className="h-5 w-5" />
             </Link>
+            <EnableNotificationsButton compact />
             <NotificationBell onOpenPost={openEdit} shared={notifications} />
             <Button variant="ghost" size="icon" onClick={() => setChatOpen(true)} aria-label="Abrir mensagens" className="relative">
               <MessageCircle className="h-5 w-5" />

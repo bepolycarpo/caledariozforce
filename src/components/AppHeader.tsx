@@ -1,6 +1,7 @@
 import { Home, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { NotificationBell } from "@/components/NotificationBell";
+import { EnableNotificationsButton } from "@/components/EnableNotificationsButton";
 import type { Post } from "@/lib/posts";
 import type { useNotifications } from "@/hooks/use-notifications";
 
@@ -52,6 +53,7 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, n
         <Home className="h-4 w-4" />
       </Link>
 
+      <EnableNotificationsButton compact />
       <NotificationBell onOpenPost={onOpenPost} shared={notifications} />
     </div>
   );
