@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { forwardRef } from "react";
-import { CheckCircle2, FilterX, Instagram, LogOut, MessageCircle, Mic, Plus, Search, Shield, Smartphone, UserPlus, Users } from "lucide-react";
+import { CheckCircle2, ChevronDown, FilterX, Instagram, LogOut, MessageCircle, Plus, Search, Shield, Smartphone, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -15,15 +15,14 @@ import type { PresenceUser } from "@/hooks/use-presence";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
 import { AskGemini } from "@/components/AskGemini";
 import { QuickMessagePopover } from "@/components/QuickMessagePopover";
+import { CreateNewMenu, type CreateNewKind } from "@/components/CreateNewMenu";
 
 export type ColorBy = "type" | "status";
 
 interface SidebarProps {
   isAdmin: boolean;
   onSignOut: () => void;
- onNewPost: () => void;
- onNewPodcast: () => void;
- onNewContact: () => void;
+  onCreateNew: (kind: CreateNewKind) => void;
   onOpenInstagram: () => void;
   onOpenInstall: () => void;
   onOpenCommandPalette: () => void;
@@ -56,9 +55,7 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
   {
     isAdmin,
     onSignOut,
-    onNewPost,
-    onNewPodcast,
-    onNewContact,
+    onCreateNew,
     onOpenInstagram,
     onOpenInstall,
     onOpenCommandPalette,
@@ -116,18 +113,18 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         </Button>
       </div>
 
-      <Button onClick={onNewPost} className="w-full bg-gradient-primary hover:opacity-95 shadow-premium hover:shadow-glow transition-smooth border-0" size="lg">
-        <Plus className="h-4 w-4 mr-2" /> Nova postagem
-      </Button>
-
-      <Button onClick={onNewPodcast} variant="outline" className="w-full border-primary/40 hover:bg-primary/5" size="lg">
-        <Mic className="h-4 w-4 mr-2" /> Novo podcast
-      </Button>
-
-
-      <Button onClick={onNewContact} variant="outline" className="w-full" size="lg">
-        <UserPlus className="h-4 w-4 mr-2" /> Novo contato
-      </Button>
+      <CreateNewMenu onSelect={onCreateNew}>
+        <Button
+          className="w-full bg-gradient-primary hover:opacity-95 shadow-premium hover:shadow-glow transition-smooth border-0 justify-between group"
+          size="lg"
+          aria-label="Criar novo"
+        >
+          <span className="inline-flex items-center">
+            <Plus className="h-4 w-4 mr-2" /> Criar novo
+          </span>
+          <ChevronDown className="h-4 w-4 opacity-80 group-data-[state=open]:rotate-180 transition-transform" />
+        </Button>
+      </CreateNewMenu>
 
       <Button onClick={onOpenChat} variant="outline" className="w-full relative" size="lg">
         <MessageCircle className="h-4 w-4 mr-2" /> Mensagens

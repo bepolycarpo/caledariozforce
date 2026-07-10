@@ -57,6 +57,8 @@ import { DailyItemDialog } from "@/components/DailyItemDialog";
 import { ContactDialog } from "@/components/ContactDialog";
 import { InstagramDialog } from "@/components/InstagramDialog";
 import { InstallDialog } from "@/components/InstallDialog";
+import { LinkDialog } from "@/components/LinkDialog";
+import { CreateNewMenu, type CreateNewKind } from "@/components/CreateNewMenu";
 
 import { type Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
@@ -229,6 +231,7 @@ const Index = () => {
   const [contactDialogOpen, setContactDialogOpen] = useState(false);
   const [instagramDialogOpen, setInstagramDialogOpen] = useState(false);
   const [installDialogOpen, setInstallDialogOpen] = useState(false);
+  const [linkDialogOpen, setLinkDialogOpen] = useState(false);
 
   const [podcastDialogOpen, setPodcastDialogOpen] = useState(false);
   const [editingPodcastId, setEditingPodcastId] = useState<string | null>(null);
@@ -295,6 +298,18 @@ const Index = () => {
     setDailyDialogOpen(true);
   }, []);
 
+  const handleCreateNew = useCallback((kind: CreateNewKind) => {
+    switch (kind) {
+      case "post":     openNew(); break;
+      case "podcast":  openNewPodcast(); break;
+      case "event":    openNewEvent(); break;
+      case "daily":    setEditingDaily(null); setDailyDefaultKind("production"); setDailyDialogOpen(true); break;
+      case "contact":  setContactDialogOpen(true); break;
+      case "link":     setLinkDialogOpen(true); break;
+    }
+    setMobileNavOpen(false);
+  }, [openNew, openNewPodcast, openNewEvent]);
+
   // ==========================================================
   // Keyboard shortcuts: "n" new post · "/" focus search · Ctrl/Cmd+K palette
   // ==========================================================
@@ -350,9 +365,7 @@ const Index = () => {
       ref={searchInputRef}
       isAdmin={isAdmin}
       onSignOut={signOut}
-      onNewPost={() => openNew()}
-      onNewPodcast={openNewPodcast}
-      onNewContact={() => setContactDialogOpen(true)}
+      onCreateNew={handleCreateNew}
       onOpenInstagram={() => setInstagramDialogOpen(true)}
       onOpenInstall={() => setInstallDialogOpen(true)}
       onOpenCommandPalette={() => setCmdOpen(true)}
@@ -570,15 +583,20 @@ const Index = () => {
       </div>
 
       {/* Mobile Floating Action Button (respects iOS safe-area) */}
-      <Button
-        onClick={() => openNew()}
-        size="icon"
-        aria-label="Nova postagem"
-        className="md:hidden fixed right-5 h-14 w-14 rounded-full shadow-lg z-40 no-print"
+      <div
+        className="md:hidden fixed right-5 z-40 no-print"
         style={{ bottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))" }}
       >
-        <Plus className="h-6 w-6" />
-      </Button>
+        <CreateNewMenu onSelect={handleCreateNew}>
+          <Button
+            size="icon"
+            aria-label="Criar novo"
+            className="h-14 w-14 rounded-full shadow-lg bg-gradient-primary hover:opacity-95 hover:shadow-glow transition-smooth border-0"
+          >
+            <Plus className="h-6 w-6" />
+          </Button>
+        </CreateNewMenu>
+      </div>
 
       {/* ================= Dialogs & overlays ================= */}
       <PostDialog
@@ -615,6 +633,12 @@ const Index = () => {
       />
       <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
       <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
+      <LinkDialog
+        open={linkDialogOpen}
+        onOpenChange={setLinkDialogOpen}
+        editing={null}
+        onSaved={() => setLinkDialogOpen(false)}
+      />
 
       <ChatPanel
         open={chatOpen}
