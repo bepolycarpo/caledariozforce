@@ -581,6 +581,7 @@ const Index = () => {
                   onOpenPendingDaily={() => setView("daily")}
                 />
                 <OnboardingTip />
+                <MissionsHomeBanner />
               </div>
             </>
           )}
