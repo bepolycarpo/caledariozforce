@@ -126,7 +126,7 @@ export function PaperSheet({ draft, set, onRoll, canEdit }: Props) {
   const commonItems = draft.items.filter((it) => !(it.category ?? "").toLowerCase().includes("mág"));
 
   return (
-    <div className="paper-sheet space-y-6" data-can-edit={canEdit}>
+    <div className="paper-sheet space-y-3" data-can-edit={canEdit}>
       {/* ================= PÁGINA 1 ================= */}
       <PaperPage number={1} title="Identificação · Atributos · Derivados">
         {/* Topo: nome + bloco identidade */}
@@ -206,7 +206,7 @@ export function PaperSheet({ draft, set, onRoll, canEdit }: Props) {
               />
               <div className="text-[9px] text-center opacity-70 mt-1">VA: variável é o atributo variável do poder</div>
             </div>
-            <div className="flex items-center justify-center gap-6 mt-2">
+            <div className="flex items-center justify-center gap-4 mt-1">
               <CircleField label="PI" value={extras.pi ?? draft.energy} onChange={(v) => { setExtra("pi", v); set("energy", v); }} />
               <CircleField label="PP" value={extras.pp ?? draft.energy_max} onChange={(v) => { setExtra("pp", v); set("energy_max", v); }} />
             </div>
@@ -280,7 +280,7 @@ export function PaperSheet({ draft, set, onRoll, canEdit }: Props) {
               <PlusSign />
               <ShieldMini label="VARIÁVEL" value={extras.ac_var ?? 0} onChange={(v) => setExtra("ac_var", v)} />
             </div>
-            <div className="flex items-end justify-center gap-6 mt-4">
+            <div className="flex items-end justify-center gap-4 mt-2">
               <ShieldMini label="ACC" value={ca - (extras.ac_shield ?? 0)} readonly small />
               <BigShieldCA value={ca} />
               <ShieldMini label="AAD" value={ca + (extras.ac_shield ?? 0)} readonly small />
@@ -471,11 +471,11 @@ function PaperPage({ number, title, children }: { number: number; title: string;
       <span data-corner="tr" className="paper-corner-tr" />
       <span data-corner="bl" className="paper-corner-bl" />
       <span data-corner="br" className="paper-corner-br" />
-      <div className="flex items-baseline justify-between mb-1">
-        <span className="text-[10px] uppercase tracking-[0.35em] font-bold opacity-70" style={{ fontFamily: "'Cinzel', serif", color: "var(--wine-deep)" }}>
+      <div className="flex items-baseline justify-between mb-0.5">
+        <span className="text-[10px] uppercase tracking-[0.28em] font-semibold text-muted-foreground" style={{ fontFamily: "'Cinzel', serif" }}>
           Fólio {number} · IV
         </span>
-        <h3 className="display font-bold uppercase tracking-[0.16em] text-[13px]" style={{ fontFamily: "'Cinzel', serif" }}>
+        <h3 className="display font-bold uppercase tracking-[0.16em] text-[12px] text-primary" style={{ fontFamily: "'Cinzel', serif" }}>
           {title}
         </h3>
       </div>
@@ -545,45 +545,35 @@ function Shield({
       title={`Rolar 1d20 ${formatMod(mod)}`}
       className="group relative w-full max-w-[110px] hover:brightness-95"
     >
-      <svg viewBox="0 0 100 120" className="w-full h-auto drop-shadow-[3px_4px_0_rgba(60,30,10,0.35)]">
-        <defs>
-          <linearGradient id="shieldFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#faedc4" />
-            <stop offset="55%" stopColor="#f2dda0" />
-            <stop offset="100%" stopColor="#e2c37a" />
-          </linearGradient>
-          <linearGradient id="shieldRim" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#d4b063" />
-            <stop offset="100%" stopColor="#7a5320" />
-          </linearGradient>
-        </defs>
+      <svg viewBox="0 0 100 120" className="w-full h-auto">
         <path
           d="M50 4 L92 18 L92 62 Q92 96 50 116 Q8 96 8 62 L8 18 Z"
-          fill="url(#shieldFill)"
-          stroke="url(#shieldRim)"
-          strokeWidth="2.5"
+          fill="hsl(var(--muted))"
+          stroke="hsl(var(--primary))"
+          strokeWidth="2"
+          opacity="0.95"
         />
         <path
           d="M50 10 L86 22 L86 62 Q86 92 50 108 Q14 92 14 62 L14 22 Z"
           fill="none"
-          stroke="#7a1a20"
-          strokeOpacity="0.55"
+          stroke="hsl(var(--primary))"
+          strokeOpacity="0.35"
           strokeWidth="0.8"
           strokeDasharray="2 2"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pt-1">
-        <div className="text-[8px] font-bold uppercase tracking-[0.18em]" style={{ fontFamily: "'Cinzel', serif", color: "var(--wine-deep)" }}>{label}</div>
+        <div className="text-[8px] font-bold uppercase tracking-[0.16em]" style={{ fontFamily: "'Cinzel', serif", color: "hsl(var(--primary))" }}>{label}</div>
         <input
           value={value}
           type="number"
           onClick={(e) => e.stopPropagation()}
           onChange={(e) => onChange(parseInt(e.target.value || "0", 10))}
-          className="w-14 text-center bg-transparent text-3xl font-bold tabular-nums pointer-events-auto focus:outline-none"
-          style={{ fontFamily: "'Cinzel', serif", color: "var(--ink)" }}
+          className="w-14 text-center bg-transparent text-2xl font-bold tabular-nums pointer-events-auto focus:outline-none text-foreground"
+          style={{ fontFamily: "'Cinzel', serif" }}
         />
-        <div className="text-[8px] font-bold uppercase tracking-[0.18em]" style={{ fontFamily: "'Cinzel', serif", color: "var(--wine-deep)" }}>MOD</div>
-        <div className="text-base font-bold tabular-nums" style={{ fontFamily: "'Cinzel', serif" }}>{formatMod(mod)}</div>
+        <div className="text-[8px] font-bold uppercase tracking-[0.16em] text-muted-foreground" style={{ fontFamily: "'Cinzel', serif" }}>MOD</div>
+        <div className="text-sm font-bold tabular-nums text-foreground" style={{ fontFamily: "'Cinzel', serif" }}>{formatMod(mod)}</div>
       </div>
     </button>
   );
