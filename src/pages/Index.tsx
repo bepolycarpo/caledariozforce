@@ -443,6 +443,7 @@ const Index = () => {
             >
               <Home className="h-5 w-5" />
             </Link>
+            <EnableNotificationsButton compact />
             <NotificationBell onOpenPost={openEdit} shared={notifications} />
             <Button variant="ghost" size="icon" onClick={() => setChatOpen(true)} aria-label="Abrir mensagens" className="relative">
               <MessageCircle className="h-5 w-5" />
