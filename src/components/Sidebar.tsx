@@ -94,9 +94,9 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <img src={zforceWordmark.url} alt="ZForce" className="h-9 w-auto mb-1" />
-          <p className="sr-only">Agenda ZFORCE — Command Center editorial colaborativo</p>
+          <p className="sr-only">Agenda ZFORCE — Central de Comando Nerd editorial colaborativo</p>
           <p className="text-[10px] uppercase tracking-[0.18em] text-primary/80 font-bold flex items-center gap-1.5">
-            <span className="h-1 w-1 rounded-full bg-primary animate-pulse" /> Command Center
+            <span className="h-1 w-1 rounded-full bg-primary animate-pulse" /> Central de Comando Nerd
           </p>
         </div>
         <ThemeToggle />
