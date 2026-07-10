@@ -35,7 +35,17 @@ export const RPG_ATTRIBUTES = [
 export type AttrKey = (typeof RPG_ATTRIBUTES)[number]["key"];
 export type AttributesJson = Partial<Record<AttrKey, number>>;
 
+/** Modificador estilo D&D: floor((valor - 10) / 2). Default do atributo = 10 → mod 0. */
+export function attrMod(value?: number): number {
+  return Math.floor(((value ?? 10) - 10) / 2);
+}
+
+export function formatMod(m: number): string {
+  return m >= 0 ? `+${m}` : `${m}`;
+}
+
 export type CombatJson = {
+  // legado — mantidos para compatibilidade (agora usados como bônus)
   melee?: number;
   ranged?: number;
   defense?: number;
@@ -43,7 +53,63 @@ export type CombatJson = {
   bonus_damage?: string;
   critical?: string;
   equipped?: string;
+  // novos bônus numéricos das fichas físicas
+  melee_bonus?: number;
+  ranged_bonus?: number;
+  ac_bonus?: number;
+  initiative_bonus?: number;
+  perception_bonus?: number;
+  res_physical_bonus?: number;
+  res_magical_bonus?: number;
+  hp_bonus?: number;
+  hp_base?: number;
 };
+
+/** Stats derivados dos atributos + nível + bônus manuais. */
+export type DerivedStats = {
+  hpAuto: number;
+  initiative: number;
+  perception: number;
+  resPhysical: number;
+  resMagical: number;
+  armorClass: number;
+  meleeAttack: number;
+  rangedAttack: number;
+};
+
+/**
+ * Fórmulas (baseadas nas fichas):
+ *  - HP auto     = base + MOD.CON × nível
+ *  - Iniciativa  = MOD.DES + nível + bônus
+ *  - Percepção   = MOD.SAB + nível + bônus
+ *  - Res. Física = MOD.CON + nível + bônus
+ *  - Res. Mágica = MOD.SAB + nível + bônus
+ *  - CA          = 10 + MOD.DES + bônus
+ *  - Melee       = MOD.FOR + nível + bônus
+ *  - Ranged      = MOD.DES + nível + bônus
+ */
+export function computeDerived(
+  attrs: AttributesJson,
+  level: number,
+  combat: CombatJson,
+): DerivedStats {
+  const mCon = attrMod(attrs.con);
+  const mDes = attrMod(attrs.des);
+  const mFor = attrMod(attrs.for);
+  const mSab = attrMod(attrs.sab);
+  const lv = Math.max(1, level || 1);
+  const hpBase = combat.hp_base ?? 10;
+  return {
+    hpAuto: hpBase + mCon * lv + (combat.hp_bonus ?? 0),
+    initiative: mDes + lv + (combat.initiative_bonus ?? 0),
+    perception: mSab + lv + (combat.perception_bonus ?? 0),
+    resPhysical: mCon + lv + (combat.res_physical_bonus ?? 0),
+    resMagical: mSab + lv + (combat.res_magical_bonus ?? 0),
+    armorClass: 10 + mDes + (combat.ac_bonus ?? 0),
+    meleeAttack: mFor + lv + (combat.melee_bonus ?? (combat.melee ?? 0)),
+    rangedAttack: mDes + lv + (combat.ranged_bonus ?? (combat.ranged ?? 0)),
+  };
+}
 
 export type Weapon = {
   id: string;

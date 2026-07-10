@@ -18,6 +18,7 @@ import { useRpgSheets, type CharacterSheet } from "@/hooks/use-rpg-sheets";
 import { useRpgDice } from "@/hooks/use-rpg-dice";
 import {
   RPG_CLASSES, RPG_ATTRIBUTES, BODY_PARTS, BODY_CONDITION_META,
+  attrMod, formatMod, computeDerived,
   type AttrKey, type AttributesJson, type CombatJson, type Weapon, type Equipment, type InvItem, type Skill,
   type NotesJson, type BodyDamageJson, type BodyCondition, type BodyKey,
   newId, parseAndRoll,
@@ -109,6 +110,13 @@ export function CharacterSheetDialog({ open, onOpenChange, sheet }: Props) {
     [draft.hp_current, draft.hp_max],
   );
 
+  // ⚡ Núcleo do sistema: modificadores dos atributos + stats derivados
+  // recalculam a ficha inteira sempre que você mexer em Força, Destreza, etc.
+  const derived = useMemo(
+    () => computeDerived(draft.attributes, draft.level, draft.combat),
+    [draft.attributes, draft.level, draft.combat],
+  );
+
   async function handleSave() {
     if (!sheet) return;
     try {
@@ -188,9 +196,10 @@ export function CharacterSheetDialog({ open, onOpenChange, sheet }: Props) {
                 </DialogDescription>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <StatChip icon={Heart} tone="text-destructive" label="Vida" value={`${draft.hp_current}/${draft.hp_max}`} />
-                  <StatChip icon={Shield} tone="text-sky-500" label="Def" value={draft.defense} />
+                  <StatChip icon={Shield} tone="text-sky-500" label="CA" value={derived.armorClass} />
                   <StatChip icon={Zap} tone="text-amber-500" label="Energia" value={draft.energy} />
                   <StatChip icon={Sparkles} tone="text-primary" label="XP" value={draft.xp} />
+                  <StatChip icon={Sparkles} tone="text-emerald-500" label="Inic." value={formatMod(derived.initiative)} />
                 </div>
                 <div className="mt-2 h-1.5 w-full bg-muted rounded-full overflow-hidden">
                   <div
@@ -246,35 +255,112 @@ export function CharacterSheetDialog({ open, onOpenChange, sheet }: Props) {
             </TabsContent>
 
             {/* STATUS */}
-            <TabsContent value="status" className="mt-4 grid gap-3 sm:grid-cols-3">
-              <NumField label="Vida atual (HP)" value={draft.hp_current} onChange={(v) => set("hp_current", v)} />
-              <NumField label="Vida máxima" value={draft.hp_max} onChange={(v) => set("hp_max", v)} min={1} />
-              <NumField label="Energia" value={draft.energy} onChange={(v) => set("energy", v)} />
-              <NumField label="Defesa" value={draft.defense} onChange={(v) => set("defense", v)} />
-              <NumField label="Iniciativa" value={draft.initiative} onChange={(v) => set("initiative", v)} />
-              <NumField label="Deslocamento" value={draft.movement} onChange={(v) => set("movement", v)} />
-              <NumField label="Sorte" value={draft.luck} onChange={(v) => set("luck", v)} />
-              <NumField label="XP" value={draft.xp} onChange={(v) => set("xp", v)} />
-              <NumField label="Nível" value={draft.level} onChange={(v) => set("level", v)} min={1} />
+            <TabsContent value="status" className="mt-4 space-y-4">
+              <div className="grid gap-3 sm:grid-cols-3">
+                <NumField label="Vida atual (HP)" value={draft.hp_current} onChange={(v) => set("hp_current", v)} />
+                <NumField label="Vida máxima" value={draft.hp_max} onChange={(v) => set("hp_max", v)} min={1} />
+                <NumField label="Energia" value={draft.energy} onChange={(v) => set("energy", v)} />
+                <NumField label="Deslocamento" value={draft.movement} onChange={(v) => set("movement", v)} />
+                <NumField label="Sorte" value={draft.luck} onChange={(v) => set("luck", v)} />
+                <NumField label="XP" value={draft.xp} onChange={(v) => set("xp", v)} />
+                <NumField label="Nível" value={draft.level} onChange={(v) => set("level", v)} min={1} />
+              </div>
+
+              {/* Derivados calculados a partir dos atributos */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                    Derivados (auto)
+                  </h4>
+                  <span className="text-[10px] text-muted-foreground">
+                    Muda quando você altera atributos, nível ou bônus.
+                  </span>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  <DerivedFormula
+                    label="Vida máx. sugerida"
+                    parts={[
+                      { k: "Base", v: draft.combat.hp_base ?? 10, editable: true, onChange: (v) => set("combat", { ...draft.combat, hp_base: v }) },
+                      { k: "MOD.CON × Nível", v: attrMod(draft.attributes.con) * Math.max(1, draft.level) },
+                      { k: "Bônus", v: draft.combat.hp_bonus ?? 0, editable: true, onChange: (v) => set("combat", { ...draft.combat, hp_bonus: v }) },
+                    ]}
+                    total={derived.hpAuto}
+                    action={{ label: "Aplicar em HP máx", onClick: () => set("hp_max", derived.hpAuto) }}
+                  />
+                  <DerivedFormula
+                    label="Iniciativa"
+                    parts={[
+                      { k: "MOD.DES", v: attrMod(draft.attributes.des) },
+                      { k: "Nível", v: draft.level },
+                      { k: "Bônus", v: draft.combat.initiative_bonus ?? 0, editable: true, onChange: (v) => set("combat", { ...draft.combat, initiative_bonus: v }) },
+                    ]}
+                    total={derived.initiative}
+                  />
+                  <DerivedFormula
+                    label="Percepção"
+                    parts={[
+                      { k: "MOD.SAB", v: attrMod(draft.attributes.sab) },
+                      { k: "Nível", v: draft.level },
+                      { k: "Bônus", v: draft.combat.perception_bonus ?? 0, editable: true, onChange: (v) => set("combat", { ...draft.combat, perception_bonus: v }) },
+                    ]}
+                    total={derived.perception}
+                  />
+                  <DerivedFormula
+                    label="Resistência física"
+                    parts={[
+                      { k: "MOD.CON", v: attrMod(draft.attributes.con) },
+                      { k: "Nível", v: draft.level },
+                      { k: "Bônus", v: draft.combat.res_physical_bonus ?? 0, editable: true, onChange: (v) => set("combat", { ...draft.combat, res_physical_bonus: v }) },
+                    ]}
+                    total={derived.resPhysical}
+                  />
+                  <DerivedFormula
+                    label="Resistência mágica"
+                    parts={[
+                      { k: "MOD.SAB", v: attrMod(draft.attributes.sab) },
+                      { k: "Nível", v: draft.level },
+                      { k: "Bônus", v: draft.combat.res_magical_bonus ?? 0, editable: true, onChange: (v) => set("combat", { ...draft.combat, res_magical_bonus: v }) },
+                    ]}
+                    total={derived.resMagical}
+                  />
+                  <ArmorClassCard
+                    mod={attrMod(draft.attributes.des)}
+                    bonus={draft.combat.ac_bonus ?? 0}
+                    onBonusChange={(v) => set("combat", { ...draft.combat, ac_bonus: v })}
+                    total={derived.armorClass}
+                  />
+                </div>
+              </div>
             </TabsContent>
 
             {/* ATRIBUTOS */}
-            <TabsContent value="attrs" className="mt-4">
+            <TabsContent value="attrs" className="mt-4 space-y-3">
+              <div className="text-xs text-muted-foreground">
+                Ajuste o valor do atributo — o <strong>modificador</strong> e todos os stats derivados
+                (CA, iniciativa, ataques, resistências) recalculam automaticamente.
+              </div>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
                 {RPG_ATTRIBUTES.map(({ key, label }) => {
                   const val = draft.attributes[key as AttrKey] ?? 10;
-                  const mod = Math.floor((val - 10) / 2);
+                  const mod = attrMod(val);
                   return (
-                    <div key={key} className="rounded-xl border border-border/70 bg-card/80 p-3 text-center">
+                    <div
+                      key={key}
+                      className="relative rounded-xl border border-border/70 bg-gradient-to-b from-card to-card/60 p-3 text-center shadow-premium-sm hover:border-primary/50 transition"
+                    >
                       <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">{label}</div>
                       <input
                         type="number"
                         value={val}
                         onChange={(e) => set("attributes", { ...draft.attributes, [key]: parseInt(e.target.value || "0", 10) })}
-                        className="w-full mt-1 text-center bg-transparent text-2xl font-display font-bold tabular-nums focus:outline-none"
+                        className="w-full mt-1 text-center bg-transparent text-3xl font-display font-bold tabular-nums focus:outline-none"
                       />
-                      <div className="mt-1 inline-flex items-center rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
-                        Mod {mod >= 0 ? `+${mod}` : mod}
+                      <div className={`mx-auto mt-1 inline-flex items-center justify-center rounded-lg border-2 min-w-14 px-2 py-1 text-sm font-display font-bold tabular-nums ${
+                        mod > 0 ? "border-emerald-500/60 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        : mod < 0 ? "border-destructive/60 bg-destructive/10 text-destructive"
+                        : "border-primary/40 bg-primary/10 text-primary"
+                      }`}>
+                        {formatMod(mod)}
                       </div>
                     </div>
                   );
@@ -283,16 +369,38 @@ export function CharacterSheetDialog({ open, onOpenChange, sheet }: Props) {
             </TabsContent>
 
             {/* COMBATE */}
-            <TabsContent value="combat" className="mt-4 grid gap-3 sm:grid-cols-2">
-              <NumField label="Ataque corpo a corpo" value={draft.combat.melee ?? 0} onChange={(v) => set("combat", { ...draft.combat, melee: v })} />
-              <NumField label="Ataque à distância" value={draft.combat.ranged ?? 0} onChange={(v) => set("combat", { ...draft.combat, ranged: v })} />
-              <NumField label="Defesa" value={draft.combat.defense ?? 0} onChange={(v) => set("combat", { ...draft.combat, defense: v })} />
-              <NumField label="Esquiva" value={draft.combat.dodge ?? 0} onChange={(v) => set("combat", { ...draft.combat, dodge: v })} />
-              <Field label="Dano bônus" value={draft.combat.bonus_damage ?? ""} onChange={(v) => set("combat", { ...draft.combat, bonus_damage: v })} placeholder="ex: +2 ou 1d4" />
-              <Field label="Crítico" value={draft.combat.critical ?? ""} onChange={(v) => set("combat", { ...draft.combat, critical: v })} placeholder="ex: 19-20 x2" />
-              <div className="sm:col-span-2">
-                <Label className="text-xs">Armas equipadas</Label>
-                <Textarea rows={2} value={draft.combat.equipped ?? ""} onChange={(e) => set("combat", { ...draft.combat, equipped: e.target.value })} />
+            <TabsContent value="combat" className="mt-4 space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <AttackFormula
+                  label="Ataque corpo a corpo"
+                  attrLabel="FOR"
+                  attrValue={draft.attributes.for ?? 10}
+                  mod={attrMod(draft.attributes.for)}
+                  level={draft.level}
+                  bonus={draft.combat.melee_bonus ?? draft.combat.melee ?? 0}
+                  onBonusChange={(v) => set("combat", { ...draft.combat, melee_bonus: v })}
+                  total={derived.meleeAttack}
+                  onRoll={() => rollDamage(`1d20${derived.meleeAttack >= 0 ? "+" : ""}${derived.meleeAttack}`, "Ataque corpo a corpo")}
+                />
+                <AttackFormula
+                  label="Ataque à distância"
+                  attrLabel="DES"
+                  attrValue={draft.attributes.des ?? 10}
+                  mod={attrMod(draft.attributes.des)}
+                  level={draft.level}
+                  bonus={draft.combat.ranged_bonus ?? draft.combat.ranged ?? 0}
+                  onBonusChange={(v) => set("combat", { ...draft.combat, ranged_bonus: v })}
+                  total={derived.rangedAttack}
+                  onRoll={() => rollDamage(`1d20${derived.rangedAttack >= 0 ? "+" : ""}${derived.rangedAttack}`, "Ataque à distância")}
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Dano bônus" value={draft.combat.bonus_damage ?? ""} onChange={(v) => set("combat", { ...draft.combat, bonus_damage: v })} placeholder="ex: +2 ou 1d4" />
+                <Field label="Crítico" value={draft.combat.critical ?? ""} onChange={(v) => set("combat", { ...draft.combat, critical: v })} placeholder="ex: 19-20 x2" />
+                <div className="sm:col-span-2">
+                  <Label className="text-xs">Armas equipadas</Label>
+                  <Textarea rows={2} value={draft.combat.equipped ?? ""} onChange={(e) => set("combat", { ...draft.combat, equipped: e.target.value })} />
+                </div>
               </div>
             </TabsContent>
 
@@ -498,6 +606,179 @@ function NoteArea({ label, value, onChange }: { label: string; value: string; on
     <div>
       <Label className="text-xs">{label}</Label>
       <Textarea rows={4} value={value} onChange={(e) => onChange(e.target.value)} />
+    </div>
+  );
+}
+
+/* ---------- Fórmula ATRIB + MOD + BÔNUS = TOTAL ---------- */
+type FormulaPart = {
+  k: string;
+  v: number;
+  editable?: boolean;
+  onChange?: (v: number) => void;
+};
+
+function DerivedFormula({
+  label, parts, total, action,
+}: {
+  label: string;
+  parts: FormulaPart[];
+  total: number;
+  action?: { label: string; onClick: () => void };
+}) {
+  return (
+    <div className="rounded-xl border border-border/70 bg-card/70 p-3">
+      <div className="text-[10px] uppercase tracking-widest font-semibold text-muted-foreground mb-2">{label}</div>
+      <div className="flex items-center gap-1 flex-wrap">
+        {parts.map((p, i) => (
+          <div key={p.k} className="flex items-center gap-1">
+            {i > 0 && <span className="text-muted-foreground text-sm">+</span>}
+            <div className="flex flex-col items-center">
+              {p.editable ? (
+                <input
+                  type="number"
+                  value={p.v}
+                  onChange={(e) => p.onChange?.(parseInt(e.target.value || "0", 10))}
+                  className="w-12 h-8 text-center rounded-md border border-input bg-background text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/40"
+                />
+              ) : (
+                <div className="w-12 h-8 flex items-center justify-center rounded-md border border-border bg-muted/40 text-sm font-semibold tabular-nums">
+                  {p.v >= 0 ? p.v : p.v}
+                </div>
+              )}
+              <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">{p.k}</div>
+            </div>
+          </div>
+        ))}
+        <span className="text-muted-foreground text-sm mx-1">=</span>
+        <div className="flex flex-col items-center">
+          <div className="min-w-14 h-9 px-2 flex items-center justify-center rounded-md border-2 border-primary/60 bg-primary/10 text-primary text-base font-display font-bold tabular-nums">
+            {formatMod(total)}
+          </div>
+          <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">total</div>
+        </div>
+      </div>
+      {action && (
+        <button
+          type="button"
+          onClick={action.onClick}
+          className="mt-2 text-[11px] text-primary hover:underline"
+        >
+          → {action.label}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function AttackFormula({
+  label, attrLabel, attrValue, mod, level, bonus, onBonusChange, total, onRoll,
+}: {
+  label: string;
+  attrLabel: string;
+  attrValue: number;
+  mod: number;
+  level: number;
+  bonus: number;
+  onBonusChange: (v: number) => void;
+  total: number;
+  onRoll: () => void;
+}) {
+  return (
+    <div className="rounded-xl border border-border/70 bg-card/70 p-3">
+      <div className="flex items-center justify-between mb-2">
+        <div className="text-[10px] uppercase tracking-widest font-semibold text-muted-foreground">{label}</div>
+        <button
+          type="button"
+          onClick={onRoll}
+          className="text-[10px] font-semibold text-primary hover:underline inline-flex items-center gap-1"
+          title="Rolar 1d20 + total"
+        >
+          <Dices className="h-3 w-3" /> Rolar
+        </button>
+      </div>
+      <div className="flex items-center gap-1 flex-wrap">
+        <FormulaBox label={attrLabel} value={attrValue} readonly />
+        <span className="text-muted-foreground">+</span>
+        <FormulaBox label="MOD" value={mod} readonly highlight />
+        <span className="text-muted-foreground">+</span>
+        <FormulaBox label="Nível" value={level} readonly />
+        <span className="text-muted-foreground">+</span>
+        <FormulaBox label="Bônus" value={bonus} onChange={onBonusChange} />
+        <span className="text-muted-foreground">=</span>
+        <FormulaBox label="Total" value={total} readonly primary />
+      </div>
+    </div>
+  );
+}
+
+function FormulaBox({
+  label, value, onChange, readonly, highlight, primary,
+}: {
+  label: string;
+  value: number;
+  onChange?: (v: number) => void;
+  readonly?: boolean;
+  highlight?: boolean;
+  primary?: boolean;
+}) {
+  const cls = primary
+    ? "border-primary/60 bg-primary/10 text-primary font-display font-bold"
+    : highlight
+    ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold"
+    : readonly
+    ? "border-border bg-muted/40"
+    : "border-input bg-background";
+  return (
+    <div className="flex flex-col items-center">
+      {readonly ? (
+        <div className={`min-w-12 h-9 px-2 flex items-center justify-center rounded-md border-2 text-sm tabular-nums ${cls}`}>
+          {value >= 0 || label === "Total" ? (label === "Total" ? formatMod(value) : value) : value}
+        </div>
+      ) : (
+        <input
+          type="number"
+          value={value}
+          onChange={(e) => onChange?.(parseInt(e.target.value || "0", 10))}
+          className={`w-14 h-9 text-center rounded-md border-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/40 ${cls}`}
+        />
+      )}
+      <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">{label}</div>
+    </div>
+  );
+}
+
+function ArmorClassCard({
+  mod, bonus, onBonusChange, total,
+}: {
+  mod: number;
+  bonus: number;
+  onBonusChange: (v: number) => void;
+  total: number;
+}) {
+  return (
+    <div className="relative rounded-xl border-2 border-primary/40 bg-gradient-to-br from-primary/15 via-card to-card p-3 overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full bg-primary/20 blur-2xl" />
+      <div className="relative">
+        <div className="text-[10px] uppercase tracking-widest font-semibold text-primary mb-2 flex items-center gap-1">
+          <Shield className="h-3 w-3" /> Classe de Armadura
+        </div>
+        <div className="flex items-center gap-1 flex-wrap">
+          <FormulaBox label="Base" value={10} readonly />
+          <span className="text-muted-foreground">+</span>
+          <FormulaBox label="MOD.DES" value={mod} readonly highlight />
+          <span className="text-muted-foreground">+</span>
+          <FormulaBox label="Bônus" value={bonus} onChange={onBonusChange} />
+          <span className="text-muted-foreground">=</span>
+          <div className="relative flex flex-col items-center ml-1">
+            <div className="relative h-14 w-12 flex items-center justify-center">
+              <Shield className="absolute inset-0 h-full w-full text-primary" strokeWidth={1.5} />
+              <span className="relative font-display text-lg font-bold text-primary tabular-nums">{total}</span>
+            </div>
+            <div className="text-[9px] uppercase tracking-wider text-primary font-semibold">CA</div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
