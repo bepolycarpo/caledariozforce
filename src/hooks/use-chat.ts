@@ -91,13 +91,28 @@ export function useChat() {
     setLoading(false);
   }, [user]);
 
+  const firstLoadRef = useRef(true);
+
   useEffect(() => {
     if (!user) return;
-    loadConversations();
+    firstLoadRef.current = true;
+    loadConversations().then(() => {
+      firstLoadRef.current = false;
+    });
 
     const channel = supabase
       .channel(`chat-${user.id}-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
+        const m = payload.new as { sender_id?: string } | null;
+        if (m && m.sender_id && m.sender_id !== user.id && !firstLoadRef.current) {
+          playDragonRoar(0.45);
+        }
+        loadConversations();
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, () => {
+        loadConversations();
+      })
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" }, () => {
         loadConversations();
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "conversation_participants" }, () => {
