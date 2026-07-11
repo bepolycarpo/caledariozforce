@@ -360,7 +360,7 @@ export function parseAndRoll(input: string): RollBreakdown {
   let modifier = 0;
   const results: DieResult[] = [];
   for (const t of tokens || []) {
-    const sign = t.startsWith("-") ? -1 : 1;
+    const sign: 1 | -1 = t.startsWith("-") ? -1 : 1;
     const body = t.replace(/^[+-]/, "");
     if (body.includes("d")) {
       const [nStr, sStr] = body.split("d");
@@ -369,13 +369,13 @@ export function parseAndRoll(input: string): RollBreakdown {
       if (!sides || n < 1 || n > 100) throw new Error(`Dado inválido: ${body}`);
       for (let i = 0; i < n; i++) {
         const v = rollDie(sides);
-        results.push({ sides, value: sign * v });
+        results.push({ sides, value: v, sign });
       }
     } else {
       modifier += sign * parseInt(body, 10);
     }
   }
-  const dieSum = results.reduce((s, r) => s + r.value, 0);
+  const dieSum = results.reduce((s, r) => s + (r.sign ?? 1) * r.value, 0);
   return {
     formula: input.trim(),
     results,
