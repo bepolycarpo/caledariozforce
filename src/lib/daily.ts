@@ -79,6 +79,7 @@ export interface ScriptData {
   checklist: ProductionEquipItem[]; // reusa mesma shape
   actor_ids: string[]; // profiles convidados a atuar
   notified_actor_ids: string[]; // profiles que já receberam email de convite
+  calendar_event_id?: string | null; // evento vinculado no calendário
 }
 
 export function defaultScriptData(): ScriptData {
@@ -94,6 +95,7 @@ export function defaultScriptData(): ScriptData {
     ],
     actor_ids: [],
     notified_actor_ids: [],
+    calendar_event_id: null,
   };
 }
 
