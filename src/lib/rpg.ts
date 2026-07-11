@@ -300,7 +300,8 @@ export const BODY_CONDITION_META: Record<
 
 export type DieResult = {
   sides: number;
-  value: number;
+  value: number;      // sempre positivo (face rolada)
+  sign?: 1 | -1;      // aplicado à soma; default 1
   dropped?: boolean;
 };
 
