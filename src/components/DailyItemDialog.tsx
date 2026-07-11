@@ -52,7 +52,7 @@ const todayISO = () => {
 
 export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "production", defaultUserName }: Props) {
   const { createItem, updateItem, deleteItem } = useDailyItems();
-  const { events, createEvent } = useEvents();
+  const { events, createEvent, updateEvent } = useEvents();
   const [kind, setKind] = useState<DailyKind>(defaultKind);
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(todayISO());
@@ -118,6 +118,53 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
     setSaving(true);
     const isNew = !item;
     try {
+      let nextData = data;
+
+      // Integração automática Roteiro ↔ Calendário
+      if (kind === "script") {
+        const draft = buildEventDraft();
+        const scriptData = data as unknown as ScriptData;
+        const existingEventId = scriptData.calendar_event_id ?? null;
+
+        if (isNew) {
+          // Cria evento automaticamente ao salvar o roteiro (sem pop-up)
+          const dup = events.find((e) => e.date === draft.date && e.title === draft.title);
+          let eventId: string | null = dup?.id ?? null;
+          if (!dup) {
+            try {
+              eventId = await createEvent({
+                title: draft.title,
+                date: draft.date,
+                time: draft.time,
+                location: draft.location,
+                instagram: null,
+                notes: draft.notes,
+                updated_by: defaultUserName ?? null,
+              });
+            } catch (err) {
+              console.error("Falha ao criar evento do roteiro:", err);
+            }
+          }
+          if (eventId) {
+            nextData = { ...(data as any), calendar_event_id: eventId };
+          }
+        } else if (existingEventId) {
+          // Mantém o evento em sincronia com título/data do roteiro
+          try {
+            await updateEvent(existingEventId, {
+              title: draft.title,
+              date: draft.date,
+              time: draft.time,
+              location: draft.location,
+              notes: draft.notes,
+              updated_by: defaultUserName ?? null,
+            } as any);
+          } catch (err) {
+            console.error("Falha ao sincronizar evento do roteiro:", err);
+          }
+        }
+      }
+
       if (item) {
         await updateItem(item.id, {
           kind,
@@ -125,7 +172,7 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
           date,
           responsible: responsible.trim() || null,
           notes: notes.trim() || null,
-          data,
+          data: nextData,
           updated_by: defaultUserName ?? null,
         });
         toast.success("Checklist atualizado.");
@@ -136,14 +183,15 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
           date,
           responsible: responsible.trim() || null,
           notes: notes.trim() || null,
-          data,
+          data: nextData,
           updated_by: defaultUserName ?? null,
         });
-        toast.success("Checklist criado.");
+        toast.success(kind === "script" ? "Roteiro salvo e adicionado ao calendário." : "Checklist criado.");
       }
-      if (isNew) {
+
+      // Fluxo antigo (pop-up "Adicionar ao calendário?") continua para os outros tipos
+      if (isNew && kind !== "script") {
         const draft = buildEventDraft();
-        // Evita perguntar se já existe um evento com mesmo título+data
         const dup = events.some((e) => e.date === draft.date && e.title === draft.title);
         if (!dup) {
           setPendingCalendar(draft);
