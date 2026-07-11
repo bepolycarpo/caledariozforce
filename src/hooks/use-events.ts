@@ -49,7 +49,7 @@ export function useEvents() {
   async function createEvent(input: Partial<EventItem> & { title: string; date: string }) {
     const { data, error } = await supabase.from("events" as any).insert(input as any).select("id").single();
     if (error) throw error;
-    return (data as { id: string } | null)?.id ?? null;
+    return ((data as unknown) as { id: string } | null)?.id ?? null;
   }
 
   async function updateEvent(id: string, patch: Partial<EventItem>) {
