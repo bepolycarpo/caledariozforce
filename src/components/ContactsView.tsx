@@ -12,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ContactDialog } from "@/components/ContactDialog";
 import { ContactDetailSheet } from "@/components/ContactDetailSheet";
+import { QuickAddContactDialog } from "@/components/QuickAddContactDialog";
+import { Sparkles } from "lucide-react";
 import { CardsSkeleton } from "@/components/LoadingSkeletons";
 import {
   Download, Facebook, FileSpreadsheet, Globe, Grid3x3, Instagram, LayoutList,
@@ -62,6 +64,7 @@ export function ContactsView(_: Props) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Contact | null>(null);
   const [defaultCategory, setDefaultCategory] = useState<ContactCategory | undefined>();
+  const [quickOpen, setQuickOpen] = useState(false);
 
   const [detailContact, setDetailContact] = useState<Contact | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -224,6 +227,9 @@ export function ContactsView(_: Props) {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button size="sm" variant="outline" onClick={() => setQuickOpen(true)} className="shrink-0">
+            <Sparkles className="h-4 w-4 mr-1" /> Rápido
+          </Button>
           <Button size="sm" onClick={() => openNew()} className="shrink-0">
             <Plus className="h-4 w-4 mr-1" /> Novo
           </Button>
@@ -288,6 +294,7 @@ export function ContactsView(_: Props) {
         onEdit={openEdit}
         onToggleFavorite={toggleFavorite}
       />
+      <QuickAddContactDialog open={quickOpen} onOpenChange={setQuickOpen} />
     </div>
   );
 }
