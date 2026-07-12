@@ -226,7 +226,7 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
           if (!v.done || !v.script_id) continue;
           const script = items.find((i) => i.id === v.script_id);
           if (!script) continue;
-          const sData = (script.data ?? {}) as ScriptData;
+          const sData = (script.data ?? {}) as unknown as ScriptData;
           const recTitle = `🎬 Gravação: ${script.title}`;
           try {
             if (sData.recording_calendar_event_id) {
