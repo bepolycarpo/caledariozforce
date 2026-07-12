@@ -8,6 +8,7 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Auth from "./pages/Auth.tsx";
+import ResetPassword from "./pages/ResetPassword.tsx";
 import Users from "./pages/Users.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
 import Profile from "./pages/Profile.tsx";
