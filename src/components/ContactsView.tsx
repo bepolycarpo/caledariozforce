@@ -12,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ContactDialog } from "@/components/ContactDialog";
 import { ContactDetailSheet } from "@/components/ContactDetailSheet";
+import { QuickAddContactDialog } from "@/components/QuickAddContactDialog";
+import { Sparkles } from "lucide-react";
 import { CardsSkeleton } from "@/components/LoadingSkeletons";
 import {
   Download, Facebook, FileSpreadsheet, Globe, Grid3x3, Instagram, LayoutList,
