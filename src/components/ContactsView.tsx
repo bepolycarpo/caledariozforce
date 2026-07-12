@@ -227,6 +227,9 @@ export function ContactsView(_: Props) {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button size="sm" variant="outline" onClick={() => setQuickOpen(true)} className="shrink-0">
+            <Sparkles className="h-4 w-4 mr-1" /> Rápido
+          </Button>
           <Button size="sm" onClick={() => openNew()} className="shrink-0">
             <Plus className="h-4 w-4 mr-1" /> Novo
           </Button>
