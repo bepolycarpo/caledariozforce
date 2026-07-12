@@ -129,6 +129,7 @@ export interface RecordingDayData {
   start_time: string | null; // HH:MM
   end_time: string | null;
   videos: RecordingVideoLine[];
+  calendar_event_id?: string | null; // evento principal "🎬 Dia de gravação — X"
 }
 
 export function defaultRecordingDayData(): RecordingDayData {
@@ -137,6 +138,7 @@ export function defaultRecordingDayData(): RecordingDayData {
     start_time: null,
     end_time: null,
     videos: [],
+    calendar_event_id: null,
   };
 }
 
