@@ -33,6 +33,23 @@ export default function Auth() {
   const [phone, setPhone] = useState("");
   const [gcalEmail, setGcalEmail] = useState("");
   const [busy, setBusy] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotBusy, setForgotBusy] = useState(false);
+
+  const sendReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const target = forgotEmail.trim() || email.trim();
+    if (!target) { toast.error("Informe o e-mail cadastrado."); return; }
+    setForgotBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(target, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setForgotBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Enviamos um link de recuperação para o seu e-mail.");
+    setForgotOpen(false);
+  };
 
   // Avatar (opcional, escolhido antes do cadastro)
   const fileRef = useRef<HTMLInputElement>(null);
