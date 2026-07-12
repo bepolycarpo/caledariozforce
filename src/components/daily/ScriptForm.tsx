@@ -1,16 +1,18 @@
 import { useMemo, useState } from "react";
-import { Mail, UserCheck, Check, Scissors, Video as VideoIcon } from "lucide-react";
+import { Mail, UserCheck, Check, Scissors, Video as VideoIcon, FileText, Clock, ListChecks, PenLine, Users, CheckCircle2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import type { ProductionEquipItem, ScriptData } from "@/lib/daily";
 import { useApprovedProfiles } from "@/hooks/use-profiles";
 import { supabase } from "@/integrations/supabase/client";
 import { TobiasScriptAssistant } from "./TobiasScriptAssistant";
+import { cn } from "@/lib/utils";
 
 interface Props {
   value: ScriptData;
