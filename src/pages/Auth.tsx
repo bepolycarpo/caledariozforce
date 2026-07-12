@@ -263,6 +263,33 @@ export default function Auth() {
           </TabsContent>
         </Tabs>
       </div>
+
+      <Dialog open={forgotOpen} onOpenChange={setForgotOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Recuperar senha</DialogTitle>
+            <DialogDescription>
+              Digite o e-mail cadastrado e enviaremos um link para você criar uma nova senha.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={sendReset} className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="fp-email">E-mail</Label>
+              <Input
+                id="fp-email"
+                type="email"
+                required
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                placeholder="voce@exemplo.com"
+              />
+            </div>
+            <Button type="submit" className="w-full" disabled={forgotBusy}>
+              {forgotBusy ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" />Enviando...</>) : "Enviar link de recuperação"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }
