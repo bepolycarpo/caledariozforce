@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Mail, UserCheck, Check } from "lucide-react";
+import { Mail, UserCheck, Check, Scissors, Video as VideoIcon } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
