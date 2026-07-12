@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -33,6 +34,23 @@ export default function Auth() {
   const [phone, setPhone] = useState("");
   const [gcalEmail, setGcalEmail] = useState("");
   const [busy, setBusy] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotBusy, setForgotBusy] = useState(false);
+
+  const sendReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const target = forgotEmail.trim() || email.trim();
+    if (!target) { toast.error("Informe o e-mail cadastrado."); return; }
+    setForgotBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(target, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setForgotBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Enviamos um link de recuperação para o seu e-mail.");
+    setForgotOpen(false);
+  };
 
   // Avatar (opcional, escolhido antes do cadastro)
   const fileRef = useRef<HTMLInputElement>(null);
@@ -169,6 +187,15 @@ export default function Auth() {
                 <Input id="si-pass" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
               <Button type="submit" className="w-full" disabled={busy}>{busy ? "Entrando..." : "Entrar"}</Button>
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => { setForgotEmail(email); setForgotOpen(true); }}
+                  className="text-xs text-primary hover:underline"
+                >
+                  Esqueceu sua senha?
+                </button>
+              </div>
             </form>
           </TabsContent>
 
@@ -237,6 +264,33 @@ export default function Auth() {
           </TabsContent>
         </Tabs>
       </div>
+
+      <Dialog open={forgotOpen} onOpenChange={setForgotOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Recuperar senha</DialogTitle>
+            <DialogDescription>
+              Digite o e-mail cadastrado e enviaremos um link para você criar uma nova senha.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={sendReset} className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="fp-email">E-mail</Label>
+              <Input
+                id="fp-email"
+                type="email"
+                required
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                placeholder="voce@exemplo.com"
+              />
+            </div>
+            <Button type="submit" className="w-full" disabled={forgotBusy}>
+              {forgotBusy ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" />Enviando...</>) : "Enviar link de recuperação"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }
