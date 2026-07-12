@@ -294,6 +294,7 @@ export function ContactsView(_: Props) {
         onEdit={openEdit}
         onToggleFavorite={toggleFavorite}
       />
+      <QuickAddContactDialog open={quickOpen} onOpenChange={setQuickOpen} />
     </div>
   );
 }
