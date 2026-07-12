@@ -1,16 +1,18 @@
 import { useMemo, useState } from "react";
-import { Mail, UserCheck, Check, Scissors, Video as VideoIcon } from "lucide-react";
+import { Mail, UserCheck, Check, Scissors, Video as VideoIcon, FileText, Clock, ListChecks, PenLine, Users, CheckCircle2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import type { ProductionEquipItem, ScriptData } from "@/lib/daily";
 import { useApprovedProfiles } from "@/hooks/use-profiles";
 import { supabase } from "@/integrations/supabase/client";
 import { TobiasScriptAssistant } from "./TobiasScriptAssistant";
+import { cn } from "@/lib/utils";
 
 interface Props {
   value: ScriptData;
@@ -91,13 +93,83 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, invitedBy
     setSending(false);
   }
 
+  const wordCount = (value.script_text ?? "").trim().split(/\s+/).filter(Boolean).length;
+  const readMin = wordCount > 0 ? Math.max(1, Math.round(wordCount / 150)) : 0;
+  const checklistDone = value.checklist.filter((c) => c.checked).length;
+  const checklistTotal = value.checklist.length;
+  const checklistPct = checklistTotal ? Math.round((checklistDone / checklistTotal) * 100) : 0;
+
+  // Timeline das fases
+  const phaseRoteiro = { done: !!value.script_text?.trim(), label: "Roteiro", date: scriptDate };
+  const phaseGravacao = { done: !!value.recording_date, label: "Gravação", date: value.recording_date };
+  const phaseEdicao = { done: !!value.edited, label: "Edição", date: value.edited_date };
+
   return (
-    <div className="space-y-5">
-      <div>
-        <div className="flex items-center justify-between gap-2 mb-1.5">
-          <Label htmlFor="script_text" className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
-            Roteiro
-          </Label>
+    <div className="space-y-6">
+      {/* ————— TIMELINE DE FASES ————— */}
+      <div className="rounded-xl border bg-gradient-to-br from-card to-muted/30 p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h4 className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
+            Fluxo do vídeo
+          </h4>
+          <Badge variant="outline" className="font-normal text-[10px]">
+            Sincroniza com o calendário
+          </Badge>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {[
+            { ...phaseRoteiro, icon: PenLine, color: "violet" },
+            { ...phaseGravacao, icon: VideoIcon, color: "amber" },
+            { ...phaseEdicao, icon: Scissors, color: "emerald" },
+          ].map((ph, i, arr) => (
+            <div key={ph.label} className="flex-1 flex items-center gap-1.5">
+              <div className="flex flex-col items-center gap-1 flex-1">
+                <div
+                  className={cn(
+                    "h-10 w-10 rounded-full flex items-center justify-center border-2 transition-colors",
+                    ph.done
+                      ? ph.color === "violet" ? "bg-violet-500/15 border-violet-500 text-violet-600 dark:text-violet-400"
+                      : ph.color === "amber" ? "bg-amber-500/15 border-amber-500 text-amber-600 dark:text-amber-400"
+                      : "bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-400"
+                      : "bg-muted/50 border-dashed border-muted-foreground/30 text-muted-foreground",
+                  )}
+                >
+                  {ph.done ? <CheckCircle2 className="h-5 w-5" /> : <ph.icon className="h-4 w-4" />}
+                </div>
+                <div className="text-center">
+                  <div className={cn("text-xs font-medium", ph.done ? "text-foreground" : "text-muted-foreground")}>
+                    {ph.label}
+                  </div>
+                  {ph.date && (
+                    <div className="text-[10px] text-muted-foreground tabular-nums">{ph.date}</div>
+                  )}
+                </div>
+              </div>
+              {i < arr.length - 1 && (
+                <div
+                  className={cn(
+                    "h-0.5 flex-1 rounded-full -mt-6 transition-colors",
+                    arr[i + 1].done ? "bg-gradient-to-r from-primary/40 to-primary/60" : "bg-border",
+                  )}
+                />
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ————— ROTEIRO (texto) ————— */}
+      <section className="space-y-2">
+        <div className="flex items-end justify-between gap-2">
+          <div>
+            <Label htmlFor="script_text" className="flex items-center gap-1.5 text-sm font-semibold">
+              <FileText className="h-4 w-4 text-violet-500" />
+              Roteiro
+            </Label>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              O texto completo que será falado no vídeo.
+            </p>
+          </div>
           <TobiasScriptAssistant
             scriptTitle={scriptTitle}
             scriptText={value.script_text}
@@ -119,177 +191,258 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, invitedBy
           value={value.script_text}
           onChange={(e) => onChange({ ...value, script_text: e.target.value })}
           rows={14}
-          className="font-mono text-sm leading-relaxed"
+          className="font-mono text-sm leading-relaxed resize-y"
           placeholder={`Escreva aqui o roteiro/fala completa.\n\nEx.:\nINTRO — 0:00\n"E aí galera, bem-vindos ao..."\n\nCORPO — 0:30\n...\n\nCTA — final\n"Se inscreva no canal e ativa o sininho..."`}
         />
-      </div>
+        <div className="flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
+          <div className="flex items-center gap-3 tabular-nums">
+            <span>{wordCount} palavras</span>
+            {readMin > 0 && (
+              <span className="flex items-center gap-1">
+                <Clock className="h-3 w-3" />~{readMin} min de leitura
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <Label htmlFor="duration" className="text-[11px] text-muted-foreground">
+              Duração estimada
+            </Label>
+            <Input
+              id="duration"
+              type="number"
+              min={0}
+              step={0.5}
+              value={value.estimated_duration_min ?? ""}
+              onChange={(e) => {
+                const v = e.target.value;
+                onChange({ ...value, estimated_duration_min: v === "" ? null : Number(v) });
+              }}
+              className="h-7 w-20 text-xs"
+              placeholder="min"
+            />
+          </div>
+        </div>
+      </section>
 
-      <div>
-        <Label htmlFor="duration" className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
-          Duração estimada (min)
-        </Label>
-        <Input
-          id="duration"
-          type="number"
-          min={0}
-          step={0.5}
-          value={value.estimated_duration_min ?? ""}
-          onChange={(e) => {
-            const v = e.target.value;
-            onChange({ ...value, estimated_duration_min: v === "" ? null : Number(v) });
-          }}
-          className="mt-1.5 w-32"
-          placeholder="Ex.: 3"
-        />
-      </div>
-
-      {/* Quem vai atuar */}
-      <div className="border rounded-md p-3 bg-card">
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <h4 className="text-xs uppercase tracking-wide text-muted-foreground font-semibold flex items-center gap-1.5">
-            <UserCheck className="h-3.5 w-3.5" />
-            Quem vai atuar nesse vídeo?
-          </h4>
+      {/* ————— ELENCO ————— */}
+      <section className="rounded-xl border bg-card overflow-hidden">
+        <header className="flex items-center justify-between gap-2 px-4 py-3 border-b bg-muted/30">
+          <div className="flex items-center gap-2">
+            <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Users className="h-4 w-4 text-primary" />
+            </div>
+            <div>
+              <h4 className="text-sm font-semibold leading-none">Elenco</h4>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                Quem vai atuar neste vídeo?
+                {actorIds.length > 0 && (
+                  <span className="ml-1 text-foreground/70">· {actorIds.length} selecionado{actorIds.length > 1 ? "s" : ""}</span>
+                )}
+              </p>
+            </div>
+          </div>
           <Button
             type="button"
             size="sm"
-            variant="outline"
+            variant={pendingInvites.length > 0 ? "default" : "outline"}
             onClick={sendInvites}
             disabled={sending || pendingInvites.length === 0}
           >
             <Mail className="h-3.5 w-3.5 mr-1.5" />
             {sending
-              ? "Enviando..."
+              ? "Enviando…"
               : pendingInvites.length > 0
-                ? `Convidar ${pendingInvites.length} por email`
+                ? `Convidar ${pendingInvites.length}`
                 : "Todos convidados"}
           </Button>
-        </div>
+        </header>
 
-        {loading ? (
-          <p className="text-xs text-muted-foreground">Carregando membros…</p>
-        ) : profiles.length === 0 ? (
-          <p className="text-xs text-muted-foreground">Nenhum membro cadastrado.</p>
-        ) : (
-          <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-            {profiles.map((p) => {
-              const checked = actorIds.includes(p.id);
-              const notified = notifiedIds.includes(p.id);
-              return (
-                <label
-                  key={p.id}
-                  className="flex items-center gap-2 py-1 px-1.5 rounded hover:bg-accent/40 cursor-pointer"
-                >
-                  <Checkbox
-                    checked={checked}
-                    onCheckedChange={(v) => toggleActor(p.id, !!v)}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm truncate">
-                      {p.display_name || p.email}
-                    </div>
-                    {p.display_name && (
-                      <div className="text-[11px] text-muted-foreground truncate">{p.email}</div>
+        <div className="p-2">
+          {loading ? (
+            <p className="text-xs text-muted-foreground px-2 py-3">Carregando membros…</p>
+          ) : profiles.length === 0 ? (
+            <p className="text-xs text-muted-foreground px-2 py-3">Nenhum membro cadastrado.</p>
+          ) : (
+            <div className="space-y-0.5 max-h-64 overflow-y-auto">
+              {profiles.map((p) => {
+                const checked = actorIds.includes(p.id);
+                const notified = notifiedIds.includes(p.id);
+                const initials = (p.display_name || p.email || "?")
+                  .split(/\s+/)
+                  .map((s) => s[0])
+                  .slice(0, 2)
+                  .join("")
+                  .toUpperCase();
+                return (
+                  <label
+                    key={p.id}
+                    className={cn(
+                      "flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors",
+                      checked ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-muted/60",
                     )}
-                  </div>
-                  {checked && notified && (
-                    <Badge variant="secondary" className="gap-1 text-[10px] font-normal">
-                      <Check className="h-3 w-3" /> convidado
-                    </Badge>
-                  )}
-                </label>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Fases de gravação e edição — sincronizam com o calendário */}
-      <div className="border rounded-md p-3 bg-card space-y-3">
-        <h4 className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
-          Fases no calendário
-        </h4>
-
-        {/* Gravação (read-only, preenchido pelo Dia de Gravação) */}
-        <div className="flex items-start gap-2 rounded-md border border-dashed p-2">
-          <VideoIcon className="h-4 w-4 mt-0.5 text-amber-500 shrink-0" />
-          <div className="flex-1 min-w-0 text-xs">
-            <div className="font-medium text-foreground">Gravação</div>
-            {value.recording_date ? (
-              <div className="text-muted-foreground">
-                Marcada como gravada em <strong>{value.recording_date}</strong>. Evento "🎬 Gravação" no calendário.
-              </div>
-            ) : (
-              <div className="text-muted-foreground">
-                Marque este roteiro como <em>gravado</em> em um "Dia de Gravação" para gerar o evento automaticamente.
-              </div>
-            )}
-          </div>
+                  >
+                    <Checkbox
+                      checked={checked}
+                      onCheckedChange={(v) => toggleActor(p.id, !!v)}
+                    />
+                    <div className={cn(
+                      "h-8 w-8 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0",
+                      checked ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                    )}>
+                      {initials}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm truncate font-medium">
+                        {p.display_name || p.email}
+                      </div>
+                      {p.display_name && (
+                        <div className="text-[11px] text-muted-foreground truncate">{p.email}</div>
+                      )}
+                    </div>
+                    {checked && notified && (
+                      <Badge variant="secondary" className="gap-1 text-[10px] font-normal">
+                        <Check className="h-3 w-3" /> convidado
+                      </Badge>
+                    )}
+                    {checked && !notified && (
+                      <Badge variant="outline" className="text-[10px] font-normal text-amber-600 dark:text-amber-400 border-amber-500/40">
+                        pendente
+                      </Badge>
+                    )}
+                  </label>
+                );
+              })}
+            </div>
+          )}
         </div>
+      </section>
 
-        {/* Edição (manual) */}
-        <div className="flex items-start gap-2 rounded-md border p-2">
-          <Scissors className="h-4 w-4 mt-0.5 text-emerald-500 shrink-0" />
-          <div className="flex-1 min-w-0 space-y-2">
-            <label className="flex items-center gap-2 text-sm cursor-pointer">
-              <Checkbox
-                checked={!!value.edited}
-                onCheckedChange={(v) => {
-                  const checked = !!v;
-                  onChange({
-                    ...value,
-                    edited: checked,
-                    edited_date: checked ? (value.edited_date ?? scriptDate ?? null) : value.edited_date,
-                  });
-                }}
-              />
-              <span className="font-medium">Editado</span>
-              <span className="text-xs text-muted-foreground">— cria evento "✂️ Edição" no calendário</span>
-            </label>
-            {value.edited && (
+      {/* ————— FASES (detalhes / ação) ————— */}
+      <section className="rounded-xl border bg-card overflow-hidden">
+        <header className="px-4 py-3 border-b bg-muted/30">
+          <h4 className="text-sm font-semibold leading-none">Marcos de produção</h4>
+          <p className="text-[11px] text-muted-foreground mt-0.5">
+            Cada marco cria ou atualiza um evento no calendário.
+          </p>
+        </header>
+
+        <div className="divide-y">
+          {/* Gravação */}
+          <div className="flex items-start gap-3 p-4">
+            <div className="h-9 w-9 rounded-lg bg-amber-500/10 flex items-center justify-center shrink-0">
+              <VideoIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+            </div>
+            <div className="flex-1 min-w-0 text-sm">
               <div className="flex items-center gap-2">
-                <Label htmlFor="edited_date" className="text-xs text-muted-foreground">
-                  Data da edição
-                </Label>
-                <Input
-                  id="edited_date"
-                  type="date"
-                  value={value.edited_date ?? ""}
-                  onChange={(e) =>
-                    onChange({ ...value, edited_date: e.target.value || null })
-                  }
-                  className="h-8 w-44"
-                />
+                <span className="font-medium">Gravação</span>
+                {value.recording_date && (
+                  <Badge variant="secondary" className="text-[10px] gap-1 font-normal">
+                    <CheckCircle2 className="h-3 w-3 text-emerald-500" /> gravado
+                  </Badge>
+                )}
               </div>
-            )}
+              {value.recording_date ? (
+                <p className="text-xs text-muted-foreground mt-1">
+                  Gravado em <strong className="text-foreground">{value.recording_date}</strong>. Evento 🎬 criado no calendário.
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground mt-1">
+                  Marque este roteiro como <em>gravado</em> dentro de um "Dia de Gravação" para gerar o evento automaticamente.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Edição */}
+          <div className="flex items-start gap-3 p-4">
+            <div className="h-9 w-9 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0">
+              <Scissors className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <Checkbox
+                  checked={!!value.edited}
+                  onCheckedChange={(v) => {
+                    const checked = !!v;
+                    onChange({
+                      ...value,
+                      edited: checked,
+                      edited_date: checked ? (value.edited_date ?? scriptDate ?? null) : value.edited_date,
+                    });
+                  }}
+                />
+                <span className="font-medium">Edição concluída</span>
+              </label>
+              <p className="text-xs text-muted-foreground mt-1 ml-6">
+                Cria um evento ✂️ no calendário na data indicada.
+              </p>
+              {value.edited && (
+                <div className="flex items-center gap-2 mt-2 ml-6 animate-fade-in">
+                  <Label htmlFor="edited_date" className="text-xs text-muted-foreground">
+                    Data
+                  </Label>
+                  <Input
+                    id="edited_date"
+                    type="date"
+                    value={value.edited_date ?? ""}
+                    onChange={(e) =>
+                      onChange({ ...value, edited_date: e.target.value || null })
+                    }
+                    className="h-8 w-44"
+                  />
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-
-
-      <div className="border rounded-md p-3 bg-card">
-        <h4 className="text-xs uppercase tracking-wide text-muted-foreground font-semibold mb-2">
-          Checklist do roteiro
-        </h4>
-        <div className="space-y-2">
+      {/* ————— CHECKLIST ————— */}
+      <section className="rounded-xl border bg-card overflow-hidden">
+        <header className="flex items-center justify-between gap-3 px-4 py-3 border-b bg-muted/30">
+          <div className="flex items-center gap-2">
+            <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <ListChecks className="h-4 w-4 text-primary" />
+            </div>
+            <div>
+              <h4 className="text-sm font-semibold leading-none">Checklist do roteiro</h4>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                {checklistDone} de {checklistTotal} concluídos
+              </p>
+            </div>
+          </div>
+          <div className="w-32">
+            <Progress value={checklistPct} className="h-2" />
+          </div>
+        </header>
+        <div className="p-3 space-y-1">
           {value.checklist.map((it: ProductionEquipItem, idx) => (
-            <div key={it.key} className="flex items-center gap-2">
+            <label
+              key={it.key}
+              htmlFor={`sc-${it.key}`}
+              className={cn(
+                "flex items-center gap-3 px-2 py-2 rounded-lg cursor-pointer transition-colors",
+                it.checked ? "bg-emerald-500/5 hover:bg-emerald-500/10" : "hover:bg-muted/60",
+              )}
+            >
               <Checkbox
                 id={`sc-${it.key}`}
                 checked={it.checked}
                 onCheckedChange={(v) => toggle(idx, !!v)}
               />
-              <label
-                htmlFor={`sc-${it.key}`}
-                className={`text-sm cursor-pointer select-none ${it.checked ? "line-through text-muted-foreground" : ""}`}
+              <span
+                className={cn(
+                  "text-sm select-none flex-1",
+                  it.checked && "line-through text-muted-foreground",
+                )}
               >
                 {it.label}
-              </label>
-            </div>
+              </span>
+            </label>
           ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
+
