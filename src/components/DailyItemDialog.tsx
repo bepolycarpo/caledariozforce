@@ -51,7 +51,7 @@ const todayISO = () => {
 };
 
 export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "production", defaultUserName }: Props) {
-  const { createItem, updateItem, deleteItem } = useDailyItems();
+  const { items, createItem, updateItem, deleteItem } = useDailyItems();
   const { events, createEvent, updateEvent } = useEvents();
   const [kind, setKind] = useState<DailyKind>(defaultKind);
   const [title, setTitle] = useState("");
