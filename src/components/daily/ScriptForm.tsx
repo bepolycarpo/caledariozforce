@@ -333,7 +333,7 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, invitedBy
               <VideoIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             </div>
             <div className="flex-1 min-w-0 text-sm">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-medium">Gravação</span>
                 {value.recording_date && (
                   <Badge variant="secondary" className="text-[10px] gap-1 font-normal">
@@ -342,16 +342,59 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, invitedBy
                 )}
               </div>
               {value.recording_date ? (
-                <p className="text-xs text-muted-foreground mt-1">
-                  Gravado em <strong className="text-foreground">{value.recording_date}</strong>. Evento 🎬 criado no calendário.
-                </p>
+                <>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Gravado em <strong className="text-foreground">{value.recording_date}</strong>. Evento 🎬 criado no calendário.
+                  </p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <Label htmlFor="rec_date" className="text-xs text-muted-foreground">Data</Label>
+                    <Input
+                      id="rec_date"
+                      type="date"
+                      value={value.recording_date ?? ""}
+                      onChange={(e) => onChange({ ...value, recording_date: e.target.value || null })}
+                      className="h-8 w-44"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 text-xs text-muted-foreground hover:text-destructive"
+                      onClick={() => onChange({ ...value, recording_date: null, recording_calendar_event_id: null })}
+                    >
+                      Desmarcar
+                    </Button>
+                  </div>
+                </>
               ) : (
-                <p className="text-xs text-muted-foreground mt-1">
-                  Marque este roteiro como <em>gravado</em> dentro de um "Dia de Gravação" para gerar o evento automaticamente.
-                </p>
+                <>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Marque manualmente ou pelo checklist "Dia de Gravação" — em ambos os casos gera o evento 🎬 no calendário.
+                  </p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <Label htmlFor="rec_date" className="text-xs text-muted-foreground">Data</Label>
+                    <Input
+                      id="rec_date"
+                      type="date"
+                      value=""
+                      onChange={(e) => e.target.value && onChange({ ...value, recording_date: e.target.value })}
+                      className="h-8 w-44"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-8 text-xs"
+                      onClick={() => onChange({ ...value, recording_date: scriptDate ?? new Date().toISOString().slice(0, 10) })}
+                    >
+                      Marcar como gravado
+                    </Button>
+                  </div>
+                </>
               )}
             </div>
           </div>
+
 
           {/* Edição */}
           <div className="flex items-start gap-3 p-4">
