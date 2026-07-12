@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarPlus, Printer, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { CalendarCheck2, Printer, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,8 +20,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { useDailyItems } from "@/hooks/use-daily-items";
 import { useEvents } from "@/hooks/use-events";
+import { useApprovedProfiles } from "@/hooks/use-profiles";
 import { printDailyItem } from "@/lib/daily-print";
-
 
 import {
   DAILY_KINDS,
@@ -33,9 +34,18 @@ import {
   type RecordingDayData,
   type ScriptData,
 } from "@/lib/daily";
+import {
+  syncScript,
+  syncRecordingDay,
+  syncProduction,
+  deleteLinkedEvents,
+  collectLinkedEventIds,
+  type SyncContext,
+} from "@/lib/daily-calendar-sync";
 import { ProductionForm, ProductionObservationsField } from "@/components/daily/ProductionForm";
 import { ScriptForm } from "@/components/daily/ScriptForm";
 import { RecordingDayForm } from "@/components/daily/RecordingDayForm";
+import { CalendarLinkBadge } from "@/components/daily/CalendarLinkBadge";
 
 interface Props {
   open: boolean;
@@ -52,7 +62,10 @@ const todayISO = () => {
 
 export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "production", defaultUserName }: Props) {
   const { items, createItem, updateItem, deleteItem } = useDailyItems();
-  const { events, createEvent, updateEvent } = useEvents();
+  const { events, createEvent, updateEvent, deleteEvent } = useEvents();
+  const { profiles } = useApprovedProfiles();
+  const navigate = useNavigate();
+
   const [kind, setKind] = useState<DailyKind>(defaultKind);
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(todayISO());
@@ -60,13 +73,8 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
   const [notes, setNotes] = useState("");
   const [data, setData] = useState<Record<string, unknown>>(defaultDataFor(defaultKind));
   const [saving, setSaving] = useState(false);
-  const [pendingCalendar, setPendingCalendar] = useState<null | {
-    title: string;
-    date: string;
-    time: string | null;
-    location: string | null;
-    notes: string | null;
-  }>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -90,242 +98,108 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
   function handleKindChange(nextKind: DailyKind) {
     if (nextKind === kind) return;
     setKind(nextKind);
-    // Novo item: resetar data para o formato do novo tipo.
     if (!item) setData(defaultDataFor(nextKind));
   }
 
   const progress = useMemo(() => computeProgress(kind, data), [kind, data]);
 
-  function buildEventDraft() {
-    let time: string | null = null;
-    let location: string | null = null;
-    if (kind === "recording_day") {
-      const d = data as unknown as RecordingDayData;
-      time = d.start_time ?? null;
-      location = d.location?.trim() || null;
-    }
+  const linkedIds = useMemo(() => collectLinkedEventIds({ data }), [data]);
+  const isLinked = linkedIds.length > 0;
+
+  function openCalendar() {
+    onOpenChange(false);
+    navigate("/");
+  }
+
+  function makeCtx(): SyncContext {
     return {
-      title: `${KIND_META[kind].short}: ${title.trim()}`,
-      date,
-      time,
-      location,
-      notes: notes.trim() || null,
+      events,
+      createEvent,
+      updateEvent,
+      deleteEvent,
+      updateItem,
+      allItems: items,
+      updatedByName: defaultUserName ?? null,
     };
   }
 
   async function handleSave() {
     if (!title.trim()) { toast.error("Informe um título."); return; }
     setSaving(true);
-    const isNew = !item;
     try {
-      let nextData = data;
+      const ctx = makeCtx();
+      const cleanTitle = title.trim();
+      const cleanResp = responsible.trim() || null;
+      const cleanNotes = notes.trim() || null;
+      let nextData: Record<string, unknown> = data;
 
-      // Integração automática Roteiro ↔ Calendário
       if (kind === "script") {
-        const draft = buildEventDraft();
-        const scriptData = data as unknown as ScriptData;
-        const existingEventId = scriptData.calendar_event_id ?? null;
-
-        if (isNew) {
-          // Cria evento automaticamente ao salvar o roteiro (sem pop-up)
-          const dup = events.find((e) => e.date === draft.date && e.title === draft.title);
-          let eventId: string | null = dup?.id ?? null;
-          if (!dup) {
-            try {
-              eventId = await createEvent({
-                title: draft.title,
-                date: draft.date,
-                time: draft.time,
-                location: draft.location,
-                instagram: null,
-                notes: draft.notes,
-                updated_by: defaultUserName ?? null,
-              });
-            } catch (err) {
-              console.error("Falha ao criar evento do roteiro:", err);
-            }
-          }
-          if (eventId) {
-            nextData = { ...(data as any), calendar_event_id: eventId };
-          }
-        } else if (existingEventId) {
-          // Mantém o evento em sincronia com título/data do roteiro
-          try {
-            await updateEvent(existingEventId, {
-              title: draft.title,
-              date: draft.date,
-              time: draft.time,
-              location: draft.location,
-              notes: draft.notes,
-              updated_by: defaultUserName ?? null,
-            } as any);
-          } catch (err) {
-            console.error("Falha ao sincronizar evento do roteiro:", err);
-          }
-        }
-
-        // Fase de edição: sincroniza evento "✂️ Edição: <título>"
-        const sd = nextData as unknown as ScriptData;
-        const editTitle = `✂️ Edição: ${title.trim()}`;
-        if (sd.edited && sd.edited_date) {
-          try {
-            if (sd.edited_calendar_event_id) {
-              await updateEvent(sd.edited_calendar_event_id, {
-                title: editTitle,
-                date: sd.edited_date,
-                updated_by: defaultUserName ?? null,
-              } as any);
-            } else {
-              const dup = events.find((e) => e.date === sd.edited_date && e.title === editTitle);
-              const eid = dup?.id ?? await createEvent({
-                title: editTitle,
-                date: sd.edited_date,
-                time: null,
-                location: null,
-                instagram: null,
-                notes: null,
-                updated_by: defaultUserName ?? null,
-              });
-              if (eid) nextData = { ...(nextData as any), edited_calendar_event_id: eid };
-            }
-          } catch (err) {
-            console.error("Falha ao sincronizar evento de edição:", err);
-          }
-        }
+        const sd = data as unknown as ScriptData;
+        const actorNames = profiles
+          .filter(p => (sd.actor_ids ?? []).includes(p.id))
+          .map(p => p.display_name || p.email || "");
+        nextData = (await syncScript(ctx, cleanTitle, date, sd, actorNames, cleanResp)) as unknown as Record<string, unknown>;
+      } else if (kind === "recording_day") {
+        const rd = data as unknown as RecordingDayData;
+        nextData = (await syncRecordingDay(ctx, cleanTitle, date, rd, cleanResp)) as unknown as Record<string, unknown>;
+      } else if (kind === "production") {
+        const pd = data as unknown as ProductionData;
+        nextData = (await syncProduction(ctx, cleanTitle, date, pd, progress, cleanResp, cleanNotes)) as unknown as Record<string, unknown>;
       }
 
       if (item) {
         await updateItem(item.id, {
           kind,
-          title: title.trim(),
+          title: cleanTitle,
           date,
-          responsible: responsible.trim() || null,
-          notes: notes.trim() || null,
+          responsible: cleanResp,
+          notes: cleanNotes,
           data: nextData,
           updated_by: defaultUserName ?? null,
         });
-        toast.success("Checklist atualizado.");
+        toast.success("Checklist atualizado e sincronizado com o calendário.");
       } else {
         await createItem({
           kind,
-          title: title.trim(),
+          title: cleanTitle,
           date,
-          responsible: responsible.trim() || null,
-          notes: notes.trim() || null,
+          responsible: cleanResp,
+          notes: cleanNotes,
           data: nextData,
           updated_by: defaultUserName ?? null,
         });
-        toast.success(kind === "script" ? "Roteiro salvo e adicionado ao calendário." : "Checklist criado.");
+        toast.success(
+          kind === "script" ? "Roteiro criado e evento adicionado ao calendário."
+          : kind === "recording_day" ? "Dia de gravação criado e evento adicionado ao calendário."
+          : "Produção criada e evento adicionado ao calendário."
+        );
       }
 
-      // Dia de Gravação: para cada vídeo gravado com roteiro anexado, cria evento
-      // "🎬 Gravação: <roteiro>" na data deste dia e grava o id de volta no roteiro.
-      if (kind === "recording_day") {
-        const rd = nextData as unknown as RecordingDayData;
-        for (const v of rd.videos ?? []) {
-          if (!v.done || !v.script_id) continue;
-          const script = items.find((i) => i.id === v.script_id);
-          if (!script) continue;
-          const sData = (script.data ?? {}) as unknown as ScriptData;
-          const recTitle = `🎬 Gravação: ${script.title}`;
-          try {
-            if (sData.recording_calendar_event_id) {
-              await updateEvent(sData.recording_calendar_event_id, {
-                title: recTitle,
-                date,
-                time: rd.start_time ?? null,
-                location: rd.location?.trim() || null,
-                updated_by: defaultUserName ?? null,
-              } as any);
-              // Atualiza data no script caso tenha mudado
-              if (sData.recording_date !== date) {
-                await updateItem(script.id, {
-                  data: { ...sData, recording_date: date },
-                });
-              }
-            } else {
-              const dup = events.find((e) => e.date === date && e.title === recTitle);
-              const eid = dup?.id ?? await createEvent({
-                title: recTitle,
-                date,
-                time: rd.start_time ?? null,
-                location: rd.location?.trim() || null,
-                instagram: null,
-                notes: null,
-                updated_by: defaultUserName ?? null,
-              });
-              if (eid) {
-                await updateItem(script.id, {
-                  data: {
-                    ...sData,
-                    recording_date: date,
-                    recording_calendar_event_id: eid,
-                  },
-                });
-              }
-            }
-          } catch (err) {
-            console.error("Falha ao sincronizar evento de gravação:", err);
-          }
-        }
-      }
-
-      // Fluxo antigo (pop-up "Adicionar ao calendário?") continua para produção
-      if (isNew && kind === "production") {
-        const draft = buildEventDraft();
-        const dup = events.some((e) => e.date === draft.date && e.title === draft.title);
-        if (!dup) {
-          setPendingCalendar(draft);
-        } else {
-          onOpenChange(false);
-        }
-      } else {
-        onOpenChange(false);
-      }
-    } catch (err: any) {
-      toast.error(err?.message ?? "Erro ao salvar.");
+      onOpenChange(false);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Erro ao salvar.";
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
   }
 
-  async function confirmAddToCalendar() {
-    if (!pendingCalendar) return;
-    try {
-      await createEvent({
-        title: pendingCalendar.title,
-        date: pendingCalendar.date,
-        time: pendingCalendar.time,
-        location: pendingCalendar.location,
-        instagram: null,
-        notes: pendingCalendar.notes,
-        updated_by: defaultUserName ?? null,
-      });
-      toast.success("Data adicionada ao calendário.");
-    } catch (err: any) {
-      toast.error(err?.message ?? "Não foi possível adicionar ao calendário.");
-    } finally {
-      setPendingCalendar(null);
-      onOpenChange(false);
-    }
-  }
-
-  function skipAddToCalendar() {
-    setPendingCalendar(null);
-    onOpenChange(false);
-  }
-
-
-
-  async function handleDelete() {
+  async function performDelete(cascade: boolean) {
     if (!item) return;
-    if (!confirm(`Excluir "${item.title}"?`)) return;
+    setDeleting(true);
     try {
+      if (cascade) {
+        await deleteLinkedEvents(makeCtx(), item);
+      }
       await deleteItem(item.id);
-      toast.success("Checklist excluído.");
+      toast.success(cascade ? "Checklist e eventos vinculados excluídos." : "Checklist excluído.");
+      setDeleteOpen(false);
       onOpenChange(false);
-    } catch (err: any) {
-      toast.error(err?.message ?? "Erro ao excluir.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Erro ao excluir.";
+      toast.error(msg);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -333,6 +207,7 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
   const Icon = meta.icon;
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto">
         <DialogHeader>
@@ -392,6 +267,13 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
             </div>
           </div>
 
+          {/* Selo de vínculo com o calendário */}
+          <CalendarLinkBadge
+            linked={isLinked}
+            count={linkedIds.length}
+            onOpen={isLinked ? openCalendar : undefined}
+          />
+
           {/* Barra de progresso */}
           <div className="flex items-center gap-3">
             <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
@@ -406,7 +288,7 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
               value={data as unknown as ProductionData}
               onChange={(v) => setData(v as unknown as Record<string, unknown>)}
               usage={((data as unknown as ProductionData).usage) ?? ""}
-              onUsageChange={(v) => setData({ ...(data as any), usage: v })}
+              onUsageChange={(v) => setData({ ...(data as Record<string, unknown>), usage: v })}
             />
           )}
           {kind === "script" && (
@@ -448,25 +330,20 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
           {item && (
             <Button
               variant="outline"
-              onClick={handleDelete}
+              onClick={() => setDeleteOpen(true)}
               className="mr-auto text-muted-foreground hover:text-destructive"
               disabled={saving}
             >
               <Trash2 className="h-4 w-4 mr-1.5" /> Excluir
             </Button>
           )}
-          {item && (
+          {item && isLinked && (
             <Button
               variant="outline"
-              onClick={() => {
-                const draft = buildEventDraft();
-                const dup = events.some((e) => e.date === draft.date && e.title === draft.title);
-                if (dup) { toast.info("Já existe um evento com este título nesta data."); return; }
-                setPendingCalendar(draft);
-              }}
+              onClick={openCalendar}
               disabled={saving}
             >
-              <CalendarPlus className="h-4 w-4 mr-1.5" /> Ao calendário
+              <CalendarCheck2 className="h-4 w-4 mr-1.5" /> Ver no calendário
             </Button>
           )}
           {item && (
@@ -481,28 +358,40 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>Cancelar</Button>
           <Button onClick={handleSave} disabled={saving}>{saving ? "Salvando..." : "Salvar"}</Button>
         </DialogFooter>
-
       </DialogContent>
-
-      <AlertDialog open={!!pendingCalendar} onOpenChange={(v) => { if (!v) setPendingCalendar(null); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
-              <CalendarPlus className="h-5 w-5 text-primary" />
-              Adicionar ao calendário?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              Você quer adicionar a data deste checklist ({pendingCalendar?.date}) ao calendário da plataforma como
-              {" "}<strong>{pendingCalendar?.title}</strong>?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={skipAddToCalendar}>Agora não</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmAddToCalendar}>Adicionar ao calendário</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </Dialog>
+
+    <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Excluir este checklist?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {isLinked
+              ? `Existem ${linkedIds.length} evento(s) vinculado(s) no calendário. Deseja excluí-los também?`
+              : "Esta ação não pode ser desfeita."}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter className="gap-2">
+          <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
+          {isLinked && (
+            <Button
+              variant="outline"
+              onClick={() => performDelete(false)}
+              disabled={deleting}
+            >
+              Excluir só o checklist
+            </Button>
+          )}
+          <AlertDialogAction
+            onClick={(e) => { e.preventDefault(); performDelete(isLinked); }}
+            disabled={deleting}
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+          >
+            {deleting ? "Excluindo..." : isLinked ? "Excluir tudo" : "Excluir"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }
-

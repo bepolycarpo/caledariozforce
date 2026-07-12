@@ -37,6 +37,7 @@ export interface ProductionData {
   finalization: ProductionEquipItem[];
   linked_equipment_ids: string[]; // equipamentos cadastrados no sistema
   extra_equipment: ProductionEquipItem[]; // equipamentos avulsos
+  calendar_event_id?: string | null; // evento "🎥 Produção: X" no calendário
 }
 
 const item = (key: string, label: string): ProductionEquipItem => ({ key, label, checked: false, detail: "" });
@@ -53,6 +54,7 @@ export function defaultProductionData(): ProductionData {
       item("powerbank", "Powerbank"),
       item("espaco", "Espaço disponível para gravação"),
     ],
+    calendar_event_id: null,
     config: [
       item("bateria_conferida", "Bateria conferida"),
       item("cartao_inserido", "Cartão inserido"),
@@ -127,6 +129,7 @@ export interface RecordingDayData {
   start_time: string | null; // HH:MM
   end_time: string | null;
   videos: RecordingVideoLine[];
+  calendar_event_id?: string | null; // evento principal "🎬 Dia de gravação — X"
 }
 
 export function defaultRecordingDayData(): RecordingDayData {
@@ -135,6 +138,7 @@ export function defaultRecordingDayData(): RecordingDayData {
     start_time: null,
     end_time: null,
     videos: [],
+    calendar_event_id: null,
   };
 }
 
