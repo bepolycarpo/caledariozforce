@@ -250,7 +250,7 @@ export async function syncRecordingDay(
     if (!v.done || !v.script_id) continue;
     const script = ctx.allItems.find(i => i.id === v.script_id);
     if (!script) continue;
-    const sData = (script.data ?? {}) as ScriptData;
+    const sData = (script.data ?? {}) as unknown as ScriptData;
     const recDraft = buildScriptRecordingEvent(
       script.title,
       date,
@@ -291,7 +291,7 @@ export async function syncProduction(
 // ---------------------------------------------------------------- CASCADE DELETE
 
 export async function deleteLinkedEvents(ctx: SyncContext, item: DailyItem) {
-  const d = (item.data ?? {}) as ScriptData & RecordingDayData & ProductionData;
+  const d = (item.data ?? {}) as unknown as ScriptData & RecordingDayData & ProductionData;
   const ids = [
     d.calendar_event_id,
     d.edited_calendar_event_id,
@@ -302,7 +302,7 @@ export async function deleteLinkedEvents(ctx: SyncContext, item: DailyItem) {
 
 /** Coleta ids de eventos vinculados (para UI mostrar "abrir no calendário"). */
 export function collectLinkedEventIds(item: Pick<DailyItem, "data">): string[] {
-  const d = (item.data ?? {}) as ScriptData & RecordingDayData & ProductionData;
+  const d = (item.data ?? {}) as unknown as ScriptData & RecordingDayData & ProductionData;
   return [d.calendar_event_id, d.edited_calendar_event_id, d.recording_calendar_event_id]
     .filter(Boolean) as string[];
 }
