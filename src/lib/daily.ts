@@ -79,7 +79,14 @@ export interface ScriptData {
   checklist: ProductionEquipItem[]; // reusa mesma shape
   actor_ids: string[]; // profiles convidados a atuar
   notified_actor_ids: string[]; // profiles que já receberam email de convite
-  calendar_event_id?: string | null; // evento vinculado no calendário
+  calendar_event_id?: string | null; // evento "Roteiro: X" no calendário
+  // Fase de gravação (preenchida automaticamente pelo Dia de Gravação)
+  recording_date?: string | null;
+  recording_calendar_event_id?: string | null;
+  // Fase de edição (preenchida manualmente no formulário do roteiro)
+  edited?: boolean;
+  edited_date?: string | null;
+  edited_calendar_event_id?: string | null;
 }
 
 export function defaultScriptData(): ScriptData {
@@ -96,6 +103,11 @@ export function defaultScriptData(): ScriptData {
     actor_ids: [],
     notified_actor_ids: [],
     calendar_event_id: null,
+    recording_date: null,
+    recording_calendar_event_id: null,
+    edited: false,
+    edited_date: null,
+    edited_calendar_event_id: null,
   };
 }
 

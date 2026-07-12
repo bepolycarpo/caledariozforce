@@ -51,7 +51,7 @@ const todayISO = () => {
 };
 
 export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "production", defaultUserName }: Props) {
-  const { createItem, updateItem, deleteItem } = useDailyItems();
+  const { items, createItem, updateItem, deleteItem } = useDailyItems();
   const { events, createEvent, updateEvent } = useEvents();
   const [kind, setKind] = useState<DailyKind>(defaultKind);
   const [title, setTitle] = useState("");
@@ -163,6 +163,35 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
             console.error("Falha ao sincronizar evento do roteiro:", err);
           }
         }
+
+        // Fase de edição: sincroniza evento "✂️ Edição: <título>"
+        const sd = nextData as unknown as ScriptData;
+        const editTitle = `✂️ Edição: ${title.trim()}`;
+        if (sd.edited && sd.edited_date) {
+          try {
+            if (sd.edited_calendar_event_id) {
+              await updateEvent(sd.edited_calendar_event_id, {
+                title: editTitle,
+                date: sd.edited_date,
+                updated_by: defaultUserName ?? null,
+              } as any);
+            } else {
+              const dup = events.find((e) => e.date === sd.edited_date && e.title === editTitle);
+              const eid = dup?.id ?? await createEvent({
+                title: editTitle,
+                date: sd.edited_date,
+                time: null,
+                location: null,
+                instagram: null,
+                notes: null,
+                updated_by: defaultUserName ?? null,
+              });
+              if (eid) nextData = { ...(nextData as any), edited_calendar_event_id: eid };
+            }
+          } catch (err) {
+            console.error("Falha ao sincronizar evento de edição:", err);
+          }
+        }
       }
 
       if (item) {
@@ -189,8 +218,60 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
         toast.success(kind === "script" ? "Roteiro salvo e adicionado ao calendário." : "Checklist criado.");
       }
 
-      // Fluxo antigo (pop-up "Adicionar ao calendário?") continua para os outros tipos
-      if (isNew && kind !== "script") {
+      // Dia de Gravação: para cada vídeo gravado com roteiro anexado, cria evento
+      // "🎬 Gravação: <roteiro>" na data deste dia e grava o id de volta no roteiro.
+      if (kind === "recording_day") {
+        const rd = nextData as unknown as RecordingDayData;
+        for (const v of rd.videos ?? []) {
+          if (!v.done || !v.script_id) continue;
+          const script = items.find((i) => i.id === v.script_id);
+          if (!script) continue;
+          const sData = (script.data ?? {}) as unknown as ScriptData;
+          const recTitle = `🎬 Gravação: ${script.title}`;
+          try {
+            if (sData.recording_calendar_event_id) {
+              await updateEvent(sData.recording_calendar_event_id, {
+                title: recTitle,
+                date,
+                time: rd.start_time ?? null,
+                location: rd.location?.trim() || null,
+                updated_by: defaultUserName ?? null,
+              } as any);
+              // Atualiza data no script caso tenha mudado
+              if (sData.recording_date !== date) {
+                await updateItem(script.id, {
+                  data: { ...sData, recording_date: date },
+                });
+              }
+            } else {
+              const dup = events.find((e) => e.date === date && e.title === recTitle);
+              const eid = dup?.id ?? await createEvent({
+                title: recTitle,
+                date,
+                time: rd.start_time ?? null,
+                location: rd.location?.trim() || null,
+                instagram: null,
+                notes: null,
+                updated_by: defaultUserName ?? null,
+              });
+              if (eid) {
+                await updateItem(script.id, {
+                  data: {
+                    ...sData,
+                    recording_date: date,
+                    recording_calendar_event_id: eid,
+                  },
+                });
+              }
+            }
+          } catch (err) {
+            console.error("Falha ao sincronizar evento de gravação:", err);
+          }
+        }
+      }
+
+      // Fluxo antigo (pop-up "Adicionar ao calendário?") continua para produção
+      if (isNew && kind === "production") {
         const draft = buildEventDraft();
         const dup = events.some((e) => e.date === draft.date && e.title === draft.title);
         if (!dup) {
