@@ -1,16 +1,6 @@
 import * as React from 'npm:react@18.3.1'
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Section,
-  Text,
-  Hr,
-} from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
+import { EmailLayout, Cta, Section, Text, Hr, styles, APP_URL } from './brand.tsx'
 
 interface Props {
   title?: string
@@ -24,6 +14,13 @@ interface Props {
   driveUrl?: string | null
 }
 
+function fmtDate(iso: string): string {
+  if (!iso) return ''
+  const [y, m, d] = iso.split('-')
+  if (!y || !m || !d) return iso
+  return `${d}/${m}/${y}`
+}
+
 const NewPostEmail = ({
   title = 'Nova postagem',
   date = '',
@@ -34,50 +31,56 @@ const NewPostEmail = ({
   campaign = null,
   caption = null,
   driveUrl = null,
-}: Props) => (
-  <Html lang="pt-BR" dir="ltr">
-    <Head />
-    <Preview>Nova postagem criada: {title}</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Heading style={h1}>📅 Nova postagem no Calendários e ZForces</Heading>
-        <Text style={lead}>
-          Uma nova postagem acaba de ser cadastrada por <strong>{updatedBy}</strong>.
-        </Text>
+}: Props) => {
+  const dateLabel = `${fmtDate(date)}${time ? ` · ${time}` : ''}`
+  return (
+    <EmailLayout
+      preview={`${dateLabel} · ${type} · ${title}${caption ? ` — ${caption.slice(0, 60)}` : ''}`}
+    >
+      <Text style={styles.kicker}>Nova postagem</Text>
+      <Text style={styles.h1}>{title}</Text>
+      <Text style={styles.lead}>
+        Cadastrada por <strong>{updatedBy || 'alguém do time'}</strong>. Confere se está tudo redondo.
+      </Text>
 
-        <Section style={card}>
-          <Heading as="h2" style={h2}>{title}</Heading>
-          <Text style={row}><strong>Data:</strong> {date}{time ? ` às ${time}` : ''}</Text>
-          <Text style={row}><strong>Tipo:</strong> {type}</Text>
-          <Text style={row}><strong>Status:</strong> {status}</Text>
-          {campaign ? <Text style={row}><strong>Campanha:</strong> {campaign}</Text> : null}
-          {caption ? (
-            <>
-              <Hr style={hr} />
-              <Text style={row}><strong>Legenda:</strong></Text>
-              <Text style={body}>{caption}</Text>
-            </>
-          ) : null}
-          {driveUrl ? (
-            <>
-              <Hr style={hr} />
-              <Text style={row}><strong>Link:</strong> {driveUrl}</Text>
-            </>
-          ) : null}
-        </Section>
+      <Section style={styles.card}>
+        <Text style={styles.rowLabel}>Quando</Text>
+        <Text style={styles.row}>{dateLabel || '—'}</Text>
+        <Hr style={styles.hr} />
+        <Text style={styles.rowLabel}>Formato</Text>
+        <Text style={styles.row}>{type} · {status}</Text>
+        {campaign ? (
+          <>
+            <Hr style={styles.hr} />
+            <Text style={styles.rowLabel}>Campanha</Text>
+            <Text style={styles.row}>{campaign}</Text>
+          </>
+        ) : null}
+        {caption ? (
+          <>
+            <Hr style={styles.hr} />
+            <Text style={styles.rowLabel}>Legenda</Text>
+            <Text style={{ ...styles.body, whiteSpace: 'pre-wrap', margin: 0 }}>{caption}</Text>
+          </>
+        ) : null}
+      </Section>
 
-        <Text style={footer}>
-          Você está recebendo este e-mail porque é responsável pelo calendário editorial.
-        </Text>
-      </Container>
-    </Body>
-  </Html>
-)
+      <Section style={styles.ctaWrap}>
+        <Cta href={APP_URL}>Abrir no calendário</Cta>
+        {driveUrl ? <Cta href={driveUrl} variant="secondary">Ver material</Cta> : null}
+      </Section>
+    </EmailLayout>
+  )
+}
 
 export const template = {
   component: NewPostEmail,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  subject: (data: any) => `Nova postagem: ${data?.title ?? 'sem título'}`,
+  subject: (d: any) => {
+    const t = d?.time ? ` ${d.time}` : ''
+    const date = d?.date ? fmtDate(d.date) : ''
+    return `📅 ${date}${t} · ${d?.type ?? ''} — ${d?.title ?? 'nova postagem'}`.trim()
+  },
   displayName: 'Notificação de nova postagem',
   previewData: {
     title: 'Reels: dica prática',
@@ -86,16 +89,6 @@ export const template = {
     type: 'Reels',
     status: 'Agendado',
     updatedBy: 'Maria',
+    caption: 'Hoje vou contar 3 dicas para você viralizar…',
   },
 } satisfies TemplateEntry
-
-const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
-const container = { padding: '24px', maxWidth: '560px', margin: '0 auto' }
-const h1 = { color: '#4c1d95', fontSize: '20px', margin: '0 0 12px' }
-const h2 = { color: '#111827', fontSize: '18px', margin: '0 0 12px' }
-const lead = { color: '#374151', fontSize: '14px', margin: '0 0 16px' }
-const card = { background: '#f5f3ff', border: '1px solid #ddd6fe', borderRadius: '8px', padding: '16px' }
-const row = { color: '#111827', fontSize: '14px', margin: '4px 0' }
-const body = { color: '#374151', fontSize: '14px', margin: '4px 0', whiteSpace: 'pre-wrap' as const }
-const hr = { borderColor: '#e9d5ff', margin: '12px 0' }
-const footer = { color: '#6b7280', fontSize: '12px', margin: '20px 0 0', textAlign: 'center' as const }

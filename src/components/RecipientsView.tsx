@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Mail, Plus, Trash2 } from "lucide-react";
+import { BarChart3, Mail, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 type Recipient = {
@@ -14,6 +15,8 @@ type Recipient = {
   notify_new_post: boolean;
   notify_reminders: boolean;
   notify_deletion: boolean;
+  notify_daily_summary: boolean;
+  notify_approval_pending: boolean;
 };
 
 export function RecipientsView() {
@@ -73,7 +76,7 @@ export function RecipientsView() {
 
   const toggle = async (
     r: Recipient,
-    patch: Partial<Pick<Recipient, "active" | "notify_new_post" | "notify_reminders" | "notify_deletion">>,
+    patch: Partial<Pick<Recipient, "active" | "notify_new_post" | "notify_reminders" | "notify_deletion" | "notify_daily_summary" | "notify_approval_pending">>,
   ) => {
     setItems((prev) => prev.map((it) => (it.id === r.id ? { ...it, ...patch } : it)));
     const { error } = await supabase
@@ -96,12 +99,21 @@ export function RecipientsView() {
   return (
     <div className="space-y-6">
       <div className="bg-card rounded-lg border p-5">
-        <div className="flex items-center gap-2 mb-1">
-          <Mail className="h-5 w-5 text-primary" />
-          <h2 className="text-lg font-semibold">Destinatários de notificação</h2>
+        <div className="flex items-center justify-between gap-3 mb-1">
+          <div className="flex items-center gap-2">
+            <Mail className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-semibold">Destinatários de notificação</h2>
+          </div>
+          <Link
+            to="/emails"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+          >
+            <BarChart3 className="h-3.5 w-3.5" />
+            Painel de e-mails
+          </Link>
         </div>
         <p className="text-sm text-muted-foreground mb-4">
-          Estes e-mails receberão um aviso automático sempre que uma nova postagem for criada.
+          Estes e-mails recebem novas postagens, lembretes, resumo diário (7h), aprovação pendente e exclusões — cada um controla o quê pega.
         </p>
         <form onSubmit={add} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
           <Input
@@ -161,6 +173,24 @@ export function RecipientsView() {
                       aria-label="Receber lembretes"
                     />
                     <span className="text-muted-foreground">Lembretes</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <Switch
+                      checked={r.active && r.notify_daily_summary}
+                      disabled={!r.active}
+                      onCheckedChange={(v) => toggle(r, { notify_daily_summary: v })}
+                      aria-label="Receber resumo diário"
+                    />
+                    <span className="text-muted-foreground">Resumo 7h</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <Switch
+                      checked={r.active && r.notify_approval_pending}
+                      disabled={!r.active}
+                      onCheckedChange={(v) => toggle(r, { notify_approval_pending: v })}
+                      aria-label="Receber aprovações pendentes"
+                    />
+                    <span className="text-muted-foreground">Aprovação</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <Switch

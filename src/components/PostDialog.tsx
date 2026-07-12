@@ -361,6 +361,43 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     );
   };
 
+  const sendApprovalPending = async (record: Post) => {
+    const { data: rows, error } = await supabase
+      .from("notification_recipients")
+      .select("email,active,notify_approval_pending")
+      .eq("active", true)
+      .eq("notify_approval_pending", true);
+    if (error) { console.warn("recipients fetch failed", error); return; }
+    const recipients = (rows ?? []).map((r) => r.email).filter(Boolean);
+    if (recipients.length === 0) return;
+    const templateData = {
+      title: record.title,
+      postId: record.id,
+      type: record.type,
+      date: record.date,
+      time: record.time,
+      owner: record.owner ?? null,
+      submittedBy: record.updated_by ?? "",
+      campaign: record.campaign,
+      caption: record.caption,
+      driveUrl: record.drive_url ?? null,
+    };
+    await Promise.all(
+      recipients.map((to) =>
+        supabase.functions
+          .invoke("send-transactional-email", {
+            body: {
+              templateName: "approval-pending",
+              recipientEmail: to,
+              idempotencyKey: `approval-pending-${record.id}-${to}`,
+              templateData,
+            },
+          })
+          .catch((e) => console.warn("email send failed", to, e))
+      )
+    );
+  };
+
   const sendDeletionReport = async (record: Post) => {
     const { data: rows, error } = await supabase
       .from("notification_recipients")
@@ -480,12 +517,17 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     };
     if (post) {
       const wasCompleted = post.completed;
+      const prevStatus = post.status;
       const { data, error } = await supabase.from("posts").update(payload as never).eq("id", post.id).select().single();
       if (error) toast.error("Erro ao salvar");
       else {
         toast.success("Postagem atualizada");
         if (data && syncToGoogle) {
           await syncCalendar("upsert", data as Post);
+        }
+        // Alerta de aprovação pendente: disparado quando status muda para "Edição finalizada"
+        if (data && prevStatus !== "Edição finalizada" && form.status === "Edição finalizada") {
+          void sendApprovalPending(data as Post);
         }
         // Confetti quando fecha a última etapa do podcast
         if (data && !wasCompleted && form.completed && post.podcast_id) {

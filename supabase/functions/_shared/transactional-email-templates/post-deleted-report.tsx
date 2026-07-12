@@ -1,16 +1,6 @@
 import * as React from 'npm:react@18.3.1'
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Section,
-  Text,
-  Hr,
-} from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
+import { EmailLayout, Cta, Section, Text, Hr, styles, APP_URL } from './brand.tsx'
 
 interface Props {
   title?: string
@@ -29,6 +19,13 @@ interface Props {
   postId?: string
 }
 
+function fmtDate(iso: string): string {
+  if (!iso) return ''
+  const [y, m, d] = iso.split('-')
+  if (!y || !m || !d) return iso
+  return `${d}/${m}/${y}`
+}
+
 const PostDeletedReport = ({
   title = 'Postagem',
   date = '',
@@ -44,70 +41,87 @@ const PostDeletedReport = ({
   deletedBy = '',
   deletedAt = '',
   postId = '',
-}: Props) => (
-  <Html lang="pt-BR" dir="ltr">
-    <Head />
-    <Preview>Relatório: postagem "{title}" foi excluída</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Heading style={h1}>🗑️ Relatório de exclusão de postagem</Heading>
-        <Text style={lead}>
-          A postagem abaixo foi <strong>excluída</strong> do calendário do Calendários e ZForces
-          {deletedBy ? <> por <strong>{deletedBy}</strong></> : null}
-          {deletedAt ? <> em <strong>{deletedAt}</strong></> : null}.
-        </Text>
+}: Props) => {
+  const dateLabel = `${fmtDate(date)}${time ? ` · ${time}` : ''}`
+  return (
+    <EmailLayout preview={`Excluída: ${title} (por ${deletedBy || 'alguém do time'})`}>
+      <Text style={{ ...styles.kicker, color: '#B91C1C' }}>Postagem excluída</Text>
+      <Text style={styles.h1}>{title}</Text>
+      <Text style={styles.lead}>
+        Excluída{deletedBy ? <> por <strong>{deletedBy}</strong></> : null}
+        {deletedAt ? <> em <strong>{deletedAt}</strong></> : null}. Este é o registro do que existia.
+      </Text>
 
-        <Section style={card}>
-          <Heading as="h2" style={h2}>{title}</Heading>
-          <Text style={row}><strong>Data agendada:</strong> {date}{time ? ` às ${time}` : ''}</Text>
-          <Text style={row}><strong>Tipo:</strong> {type}</Text>
-          <Text style={row}><strong>Status:</strong> {status}</Text>
-          <Text style={row}><strong>Responsável:</strong> {responsible || '—'}</Text>
-          {campaign ? <Text style={row}><strong>Campanha:</strong> {campaign}</Text> : null}
-          {platforms && platforms.length > 0 ? (
-            <Text style={row}><strong>Plataformas:</strong> {platforms.join(', ')}</Text>
-          ) : null}
-          {caption ? (
-            <>
-              <Hr style={hr} />
-              <Text style={row}><strong>Legenda:</strong></Text>
-              <Text style={body}>{caption}</Text>
-            </>
-          ) : null}
-          {notes ? (
-            <>
-              <Hr style={hr} />
-              <Text style={row}><strong>Notas:</strong></Text>
-              <Text style={body}>{notes}</Text>
-            </>
-          ) : null}
-          {driveUrl ? (
-            <>
-              <Hr style={hr} />
-              <Text style={row}><strong>Link:</strong> {driveUrl}</Text>
-            </>
-          ) : null}
-          {postId ? (
-            <>
-              <Hr style={hr} />
-              <Text style={meta}>ID: {postId}</Text>
-            </>
-          ) : null}
-        </Section>
+      <Section
+        style={{
+          ...styles.card,
+          backgroundColor: '#FEF2F2',
+          border: '1px solid #FCA5A5',
+        }}
+      >
+        <Text style={styles.rowLabel}>Estava agendada para</Text>
+        <Text style={styles.row}>{dateLabel || '—'}</Text>
+        <Hr style={{ ...styles.hr, borderColor: '#FCA5A5' }} />
+        <Text style={styles.rowLabel}>Formato · Status</Text>
+        <Text style={styles.row}>{type} · {status}</Text>
+        <Hr style={{ ...styles.hr, borderColor: '#FCA5A5' }} />
+        <Text style={styles.rowLabel}>Responsável</Text>
+        <Text style={styles.row}>{responsible || '—'}</Text>
+        {campaign ? (
+          <>
+            <Hr style={{ ...styles.hr, borderColor: '#FCA5A5' }} />
+            <Text style={styles.rowLabel}>Campanha</Text>
+            <Text style={styles.row}>{campaign}</Text>
+          </>
+        ) : null}
+        {platforms && platforms.length > 0 ? (
+          <>
+            <Hr style={{ ...styles.hr, borderColor: '#FCA5A5' }} />
+            <Text style={styles.rowLabel}>Plataformas</Text>
+            <Text style={styles.row}>{platforms.join(' · ')}</Text>
+          </>
+        ) : null}
+        {caption ? (
+          <>
+            <Hr style={{ ...styles.hr, borderColor: '#FCA5A5' }} />
+            <Text style={styles.rowLabel}>Legenda</Text>
+            <Text style={{ ...styles.body, whiteSpace: 'pre-wrap', margin: 0 }}>{caption}</Text>
+          </>
+        ) : null}
+        {notes ? (
+          <>
+            <Hr style={{ ...styles.hr, borderColor: '#FCA5A5' }} />
+            <Text style={styles.rowLabel}>Notas</Text>
+            <Text style={{ ...styles.body, whiteSpace: 'pre-wrap', margin: 0 }}>{notes}</Text>
+          </>
+        ) : null}
+        {driveUrl ? (
+          <>
+            <Hr style={{ ...styles.hr, borderColor: '#FCA5A5' }} />
+            <Text style={styles.rowLabel}>Material</Text>
+            <Text style={styles.row}>{driveUrl}</Text>
+          </>
+        ) : null}
+        {postId ? (
+          <>
+            <Hr style={{ ...styles.hr, borderColor: '#FCA5A5' }} />
+            <Text style={{ ...styles.rowLabel, color: '#B91C1C' }}>ID</Text>
+            <Text style={{ ...styles.row, color: '#7A7290', fontSize: 12 }}>{postId}</Text>
+          </>
+        ) : null}
+      </Section>
 
-        <Text style={footer}>
-          Este relatório foi gerado automaticamente. Se a exclusão não foi intencional,
-          recadastre a postagem no calendário.
-        </Text>
-      </Container>
-    </Body>
-  </Html>
-)
+      <Section style={styles.ctaWrap}>
+        <Cta href={APP_URL}>Se foi engano, recadastrar</Cta>
+      </Section>
+    </EmailLayout>
+  )
+}
 
 export const template = {
   component: PostDeletedReport,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  subject: (data: any) => `Relatório de exclusão: ${data?.title ?? 'postagem'}`,
+  subject: (d: any) => `🗑️ Excluída: ${d?.title ?? 'postagem'}`,
   displayName: 'Relatório de exclusão de postagem',
   previewData: {
     title: 'Reels: dica prática',
@@ -121,15 +135,3 @@ export const template = {
     postId: 'abc-123',
   },
 } satisfies TemplateEntry
-
-const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
-const container = { padding: '24px', maxWidth: '560px', margin: '0 auto' }
-const h1 = { color: '#991b1b', fontSize: '20px', margin: '0 0 12px' }
-const h2 = { color: '#111827', fontSize: '18px', margin: '0 0 12px' }
-const lead = { color: '#374151', fontSize: '14px', margin: '0 0 16px' }
-const card = { background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', padding: '16px' }
-const row = { color: '#111827', fontSize: '14px', margin: '4px 0' }
-const body = { color: '#374151', fontSize: '14px', margin: '4px 0', whiteSpace: 'pre-wrap' as const }
-const hr = { borderColor: '#fecaca', margin: '12px 0' }
-const meta = { color: '#6b7280', fontSize: '12px', margin: '4px 0' }
-const footer = { color: '#6b7280', fontSize: '12px', margin: '20px 0 0', textAlign: 'center' as const }
