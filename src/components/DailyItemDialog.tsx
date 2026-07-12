@@ -108,7 +108,7 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
 
   function openCalendar() {
     onOpenChange(false);
-    navigate("/?view=calendar");
+    navigate("/");
   }
 
   function makeCtx(): SyncContext {
