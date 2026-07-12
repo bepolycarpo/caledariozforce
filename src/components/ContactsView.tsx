@@ -64,6 +64,7 @@ export function ContactsView(_: Props) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Contact | null>(null);
   const [defaultCategory, setDefaultCategory] = useState<ContactCategory | undefined>();
+  const [quickOpen, setQuickOpen] = useState(false);
 
   const [detailContact, setDetailContact] = useState<Contact | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
