@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Mail, Plus, Trash2 } from "lucide-react";
+import { BarChart3, Mail, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 type Recipient = {
@@ -14,6 +15,8 @@ type Recipient = {
   notify_new_post: boolean;
   notify_reminders: boolean;
   notify_deletion: boolean;
+  notify_daily_summary: boolean;
+  notify_approval_pending: boolean;
 };
 
 export function RecipientsView() {
@@ -73,7 +76,7 @@ export function RecipientsView() {
 
   const toggle = async (
     r: Recipient,
-    patch: Partial<Pick<Recipient, "active" | "notify_new_post" | "notify_reminders" | "notify_deletion">>,
+    patch: Partial<Pick<Recipient, "active" | "notify_new_post" | "notify_reminders" | "notify_deletion" | "notify_daily_summary" | "notify_approval_pending">>,
   ) => {
     setItems((prev) => prev.map((it) => (it.id === r.id ? { ...it, ...patch } : it)));
     const { error } = await supabase
