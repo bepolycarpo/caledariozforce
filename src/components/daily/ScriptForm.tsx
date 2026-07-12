@@ -204,6 +204,70 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, invitedBy
         )}
       </div>
 
+      {/* Fases de gravação e edição — sincronizam com o calendário */}
+      <div className="border rounded-md p-3 bg-card space-y-3">
+        <h4 className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
+          Fases no calendário
+        </h4>
+
+        {/* Gravação (read-only, preenchido pelo Dia de Gravação) */}
+        <div className="flex items-start gap-2 rounded-md border border-dashed p-2">
+          <VideoIcon className="h-4 w-4 mt-0.5 text-amber-500 shrink-0" />
+          <div className="flex-1 min-w-0 text-xs">
+            <div className="font-medium text-foreground">Gravação</div>
+            {value.recording_date ? (
+              <div className="text-muted-foreground">
+                Marcada como gravada em <strong>{value.recording_date}</strong>. Evento "🎬 Gravação" no calendário.
+              </div>
+            ) : (
+              <div className="text-muted-foreground">
+                Marque este roteiro como <em>gravado</em> em um "Dia de Gravação" para gerar o evento automaticamente.
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Edição (manual) */}
+        <div className="flex items-start gap-2 rounded-md border p-2">
+          <Scissors className="h-4 w-4 mt-0.5 text-emerald-500 shrink-0" />
+          <div className="flex-1 min-w-0 space-y-2">
+            <label className="flex items-center gap-2 text-sm cursor-pointer">
+              <Checkbox
+                checked={!!value.edited}
+                onCheckedChange={(v) => {
+                  const checked = !!v;
+                  onChange({
+                    ...value,
+                    edited: checked,
+                    edited_date: checked ? (value.edited_date ?? scriptDate ?? null) : value.edited_date,
+                  });
+                }}
+              />
+              <span className="font-medium">Editado</span>
+              <span className="text-xs text-muted-foreground">— cria evento "✂️ Edição" no calendário</span>
+            </label>
+            {value.edited && (
+              <div className="flex items-center gap-2">
+                <Label htmlFor="edited_date" className="text-xs text-muted-foreground">
+                  Data da edição
+                </Label>
+                <Input
+                  id="edited_date"
+                  type="date"
+                  value={value.edited_date ?? ""}
+                  onChange={(e) =>
+                    onChange({ ...value, edited_date: e.target.value || null })
+                  }
+                  className="h-8 w-44"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+
+
       <div className="border rounded-md p-3 bg-card">
         <h4 className="text-xs uppercase tracking-wide text-muted-foreground font-semibold mb-2">
           Checklist do roteiro
