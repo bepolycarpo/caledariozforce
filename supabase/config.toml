@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.send-post-reminders]
 verify_jwt = false
+
+[functions.send-daily-summary]
+verify_jwt = false

@@ -961,6 +961,8 @@ export type Database = {
           email: string
           id: string
           name: string | null
+          notify_approval_pending: boolean
+          notify_daily_summary: boolean
           notify_deletion: boolean
           notify_new_post: boolean
           notify_reminders: boolean
@@ -972,6 +974,8 @@ export type Database = {
           email: string
           id?: string
           name?: string | null
+          notify_approval_pending?: boolean
+          notify_daily_summary?: boolean
           notify_deletion?: boolean
           notify_new_post?: boolean
           notify_reminders?: boolean
@@ -983,6 +987,8 @@ export type Database = {
           email?: string
           id?: string
           name?: string | null
+          notify_approval_pending?: boolean
+          notify_daily_summary?: boolean
           notify_deletion?: boolean
           notify_new_post?: boolean
           notify_reminders?: boolean
