@@ -864,6 +864,14 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 </div>
               </div>
 
+              <ScriptPicker
+                scriptId={form.script_id}
+                onChange={(id) => setForm({ ...form, script_id: id })}
+                onCopyToCaption={(text) => {
+                  captionBackupRef.current = form.caption;
+                  setForm((f) => ({ ...f, caption: f.caption ? `${f.caption}\n\n${text}` : text }));
+                }}
+              />
 
 
               <div className="grid gap-2">
