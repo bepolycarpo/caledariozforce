@@ -519,6 +519,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       completed_by: form.completed ? (post?.completed_by ?? form.updated_by.trim()) : null,
       platforms: form.platforms,
       birthday_user_ids: form.type === "Aniversário integrante ZForce" ? form.birthday_user_ids : [],
+      script_id: form.script_id,
     };
     if (post) {
       const wasCompleted = post.completed;
