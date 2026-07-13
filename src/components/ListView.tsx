@@ -1,4 +1,4 @@
-import { CalendarX, CheckCircle2 } from "lucide-react";
+import { CalendarX, CheckCircle2, FileText } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { PlatformBadges } from "@/components/PlatformBadges";
 import { StatusChip } from "@/components/StatusChip";
@@ -59,6 +59,11 @@ export function ListView({ posts, onSelectPost }: Props) {
               <div className="font-medium text-sm truncate flex items-center gap-1.5">
                 {p.completed && <CheckCircle2 className="h-4 w-4 text-success shrink-0" aria-label="Deu tudo certo" />}
                 <span className={p.completed ? "line-through text-muted-foreground" : ""}>{p.title}</span>
+                {p.script_id && (
+                  <FileText className="h-3.5 w-3.5 text-primary shrink-0" aria-label="Roteiro vinculado">
+                    <title>Roteiro vinculado</title>
+                  </FileText>
+                )}
               </div>
               {p.campaign && <div className="text-xs text-muted-foreground truncate">Campanha: {p.campaign}</div>}
             </div>

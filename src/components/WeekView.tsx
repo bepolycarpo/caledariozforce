@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, FileText } from "lucide-react";
 import { colorFor, type Post } from "@/lib/posts";
 import { KIND_META, type DailyItem } from "@/lib/daily";
 import type { EventItem } from "@/lib/events";
@@ -112,6 +112,7 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
               >
                 {p.completed && <span aria-hidden className="mr-1">✓</span>}
                 <span className={p.completed ? "line-through" : ""}>{p.title}</span>
+                {p.script_id && <FileText className="inline h-3 w-3 ml-1 opacity-90" aria-label="Roteiro vinculado" />}
               </button>
             ))}
             {eventsByDay[ds].map((ev) => (
@@ -194,6 +195,7 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
                   </div>
                   <div className={`truncate leading-tight mt-0.5 ${p.completed ? "line-through" : ""}`}>
                     {p.title}
+                    {p.script_id && <FileText className="inline h-3 w-3 ml-1 opacity-90" aria-label="Roteiro vinculado" />}
                   </div>
                 </button>
 

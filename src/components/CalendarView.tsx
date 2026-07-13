@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarClock, Plus, ChevronDown, ChevronUp, Filter, X, Check } from "lucide-react";
+import { CalendarClock, Plus, ChevronDown, ChevronUp, Filter, X, Check, FileText } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { MobileAgenda } from "@/components/MobileAgenda";
 import { Button } from "@/components/ui/button";
@@ -320,6 +320,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                         <img src={p.cover_url} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover shrink-0" />
                       )}
                       <span className={`truncate flex-1 font-medium ${p.completed ? "line-through" : ""}`}>{p.title}</span>
+                      {p.script_id && <FileText className="h-3 w-3 shrink-0 opacity-90" aria-label="Roteiro vinculado" />}
                       {getDriveLinks(p).slice(0, 3).map((link, i) => (
                         <DriveLinkPreview
                           key={i}
