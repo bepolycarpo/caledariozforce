@@ -266,6 +266,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
           completed: false,
           platforms: [],
           birthday_user_ids: [],
+          script_id: null,
         }));
       }
     }
