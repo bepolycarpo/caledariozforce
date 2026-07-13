@@ -52,6 +52,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     completed: false,
     platforms: [] as string[],
     birthday_user_ids: [] as string[],
+    script_id: null as string | null,
   });
   const [profiles, setProfiles] = useState<Array<{ id: string; display_name: string | null; email: string; avatar_url: string | null }>>([]);
   const [saving, setSaving] = useState(false);
