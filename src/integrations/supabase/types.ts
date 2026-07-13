@@ -1158,6 +1158,7 @@ export type Database = {
           reminder_15m_sent_at: string | null
           reminder_1h_sent_at: string | null
           reminder_24h_sent_at: string | null
+          script_id: string | null
           status: string
           time: string | null
           title: string
@@ -1189,6 +1190,7 @@ export type Database = {
           reminder_15m_sent_at?: string | null
           reminder_1h_sent_at?: string | null
           reminder_24h_sent_at?: string | null
+          script_id?: string | null
           status?: string
           time?: string | null
           title: string
@@ -1220,6 +1222,7 @@ export type Database = {
           reminder_15m_sent_at?: string | null
           reminder_1h_sent_at?: string | null
           reminder_24h_sent_at?: string | null
+          script_id?: string | null
           status?: string
           time?: string | null
           title?: string
@@ -1233,6 +1236,13 @@ export type Database = {
             columns: ["podcast_id"]
             isOneToOne: false
             referencedRelation: "podcasts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_script_id_fkey"
+            columns: ["script_id"]
+            isOneToOne: false
+            referencedRelation: "daily_items"
             referencedColumns: ["id"]
           },
         ]
