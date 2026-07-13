@@ -215,6 +215,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         completed: post.completed ?? false,
         platforms: post.platforms ?? [],
         birthday_user_ids: post.birthday_user_ids ?? [],
+        script_id: post.script_id ?? null,
       });
     } else {
       // Try to restore draft
