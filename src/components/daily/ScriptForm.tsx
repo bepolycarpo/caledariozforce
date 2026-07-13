@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Mail, UserCheck, Check, Scissors, Video as VideoIcon, FileText, Clock, ListChecks, PenLine, Users, CheckCircle2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Mail, UserCheck, Check, Scissors, Video as VideoIcon, FileText, Clock, ListChecks, PenLine, Users, CheckCircle2, Link2, ExternalLink } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,12 +19,30 @@ interface Props {
   onChange: (v: ScriptData) => void;
   scriptTitle?: string;
   scriptDate?: string;
+  scriptId?: string;
   invitedByName?: string;
 }
 
-export function ScriptForm({ value, onChange, scriptTitle, scriptDate, invitedByName }: Props) {
+type LinkedPost = { id: string; title: string; date: string; status: string | null; type: string | null };
+
+export function ScriptForm({ value, onChange, scriptTitle, scriptDate, scriptId, invitedByName }: Props) {
   const { profiles, loading } = useApprovedProfiles();
   const [sending, setSending] = useState(false);
+  const [linkedPosts, setLinkedPosts] = useState<LinkedPost[]>([]);
+
+  useEffect(() => {
+    if (!scriptId) { setLinkedPosts([]); return; }
+    let cancelled = false;
+    supabase
+      .from("posts")
+      .select("id, title, date, status, type")
+      .eq("script_id", scriptId)
+      .order("date", { ascending: true })
+      .then(({ data }) => {
+        if (!cancelled && data) setLinkedPosts(data as LinkedPost[]);
+      });
+    return () => { cancelled = true; };
+  }, [scriptId]);
 
   const actorIds = value.actor_ids ?? [];
   const notifiedIds = value.notified_actor_ids ?? [];
