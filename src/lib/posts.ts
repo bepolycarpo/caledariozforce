@@ -118,6 +118,7 @@ export interface Post {
   birthday_user_ids?: string[] | null;
   podcast_id?: string | null;
   podcast_stage?: PodcastStage | null;
+  script_id?: string | null;
   created_at: string;
   updated_at: string;
 }

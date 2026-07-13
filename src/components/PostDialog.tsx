@@ -19,6 +19,7 @@ import { DateQuickShortcuts } from "@/components/DateQuickShortcuts";
 import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
 import { celebratePodcastIfCompleted } from "@/lib/celebrate";
 import { PlatformCaptionsDialog } from "./PlatformCaptionsDialog";
+import { ScriptPicker } from "./ScriptPicker";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
@@ -51,6 +52,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     completed: false,
     platforms: [] as string[],
     birthday_user_ids: [] as string[],
+    script_id: null as string | null,
   });
   const [profiles, setProfiles] = useState<Array<{ id: string; display_name: string | null; email: string; avatar_url: string | null }>>([]);
   const [saving, setSaving] = useState(false);
@@ -213,6 +215,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         completed: post.completed ?? false,
         platforms: post.platforms ?? [],
         birthday_user_ids: post.birthday_user_ids ?? [],
+        script_id: post.script_id ?? null,
       });
     } else {
       // Try to restore draft
@@ -238,6 +241,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               completed: false,
               platforms: Array.isArray(draft.platforms) ? draft.platforms : [],
               birthday_user_ids: Array.isArray(draft.birthday_user_ids) ? draft.birthday_user_ids : [],
+              script_id: typeof draft.script_id === "string" ? draft.script_id : null,
             });
             restored = true;
             toast.info("Rascunho recuperado", { description: "Continuando de onde você parou." });
@@ -262,6 +266,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
           completed: false,
           platforms: [],
           birthday_user_ids: [],
+          script_id: null,
         }));
       }
     }
@@ -514,6 +519,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       completed_by: form.completed ? (post?.completed_by ?? form.updated_by.trim()) : null,
       platforms: form.platforms,
       birthday_user_ids: form.type === "Aniversário integrante ZForce" ? form.birthday_user_ids : [],
+      script_id: form.script_id,
     };
     if (post) {
       const wasCompleted = post.completed;
@@ -858,6 +864,14 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 </div>
               </div>
 
+              <ScriptPicker
+                scriptId={form.script_id}
+                onChange={(id) => setForm({ ...form, script_id: id })}
+                onCopyToCaption={(text) => {
+                  captionBackupRef.current = form.caption;
+                  setForm((f) => ({ ...f, caption: f.caption ? `${f.caption}\n\n${text}` : text }));
+                }}
+              />
 
 
               <div className="grid gap-2">
