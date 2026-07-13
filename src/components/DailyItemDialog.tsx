@@ -297,6 +297,7 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
               onChange={(v) => setData(v as unknown as Record<string, unknown>)}
               scriptTitle={title}
               scriptDate={date}
+              scriptId={item?.id}
               invitedByName={defaultUserName}
             />
           )}

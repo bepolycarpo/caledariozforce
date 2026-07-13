@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Mail, UserCheck, Check, Scissors, Video as VideoIcon, FileText, Clock, ListChecks, PenLine, Users, CheckCircle2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Mail, UserCheck, Check, Scissors, Video as VideoIcon, FileText, Clock, ListChecks, PenLine, Users, CheckCircle2, Link2, ExternalLink } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,12 +19,30 @@ interface Props {
   onChange: (v: ScriptData) => void;
   scriptTitle?: string;
   scriptDate?: string;
+  scriptId?: string;
   invitedByName?: string;
 }
 
-export function ScriptForm({ value, onChange, scriptTitle, scriptDate, invitedByName }: Props) {
+type LinkedPost = { id: string; title: string; date: string; status: string | null; type: string | null };
+
+export function ScriptForm({ value, onChange, scriptTitle, scriptDate, scriptId, invitedByName }: Props) {
   const { profiles, loading } = useApprovedProfiles();
   const [sending, setSending] = useState(false);
+  const [linkedPosts, setLinkedPosts] = useState<LinkedPost[]>([]);
+
+  useEffect(() => {
+    if (!scriptId) { setLinkedPosts([]); return; }
+    let cancelled = false;
+    supabase
+      .from("posts")
+      .select("id, title, date, status, type")
+      .eq("script_id", scriptId)
+      .order("date", { ascending: true })
+      .then(({ data }) => {
+        if (!cancelled && data) setLinkedPosts(data as LinkedPost[]);
+      });
+    return () => { cancelled = true; };
+  }, [scriptId]);
 
   const actorIds = value.actor_ids ?? [];
   const notifiedIds = value.notified_actor_ids ?? [];
@@ -316,6 +334,50 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, invitedBy
           )}
         </div>
       </section>
+
+      {/* ————— POSTAGENS VINCULADAS ————— */}
+      {scriptId && (
+        <section className="rounded-xl border bg-card overflow-hidden">
+          <header className="flex items-center justify-between gap-2 px-4 py-3 border-b bg-muted/30">
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Link2 className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <h4 className="text-sm font-semibold leading-none">Postagens vinculadas</h4>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  {linkedPosts.length === 0
+                    ? "Nenhuma postagem usa este roteiro ainda."
+                    : `${linkedPosts.length} postagem(ns) referenciando este roteiro.`}
+                </p>
+              </div>
+            </div>
+          </header>
+          {linkedPosts.length > 0 && (
+            <ul className="divide-y">
+              {linkedPosts.map((p) => (
+                <li key={p.id} className="flex items-center gap-3 px-4 py-2.5">
+                  <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-medium truncate">{p.title}</div>
+                    <div className="text-[11px] text-muted-foreground flex items-center gap-2">
+                      <span className="tabular-nums">{p.date}</span>
+                      {p.type && <span>· {p.type}</span>}
+                      {p.status && <span>· {p.status}</span>}
+                    </div>
+                  </div>
+                  <a
+                    href={`/?post=${p.id}`}
+                    className="text-xs text-primary hover:underline flex items-center gap-1"
+                  >
+                    Abrir <ExternalLink className="h-3 w-3" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {/* ————— FASES (detalhes / ação) ————— */}
       <section className="rounded-xl border bg-card overflow-hidden">
