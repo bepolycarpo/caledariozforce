@@ -152,6 +152,9 @@ export function CommandPalette({
           <CommandItem onSelect={() => run(() => navigate("/perfil"))}>
             <User className="mr-2 h-4 w-4" /> Meu perfil
           </CommandItem>
+          <CommandItem onSelect={() => run(() => navigate("/operacoes"))}>
+            <Target className="mr-2 h-4 w-4" /> Central de Operações
+          </CommandItem>
           {isAdmin && (
             <CommandItem onSelect={() => run(() => navigate("/usuarios"))}>
               <Shield className="mr-2 h-4 w-4" /> Gerenciar usuários
