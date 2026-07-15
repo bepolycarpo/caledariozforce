@@ -197,6 +197,12 @@ export default function Operations() {
                   try { await ops.move(m.id, target); }
                   catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); }
                 }}
+                onDropId={async (id, target) => {
+                  const m = ops.missions.find((x) => x.id === id);
+                  if (!m || m.horizon === target) return;
+                  try { await ops.move(id, target); }
+                  catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); }
+                }}
               />
             ))}
           </div>
