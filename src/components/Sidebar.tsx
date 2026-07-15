@@ -145,6 +145,10 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
         )}
       </Button>
 
+      <Button asChild variant="outline" className="w-full" size="lg">
+        <Link to="/operacoes"><Target className="h-4 w-4 mr-2" /> Central de Operações</Link>
+      </Button>
+
 
       <Button
         onClick={onOpenInstagram}
