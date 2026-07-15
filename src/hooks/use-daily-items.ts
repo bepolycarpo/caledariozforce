@@ -111,5 +111,17 @@ export function useDailyItems() {
     });
   }
 
-  return { items, loading, createItem, updateItem, deleteItem, duplicateItem };
+  async function completeItem(id: string, note?: string | null) {
+    const { data, error } = await supabase.rpc("complete_daily_item", { _item_id: id, _note: note ?? null });
+    if (error) throw error;
+    return data as unknown as DailyItem;
+  }
+
+  async function uncompleteItem(id: string) {
+    const { data, error } = await supabase.rpc("uncomplete_daily_item", { _item_id: id });
+    if (error) throw error;
+    return data as unknown as DailyItem;
+  }
+
+  return { items, loading, createItem, updateItem, deleteItem, duplicateItem, completeItem, uncompleteItem };
 }

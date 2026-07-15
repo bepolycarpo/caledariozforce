@@ -1,76 +1,138 @@
-## Objetivo
-Configurar 10 tipos de "Alerta ZFORCE" (push em segundo plano), com preferências por usuário e sem duplicatas.
 
-## 1. Nova tabela de preferências
-`notification_preferences` (1 linha por usuário) com um booleano por tipo:
-- `notify_chat_message` (padrão: on)
-- `notify_task_assigned` (on)
-- `notify_post_assigned` (on)
-- `notify_post_upcoming` (on) — 30 min antes
-- `notify_post_late` (on) — 15 min depois sem publicar
-- `notify_event_upcoming` (on) — 1 h antes
-- `notify_recording_upcoming` (on) — 1 h antes de gravação (podcast)
-- `notify_daily_pending` (on) — item do dia pendente ao fim do dia
-- `notify_review_submitted` (on) — só admins/revisores
-- `notify_review_decided` (on) — aprovação/alteração
+# Central de Operações ZFORCE + Dia a Dia com conclusão segura
 
-Criada automaticamente no primeiro acesso (upsert defensivo).
+O pedido tem 23 seções. Fazer tudo em uma tacada só gera uma entrega instável e difícil de revisar. Proponho dividir em **3 entregas encadeadas**, cada uma testável e reversível. Aqui detalho a **Entrega 1** por completo e resumo as próximas.
 
-## 2. Nova UI em /Perfil
-Bloco "Preferências de alerta" dentro da seção "Alerta ZFORCE" já existente, com um toggle por tipo, agrupados por tema (Chat • Conteúdo • Agenda • Revisão).
+---
 
-## 3. Gatilhos INSTANTÂNEOS (triggers do banco → pg_net → send-web-push)
+## Entrega 1 — Central de Operações + conclusão segura (foco desta rodada)
 
-| # | Evento | Condição | Destinatário |
-|---|--------|----------|--------------|
-| 1 | Chat: nova mensagem | `INSERT em messages` | todos os participantes da conversa exceto o remetente |
-| 2 | Tarefa atribuída | `INSERT/UPDATE em rpg_missions` com `assigned_to` alterado | usuário atribuído |
-| 3 | Post atribuído | `INSERT/UPDATE em posts` com `owner` mudando ou post criado com owner | usuário dono (por nome/email → resolver via profiles) |
-| 9 | Enviado p/ revisão | `UPDATE posts` com `status → "Revisão"` | admins |
-| 10 | Aprovado / alteração | `UPDATE posts` com `status → "Aprovado"` ou `"Alteração solicitada"` | dono do post |
+### 1. Nova página `/operacoes`
+Rota protegida (usuário aprovado). Layout:
+- Topo: contador (Ativas · Atrasadas · Minhas · Concluídas) + filtros + botão "Nova missão".
+- Ajuda curta: *"Prazo indica quando a missão deve acontecer. Status indica como o trabalho está avançando."*
+- 3 colunas de **prazo**: Curto / Médio / Longo (drag-and-drop no desktop + menu "Mover para" no mobile).
+- Cada card mostra chips separados: `Prazo`, `Status`, `Prioridade` (cores distintas, texto junto).
+- Aba/filtro "Concluídas" sempre visível, nunca escondida.
 
-Anti-duplicação: comparar OLD/NEW no trigger — só dispara se realmente mudou.
+### 2. Nova tabela `operations_missions` (separada de `rpg_missions`)
+Campos:
+- Identificação: `title`, `description`, `category`
+- Pessoas: `owner_id` (respons.), `collaborator_ids uuid[]`, `created_by`
+- Organização: `horizon` (`short|medium|long`), `status` (`todo|in_progress|waiting|blocked|done|canceled`), `priority` (`low|normal|high|urgent`), `complexity` (`small|medium|large|strategic`), `estimated_effort_min`
+- Prazo: `due_date`, `due_time`
+- Checklist: `topics jsonb` (mesmo formato do RPG p/ reaproveitar componentes)
+- Conclusão: `completed_at`, `completed_by`, `completion_note`, `previous_status`, `previous_horizon`
+- Reabertura: `reopened_at`, `reopened_by`
+- Auditoria: `created_at`, `updated_at`, `archived_at`
 
-## 4. Gatilhos POR TEMPO (cron a cada 5 min → nova função `send-push-scheduled`)
+Tabela auxiliar `operations_mission_history` (id, mission_id, user_id, action, diff jsonb, at) alimentada por trigger.
 
-| # | Evento | Janela | Destinatário |
-|---|--------|--------|--------------|
-| 4 | Post próximo do horário | 25–35 min antes do `date+time` | dono do post |
-| 5 | Post atrasado | 10–20 min depois sem `status='Publicado'` | dono do post |
-| 6 | Evento próximo | 55–65 min antes | todos os aprovados |
-| 7 | Lembrete de gravação | 55–65 min antes de podcast com `recording_at` | responsável |
-| 8 | Dia a Dia pendente | 20h–20h05 se `progress<100` | dono do item |
+RLS:
+- SELECT: owner, colaboradores, criador, admin
+- INSERT: qualquer aprovado (criador = auth.uid())
+- UPDATE: owner, criador, admin. Colaborador só marca tópicos do checklist e comenta (via RPC dedicada).
+- DELETE: apenas admin (o fluxo padrão é "concluir/cancelar", não deletar)
 
-Anti-duplicação: novas colunas `push_upcoming_sent_at`, `push_late_sent_at`, etc. nas tabelas relevantes. A função só envia se coluna estiver NULL, depois marca timestamp.
+RPCs SECURITY DEFINER com `search_path`:
+- `complete_operations_mission(id, note)` — valida permissão, salva `previous_status/horizon`, seta status=`done`, cancela lembretes, registra histórico.
+- `reopen_operations_mission(id, new_status)` — restaura status e horizon anteriores.
+- `move_operations_mission(id, new_horizon)` — atualiza horizon com histórico.
 
-## 5. Ajustes na função `send-web-push`
-- Já aceita `onlyUserId` — reutilizar.
-- Adicionar leitura de `notification_preferences` e filtrar por tipo (novo campo `prefKey` no body).
-- Título fixo: **"Alerta ZFORCE"**. Body = mensagem do evento.
+### 3. Conclusão segura
+Ao clicar "Marcar como concluída":
+1. Modal de confirmação com título/responsável/prazo/progresso.
+2. Campo opcional de observação.
+3. Se houver tópicos pendentes → alerta "Ainda há etapas pendentes" (permite concluir mesmo assim).
+4. Após confirmar → RPC `complete_operations_mission`, toast **"Missão concluída. Disponível em Missões Concluídas."** com botão **Desfazer** (10s).
+5. Ação "Reabrir missão" continua acessível nos detalhes.
 
-## 6. Cron
-Um job `every 5 minutes` chamando `send-push-scheduled` (que processa todos os tipos temporais em uma varredura).
+Nunca exibir "removida/excluída". Sempre "arquivada como concluída".
 
-## Detalhes técnicos importantes
+### 4. Conclusão no Dia a Dia (`daily_items`)
+Migration adiciona: `completed boolean default false`, `completed_at`, `completed_by`, `completion_note`.
 
-**Problema conhecido — `posts.owner` é texto, não user_id.** Para itens 3, 4, 5, 10 vou resolver o `owner` (nome/email) contra `profiles.display_name`/`profiles.email` na função de envio. Se não bater, o push é ignorado (sem erro).
+UI na `DailyView`:
+- Botão ✓ em cada card → RPC `complete_daily_item(id, note)`.
+- Card concluído: chip "Concluído · <quem> · <quando>", opacidade reduzida, ainda legível, continua na data original.
+- Filtros no topo: Todos / Pendentes / Concluídos / Atrasados / Hoje / Esta semana.
+- Seção recolhível "Concluídos — N itens" (estado salvo em `localStorage`).
+- Ordenação: atrasados → pendentes de hoje → outros pendentes → concluídos.
+- Ação "Desfazer conclusão" no menu do card.
+- Ao concluir, os lembretes/push agendados são invalidados (checagem no envio).
 
-**`rpg_missions` como "tarefa":** confirmar se é isso mesmo que o usuário considera "tarefa". Se houver outra entidade em mente, ajustar depois.
+### 5. Cancelamento confiável de lembretes
+Adiciona à `send-push-scheduled` uma checagem: antes de enviar qualquer push relacionado a `daily_items` ou `operations_missions`, verifica `completed = true` ou `status in ('done','canceled')` → pula e loga.
 
-**Realtime não é usado** para push — usamos triggers do banco chamando `pg_net.http_post` diretamente para a edge function. É mais confiável (funciona offline no cliente).
+Não mexe no schema de notificações agora (Entrega 2).
 
-**Volume:** com 10 tipos e preferências, cada envio faz 1 query em `notification_preferences` + 1 em `push_subscriptions`. Aceitável.
+### 6. Home
+O `MissionsHomeBanner` atual (RPG) continua igual. Adiciona um novo banner leve **"Central de Operações"** mostrando: missões atrasadas + próximas 3 do usuário. Link "Ver todas" → `/operacoes`.
 
-## Arquivos afetados
-- migration: `notification_preferences` + colunas `push_*_sent_at` + triggers + cron
-- edge function nova: `supabase/functions/send-push-scheduled/index.ts`
-- edge function editada: `supabase/functions/send-web-push/index.ts` (respeitar preferências)
-- UI: `src/pages/Profile.tsx` (bloco de preferências)
-- hook novo: `src/hooks/use-notification-prefs.ts`
+### 7. Menu / Nav
+- Item "Central de Operações" na `Sidebar` e `MobileBottomNav`.
+- `CommandPalette`: comando "Nova missão de operação".
 
-## Confirmações que preciso antes de codar
-1. **"Tarefa" = `rpg_missions`?** (é a única tabela que tem "atribuição a usuário" — as outras opções seriam `daily_items` ou `posts`.)
-2. **"Postagem próxima do horário" = 30 minutos antes?** (posso usar outro valor)
-3. **"Postagem atrasada" = 15 minutos depois sem status "Publicado"?**
-4. **"Evento próximo" e "gravação" = 1 hora antes?**
-5. **"Item do Dia a Dia pendente" = alerta às 20h se não estiver 100%?**
+### 8. Testes desta entrega
+Build + typecheck + security scan. Casos manuais:
+1. Criar/mover/editar missão.
+2. Concluir como owner → aparece em Concluídas, Desfazer restaura.
+3. Concluir sem permissão → RPC rejeita.
+4. Concluir com checklist pendente → alerta + confirmação.
+5. Reabrir → volta ao horizonte anterior.
+6. Concluir item do Dia a Dia → não some, chip aparece, filtro esconde.
+7. Push agendado de item concluído não é enviado.
+
+### O que **fica de fora** desta entrega (vai para 2 e 3)
+- Anexos com bucket privado.
+- Refatoração de preferências de notificação (dedup, agrupamento, modos instantâneo/resumo/silencioso).
+- Comentários em missão (thread).
+- Métricas / relatórios de complexidade.
+- Menções e recipient granular por evento.
+
+---
+
+## Entrega 2 — Notificações e comentários
+- Comentários em missão (`operations_mission_comments`) + menções `@`.
+- Preferências finas por evento (atribuição, prazo, menção, conclusão, reabertura).
+- Deduplicação por `deduplication_key` + modos instantâneo/resumo/silencioso.
+- Agrupamento "Missão atualizada com N alterações".
+
+## Entrega 3 — Anexos e métricas
+- Bucket privado `mission-attachments` com URLs assinadas, validação MIME/tamanho, limite por missão, aviso de proximidade do limite. Recomenda link do Drive para vídeos grandes.
+- Métricas separadas (concluídas, no prazo, reabertas, canceladas, por complexidade). Só admin gera relatório de equipe.
+- Sinalização de duplicatas na criação (mesmo título + owner + 60s).
+
+---
+
+## Detalhes técnicos (para revisão)
+
+**Por que tabela nova e não estender `rpg_missions`:** o banner da home e o painel RPG dependem do formato atual (`status: open|done`, `topics jsonb`). Uma tabela separada evita regressão no RPG e mantém RLS simples. Nome `operations_missions` deixa claro o escopo.
+
+**Reaproveitamento:** o componente de checklist do RPG pode ser extraído para `src/components/missions/ChecklistEditor.tsx` e usado por ambas.
+
+**Migrations desta entrega:**
+1. `create type operations_horizon`, `operations_status`, `operations_priority`, `operations_complexity`.
+2. `create table public.operations_missions` + GRANTs (`authenticated`, `service_role`) + RLS + policies + trigger `updated_at` + trigger de histórico.
+3. `create table public.operations_mission_history` + GRANTs + RLS (leitura pelos mesmos que veem a missão).
+4. `alter table public.daily_items add column completed / completed_at / completed_by / completion_note`.
+5. RPCs `complete_operations_mission`, `reopen_operations_mission`, `move_operations_mission`, `complete_daily_item`, `uncomplete_daily_item` — todas `SECURITY DEFINER`, `search_path=public`, validando `has_role`/ownership.
+
+**Arquivos novos:**
+- `src/pages/Operations.tsx`
+- `src/components/operations/MissionCard.tsx`, `MissionDialog.tsx`, `MissionCompleteDialog.tsx`, `MissionColumn.tsx`, `MissionFilters.tsx`, `OperationsHomeBanner.tsx`
+- `src/hooks/use-operations.ts`
+- `src/components/missions/ChecklistEditor.tsx` (extraído)
+- migration única com tudo acima
+
+**Arquivos editados:**
+- `src/App.tsx` (rota `/operacoes`)
+- `src/components/Sidebar.tsx`, `MobileBottomNav.tsx`, `CommandPalette.tsx`
+- `src/components/DailyView.tsx` + `src/hooks/use-daily-items.ts` (filtros, ordenação, seção recolhível, ação concluir/desfazer)
+- `supabase/functions/send-push-scheduled/index.ts` (checar concluído antes de enviar)
+
+**Nada é excluído do que existe hoje** (RPG, chat, alertas, automações, calendário, eventos, links, contatos, RPG, mobile).
+
+---
+
+Confirma essa divisão para eu começar pela Entrega 1?

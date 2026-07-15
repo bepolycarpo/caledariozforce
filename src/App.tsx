@@ -16,6 +16,7 @@ import Alerts from "./pages/Alerts.tsx";
 import EmailsDashboard from "./pages/EmailsDashboard.tsx";
 import OAuthConsent from "./pages/OAuthConsent.tsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
+import Operations from "./pages/Operations.tsx";
 import { CookieConsent } from "@/components/CookieConsent";
 
 const queryClient = new QueryClient();
@@ -38,6 +39,7 @@ const App = () => (
             <Route path="/emails" element={<ProtectedRoute requireAdmin><EmailsDashboard /></ProtectedRoute>} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/privacidade" element={<PrivacyPolicy />} />
+            <Route path="/operacoes" element={<ProtectedRoute><Operations /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <CookieConsent />

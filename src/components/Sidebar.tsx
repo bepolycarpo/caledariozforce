@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { forwardRef } from "react";
-import { BellRing, CheckCircle2, ChevronDown, FilterX, Instagram, LogOut, MessageCircle, Plus, Search, Shield, Smartphone, Users } from "lucide-react";
+import { BellRing, CheckCircle2, ChevronDown, FilterX, Instagram, LogOut, MessageCircle, Plus, Search, Shield, Smartphone, Target, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -143,6 +143,10 @@ export const Sidebar = forwardRef<HTMLInputElement, SidebarProps>(function Sideb
             {chatUnread > 99 ? "99+" : chatUnread}
           </Badge>
         )}
+      </Button>
+
+      <Button asChild variant="outline" className="w-full" size="lg">
+        <Link to="/operacoes"><Target className="h-4 w-4 mr-2" /> Central de Operações</Link>
       </Button>
 
 

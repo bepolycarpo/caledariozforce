@@ -9,7 +9,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { Calendar, CalendarDays, ClipboardList, FileSpreadsheet, List, LogOut, Package, PartyPopper, Plus, Printer, Shield, User, Users2 } from "lucide-react";
+import { Calendar, CalendarDays, ClipboardList, FileSpreadsheet, List, LogOut, Package, PartyPopper, Plus, Printer, Shield, Target, User, Users2 } from "lucide-react";
 import type { Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
 
@@ -151,6 +151,9 @@ export function CommandPalette({
         <CommandGroup heading="Navegação">
           <CommandItem onSelect={() => run(() => navigate("/perfil"))}>
             <User className="mr-2 h-4 w-4" /> Meu perfil
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => navigate("/operacoes"))}>
+            <Target className="mr-2 h-4 w-4" /> Central de Operações
           </CommandItem>
           {isAdmin && (
             <CommandItem onSelect={() => run(() => navigate("/usuarios"))}>

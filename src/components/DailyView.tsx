@@ -1,9 +1,9 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Plus, Search, ChevronDown, CalendarIcon, Printer, Trash2, Copy,
   MoreHorizontal, LayoutGrid, List as ListIcon, Download, Filter, X,
   CircleDashed, CirclePlay, CircleCheck, CircleAlert, FileText, Video, ClipboardList,
-  ClipboardCheck, Swords,
+  ClipboardCheck, Swords, Check, RotateCcw,
 } from "lucide-react";
 import { RpgSection } from "@/components/rpg/RpgSection";
 import { toast } from "sonner";
@@ -51,7 +51,7 @@ const KIND_ICON_CLS: Record<DailyKind, { Icon: typeof Video; tint: string; accen
 };
 
 export function DailyView({ defaultUserName }: Props) {
-  const { items, loading, deleteItem, duplicateItem } = useDailyItems();
+  const { items, loading, deleteItem, duplicateItem, completeItem, uncompleteItem } = useDailyItems();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<DailyItem | null>(null);
   const [dialogKind, setDialogKind] = useState<DailyKind>("production");
@@ -63,7 +63,12 @@ export function DailyView({ defaultUserName }: Props) {
   const [statusFilter, setStatusFilter] = useState<"all" | DailyStatus>("all");
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
   const [responsibleFilter, setResponsibleFilter] = useState<string>("all");
-  const [hideDone, setHideDone] = useState(false);
+  const [hideDone, setHideDone] = useState<boolean>(() => {
+    try { return localStorage.getItem("zforce:daily:hideDone") === "1"; } catch { return false; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem("zforce:daily:hideDone", hideDone ? "1" : "0"); } catch { /* noop */ }
+  }, [hideDone]);
   const [sort, setSort] = useState<SortKey>("date_desc");
   const [view, setView] = useState<ViewMode>("grid");
 
@@ -144,6 +149,29 @@ export function DailyView({ defaultUserName }: Props) {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao duplicar.");
     }
+  }
+
+  async function handleComplete(it: DailyItem) {
+    try {
+      await completeItem(it.id);
+      toast.success("Item concluído. Continua listado como registro.", {
+        action: {
+          label: "Desfazer",
+          onClick: async () => {
+            try { await uncompleteItem(it.id); toast.success("Conclusão desfeita."); }
+            catch (err) { toast.error(err instanceof Error ? err.message : "Erro ao desfazer."); }
+          },
+        },
+        duration: 10000,
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao concluir.");
+    }
+  }
+
+  async function handleUncomplete(it: DailyItem) {
+    try { await uncompleteItem(it.id); toast.success("Conclusão desfeita."); }
+    catch (err) { toast.error(err instanceof Error ? err.message : "Erro ao desfazer."); }
   }
 
   const activeFilterCount =
@@ -365,6 +393,8 @@ export function DailyView({ defaultUserName }: Props) {
           onDuplicate={handleDuplicate}
           onPrint={printDailyItem}
           onDelete={(it) => setConfirmDelete(it)}
+          onComplete={handleComplete}
+          onUncomplete={handleUncomplete}
         />
       ) : (
         <div className="space-y-6">
@@ -390,6 +420,8 @@ export function DailyView({ defaultUserName }: Props) {
                       onDuplicate={handleDuplicate}
                       onPrint={printDailyItem}
                       onDelete={(x) => setConfirmDelete(x)}
+                      onComplete={handleComplete}
+                      onUncomplete={handleUncomplete}
                     />
                   ))}
                 </div>
@@ -542,7 +574,7 @@ function EmptyState({
  * DAILY CARD (grid)
  * ================================================================ */
 function DailyCard({
-  item, onOpen, onHold, onDuplicate, onPrint, onDelete,
+  item, onOpen, onHold, onDuplicate, onPrint, onDelete, onComplete, onUncomplete,
 }: {
   item: DailyItem;
   onOpen: (it: DailyItem) => void;
@@ -550,6 +582,8 @@ function DailyCard({
   onDuplicate: (it: DailyItem) => void;
   onPrint: (it: DailyItem) => void;
   onDelete: (it: DailyItem) => void;
+  onComplete: (it: DailyItem) => void;
+  onUncomplete: (it: DailyItem) => void;
 }) {
   const status = deriveStatus(item);
   const stMeta = STATUS_META[status];
@@ -580,10 +614,23 @@ function DailyCard({
       onPointerUp={cancelHold}
       onPointerLeave={cancelHold}
       onPointerCancel={cancelHold}
-      className={`relative text-left bg-card border rounded-lg p-3 hover:shadow-md hover:border-primary/50 transition group select-none cursor-pointer ${stMeta.ring}`}
+      className={`relative text-left bg-card border rounded-lg p-3 hover:shadow-md hover:border-primary/50 transition group select-none cursor-pointer ${stMeta.ring} ${item.completed ? "opacity-70" : ""}`}
     >
-      {/* ⋯ menu */}
-      <div className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition" onClick={(e) => e.stopPropagation()}>
+      {/* ⋯ menu + ✓ */}
+      <div className="absolute top-1.5 right-1.5 flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition" onClick={(e) => e.stopPropagation()}>
+        {item.completed ? (
+          <Button
+            size="icon" variant="ghost" className="h-7 w-7 text-emerald-600"
+            aria-label="Desfazer conclusão"
+            onClick={(e) => { e.stopPropagation(); onUncomplete(item); }}
+          ><RotateCcw className="h-3.5 w-3.5" /></Button>
+        ) : (
+          <Button
+            size="icon" variant="ghost" className="h-7 w-7 text-emerald-700 hover:bg-emerald-500/10"
+            aria-label="Marcar como concluído"
+            onClick={(e) => { e.stopPropagation(); onComplete(item); }}
+          ><Check className="h-4 w-4" /></Button>
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Ações">
@@ -592,6 +639,15 @@ function DailyCard({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" onCloseAutoFocus={(e) => e.preventDefault()}>
             <DropdownMenuItem onSelect={() => onOpen(item)}>Editar</DropdownMenuItem>
+            {item.completed ? (
+              <DropdownMenuItem onSelect={() => onUncomplete(item)}>
+                <RotateCcw className="h-4 w-4 mr-2" /> Desfazer conclusão
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onSelect={() => onComplete(item)}>
+                <Check className="h-4 w-4 mr-2" /> Marcar como concluído
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onSelect={() => onDuplicate(item)}><Copy className="h-4 w-4 mr-2" /> Duplicar</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => onPrint(item)}><Printer className="h-4 w-4 mr-2" /> Imprimir</DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -613,9 +669,15 @@ function DailyCard({
               {stMeta.short}
             </span>
           </div>
-          <h4 className="font-semibold text-sm leading-tight group-hover:text-primary transition line-clamp-2">
+          <h4 className={`font-semibold text-sm leading-tight group-hover:text-primary transition line-clamp-2 ${item.completed ? "line-through text-muted-foreground" : ""}`}>
+            {item.completed && <Check className="inline h-3.5 w-3.5 mr-1 text-emerald-600" />}
             {item.title}
           </h4>
+          {item.completed && item.completed_at && (
+            <div className="text-[10px] text-emerald-700 dark:text-emerald-400 mt-0.5">
+              ✓ Concluído {new Date(item.completed_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+            </div>
+          )}
           <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-1 flex-wrap">
             <CalendarIcon className="h-3 w-3" />
             <span className={status === "overdue" ? "text-destructive font-medium" : ""}>{dateFmt}</span>
@@ -642,13 +704,15 @@ function DailyCard({
  * LIST MODE
  * ================================================================ */
 function ListMode({
-  items, onOpen, onDuplicate, onPrint, onDelete,
+  items, onOpen, onDuplicate, onPrint, onDelete, onComplete, onUncomplete,
 }: {
   items: DailyItem[];
   onOpen: (it: DailyItem) => void;
   onDuplicate: (it: DailyItem) => void;
   onPrint: (it: DailyItem) => void;
   onDelete: (it: DailyItem) => void;
+  onComplete: (it: DailyItem) => void;
+  onUncomplete: (it: DailyItem) => void;
 }) {
   return (
     <div className="bg-card border rounded-lg overflow-hidden">
@@ -704,6 +768,15 @@ function ListMode({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onSelect={() => onOpen(it)}>Editar</DropdownMenuItem>
+                  {it.completed ? (
+                    <DropdownMenuItem onSelect={() => onUncomplete(it)}>
+                      <RotateCcw className="h-4 w-4 mr-2" /> Desfazer conclusão
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem onSelect={() => onComplete(it)}>
+                      <Check className="h-4 w-4 mr-2" /> Marcar como concluído
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem onSelect={() => onDuplicate(it)}><Copy className="h-4 w-4 mr-2" /> Duplicar</DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => onPrint(it)}><Printer className="h-4 w-4 mr-2" /> Imprimir</DropdownMenuItem>
                   <DropdownMenuSeparator />
