@@ -259,12 +259,13 @@ function Counter({ label, value, tone, onClick }: { label: string; value: number
   );
 }
 
-function Column({ horizon, items, onNew, onOpen, onComplete, onMove }: {
+function Column({ horizon, items, onNew, onOpen, onComplete, onMove, onDropId }: {
   horizon: OpsHorizon; items: OpsMission[];
   onNew: () => void;
   onOpen: (m: OpsMission) => void;
   onComplete: (m: OpsMission) => void;
   onMove: (m: OpsMission, target: OpsHorizon) => void;
+  onDropId: (id: string, target: OpsHorizon) => void;
 }) {
   const [dragOver, setDragOver] = useState(false);
   return (
@@ -274,12 +275,7 @@ function Column({ horizon, items, onNew, onOpen, onComplete, onMove }: {
       onDrop={(e) => {
         e.preventDefault(); setDragOver(false);
         const id = e.dataTransfer.getData("text/plain");
-        const m = items.find((x) => x.id === id);
-        // Actual list is filtered per column; use datastr for cross-column moves
-        if (!m) {
-          const evt = new CustomEvent("ops:drop", { detail: { id, horizon } });
-          window.dispatchEvent(evt);
-        }
+        if (id) onDropId(id, horizon);
       }}
       className={`rounded-lg border bg-card/60 p-2.5 min-h-[240px] transition ${dragOver ? "ring-2 ring-primary/40" : ""}`}
     >
