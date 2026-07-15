@@ -13,6 +13,10 @@ export interface DailyItem {
   updated_by: string | null;
   created_at: string;
   updated_at: string;
+  completed?: boolean;
+  completed_at?: string | null;
+  completed_by?: string | null;
+  completion_note?: string | null;
 }
 
 // ---------- PRODUÇÃO DE VÍDEO ----------
@@ -273,8 +277,8 @@ function todayISO(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export function deriveStatus(item: Pick<DailyItem, "progress" | "date">): DailyStatus {
-  if (item.progress >= 100) return "done";
+export function deriveStatus(item: Pick<DailyItem, "progress" | "date" | "completed">): DailyStatus {
+  if (item.completed || item.progress >= 100) return "done";
   if (item.date < todayISO() && item.progress < 100) return "overdue";
   if (item.progress > 0) return "in_progress";
   return "new";

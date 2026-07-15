@@ -190,9 +190,10 @@ Deno.serve(async (req) => {
   if (brHour === 20) {
     const { data: items } = await supabase
       .from("daily_items")
-      .select("id,title,owner_id,progress,push_pending_sent_at")
+      .select("id,title,owner_id,progress,completed,push_pending_sent_at")
       .eq("date", todayStr)
       .lt("progress", 100)
+      .eq("completed", false)
       .is("push_pending_sent_at", null)
       .not("owner_id", "is", null);
     for (const it of items ?? []) {

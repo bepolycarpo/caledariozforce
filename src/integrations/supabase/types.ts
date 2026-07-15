@@ -478,6 +478,10 @@ export type Database = {
       }
       daily_items: {
         Row: {
+          completed: boolean
+          completed_at: string | null
+          completed_by: string | null
+          completion_note: string | null
           created_at: string
           data: Json
           date: string
@@ -493,6 +497,10 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          completed?: boolean
+          completed_at?: string | null
+          completed_by?: string | null
+          completion_note?: string | null
           created_at?: string
           data?: Json
           date?: string
@@ -508,6 +516,10 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          completed?: boolean
+          completed_at?: string | null
+          completed_by?: string | null
+          completion_note?: string | null
           created_at?: string
           data?: Json
           date?: string
@@ -992,6 +1004,137 @@ export type Database = {
           notify_deletion?: boolean
           notify_new_post?: boolean
           notify_reminders?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      operations_mission_history: {
+        Row: {
+          action: string
+          at: string
+          diff: Json | null
+          id: string
+          mission_id: string
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          at?: string
+          diff?: Json | null
+          id?: string
+          mission_id: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          at?: string
+          diff?: Json | null
+          id?: string
+          mission_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "operations_mission_history_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "operations_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      operations_missions: {
+        Row: {
+          archived_at: string | null
+          category: string | null
+          collaborator_ids: string[]
+          completed_at: string | null
+          completed_by: string | null
+          completion_note: string | null
+          complexity: Database["public"]["Enums"]["operations_complexity"]
+          created_at: string
+          created_by: string
+          description: string | null
+          due_date: string | null
+          due_time: string | null
+          estimated_effort_min: number | null
+          horizon: Database["public"]["Enums"]["operations_horizon"]
+          id: string
+          owner_id: string | null
+          previous_horizon:
+            | Database["public"]["Enums"]["operations_horizon"]
+            | null
+          previous_status:
+            | Database["public"]["Enums"]["operations_status"]
+            | null
+          priority: Database["public"]["Enums"]["operations_priority"]
+          reopened_at: string | null
+          reopened_by: string | null
+          status: Database["public"]["Enums"]["operations_status"]
+          title: string
+          topics: Json
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          category?: string | null
+          collaborator_ids?: string[]
+          completed_at?: string | null
+          completed_by?: string | null
+          completion_note?: string | null
+          complexity?: Database["public"]["Enums"]["operations_complexity"]
+          created_at?: string
+          created_by: string
+          description?: string | null
+          due_date?: string | null
+          due_time?: string | null
+          estimated_effort_min?: number | null
+          horizon?: Database["public"]["Enums"]["operations_horizon"]
+          id?: string
+          owner_id?: string | null
+          previous_horizon?:
+            | Database["public"]["Enums"]["operations_horizon"]
+            | null
+          previous_status?:
+            | Database["public"]["Enums"]["operations_status"]
+            | null
+          priority?: Database["public"]["Enums"]["operations_priority"]
+          reopened_at?: string | null
+          reopened_by?: string | null
+          status?: Database["public"]["Enums"]["operations_status"]
+          title: string
+          topics?: Json
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          category?: string | null
+          collaborator_ids?: string[]
+          completed_at?: string | null
+          completed_by?: string | null
+          completion_note?: string | null
+          complexity?: Database["public"]["Enums"]["operations_complexity"]
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          due_date?: string | null
+          due_time?: string | null
+          estimated_effort_min?: number | null
+          horizon?: Database["public"]["Enums"]["operations_horizon"]
+          id?: string
+          owner_id?: string | null
+          previous_horizon?:
+            | Database["public"]["Enums"]["operations_horizon"]
+            | null
+          previous_status?:
+            | Database["public"]["Enums"]["operations_status"]
+            | null
+          priority?: Database["public"]["Enums"]["operations_priority"]
+          reopened_at?: string | null
+          reopened_by?: string | null
+          status?: Database["public"]["Enums"]["operations_status"]
+          title?: string
+          topics?: Json
           updated_at?: string
         }
         Relationships: []
@@ -1829,6 +1972,86 @@ export type Database = {
           phone: string
         }[]
       }
+      can_edit_operations_mission: {
+        Args: {
+          _mission: Database["public"]["Tables"]["operations_missions"]["Row"]
+        }
+        Returns: boolean
+      }
+      can_view_operations_mission: {
+        Args: {
+          _mission: Database["public"]["Tables"]["operations_missions"]["Row"]
+        }
+        Returns: boolean
+      }
+      complete_daily_item: {
+        Args: { _item_id: string; _note?: string }
+        Returns: {
+          completed: boolean
+          completed_at: string | null
+          completed_by: string | null
+          completion_note: string | null
+          created_at: string
+          data: Json
+          date: string
+          id: string
+          kind: string
+          notes: string | null
+          owner_id: string | null
+          progress: number
+          push_pending_sent_at: string | null
+          responsible: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "daily_items"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      complete_operations_mission: {
+        Args: { _mission_id: string; _note?: string }
+        Returns: {
+          archived_at: string | null
+          category: string | null
+          collaborator_ids: string[]
+          completed_at: string | null
+          completed_by: string | null
+          completion_note: string | null
+          complexity: Database["public"]["Enums"]["operations_complexity"]
+          created_at: string
+          created_by: string
+          description: string | null
+          due_date: string | null
+          due_time: string | null
+          estimated_effort_min: number | null
+          horizon: Database["public"]["Enums"]["operations_horizon"]
+          id: string
+          owner_id: string | null
+          previous_horizon:
+            | Database["public"]["Enums"]["operations_horizon"]
+            | null
+          previous_status:
+            | Database["public"]["Enums"]["operations_status"]
+            | null
+          priority: Database["public"]["Enums"]["operations_priority"]
+          reopened_at: string | null
+          reopened_by: string | null
+          status: Database["public"]["Enums"]["operations_status"]
+          title: string
+          topics: Json
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "operations_missions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
@@ -1861,6 +2084,49 @@ export type Database = {
         Args: { _conversation_id: string; _user_id: string }
         Returns: boolean
       }
+      move_operations_mission: {
+        Args: {
+          _mission_id: string
+          _new_horizon: Database["public"]["Enums"]["operations_horizon"]
+        }
+        Returns: {
+          archived_at: string | null
+          category: string | null
+          collaborator_ids: string[]
+          completed_at: string | null
+          completed_by: string | null
+          completion_note: string | null
+          complexity: Database["public"]["Enums"]["operations_complexity"]
+          created_at: string
+          created_by: string
+          description: string | null
+          due_date: string | null
+          due_time: string | null
+          estimated_effort_min: number | null
+          horizon: Database["public"]["Enums"]["operations_horizon"]
+          id: string
+          owner_id: string | null
+          previous_horizon:
+            | Database["public"]["Enums"]["operations_horizon"]
+            | null
+          previous_status:
+            | Database["public"]["Enums"]["operations_status"]
+            | null
+          priority: Database["public"]["Enums"]["operations_priority"]
+          reopened_at: string | null
+          reopened_by: string | null
+          status: Database["public"]["Enums"]["operations_status"]
+          title: string
+          topics: Json
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "operations_missions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -1878,6 +2144,77 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      reopen_operations_mission: {
+        Args: {
+          _mission_id: string
+          _new_status?: Database["public"]["Enums"]["operations_status"]
+        }
+        Returns: {
+          archived_at: string | null
+          category: string | null
+          collaborator_ids: string[]
+          completed_at: string | null
+          completed_by: string | null
+          completion_note: string | null
+          complexity: Database["public"]["Enums"]["operations_complexity"]
+          created_at: string
+          created_by: string
+          description: string | null
+          due_date: string | null
+          due_time: string | null
+          estimated_effort_min: number | null
+          horizon: Database["public"]["Enums"]["operations_horizon"]
+          id: string
+          owner_id: string | null
+          previous_horizon:
+            | Database["public"]["Enums"]["operations_horizon"]
+            | null
+          previous_status:
+            | Database["public"]["Enums"]["operations_status"]
+            | null
+          priority: Database["public"]["Enums"]["operations_priority"]
+          reopened_at: string | null
+          reopened_by: string | null
+          status: Database["public"]["Enums"]["operations_status"]
+          title: string
+          topics: Json
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "operations_missions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      uncomplete_daily_item: {
+        Args: { _item_id: string }
+        Returns: {
+          completed: boolean
+          completed_at: string | null
+          completed_by: string | null
+          completion_note: string | null
+          created_at: string
+          data: Json
+          date: string
+          id: string
+          kind: string
+          notes: string | null
+          owner_id: string | null
+          progress: number
+          push_pending_sent_at: string | null
+          responsible: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "daily_items"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {
@@ -1909,6 +2246,16 @@ export type Database = {
         | "em_andamento"
         | "concluido"
         | "cancelado"
+      operations_complexity: "small" | "medium" | "large" | "strategic"
+      operations_horizon: "short" | "medium" | "long"
+      operations_priority: "low" | "normal" | "high" | "urgent"
+      operations_status:
+        | "todo"
+        | "in_progress"
+        | "waiting"
+        | "blocked"
+        | "done"
+        | "canceled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2066,6 +2413,17 @@ export const Constants = {
         "em_andamento",
         "concluido",
         "cancelado",
+      ],
+      operations_complexity: ["small", "medium", "large", "strategic"],
+      operations_horizon: ["short", "medium", "long"],
+      operations_priority: ["low", "normal", "high", "urgent"],
+      operations_status: [
+        "todo",
+        "in_progress",
+        "waiting",
+        "blocked",
+        "done",
+        "canceled",
       ],
     },
   },
