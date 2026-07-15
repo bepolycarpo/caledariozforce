@@ -39,6 +39,7 @@ const App = () => (
             <Route path="/emails" element={<ProtectedRoute requireAdmin><EmailsDashboard /></ProtectedRoute>} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/privacidade" element={<PrivacyPolicy />} />
+            <Route path="/operacoes" element={<ProtectedRoute><Operations /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <CookieConsent />
