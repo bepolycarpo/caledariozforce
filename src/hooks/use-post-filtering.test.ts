@@ -120,10 +120,10 @@ describe("usePostFiltering", () => {
 
   it("metrics counts and percentage", () => {
     const posts = [
-      makePost({ date: "2026-07-01", status: "Ideia" }),
-      makePost({ date: "2026-07-02", status: "Roteiro" }),
-      makePost({ date: "2026-07-03", status: "Agendado" }),
-      makePost({ date: "2026-07-04", status: "Publicado", completed: true }),
+      makePost({ date: "2026-07-01", status: "para_comecar" }),
+      makePost({ date: "2026-07-02", status: "para_reparar" }),
+      makePost({ date: "2026-07-03", status: "programado" }),
+      makePost({ date: "2026-07-04", status: "finalizado", completed: true }),
     ];
     const { result } = renderHook(() => usePostFiltering(posts, july, weekStart));
     expect(result.current.metrics.total).toBe(4);
