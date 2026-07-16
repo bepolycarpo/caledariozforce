@@ -305,7 +305,7 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
           priority: input.priority ?? "normal",
           created_by: user.id,
           due_date: input.due_date ?? null,
-        } as MissionUpdate)
+        })
         .select("*")
         .single();
 
