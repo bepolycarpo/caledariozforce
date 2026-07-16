@@ -304,9 +304,11 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
           topics: topics as unknown as Json,
           priority: input.priority ?? "normal",
           created_by: user.id,
-        })
+          due_date: input.due_date ?? null,
+        } as MissionUpdate)
         .select("*")
         .single();
+
       if (error) {
         console.error("create mission failed:", error);
         toast.error("Não foi possível criar a missão.");
