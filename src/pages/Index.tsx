@@ -422,7 +422,7 @@ const Index = () => {
 
   return (
     <>
-      <MissionAlertDialog />
+      <Suspense fallback={null}><MissionAlertDialog /></Suspense>
       <div className="min-h-dvh bg-background flex flex-col md:flex-row">
         {/* ================= Mobile top bar ================= */}
         <header
