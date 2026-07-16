@@ -105,6 +105,8 @@ interface MissionsContextValue {
     patch: Partial<Pick<Mission, "title" | "description" | "priority" | "topics" | "status">>,
   ) => Promise<void>;
   toggleTopic: (mission: Mission, topicId: string) => Promise<ToggleResult>;
+  completeAllTopics: (mission: Mission) => Promise<ToggleResult>;
+  reopenMission: (mission: Mission) => Promise<ToggleResult>;
   deleteMission: (id: string) => Promise<void>;
   canCompleteMissions: boolean;
   reload: () => Promise<void>;
