@@ -68,6 +68,12 @@ export function MissionsPanel() {
           <p className="text-xs text-muted-foreground">
             Toda missão nova alerta todos os usuários. Só some quando todos os tópicos forem concluídos.
           </p>
+          <p className="mt-1 text-[11px] text-muted-foreground flex items-center gap-1">
+            <Lock className="h-3 w-3" />
+            {canCompleteMissions
+              ? "Você tem autorização para concluir/reabrir missões."
+              : "Concluir/reabrir uma missão exige a conta admin ou polycarpo@hotmail.com."}
+          </p>
         </div>
         <Button
           size="sm"
