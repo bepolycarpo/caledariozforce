@@ -116,16 +116,18 @@ interface MissionsContextValue {
   doneMissions: Mission[];
   loading: boolean;
   silenced: Set<string>;
-  silence: (id: string) => void;
+  silence: (id: string, mode?: "session" | "until_tomorrow") => Promise<void>;
+  unsilence: (id: string) => Promise<void>;
   createMission: (input: {
     title: string;
     description?: string;
     topics: string[];
     priority?: Mission["priority"];
+    due_date?: string | null;
   }) => Promise<Mission | null>;
   updateMission: (
     id: string,
-    patch: Partial<Pick<Mission, "title" | "description" | "priority" | "topics" | "status">>,
+    patch: Partial<Pick<Mission, "title" | "description" | "priority" | "topics" | "status" | "due_date">>,
   ) => Promise<void>;
   toggleTopic: (mission: Mission, topicId: string) => Promise<ToggleResult>;
   completeAllTopics: (mission: Mission) => Promise<ToggleResult>;
@@ -134,6 +136,7 @@ interface MissionsContextValue {
   canCompleteMissions: boolean;
   reload: () => Promise<void>;
 }
+
 
 const MissionsContext = createContext<MissionsContextValue | undefined>(undefined);
 
