@@ -74,7 +74,14 @@ const GROUPS: Array<{
       { key: "notify_review_decided", label: "Aprovado ou alteração pedida", desc: "Quando decidem sobre um conteúdo seu.", icon: CheckSquare },
     ],
   },
+  {
+    title: "Guilda",
+    items: [
+      { key: "notify_guild_mission", label: "Nova missão da guilda", desc: "Quando qualquer missão nova é criada pra guilda.", icon: Trophy },
+    ],
+  },
 ];
+
 
 export function AlertPreferences() {
   const [loading, setLoading] = useState(true);
