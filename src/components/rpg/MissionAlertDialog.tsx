@@ -7,6 +7,7 @@ import { useMissionAttention } from "@/hooks/use-mission-attention";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { BlockedMissionDialog, type BlockedAction } from "./BlockedMissionDialog";
 
 /**
  * Pop-up de missões — abre UMA VEZ por sessão, quando o usuário entra
