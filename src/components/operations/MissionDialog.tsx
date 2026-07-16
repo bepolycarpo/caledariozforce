@@ -14,6 +14,7 @@ import {
   OPS_LABELS, useOperations, type OpsHorizon, type OpsStatus,
   type OpsPriority, type OpsComplexity, type OpsMission, type OpsTopic,
 } from "@/hooks/use-operations";
+import { VoiceMissionButton, type VoiceMissionResult } from "@/components/operations/VoiceMissionButton";
 
 interface Props {
   open: boolean;
@@ -46,6 +47,28 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
   const [dueTime, setDueTime] = useState<string>("");
   const [topics, setTopics] = useState<OpsTopic[]>([]);
   const [saving, setSaving] = useState(false);
+  const [transcript, setTranscript] = useState<string>("");
+
+  function applyVoice(r: VoiceMissionResult) {
+    const m = r.mission ?? {};
+    setTranscript(r.transcript ?? "");
+    if (m.title) setTitle(m.title);
+    if (m.description) setDescription((prev) => (prev ? `${prev}\n\n${m.description}` : m.description!));
+    if (m.category) setCategory(m.category);
+    if (m.horizon) setHorizon(m.horizon);
+    if (m.status) setStatus(m.status);
+    if (m.priority) setPriority(m.priority);
+    if (m.complexity) setComplexity(m.complexity);
+    if (typeof m.estimated_effort_min === "number") setEffort(String(m.estimated_effort_min));
+    if (m.due_date) setDueDate(m.due_date);
+    if (m.due_time) setDueTime(m.due_time);
+    if (Array.isArray(m.topics) && m.topics.length > 0) {
+      setTopics((prev) => [
+        ...prev,
+        ...m.topics!.filter((t) => t && t.trim()).map((t) => newTopic(t.trim())),
+      ]);
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -123,6 +146,30 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
         <DialogHeader>
           <DialogTitle>{isEdit ? "Editar missão" : "Nova missão"}</DialogTitle>
         </DialogHeader>
+
+        {!isDone && (
+          <div className="rounded-lg border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold flex items-center gap-1.5">
+                  🎙️ Modo de voz
+                </p>
+                <p className="text-[11px] text-muted-foreground leading-tight">
+                  Aperte e fale tudo: título, descrição, prazo, prioridade, etapas. A IA preenche os campos.
+                </p>
+              </div>
+              <VoiceMissionButton onResult={applyVoice} />
+            </div>
+            {transcript && (
+              <details className="mt-2">
+                <summary className="text-[11px] text-muted-foreground cursor-pointer hover:text-foreground">
+                  Ver transcrição
+                </summary>
+                <p className="mt-1 text-[11px] text-muted-foreground italic whitespace-pre-wrap">{transcript}</p>
+              </details>
+            )}
+          </div>
+        )}
 
         {isDone && (
           <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
