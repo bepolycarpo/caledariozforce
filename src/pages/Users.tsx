@@ -3,23 +3,35 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
-import { ArrowLeft, Check, MessageCircle, X } from "lucide-react";
+import { ArrowLeft, Check, MessageCircle, ShieldCheck, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
 type Row = { id: string; email: string | null; display_name: string; approved: boolean; created_at: string; google_calendar_email: string | null; phone: string | null; avatar_url: string | null; bio: string | null };
+type RoleRow = { user_id: string; role: string };
 
 export default function Users() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [rows, setRows] = useState<Row[]>([]);
+  const [rolesByUser, setRolesByUser] = useState<Record<string, Set<string>>>({});
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase.rpc("admin_list_profiles");
-    if (error) toast.error(error.message);
-    setRows((data ?? []) as Row[]);
+    const [profs, rolesRes] = await Promise.all([
+      supabase.rpc("admin_list_profiles"),
+      supabase.from("user_roles").select("user_id, role"),
+    ]);
+    if (profs.error) toast.error(profs.error.message);
+    if (rolesRes.error) toast.error(rolesRes.error.message);
+    setRows((profs.data ?? []) as Row[]);
+    const map: Record<string, Set<string>> = {};
+    for (const r of (rolesRes.data ?? []) as RoleRow[]) {
+      (map[r.user_id] ??= new Set()).add(r.role);
+    }
+    setRolesByUser(map);
     setLoading(false);
   };
 
@@ -37,6 +49,18 @@ export default function Users() {
     }
   };
 
+  const setRole = async (userId: string, role: "guild_master" | "admin", grant: boolean) => {
+    if (grant) {
+      const { error } = await supabase.from("user_roles").insert({ user_id: userId, role });
+      if (error && error.code !== "23505") { toast.error(error.message); return; }
+    } else {
+      const { error } = await supabase.from("user_roles").delete().eq("user_id", userId).eq("role", role);
+      if (error) { toast.error(error.message); return; }
+    }
+    toast.success(grant ? "Papel concedido" : "Papel removido");
+    load();
+  };
+
   const saveGcalEmail = async (id: string, value: string) => {
     const v = value.trim();
     if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast.error("E-mail inválido"); return; }
@@ -44,6 +68,7 @@ export default function Users() {
     if (error) toast.error(error.message);
     else { toast.success("Google Agenda atualizado"); load(); }
   };
+
 
   return (
     <main className="min-h-dvh bg-background p-4 sm:p-8">
