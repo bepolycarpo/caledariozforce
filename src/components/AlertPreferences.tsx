@@ -15,7 +15,8 @@ type PrefKey =
   | "notify_recording_upcoming"
   | "notify_daily_pending"
   | "notify_review_submitted"
-  | "notify_review_decided";
+  | "notify_review_decided"
+  | "notify_guild_mission";
 
 type Prefs = Record<PrefKey, boolean>;
 
@@ -30,7 +31,9 @@ const DEFAULTS: Prefs = {
   notify_daily_pending: true,
   notify_review_submitted: true,
   notify_review_decided: true,
+  notify_guild_mission: true,
 };
+
 
 const GROUPS: Array<{
   title: string;
