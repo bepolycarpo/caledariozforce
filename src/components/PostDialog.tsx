@@ -693,12 +693,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 </div>
                 <div className="grid gap-2">
                   <Label>Status</Label>
-                  <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {POST_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
+                  <StatusSelector value={form.status} onChange={(v) => setForm({ ...form, status: v })} />
                 </div>
               </div>
 
