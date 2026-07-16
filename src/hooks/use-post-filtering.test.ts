@@ -9,7 +9,7 @@ const makePost = (over: Partial<Post> = {}): Post => ({
   date: over.date ?? "2026-07-15",
   time: over.time ?? null,
   type: over.type ?? "Reels",
-  status: over.status ?? "Ideia",
+  status: over.status ?? "para_comecar",
   owner: over.owner ?? null,
   campaign: over.campaign ?? null,
   caption: over.caption ?? null,
