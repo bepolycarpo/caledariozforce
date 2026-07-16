@@ -14,8 +14,22 @@ import { BlockedMissionDialog, type BlockedAction } from "./BlockedMissionDialog
 export function MissionsHomeBanner() {
   const { user } = useAuth();
   const { openMissions, loading, toggleTopic } = useMissions();
+  const [blocked, setBlocked] = useState<{ open: boolean; action: BlockedAction }>({
+    open: false,
+    action: "complete",
+  });
 
   if (loading || openMissions.length === 0 || !user) return null;
+
+  const handleToggle = async (mission: Mission, topicId: string) => {
+    const topic = mission.topics.find((t) => t.id === topicId);
+    const willComplete = topic && !topic.done;
+    const wouldReopen = mission.status === "done" && !willComplete;
+    const res = await toggleTopic(mission, topicId);
+    if (!res.ok && res.reason === "unauthorized") {
+      setBlocked({ open: true, action: wouldReopen ? "reopen" : "complete" });
+    }
+  };
 
   return (
     <section
@@ -41,12 +55,19 @@ export function MissionsHomeBanner() {
 
       <div className="grid gap-3 sm:gap-4">
         {openMissions.map((m) => (
-          <MissionBigCard key={m.id} mission={m} onToggleTopic={(t) => toggleTopic(m, t)} />
+          <MissionBigCard key={m.id} mission={m} onToggleTopic={(t) => handleToggle(m, t)} />
         ))}
       </div>
+
+      <BlockedMissionDialog
+        open={blocked.open}
+        action={blocked.action}
+        onOpenChange={(o) => setBlocked((p) => ({ ...p, open: o }))}
+      />
     </section>
   );
 }
+
 
 function MissionBigCard({
   mission,
