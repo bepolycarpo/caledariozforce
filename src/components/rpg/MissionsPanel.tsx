@@ -304,8 +304,11 @@ function MissionCard({
   mission,
   silenced,
   currentUserId,
+  profileMap,
+  canCompleteMissions,
   onSilence,
   onToggleTopic,
+  onCompleteAll,
   onEdit,
   onDelete,
   compact,
@@ -313,8 +316,11 @@ function MissionCard({
   mission: Mission;
   silenced: boolean;
   currentUserId?: string;
+  profileMap: Map<string, string>;
+  canCompleteMissions: boolean;
   onSilence: () => void;
   onToggleTopic: (topicId: string) => void;
+  onCompleteAll: () => void;
   onEdit: () => void;
   onDelete: () => void;
   compact?: boolean;
@@ -324,6 +330,9 @@ function MissionCard({
   const pct = total === 0 ? 0 : Math.round((done / total) * 100);
   const isDone = mission.status === "done";
   const canDelete = currentUserId === mission.created_by;
+  const completedByName = mission.completed_by ? profileMap.get(mission.completed_by) : null;
+  const remaining = total - done;
+  const showCompleteAll = !isDone && canCompleteMissions && remaining > 1;
 
   return (
     <div
@@ -355,9 +364,27 @@ function MissionCard({
           )}
           <p className="text-[10px] text-muted-foreground/80 mt-1">
             Criada {formatDistanceToNow(new Date(mission.created_at), { locale: ptBR, addSuffix: true })}
+            {isDone && mission.completed_at && (
+              <>
+                {" · "}Concluída{" "}
+                {formatDistanceToNow(new Date(mission.completed_at), { locale: ptBR, addSuffix: true })}
+                {completedByName && ` por ${completedByName}`}
+              </>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-1">
+          {showCompleteAll && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={onCompleteAll}
+              title="Marcar todos os tópicos e concluir a missão"
+            >
+              <CheckCheck className="h-3.5 w-3.5 mr-1" />
+              <span className="text-xs">Marcar todos</span>
+            </Button>
+          )}
           {!silenced && !isDone && (
             <Button size="sm" variant="ghost" onClick={onSilence} title="Silenciar até o próximo login">
               <BellOff className="h-3.5 w-3.5" />
@@ -391,7 +418,12 @@ function MissionCard({
       {!compact && (
         <ul className="mt-2 space-y-1">
           {mission.topics.map((t) => (
-            <TopicRow key={t.id} topic={t} onToggle={() => onToggleTopic(t.id)} />
+            <TopicRow
+              key={t.id}
+              topic={t}
+              profileMap={profileMap}
+              onToggle={() => onToggleTopic(t.id)}
+            />
           ))}
         </ul>
       )}
@@ -399,32 +431,58 @@ function MissionCard({
   );
 }
 
-function TopicRow({ topic, onToggle }: { topic: MissionTopic; onToggle: () => void }) {
-  return (
-    <li>
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={topic.done}
-        aria-label={`${topic.done ? "Desmarcar" : "Marcar"} tópico: ${topic.text}`}
-        onClick={onToggle}
+function TopicRow({
+  topic,
+  profileMap,
+  onToggle,
+}: {
+  topic: MissionTopic;
+  profileMap: Map<string, string>;
+  onToggle: () => void;
+}) {
+  const doneByName = topic.done_by ? profileMap.get(topic.done_by) : null;
+  const doneWhen = topic.done_at
+    ? fmtDist(new Date(topic.done_at), { locale: ptBR, addSuffix: true })
+    : null;
+  const tooltip = topic.done && (doneByName || doneWhen)
+    ? `Concluído${doneByName ? ` por ${doneByName}` : ""}${doneWhen ? ` ${doneWhen}` : ""}`
+    : null;
+
+  const button = (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={topic.done}
+      aria-label={`${topic.done ? "Desmarcar" : "Marcar"} tópico: ${topic.text}`}
+      onClick={onToggle}
+      className={cn(
+        "w-full flex items-center gap-2 text-left px-2 py-1.5 rounded-md text-sm transition",
+        "hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      )}
+    >
+      <span
         className={cn(
-          "w-full flex items-center gap-2 text-left px-2 py-1.5 rounded-md text-sm transition",
-          "hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "h-4 w-4 rounded border flex items-center justify-center shrink-0",
+          topic.done ? "bg-primary border-primary text-primary-foreground" : "border-border bg-background",
         )}
       >
-        <span
-          className={cn(
-            "h-4 w-4 rounded border flex items-center justify-center shrink-0",
-            topic.done ? "bg-primary border-primary text-primary-foreground" : "border-border bg-background",
-          )}
-        >
-          {topic.done && <Check className="h-3 w-3" />}
-        </span>
-        <span className={cn("min-w-0 flex-1", topic.done && "line-through text-muted-foreground")}>
-          {topic.text}
-        </span>
-      </button>
+        {topic.done && <Check className="h-3 w-3" />}
+      </span>
+      <span className={cn("min-w-0 flex-1", topic.done && "line-through text-muted-foreground")}>
+        {topic.text}
+      </span>
+    </button>
+  );
+
+  if (!tooltip) return <li>{button}</li>;
+  return (
+    <li>
+      <TooltipProvider delayDuration={200}>
+        <Tooltip>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent side="top" className="text-xs">{tooltip}</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     </li>
   );
 }
