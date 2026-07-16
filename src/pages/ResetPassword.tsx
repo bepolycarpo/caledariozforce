@@ -51,7 +51,7 @@ export default function ResetPassword() {
     <main className="min-h-dvh flex items-center justify-center p-6 relative overflow-hidden bg-background">
       <div
         aria-hidden
-        className="absolute inset-0 pointer-events-none bg-cover bg-center"
+        className="absolute inset-0 pointer-events-none bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${loginBg.url})` }}
       />
       <div aria-hidden className="absolute inset-0 pointer-events-none bg-background/60 backdrop-blur-sm" />
