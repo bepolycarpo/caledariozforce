@@ -3,23 +3,35 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
-import { ArrowLeft, Check, MessageCircle, X } from "lucide-react";
+import { ArrowLeft, Check, MessageCircle, ShieldCheck, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
 type Row = { id: string; email: string | null; display_name: string; approved: boolean; created_at: string; google_calendar_email: string | null; phone: string | null; avatar_url: string | null; bio: string | null };
+type RoleRow = { user_id: string; role: string };
 
 export default function Users() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [rows, setRows] = useState<Row[]>([]);
+  const [rolesByUser, setRolesByUser] = useState<Record<string, Set<string>>>({});
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase.rpc("admin_list_profiles");
-    if (error) toast.error(error.message);
-    setRows((data ?? []) as Row[]);
+    const [profs, rolesRes] = await Promise.all([
+      supabase.rpc("admin_list_profiles"),
+      supabase.from("user_roles").select("user_id, role"),
+    ]);
+    if (profs.error) toast.error(profs.error.message);
+    if (rolesRes.error) toast.error(rolesRes.error.message);
+    setRows((profs.data ?? []) as Row[]);
+    const map: Record<string, Set<string>> = {};
+    for (const r of (rolesRes.data ?? []) as RoleRow[]) {
+      (map[r.user_id] ??= new Set()).add(r.role);
+    }
+    setRolesByUser(map);
     setLoading(false);
   };
 
@@ -37,6 +49,18 @@ export default function Users() {
     }
   };
 
+  const setRole = async (userId: string, role: "guild_master" | "admin", grant: boolean) => {
+    if (grant) {
+      const { error } = await supabase.from("user_roles").insert({ user_id: userId, role });
+      if (error && error.code !== "23505") { toast.error(error.message); return; }
+    } else {
+      const { error } = await supabase.from("user_roles").delete().eq("user_id", userId).eq("role", role);
+      if (error) { toast.error(error.message); return; }
+    }
+    toast.success(grant ? "Papel concedido" : "Papel removido");
+    load();
+  };
+
   const saveGcalEmail = async (id: string, value: string) => {
     const v = value.trim();
     if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast.error("E-mail inválido"); return; }
@@ -44,6 +68,7 @@ export default function Users() {
     if (error) toast.error(error.message);
     else { toast.success("Google Agenda atualizado"); load(); }
   };
+
 
   return (
     <main className="min-h-dvh bg-background p-4 sm:p-8">
@@ -56,7 +81,9 @@ export default function Users() {
 
         <header>
           <h1 className="text-2xl font-bold text-primary">Gerenciar usuários</h1>
-          <p className="text-sm text-muted-foreground">Aprove ou revogue o acesso e configure o Google Agenda de cada usuário.</p>
+          <p className="text-sm text-muted-foreground">
+            Aprove ou revogue o acesso, configure o Google Agenda e defina quem pode concluir missões da guilda (papel <strong>Mestre da Guilda</strong>).
+          </p>
         </header>
 
         <div className="bg-card border rounded-lg overflow-hidden">
@@ -67,15 +94,16 @@ export default function Users() {
                 <th className="px-4 py-2.5 font-medium">E-mail</th>
                 <th className="px-4 py-2.5 font-medium">Google Agenda</th>
                 <th className="px-4 py-2.5 font-medium">Status</th>
+                <th className="px-4 py-2.5 font-medium">Papéis</th>
                 <th className="px-4 py-2.5 font-medium text-right">Ação</th>
               </tr>
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">Carregando...</td></tr>
+                <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">Carregando...</td></tr>
               )}
               {!loading && rows.length === 0 && (
-                <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">Nenhum usuário.</td></tr>
+                <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">Nenhum usuário.</td></tr>
               )}
               {rows.map((r) => (
                 <tr key={r.id} className="border-t align-top">
@@ -110,6 +138,36 @@ export default function Users() {
                     ) : (
                       <span className="inline-flex items-center text-xs rounded-md bg-warning/15 text-warning-foreground dark:text-warning px-2 py-0.5">Pendente</span>
                     )}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    {(() => {
+                      const uroles = rolesByUser[r.id] ?? new Set<string>();
+                      const isUserAdmin = uroles.has("admin");
+                      const isGuildMaster = uroles.has("guild_master");
+                      return (
+                        <div className="flex flex-col gap-1.5">
+                          {isUserAdmin && (
+                            <span className="inline-flex items-center gap-1 text-[11px] rounded-md bg-primary/15 text-primary px-2 py-0.5 w-fit">
+                              <ShieldCheck className="h-3 w-3" /> Admin
+                            </span>
+                          )}
+                          <label className="inline-flex items-center gap-2 text-xs">
+                            <Switch
+                              checked={isGuildMaster || isUserAdmin}
+                              disabled={!isAdmin || isUserAdmin}
+                              onCheckedChange={(v) => setRole(r.id, "guild_master", v)}
+                              aria-label="Mestre da Guilda"
+                            />
+                            <span className="inline-flex items-center gap-1 text-muted-foreground">
+                              <Trophy className="h-3 w-3" /> Mestre da Guilda
+                            </span>
+                          </label>
+                          {isUserAdmin && (
+                            <span className="text-[10px] text-muted-foreground">Admins já concluem missões.</span>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="px-4 py-2.5 text-right">
                     {r.id === user?.id ? (

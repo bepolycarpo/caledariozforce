@@ -18,6 +18,7 @@ type AuthContextValue = {
   user: User | null;
   profile: Profile | null;
   isAdmin: boolean;
+  roles: string[];
   loading: boolean;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -29,17 +30,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [roles, setRoles] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadProfile = async (userId: string) => {
-    const [{ data: prof }, { data: roles }, { data: contact }] = await Promise.all([
+    const [{ data: prof }, { data: rolesData }, { data: contact }] = await Promise.all([
       supabase.from("profiles").select("id,email,display_name,approved,avatar_url,bio").eq("id", userId).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", userId),
       supabase.rpc("get_my_contact").maybeSingle(),
     ]);
     const c = (contact ?? {}) as { phone?: string | null; google_calendar_email?: string | null };
     setProfile(prof ? ({ ...(prof as object), phone: c.phone ?? null, google_calendar_email: c.google_calendar_email ?? null } as Profile) : null);
-    setIsAdmin(!!roles?.some((r: { role: string }) => r.role === "admin"));
+    const roleList = (rolesData ?? []).map((r: { role: string }) => r.role);
+    setRoles(roleList);
+    setIsAdmin(roleList.includes("admin"));
   };
 
   useEffect(() => {
@@ -50,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setProfile(null);
         setIsAdmin(false);
+        setRoles([]);
       }
     });
 
@@ -67,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user: session?.user ?? null,
     profile,
     isAdmin,
+    roles,
     loading,
     signOut: async () => {
       await supabase.auth.signOut();
@@ -75,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (session?.user) await loadProfile(session.user.id);
     },
   };
+
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -31,7 +31,7 @@ export function MissionsPanel() {
   const handleToggleTopic = async (mission: Mission, topicId: string) => {
     const res = await toggleTopic(mission, topicId);
     if (!res.ok && res.reason === "unauthorized") {
-      toast.error("Só o admin ou polycarpo@hotmail.com pode concluir/reabrir uma missão da guilda.");
+      toast.error("Só admins ou usuários com o papel “Mestre da Guilda” podem concluir/reabrir uma missão.");
     }
   };
 
@@ -72,7 +72,7 @@ export function MissionsPanel() {
             <Lock className="h-3 w-3" />
             {canCompleteMissions
               ? "Você tem autorização para concluir/reabrir missões."
-              : "Concluir/reabrir uma missão exige a conta admin ou polycarpo@hotmail.com."}
+              : "Concluir/reabrir uma missão exige o papel Admin ou Mestre da Guilda. Peça a um admin em Usuários."}
           </p>
         </div>
         <Button

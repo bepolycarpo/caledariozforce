@@ -47,12 +47,11 @@ function writeSilenced(set: Set<string>) {
   }
 }
 
-const AUTHORIZED_COMPLETER_EMAIL = "polycarpo@hotmail.com";
+export const GUILD_MASTER_ROLE = "guild_master";
 
 export function useMissions() {
-  const { user, profile, isAdmin } = useAuth();
-  const canCompleteMissions =
-    isAdmin || (profile?.email?.toLowerCase() === AUTHORIZED_COMPLETER_EMAIL);
+  const { user, isAdmin, roles } = useAuth();
+  const canCompleteMissions = isAdmin || roles.includes(GUILD_MASTER_ROLE);
   const [missions, setMissions] = useState<Mission[]>([]);
   const [loading, setLoading] = useState(true);
   const [silenced, setSilenced] = useState<Set<string>>(() => readSilenced());
