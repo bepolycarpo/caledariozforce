@@ -175,8 +175,11 @@ export function MissionsPanel() {
               mission={m}
               silenced={silenced.has(m.id)}
               currentUserId={user?.id}
+              profileMap={profileMap}
+              canCompleteMissions={canCompleteMissions}
               onSilence={() => silence(m.id)}
               onToggleTopic={(topicId) => handleToggleTopic(m, topicId)}
+              onCompleteAll={() => handleCompleteAll(m)}
               onEdit={() => {
                 setEditing(m);
                 setDialogOpen(true);
@@ -190,25 +193,60 @@ export function MissionsPanel() {
       {/* Concluídas */}
       {doneMissions.length > 0 && (
         <section className="space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Concluídas ({doneMissions.length})
-          </h4>
-          {doneMissions.slice(0, 5).map((m) => (
-            <MissionCard
-              key={m.id}
-              mission={m}
-              silenced
-              currentUserId={user?.id}
-              onSilence={() => {}}
-              onToggleTopic={(topicId) => handleToggleTopic(m, topicId)}
-              onEdit={() => {
-                setEditing(m);
-                setDialogOpen(true);
-              }}
-              onDelete={() => setPendingDelete(m)}
-              compact
-            />
-          ))}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Histórico ({filteredDone.length}
+              {historySearch ? ` de ${doneMissions.length}` : ""})
+            </h4>
+            <div className="relative">
+              <Search className="h-3.5 w-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={historySearch}
+                onChange={(e) => {
+                  setHistorySearch(e.target.value);
+                  setHistoryLimit(5);
+                }}
+                placeholder="Buscar por título, descrição ou autor…"
+                className="pl-7 h-8 w-64 max-w-full text-xs"
+              />
+            </div>
+          </div>
+          {visibleDone.length === 0 ? (
+            <p className="text-xs text-muted-foreground italic px-1">
+              Nenhuma missão encontrada com esse filtro.
+            </p>
+          ) : (
+            visibleDone.map((m) => (
+              <MissionCard
+                key={m.id}
+                mission={m}
+                silenced
+                currentUserId={user?.id}
+                profileMap={profileMap}
+                canCompleteMissions={canCompleteMissions}
+                onSilence={() => {}}
+                onToggleTopic={(topicId) => handleToggleTopic(m, topicId)}
+                onCompleteAll={() => handleCompleteAll(m)}
+                onEdit={() => {
+                  setEditing(m);
+                  setDialogOpen(true);
+                }}
+                onDelete={() => setPendingDelete(m)}
+                compact
+              />
+            ))
+          )}
+          {filteredDone.length > historyLimit && (
+            <div className="flex justify-center pt-1">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setHistoryLimit((l) => l + 10)}
+              >
+                Carregar mais ({filteredDone.length - historyLimit} restantes)
+              </Button>
+            </div>
+          )}
         </section>
       )}
 
