@@ -375,7 +375,9 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
 
             <div className="flex justify-end gap-2 pt-1">
               <Button size="sm" variant="outline" onClick={() => setPreview(null)}>Descartar</Button>
-              <Button size="sm" onClick={confirmPreview}>Aplicar aos campos</Button>
+              <Button size="sm" onClick={confirmPreview} disabled={hasBlockingIssue} title={hasBlockingIssue ? "Corrija os itens em vermelho para aplicar" : undefined}>
+                Aplicar aos campos
+              </Button>
             </div>
           </div>
         )}
