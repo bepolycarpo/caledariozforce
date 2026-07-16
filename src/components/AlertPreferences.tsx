@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Loader2, MessageSquare, ListChecks, FileText, Clock, AlertTriangle, CalendarDays, Mic, Sun, SendHorizonal, CheckSquare } from "lucide-react";
+import { Loader2, MessageSquare, ListChecks, FileText, Clock, AlertTriangle, CalendarDays, Mic, Sun, SendHorizonal, CheckSquare, Trophy } from "lucide-react";
 import { toast } from "sonner";
 
 type PrefKey =
@@ -15,7 +15,8 @@ type PrefKey =
   | "notify_recording_upcoming"
   | "notify_daily_pending"
   | "notify_review_submitted"
-  | "notify_review_decided";
+  | "notify_review_decided"
+  | "notify_guild_mission";
 
 type Prefs = Record<PrefKey, boolean>;
 
@@ -30,7 +31,9 @@ const DEFAULTS: Prefs = {
   notify_daily_pending: true,
   notify_review_submitted: true,
   notify_review_decided: true,
+  notify_guild_mission: true,
 };
+
 
 const GROUPS: Array<{
   title: string;
@@ -71,7 +74,14 @@ const GROUPS: Array<{
       { key: "notify_review_decided", label: "Aprovado ou alteração pedida", desc: "Quando decidem sobre um conteúdo seu.", icon: CheckSquare },
     ],
   },
+  {
+    title: "Guilda",
+    items: [
+      { key: "notify_guild_mission", label: "Nova missão da guilda", desc: "Quando qualquer missão nova é criada pra guilda.", icon: Trophy },
+    ],
+  },
 ];
+
 
 export function AlertPreferences() {
   const [loading, setLoading] = useState(true);

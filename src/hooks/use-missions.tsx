@@ -14,8 +14,12 @@ import type { Database } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/use-auth";
 import { playBellChime } from "@/lib/bell";
 
-type MissionRow = Database["public"]["Tables"]["rpg_missions"]["Row"];
-type MissionUpdate = Database["public"]["Tables"]["rpg_missions"]["Update"];
+type MissionRow = Database["public"]["Tables"]["rpg_missions"]["Row"] & {
+  due_date?: string | null;
+};
+type MissionUpdate = Database["public"]["Tables"]["rpg_missions"]["Update"] & {
+  due_date?: string | null;
+};
 type Json = MissionRow["topics"];
 
 export interface MissionTopic {
@@ -36,27 +40,44 @@ export interface Mission {
   created_by: string;
   completed_at: string | null;
   completed_by: string | null;
+  due_date: string | null;
   created_at: string;
   updated_at: string;
 }
 
+
 const SILENCE_KEY = "zforce:mission:silenced";
 export const GUILD_MASTER_ROLE = "guild_master";
 
-function readSilenced(): Set<string> {
+type SilenceMap = Record<string, string>; // missionId -> until ISO
+
+function readSilenceCache(): SilenceMap {
   try {
-    const raw = sessionStorage.getItem(SILENCE_KEY);
-    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+    const raw = localStorage.getItem(SILENCE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as SilenceMap;
+    const now = Date.now();
+    const cleaned: SilenceMap = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (new Date(v).getTime() > now) cleaned[k] = v;
+    }
+    return cleaned;
   } catch {
-    return new Set();
+    return {};
   }
 }
-function writeSilenced(set: Set<string>) {
+function writeSilenceCache(map: SilenceMap) {
   try {
-    sessionStorage.setItem(SILENCE_KEY, JSON.stringify(Array.from(set)));
+    localStorage.setItem(SILENCE_KEY, JSON.stringify(map));
   } catch {
     /* noop */
   }
+}
+function tomorrowMorningIso(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  d.setHours(6, 0, 0, 0);
+  return d.toISOString();
 }
 
 /** Valida topics vindas do banco (jsonb sem schema) sem quebrar a UI. */
@@ -81,9 +102,11 @@ function parseTopics(raw: unknown): MissionTopic[] {
 function normalize(row: MissionRow): Mission {
   return {
     ...row,
+    due_date: (row as { due_date?: string | null }).due_date ?? null,
     topics: parseTopics(row.topics),
   } as Mission;
 }
+
 
 type ToggleResult = { ok: boolean; reason?: "unauthorized" };
 
@@ -93,16 +116,18 @@ interface MissionsContextValue {
   doneMissions: Mission[];
   loading: boolean;
   silenced: Set<string>;
-  silence: (id: string) => void;
+  silence: (id: string, mode?: "session" | "until_tomorrow") => Promise<void>;
+  unsilence: (id: string) => Promise<void>;
   createMission: (input: {
     title: string;
     description?: string;
     topics: string[];
     priority?: Mission["priority"];
+    due_date?: string | null;
   }) => Promise<Mission | null>;
   updateMission: (
     id: string,
-    patch: Partial<Pick<Mission, "title" | "description" | "priority" | "topics" | "status">>,
+    patch: Partial<Pick<Mission, "title" | "description" | "priority" | "topics" | "status" | "due_date">>,
   ) => Promise<void>;
   toggleTopic: (mission: Mission, topicId: string) => Promise<ToggleResult>;
   completeAllTopics: (mission: Mission) => Promise<ToggleResult>;
@@ -112,6 +137,7 @@ interface MissionsContextValue {
   reload: () => Promise<void>;
 }
 
+
 const MissionsContext = createContext<MissionsContextValue | undefined>(undefined);
 
 export function MissionsProvider({ children }: { children: ReactNode }) {
@@ -120,7 +146,12 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
 
   const [missions, setMissions] = useState<Mission[]>([]);
   const [loading, setLoading] = useState(true);
-  const [silenced, setSilenced] = useState<Set<string>>(() => readSilenced());
+  const [silenceMap, setSilenceMap] = useState<SilenceMap>(() => readSilenceCache());
+  const silenced = useMemo(() => {
+    const now = Date.now();
+    return new Set(Object.entries(silenceMap).filter(([, u]) => new Date(u).getTime() > now).map(([k]) => k));
+  }, [silenceMap]);
+
   const alertedRef = useRef<Set<string>>(new Set());
 
   const load = useCallback(async () => {
@@ -195,14 +226,68 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
     }
   }, [loading, missions, silenced, user]);
 
-  const silence = useCallback((missionId: string) => {
-    setSilenced((prev) => {
-      const next = new Set(prev);
-      next.add(missionId);
-      writeSilenced(next);
-      return next;
-    });
-  }, []);
+  // Carrega silêncios persistentes do usuário
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const { data } = await supabase
+        .from("rpg_mission_silences" as never)
+        .select("mission_id, until")
+        .eq("user_id", user.id)
+        .gt("until", new Date().toISOString());
+      if (!data) return;
+      const rows = data as unknown as Array<{ mission_id: string; until: string }>;
+      const next: SilenceMap = {};
+      for (const r of rows) next[r.mission_id] = r.until;
+      setSilenceMap((prev) => {
+        const merged = { ...prev, ...next };
+        writeSilenceCache(merged);
+        return merged;
+      });
+    })();
+  }, [user]);
+
+  const silence = useCallback<MissionsContextValue["silence"]>(
+    async (missionId, mode = "until_tomorrow") => {
+      const until = mode === "session"
+        ? new Date(Date.now() + 12 * 3600 * 1000).toISOString()
+        : tomorrowMorningIso();
+      setSilenceMap((prev) => {
+        const next = { ...prev, [missionId]: until };
+        writeSilenceCache(next);
+        return next;
+      });
+      if (user && mode === "until_tomorrow") {
+        await supabase
+          .from("rpg_mission_silences" as never)
+          .upsert(
+            { user_id: user.id, mission_id: missionId, until } as never,
+            { onConflict: "user_id,mission_id" } as never,
+          );
+      }
+    },
+    [user],
+  );
+
+  const unsilence = useCallback<MissionsContextValue["unsilence"]>(
+    async (missionId) => {
+      setSilenceMap((prev) => {
+        const next = { ...prev };
+        delete next[missionId];
+        writeSilenceCache(next);
+        return next;
+      });
+      if (user) {
+        await supabase
+          .from("rpg_mission_silences" as never)
+          .delete()
+          .eq("user_id", user.id)
+          .eq("mission_id", missionId);
+      }
+    },
+    [user],
+  );
+
 
   const createMission = useCallback<MissionsContextValue["createMission"]>(
     async (input) => {
@@ -219,9 +304,11 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
           topics: topics as unknown as Json,
           priority: input.priority ?? "normal",
           created_by: user.id,
+          due_date: input.due_date ?? null,
         })
         .select("*")
         .single();
+
       if (error) {
         console.error("create mission failed:", error);
         toast.error("Não foi possível criar a missão.");
@@ -357,6 +444,8 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
     loading,
     silenced,
     silence,
+    unsilence,
+
     createMission,
     updateMission,
     toggleTopic,

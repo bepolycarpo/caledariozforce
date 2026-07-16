@@ -924,6 +924,7 @@ export type Database = {
           notify_chat_message: boolean
           notify_daily_pending: boolean
           notify_event_upcoming: boolean
+          notify_guild_mission: boolean
           notify_post_assigned: boolean
           notify_post_late: boolean
           notify_post_upcoming: boolean
@@ -939,6 +940,7 @@ export type Database = {
           notify_chat_message?: boolean
           notify_daily_pending?: boolean
           notify_event_upcoming?: boolean
+          notify_guild_mission?: boolean
           notify_post_assigned?: boolean
           notify_post_late?: boolean
           notify_post_upcoming?: boolean
@@ -954,6 +956,7 @@ export type Database = {
           notify_chat_message?: boolean
           notify_daily_pending?: boolean
           notify_event_upcoming?: boolean
+          notify_guild_mission?: boolean
           notify_post_assigned?: boolean
           notify_post_late?: boolean
           notify_post_upcoming?: boolean
@@ -1682,6 +1685,35 @@ export type Database = {
           },
         ]
       }
+      rpg_mission_silences: {
+        Row: {
+          created_at: string
+          mission_id: string
+          until: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          mission_id: string
+          until: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          mission_id?: string
+          until?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rpg_mission_silences_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "rpg_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rpg_missions: {
         Row: {
           completed_at: string | null
@@ -1689,6 +1721,7 @@ export type Database = {
           created_at: string
           created_by: string
           description: string | null
+          due_date: string | null
           id: string
           priority: string
           status: string
@@ -1702,6 +1735,7 @@ export type Database = {
           created_at?: string
           created_by: string
           description?: string | null
+          due_date?: string | null
           id?: string
           priority?: string
           status?: string
@@ -1715,6 +1749,7 @@ export type Database = {
           created_at?: string
           created_by?: string
           description?: string | null
+          due_date?: string | null
           id?: string
           priority?: string
           status?: string
