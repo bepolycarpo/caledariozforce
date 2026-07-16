@@ -208,6 +208,11 @@ export default function Operations() {
             ))}
           </div>
         )}
+
+        {/* Missões da Guilda — migradas do RPG */}
+        <section className="mt-8 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/[0.06] via-background to-primary/[0.02] p-4 sm:p-6">
+          <MissionsPanel />
+        </section>
       </main>
 
       <MissionDialog
