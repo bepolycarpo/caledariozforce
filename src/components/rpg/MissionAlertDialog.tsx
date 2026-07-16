@@ -7,6 +7,7 @@ import { useMissionAttention } from "@/hooks/use-mission-attention";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { BlockedMissionDialog, type BlockedAction } from "./BlockedMissionDialog";
 
 /**
  * Pop-up de missões — abre UMA VEZ por sessão, quando o usuário entra
@@ -18,7 +19,21 @@ export function MissionAlertDialog() {
 
   const [open, setOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<Mission[]>([]);
+  const [blocked, setBlocked] = useState<{ open: boolean; action: BlockedAction }>({
+    open: false,
+    action: "complete",
+  });
   const triggeredRef = useRef(false);
+
+  const handleToggle = async (mission: Mission, topicId: string) => {
+    const topic = mission.topics.find((t) => t.id === topicId);
+    const willComplete = topic && !topic.done;
+    const wouldReopen = mission.status === "done" && !willComplete;
+    const res = await toggleTopic(mission, topicId);
+    if (!res.ok && res.reason === "unauthorized") {
+      setBlocked({ open: true, action: wouldReopen ? "reopen" : "complete" });
+    }
+  };
 
   // Dispara UMA vez, assim que a carga inicial terminar
   useEffect(() => {
@@ -61,7 +76,7 @@ export function MissionAlertDialog() {
                 key={live.id}
                 mission={live}
                 onSilence={() => silence(live.id)}
-                onToggleTopic={(topicId) => toggleTopic(live, topicId)}
+                onToggleTopic={(topicId) => handleToggle(live, topicId)}
               />
             );
           })}
@@ -73,6 +88,11 @@ export function MissionAlertDialog() {
           </Button>
         </DialogFooter>
       </DialogContent>
+      <BlockedMissionDialog
+        open={blocked.open}
+        action={blocked.action}
+        onOpenChange={(o) => setBlocked((p) => ({ ...p, open: o }))}
+      />
     </Dialog>
   );
 }
@@ -137,10 +157,13 @@ function AlertTopicRow({ topic, onToggle }: { topic: MissionTopic; onToggle: () 
     <li>
       <button
         type="button"
+        role="checkbox"
+        aria-checked={topic.done}
+        aria-label={`${topic.done ? "Desmarcar" : "Marcar"} tópico: ${topic.text}`}
         onClick={onToggle}
         className={cn(
           "w-full flex items-center gap-2 text-left px-2 py-2 rounded-md text-sm transition",
-          "hover:bg-muted/60",
+          "hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         )}
       >
         <span

@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Check, ShieldAlert, Trophy } from "lucide-react";
 import { useMissions, type Mission } from "@/hooks/use-missions";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { BlockedMissionDialog, type BlockedAction } from "./BlockedMissionDialog";
 
 /**
  * Banner grande de missões na home — logo abaixo do aviso de boas-vindas.
@@ -12,8 +14,22 @@ import { ptBR } from "date-fns/locale";
 export function MissionsHomeBanner() {
   const { user } = useAuth();
   const { openMissions, loading, toggleTopic } = useMissions();
+  const [blocked, setBlocked] = useState<{ open: boolean; action: BlockedAction }>({
+    open: false,
+    action: "complete",
+  });
 
   if (loading || openMissions.length === 0 || !user) return null;
+
+  const handleToggle = async (mission: Mission, topicId: string) => {
+    const topic = mission.topics.find((t) => t.id === topicId);
+    const willComplete = topic && !topic.done;
+    const wouldReopen = mission.status === "done" && !willComplete;
+    const res = await toggleTopic(mission, topicId);
+    if (!res.ok && res.reason === "unauthorized") {
+      setBlocked({ open: true, action: wouldReopen ? "reopen" : "complete" });
+    }
+  };
 
   return (
     <section
@@ -39,12 +55,19 @@ export function MissionsHomeBanner() {
 
       <div className="grid gap-3 sm:gap-4">
         {openMissions.map((m) => (
-          <MissionBigCard key={m.id} mission={m} onToggleTopic={(t) => toggleTopic(m, t)} />
+          <MissionBigCard key={m.id} mission={m} onToggleTopic={(t) => handleToggle(m, t)} />
         ))}
       </div>
+
+      <BlockedMissionDialog
+        open={blocked.open}
+        action={blocked.action}
+        onOpenChange={(o) => setBlocked((p) => ({ ...p, open: o }))}
+      />
     </section>
   );
 }
+
 
 function MissionBigCard({
   mission,
@@ -98,8 +121,11 @@ function MissionBigCard({
             <li key={t.id}>
               <button
                 type="button"
+                role="checkbox"
+                aria-checked={t.done}
+                aria-label={`${t.done ? "Desmarcar" : "Marcar"} tópico: ${t.text}`}
                 onClick={() => onToggleTopic(t.id)}
-                className="w-full flex items-center gap-2 text-left px-2 py-2 rounded-md text-sm hover:bg-muted/60 transition"
+                className="w-full flex items-center gap-2 text-left px-2 py-2 rounded-md text-sm hover:bg-muted/60 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span
                   className={cn(

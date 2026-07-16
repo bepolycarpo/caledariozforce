@@ -6,12 +6,23 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { BlockedMissionDialog, type BlockedAction } from "./BlockedMissionDialog";
 
 export function MissionsPanel() {
   const { user } = useAuth();
@@ -28,16 +39,15 @@ export function MissionsPanel() {
     canCompleteMissions,
   } = useMissions();
 
-  const [blockedDialog, setBlockedDialog] = useState<{ open: boolean; action: "complete" | "reopen" }>({
+  const [blockedDialog, setBlockedDialog] = useState<{ open: boolean; action: BlockedAction }>({
     open: false,
     action: "complete",
   });
+  const [pendingDelete, setPendingDelete] = useState<Mission | null>(null);
 
   const handleToggleTopic = async (mission: Mission, topicId: string) => {
     const topic = mission.topics.find((t) => t.id === topicId);
     const willComplete = topic && !topic.done;
-    const remainingAfter = mission.topics.filter((t) => (t.id === topicId ? !t.done : t.done)).length;
-    const wouldFinishMission = willComplete && remainingAfter === mission.topics.length;
     const wouldReopenMission = mission.status === "done" && !willComplete;
 
     const res = await toggleTopic(mission, topicId);
@@ -48,6 +58,7 @@ export function MissionsPanel() {
       });
     }
   };
+
 
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -125,9 +136,7 @@ export function MissionsPanel() {
                 setEditing(m);
                 setDialogOpen(true);
               }}
-              onDelete={() => {
-                if (confirm(`Remover a missão "${m.title}"?`)) deleteMission(m.id);
-              }}
+              onDelete={() => setPendingDelete(m)}
             />
           ))
         )}
@@ -151,9 +160,7 @@ export function MissionsPanel() {
                 setEditing(m);
                 setDialogOpen(true);
               }}
-              onDelete={() => {
-                if (confirm(`Remover a missão "${m.title}"?`)) deleteMission(m.id);
-              }}
+              onDelete={() => setPendingDelete(m)}
               compact
             />
           ))}
@@ -171,42 +178,40 @@ export function MissionsPanel() {
         onUpdate={(id, patch) => updateMission(id, patch)}
       />
 
-      <Dialog
+      <BlockedMissionDialog
         open={blockedDialog.open}
+        action={blockedDialog.action}
         onOpenChange={(o) => setBlockedDialog((prev) => ({ ...prev, open: o }))}
+      />
+
+      <AlertDialog
+        open={!!pendingDelete}
+        onOpenChange={(o) => { if (!o) setPendingDelete(null); }}
       >
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Lock className="h-4 w-4 text-destructive" />
-              Ação bloqueada
-            </DialogTitle>
-            <DialogDescription>
-              {blockedDialog.action === "reopen"
-                ? "Você não tem permissão para reabrir uma missão já concluída."
-                : "Você não tem permissão para concluir esta missão."}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="rounded-lg border border-border/70 bg-muted/40 p-3 text-sm space-y-2">
-            <p className="font-medium">Por que estou vendo isso?</p>
-            <p className="text-muted-foreground text-xs leading-relaxed">
-              Só usuários com o papel <strong>Admin</strong> ou <strong>Mestre da Guilda</strong> podem
-              marcar o último tópico (concluindo a missão) ou reabrir uma missão finalizada. Isso evita
-              que a guilda perca o registro de conquistas por engano.
-            </p>
-            <p className="text-muted-foreground text-xs leading-relaxed">
-              Você pode continuar marcando/desmarcando outros tópicos normalmente. Para liberar a
-              conclusão, peça a um admin em <strong>Usuários</strong> para ativar o papel “Mestre da
-              Guilda” na sua conta.
-            </p>
-          </div>
-          <DialogFooter>
-            <Button onClick={() => setBlockedDialog((prev) => ({ ...prev, open: false }))}>
-              Entendi
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remover “{pendingDelete?.title}”?</AlertDialogTitle>
+            <AlertDialogDescription>
+              A missão será apagada da guilda e não poderá ser recuperada. Tópicos concluídos também
+              serão perdidos.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (pendingDelete) {
+                  void deleteMission(pendingDelete.id);
+                  setPendingDelete(null);
+                }
+              }}
+            >
+              Remover
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -316,10 +321,13 @@ function TopicRow({ topic, onToggle }: { topic: MissionTopic; onToggle: () => vo
     <li>
       <button
         type="button"
+        role="checkbox"
+        aria-checked={topic.done}
+        aria-label={`${topic.done ? "Desmarcar" : "Marcar"} tópico: ${topic.text}`}
         onClick={onToggle}
         className={cn(
           "w-full flex items-center gap-2 text-left px-2 py-1.5 rounded-md text-sm transition",
-          "hover:bg-muted/60",
+          "hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         )}
       >
         <span
