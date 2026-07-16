@@ -136,9 +136,7 @@ export function MissionsPanel() {
                 setEditing(m);
                 setDialogOpen(true);
               }}
-              onDelete={() => {
-                if (confirm(`Remover a missão "${m.title}"?`)) deleteMission(m.id);
-              }}
+              onDelete={() => setPendingDelete(m)}
             />
           ))
         )}
