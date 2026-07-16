@@ -321,10 +321,13 @@ function TopicRow({ topic, onToggle }: { topic: MissionTopic; onToggle: () => vo
     <li>
       <button
         type="button"
+        role="checkbox"
+        aria-checked={topic.done}
+        aria-label={`${topic.done ? "Desmarcar" : "Marcar"} tópico: ${topic.text}`}
         onClick={onToggle}
         className={cn(
           "w-full flex items-center gap-2 text-left px-2 py-1.5 rounded-md text-sm transition",
-          "hover:bg-muted/60",
+          "hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         )}
       >
         <span
