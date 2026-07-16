@@ -359,6 +359,24 @@ function MissionCard({
                 Concluída
               </span>
             )}
+            {!isDone && mission.due_date && (() => {
+              const due = new Date(mission.due_date);
+              const overdue = due.getTime() < Date.now();
+              return (
+                <span
+                  className={cn(
+                    "text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded inline-flex items-center gap-1",
+                    overdue
+                      ? "bg-destructive/15 text-destructive"
+                      : "bg-muted text-muted-foreground",
+                  )}
+                  title={due.toLocaleString("pt-BR")}
+                >
+                  <CalendarClock className="h-3 w-3" />
+                  {overdue ? "Atrasada" : `Vence ${formatDistanceToNow(due, { locale: ptBR, addSuffix: true })}`}
+                </span>
+              );
+            })()}
           </div>
           {mission.description && !compact && (
             <p className="text-xs text-muted-foreground mt-0.5">{mission.description}</p>
@@ -373,6 +391,7 @@ function MissionCard({
               </>
             )}
           </p>
+
         </div>
         <div className="flex items-center gap-1">
           {showCompleteAll && (
