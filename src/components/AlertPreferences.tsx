@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Loader2, MessageSquare, ListChecks, FileText, Clock, AlertTriangle, CalendarDays, Mic, Sun, SendHorizonal, CheckSquare } from "lucide-react";
+import { Loader2, MessageSquare, ListChecks, FileText, Clock, AlertTriangle, CalendarDays, Mic, Sun, SendHorizonal, CheckSquare, Trophy } from "lucide-react";
 import { toast } from "sonner";
 
 type PrefKey =
