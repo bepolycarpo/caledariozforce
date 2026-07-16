@@ -39,16 +39,15 @@ export function MissionsPanel() {
     canCompleteMissions,
   } = useMissions();
 
-  const [blockedDialog, setBlockedDialog] = useState<{ open: boolean; action: "complete" | "reopen" }>({
+  const [blockedDialog, setBlockedDialog] = useState<{ open: boolean; action: BlockedAction }>({
     open: false,
     action: "complete",
   });
+  const [pendingDelete, setPendingDelete] = useState<Mission | null>(null);
 
   const handleToggleTopic = async (mission: Mission, topicId: string) => {
     const topic = mission.topics.find((t) => t.id === topicId);
     const willComplete = topic && !topic.done;
-    const remainingAfter = mission.topics.filter((t) => (t.id === topicId ? !t.done : t.done)).length;
-    const wouldFinishMission = willComplete && remainingAfter === mission.topics.length;
     const wouldReopenMission = mission.status === "done" && !willComplete;
 
     const res = await toggleTopic(mission, topicId);
@@ -59,6 +58,7 @@ export function MissionsPanel() {
       });
     }
   };
+
 
 
   const [dialogOpen, setDialogOpen] = useState(false);
