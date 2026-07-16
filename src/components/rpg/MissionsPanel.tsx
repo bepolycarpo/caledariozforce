@@ -178,42 +178,40 @@ export function MissionsPanel() {
         onUpdate={(id, patch) => updateMission(id, patch)}
       />
 
-      <Dialog
+      <BlockedMissionDialog
         open={blockedDialog.open}
+        action={blockedDialog.action}
         onOpenChange={(o) => setBlockedDialog((prev) => ({ ...prev, open: o }))}
+      />
+
+      <AlertDialog
+        open={!!pendingDelete}
+        onOpenChange={(o) => { if (!o) setPendingDelete(null); }}
       >
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Lock className="h-4 w-4 text-destructive" />
-              Ação bloqueada
-            </DialogTitle>
-            <DialogDescription>
-              {blockedDialog.action === "reopen"
-                ? "Você não tem permissão para reabrir uma missão já concluída."
-                : "Você não tem permissão para concluir esta missão."}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="rounded-lg border border-border/70 bg-muted/40 p-3 text-sm space-y-2">
-            <p className="font-medium">Por que estou vendo isso?</p>
-            <p className="text-muted-foreground text-xs leading-relaxed">
-              Só usuários com o papel <strong>Admin</strong> ou <strong>Mestre da Guilda</strong> podem
-              marcar o último tópico (concluindo a missão) ou reabrir uma missão finalizada. Isso evita
-              que a guilda perca o registro de conquistas por engano.
-            </p>
-            <p className="text-muted-foreground text-xs leading-relaxed">
-              Você pode continuar marcando/desmarcando outros tópicos normalmente. Para liberar a
-              conclusão, peça a um admin em <strong>Usuários</strong> para ativar o papel “Mestre da
-              Guilda” na sua conta.
-            </p>
-          </div>
-          <DialogFooter>
-            <Button onClick={() => setBlockedDialog((prev) => ({ ...prev, open: false }))}>
-              Entendi
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remover “{pendingDelete?.title}”?</AlertDialogTitle>
+            <AlertDialogDescription>
+              A missão será apagada da guilda e não poderá ser recuperada. Tópicos concluídos também
+              serão perdidos.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (pendingDelete) {
+                  void deleteMission(pendingDelete.id);
+                  setPendingDelete(null);
+                }
+              }}
+            >
+              Remover
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
