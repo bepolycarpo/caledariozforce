@@ -139,6 +139,36 @@ export default function Users() {
                       <span className="inline-flex items-center text-xs rounded-md bg-warning/15 text-warning-foreground dark:text-warning px-2 py-0.5">Pendente</span>
                     )}
                   </td>
+                  <td className="px-4 py-2.5">
+                    {(() => {
+                      const uroles = rolesByUser[r.id] ?? new Set<string>();
+                      const isUserAdmin = uroles.has("admin");
+                      const isGuildMaster = uroles.has("guild_master");
+                      return (
+                        <div className="flex flex-col gap-1.5">
+                          {isUserAdmin && (
+                            <span className="inline-flex items-center gap-1 text-[11px] rounded-md bg-primary/15 text-primary px-2 py-0.5 w-fit">
+                              <ShieldCheck className="h-3 w-3" /> Admin
+                            </span>
+                          )}
+                          <label className="inline-flex items-center gap-2 text-xs">
+                            <Switch
+                              checked={isGuildMaster || isUserAdmin}
+                              disabled={!isAdmin || isUserAdmin}
+                              onCheckedChange={(v) => setRole(r.id, "guild_master", v)}
+                              aria-label="Mestre da Guilda"
+                            />
+                            <span className="inline-flex items-center gap-1 text-muted-foreground">
+                              <Trophy className="h-3 w-3" /> Mestre da Guilda
+                            </span>
+                          </label>
+                          {isUserAdmin && (
+                            <span className="text-[10px] text-muted-foreground">Admins já concluem missões.</span>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  </td>
                   <td className="px-4 py-2.5 text-right">
                     {r.id === user?.id ? (
                       <span className="text-xs text-muted-foreground">—</span>
