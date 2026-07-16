@@ -595,25 +595,27 @@ const Index = () => {
             </>
           )}
 
-          {renderMainView({
-            view,
-            loading,
-            events,
-            dailyItems,
-            gridPosts,
-            weekPosts,
-            filtered,
-            currentMonth,
-            weekStart,
-            colorBy,
-            userName,
-            onNavigateMonth: setCurrentMonth,
-            onSelectPost: openEdit,
-            onSelectEvent: openEvent,
-            onSelectDaily: openDaily,
-            onCreatePostAt: openNew,
-            onCreateEvent: openNewEvent,
-          })}
+          <Suspense fallback={<ViewSkeleton variant="generic" />}>
+            {renderMainView({
+              view,
+              loading,
+              events,
+              dailyItems,
+              gridPosts,
+              weekPosts,
+              filtered,
+              currentMonth,
+              weekStart,
+              colorBy,
+              userName,
+              onNavigateMonth: setCurrentMonth,
+              onSelectPost: openEdit,
+              onSelectEvent: openEvent,
+              onSelectDaily: openDaily,
+              onCreatePostAt: openNew,
+              onCreateEvent: openNewEvent,
+            })}
+          </Suspense>
         </main>
       </div>
 
@@ -627,71 +629,74 @@ const Index = () => {
       />
 
       {/* ================= Dialogs & overlays ================= */}
-      <PostDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        post={editingPost}
-        defaultDate={defaultDate}
-        defaultUserName={userName}
-      />
-      <PodcastDialog
-        open={podcastDialogOpen}
-        onOpenChange={(o) => { setPodcastDialogOpen(o); if (!o) setEditingPodcastId(null); }}
-        podcastId={editingPodcastId}
-        defaultDate={defaultDate}
-        defaultUserName={userName}
-      />
-      <EventDialog
-        open={eventDialogOpen}
-        onOpenChange={setEventDialogOpen}
-        event={editingEvent}
-        defaultUserName={userName}
-      />
-      <DailyItemDialog
-        open={dailyDialogOpen}
-        onOpenChange={setDailyDialogOpen}
-        item={editingDaily}
-        defaultKind={dailyDefaultKind}
-        defaultUserName={userName}
-      />
-      <ContactDialog
-        open={contactDialogOpen}
-        onOpenChange={setContactDialogOpen}
-        contact={null}
-      />
-      <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
-      <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
-      <LinkDialog
-        open={linkDialogOpen}
-        onOpenChange={setLinkDialogOpen}
-        editing={null}
-        onSaved={() => setLinkDialogOpen(false)}
-      />
+      {/* ================= Dialogs & overlays (carregados sob demanda) ================= */}
+      <Suspense fallback={null}>
+        <PostDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          post={editingPost}
+          defaultDate={defaultDate}
+          defaultUserName={userName}
+        />
+        <PodcastDialog
+          open={podcastDialogOpen}
+          onOpenChange={(o) => { setPodcastDialogOpen(o); if (!o) setEditingPodcastId(null); }}
+          podcastId={editingPodcastId}
+          defaultDate={defaultDate}
+          defaultUserName={userName}
+        />
+        <EventDialog
+          open={eventDialogOpen}
+          onOpenChange={setEventDialogOpen}
+          event={editingEvent}
+          defaultUserName={userName}
+        />
+        <DailyItemDialog
+          open={dailyDialogOpen}
+          onOpenChange={setDailyDialogOpen}
+          item={editingDaily}
+          defaultKind={dailyDefaultKind}
+          defaultUserName={userName}
+        />
+        <ContactDialog
+          open={contactDialogOpen}
+          onOpenChange={setContactDialogOpen}
+          contact={null}
+        />
+        <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
+        <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
+        <LinkDialog
+          open={linkDialogOpen}
+          onOpenChange={setLinkDialogOpen}
+          editing={null}
+          onSaved={() => setLinkDialogOpen(false)}
+        />
 
-      <ChatPanel
-        open={chatOpen}
-        onOpenChange={(o) => { setChatOpen(o); if (!o) setChatInitialName(null); }}
-        presence={presence}
-        initialUserName={chatInitialName}
-        onInitialConsumed={() => setChatInitialName(null)}
-      />
+        <ChatPanel
+          open={chatOpen}
+          onOpenChange={(o) => { setChatOpen(o); if (!o) setChatInitialName(null); }}
+          presence={presence}
+          initialUserName={chatInitialName}
+          onInitialConsumed={() => setChatInitialName(null)}
+        />
 
-      <CommandPalette
-        open={cmdOpen}
-        onOpenChange={setCmdOpen}
-        posts={posts}
-        events={events}
-        isAdmin={isAdmin}
-        onNewPost={() => openNew()}
-        onNewEvent={openNewEvent}
-        onOpenPost={openEdit}
-        onOpenEvent={openEvent}
-        onChangeView={(v) => setView(v)}
-        onGoToday={goToday}
-        onExportCsv={handleExportCsv}
-        onPrint={handlePrint}
-        onSignOut={signOut}
-      />
+        <CommandPalette
+          open={cmdOpen}
+          onOpenChange={setCmdOpen}
+          posts={posts}
+          events={events}
+          isAdmin={isAdmin}
+          onNewPost={() => openNew()}
+          onNewEvent={openNewEvent}
+          onOpenPost={openEdit}
+          onOpenEvent={openEvent}
+          onChangeView={(v) => setView(v)}
+          onGoToday={goToday}
+          onExportCsv={handleExportCsv}
+          onPrint={handlePrint}
+          onSignOut={signOut}
+        />
+      </Suspense>
     </>
   );
 };
