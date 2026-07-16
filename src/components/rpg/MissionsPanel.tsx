@@ -70,12 +70,46 @@ export function MissionsPanel() {
     }
   };
 
-
+  const handleCompleteAll = async (mission: Mission) => {
+    const res = await completeAllTopics(mission);
+    if (!res.ok) {
+      if (res.reason === "unauthorized") {
+        setBlockedDialog({ open: true, action: "complete" });
+      }
+      return;
+    }
+    toast.success(`"${mission.title}" concluída`, {
+      description: "Todos os tópicos foram marcados.",
+      duration: 10000,
+      action: {
+        label: "Desfazer",
+        onClick: () => {
+          void reopenMission(mission);
+        },
+      },
+    });
+  };
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Mission | null>(null);
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyLimit, setHistoryLimit] = useState(5);
 
   const alerting = openMissions.filter((m) => !silenced.has(m.id));
+
+  const filteredDone = useMemo(() => {
+    const q = historySearch.trim().toLowerCase();
+    if (!q) return doneMissions;
+    return doneMissions.filter((m) => {
+      const authorName = m.completed_by ? profileMap.get(m.completed_by) ?? "" : "";
+      return (
+        m.title.toLowerCase().includes(q) ||
+        (m.description ?? "").toLowerCase().includes(q) ||
+        authorName.toLowerCase().includes(q)
+      );
+    });
+  }, [doneMissions, historySearch, profileMap]);
+  const visibleDone = filteredDone.slice(0, historyLimit);
 
   return (
     <div className="space-y-4">
