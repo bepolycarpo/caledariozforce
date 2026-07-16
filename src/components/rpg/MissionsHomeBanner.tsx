@@ -121,8 +121,11 @@ function MissionBigCard({
             <li key={t.id}>
               <button
                 type="button"
+                role="checkbox"
+                aria-checked={t.done}
+                aria-label={`${t.done ? "Desmarcar" : "Marcar"} tópico: ${t.text}`}
                 onClick={() => onToggleTopic(t.id)}
-                className="w-full flex items-center gap-2 text-left px-2 py-2 rounded-md text-sm hover:bg-muted/60 transition"
+                className="w-full flex items-center gap-2 text-left px-2 py-2 rounded-md text-sm hover:bg-muted/60 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span
                   className={cn(
