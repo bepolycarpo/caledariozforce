@@ -1,26 +1,31 @@
 import {
   AlertTriangle,
-  CalendarClock,
+  CalendarCheck,
+  CheckCheck,
   CheckCircle2,
-  Clapperboard,
+  Edit3,
   Eye,
-  Lightbulb,
-  PenLine,
-  Radio,
+  ListTodo,
+  Palette,
+  Play,
   Rocket,
-  Scissors,
+  Share2,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { getDisplayStatus, type Post } from "@/lib/posts";
+import { getDisplayStatus, normalizeStatus, type Post } from "@/lib/posts";
 
-const ICON_BY_REAL: Record<string, LucideIcon> = {
-  Ideia: Lightbulb,
-  Roteiro: PenLine,
-  Produção: Clapperboard,
-  Editando: Scissors,
-  "Edição finalizada": Eye,
-  Agendado: CalendarClock,
-  Publicado: CheckCircle2,
+const ICON_BY_STATUS: Record<string, LucideIcon> = {
+  para_comecar: Play,
+  para_reparar: Wrench,
+  para_gravar: Eye,
+  para_editar: Edit3,
+  criando_arte: Palette,
+  para_revisar: ListTodo,
+  editado: CheckCircle2,
+  separado: Share2,
+  programado: CalendarCheck,
+  finalizado: CheckCheck,
 };
 
 interface Props {
@@ -31,11 +36,12 @@ interface Props {
 
 export function StatusChip({ post, size = "sm", className = "" }: Props) {
   const meta = getDisplayStatus(post);
+  const normalized = normalizeStatus(meta.real);
   const Icon: LucideIcon = meta.overdue
     ? AlertTriangle
     : post.completed
       ? Rocket
-      : ICON_BY_REAL[meta.real] ?? Radio;
+      : ICON_BY_STATUS[normalized] ?? Play;
 
   const pad = size === "md" ? "px-2.5 py-1 text-[11px]" : "px-2 py-0.5 text-[10px]";
   const iconSize = size === "md" ? "h-3.5 w-3.5" : "h-3 w-3";

@@ -69,13 +69,31 @@
     --type-outros: 45 85% 50%;
     --type-podcast: 260 70% 55%;
 
-    --status-ideia: 200 15% 55%;
+    /* Novo workflow ZFORCE (10 status) — tokens neon */
+    --status-para-comecar: 220 10% 55%;      /* slate */
+    --status-para-reparar: 0 78% 55%;        /* red */
+    --status-para-gravar: 25 95% 55%;        /* orange */
+    --status-para-editar: 215 90% 58%;       /* blue */
+    --status-criando-arte: 275 80% 60%;      /* purple */
+    --status-para-revisar: 45 95% 55%;       /* yellow */
+    --status-editado: 190 85% 50%;           /* cyan */
+    --status-separado: 325 80% 60%;          /* pink */
+    --status-programado: 245 75% 62%;        /* indigo */
+    --status-finalizado: 145 65% 45%;        /* green */
+
+    /* Legado (mantido para dados antigos e fallbacks) */
+    --status-ideia: 220 10% 55%;
     --status-roteiro: 45 85% 50%;
     --status-producao: 25 85% 55%;
-    --status-editando: 290 60% 55%;
-    --status-edicao-finalizada: 175 60% 40%;
-    --status-agendado: 215 70% 55%;
-    --status-publicado: 145 55% 42%;
+    --status-editando: 215 90% 58%;
+    --status-edicao-finalizada: 45 95% 55%;
+    --status-agendado: 245 75% 62%;
+    --status-publicado: 145 65% 45%;
+
+    /* HUD gamificado */
+    --hud-hp: 0 78% 55%;
+    --hud-energy: 215 90% 58%;
+    --hud-xp: 275 82% 62%;
 
     --sidebar-background: 270 20% 99%;
     --sidebar-foreground: 270 15% 25%;

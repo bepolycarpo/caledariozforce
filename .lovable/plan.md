@@ -1,138 +1,78 @@
 
-# Central de Operações ZFORCE + Dia a Dia com conclusão segura
+# Ecossistema Operacional ZFORCE — Plano
 
-O pedido tem 23 seções. Fazer tudo em uma tacada só gera uma entrega instável e difícil de revisar. Proponho dividir em **3 entregas encadeadas**, cada uma testável e reversível. Aqui detalho a **Entrega 1** por completo e resumo as próximas.
+Escopo grande com risco alto de quebra. Antes de implementar preciso do seu OK explícito, especialmente no ponto 1 (migração destrutiva de dados) e no ponto 3 (parte da infraestrutura já existe e não deve ser duplicada).
 
----
+## 1. Workflow de conteúdo — 10 novos status
 
-## Entrega 1 — Central de Operações + conclusão segura (foco desta rodada)
+Migração dos 7 status atuais (`Ideia`, `Roteiro`, `Produção`, `Editando`, `Edição finalizada`, `Agendado`, `Publicado`) para os 10 novos.
 
-### 1. Nova página `/operacoes`
-Rota protegida (usuário aprovado). Layout:
-- Topo: contador (Ativas · Atrasadas · Minhas · Concluídas) + filtros + botão "Nova missão".
-- Ajuda curta: *"Prazo indica quando a missão deve acontecer. Status indica como o trabalho está avançando."*
-- 3 colunas de **prazo**: Curto / Médio / Longo (drag-and-drop no desktop + menu "Mover para" no mobile).
-- Cada card mostra chips separados: `Prazo`, `Status`, `Prioridade` (cores distintas, texto junto).
-- Aba/filtro "Concluídas" sempre visível, nunca escondida.
+Mapeamento proposto (irreversível sem backup):
 
-### 2. Nova tabela `operations_missions` (separada de `rpg_missions`)
-Campos:
-- Identificação: `title`, `description`, `category`
-- Pessoas: `owner_id` (respons.), `collaborator_ids uuid[]`, `created_by`
-- Organização: `horizon` (`short|medium|long`), `status` (`todo|in_progress|waiting|blocked|done|canceled`), `priority` (`low|normal|high|urgent`), `complexity` (`small|medium|large|strategic`), `estimated_effort_min`
-- Prazo: `due_date`, `due_time`
-- Checklist: `topics jsonb` (mesmo formato do RPG p/ reaproveitar componentes)
-- Conclusão: `completed_at`, `completed_by`, `completion_note`, `previous_status`, `previous_horizon`
-- Reabertura: `reopened_at`, `reopened_by`
-- Auditoria: `created_at`, `updated_at`, `archived_at`
+```text
+Ideia               → para_comecar
+Roteiro             → para_comecar
+Produção            → para_gravar
+Editando            → para_editar
+Edição finalizada   → para_revisar
+Agendado            → programado
+Publicado           → finalizado
+```
 
-Tabela auxiliar `operations_mission_history` (id, mission_id, user_id, action, diff jsonb, at) alimentada por trigger.
+Sem correspondentes atuais: `para_reparar`, `criando_arte`, `editado`, `separado` — ficam disponíveis só para novos posts.
 
-RLS:
-- SELECT: owner, colaboradores, criador, admin
-- INSERT: qualquer aprovado (criador = auth.uid())
-- UPDATE: owner, criador, admin. Colaborador só marca tópicos do checklist e comenta (via RPC dedicada).
-- DELETE: apenas admin (o fluxo padrão é "concluir/cancelar", não deletar)
+Impactos (todos precisam ser atualizados no mesmo PR):
+- `src/lib/posts.ts` (POST_STATUSES, tokens de cor)
+- `src/index.css` (10 tokens `--status-*` neon)
+- `StatusChip`, `FilterChips`, `WeekView`, `ListView`, `CalendarView`
+- Filtros em `use-post-filtering.ts` e testes
+- Edge functions que citam status literal: `send-post-reminders`, `send-daily-summary`, `sync-google-calendar`, `trg_push_post_events` (trigger cita `Revisão`, `Aprovado`, `Alteração solicitada` — já são inconsistentes com o schema atual, vou manter)
+- Templates de e-mail que exibem status
+- Automações em `automations.ts`
 
-RPCs SECURITY DEFINER com `search_path`:
-- `complete_operations_mission(id, note)` — valida permissão, salva `previous_status/horizon`, seta status=`done`, cancela lembretes, registra histórico.
-- `reopen_operations_mission(id, new_status)` — restaura status e horizon anteriores.
-- `move_operations_mission(id, new_horizon)` — atualiza horizon com histórico.
+**Confirme antes que posso reescrever o campo `status` de todos os posts existentes.**
 
-### 3. Conclusão segura
-Ao clicar "Marcar como concluída":
-1. Modal de confirmação com título/responsável/prazo/progresso.
-2. Campo opcional de observação.
-3. Se houver tópicos pendentes → alerta "Ainda há etapas pendentes" (permite concluir mesmo assim).
-4. Após confirmar → RPC `complete_operations_mission`, toast **"Missão concluída. Disponível em Missões Concluídas."** com botão **Desfazer** (10s).
-5. Ação "Reabrir missão" continua acessível nos detalhes.
+## 2. Central de Operações — 3 colunas por horizonte
 
-Nunca exibir "removida/excluída". Sempre "arquivada como concluída".
+A tabela `operations_missions` já existe com `horizon` (`curto`/`medio`/`longo`) e `complexity`. A página `Operations.tsx` já usa essa estrutura.
 
-### 4. Conclusão no Dia a Dia (`daily_items`)
-Migration adiciona: `completed boolean default false`, `completed_at`, `completed_by`, `completion_note`.
+Ação: reformular o layout de `src/pages/Operations.tsx` para grid 3 colunas no desktop e Tabs no mobile (usando `use-mobile`), com cards mostrando título, responsável (join com `profiles`), complexidade e status. Nada de nova tabela.
 
-UI na `DailyView`:
-- Botão ✓ em cada card → RPC `complete_daily_item(id, note)`.
-- Card concluído: chip "Concluído · <quem> · <quando>", opacidade reduzida, ainda legível, continua na data original.
-- Filtros no topo: Todos / Pendentes / Concluídos / Atrasados / Hoje / Esta semana.
-- Seção recolhível "Concluídos — N itens" (estado salvo em `localStorage`).
-- Ordenação: atrasados → pendentes de hoje → outros pendentes → concluídos.
-- Ação "Desfazer conclusão" no menu do card.
-- Ao concluir, os lembretes/push agendados são invalidados (checagem no envio).
+## 3. RPG + HUD de combate + XP automático
 
-### 5. Cancelamento confiável de lembretes
-Adiciona à `send-push-scheduled` uma checagem: antes de enviar qualquer push relacionado a `daily_items` ou `operations_missions`, verifica `completed = true` ou `status in ('done','canceled')` → pula e loga.
+Já existem: `rpg_character_sheets` (41 colunas, inclui XP/nível), `rpg_missions`, `rpg_dice_rolls`, `MissionsPanel`, `CharacterSheetDialog`, `DiceRoller`.
 
-Não mexe no schema de notificações agora (Entrega 2).
+Ações:
+- Novo componente `CombatHUD` fixo no topo do layout autenticado, lendo da ficha do usuário logado (HP, Energia, Nível, XP). Se colunas faltarem na ficha, adiciono via migration mínima.
+- Regra de XP automática:
+  - Trigger `AFTER UPDATE` em `posts`: quando `status` muda para `finalizado`, +10 XP na ficha do `updated_by`.
+  - Trigger `AFTER UPDATE` em `operations_missions`: quando `status` vira `done`, mapear `complexity` → XP (pequena 10 / média 50 / grande 100 / estratégica 250) e somar na ficha do `completed_by`.
+  - Recalcular `level` a partir do XP total (fórmula simples: `floor(sqrt(xp/100)) + 1`).
+- Aba RPG dentro da `DailyView` já existente — não substituir, adicionar Tabs "Workflow" / "RPG".
 
-### 6. Home
-O `MissionsHomeBanner` atual (RPG) continua igual. Adiciona um novo banner leve **"Central de Operações"** mostrando: missões atrasadas + próximas 3 do usuário. Link "Ver todas" → `/operacoes`.
+## 4. UI / estética
 
-### 7. Menu / Nav
-- Item "Central de Operações" na `Sidebar` e `MobileBottomNav`.
-- `CommandPalette`: comando "Nova missão de operação".
+- Tokens neon adicionados ao `index.css` (roxo `#8B5CF6` já é próximo do `--primary` atual — vou verificar antes de sobrescrever).
+- Animações usando as classes já disponíveis (`animate-fade-in`, `hover-scale`).
+- **Não** vou trocar a fonte global nem o layout do app — só aplico nos componentes novos, para não afetar Calendário/Eventos/Chat.
 
-### 8. Testes desta entrega
-Build + typecheck + security scan. Casos manuais:
-1. Criar/mover/editar missão.
-2. Concluir como owner → aparece em Concluídas, Desfazer restaura.
-3. Concluir sem permissão → RPC rejeita.
-4. Concluir com checklist pendente → alerta + confirmação.
-5. Reabrir → volta ao horizonte anterior.
-6. Concluir item do Dia a Dia → não some, chip aparece, filtro esconde.
-7. Push agendado de item concluído não é enviado.
+## O que NÃO vou fazer
 
-### O que **fica de fora** desta entrega (vai para 2 e 3)
-- Anexos com bucket privado.
-- Refatoração de preferências de notificação (dedup, agrupamento, modos instantâneo/resumo/silencioso).
-- Comentários em missão (thread).
-- Métricas / relatórios de complexidade.
-- Menções e recipient granular por evento.
+- Não substituo `Index.tsx` inteiro pelo snippet que você mandou antes.
+- Não removo `Sidebar`, `MobileBottomNav`, `AppHeader`, Calendário, Eventos, Chat, e-mails.
+- Não duplico `operations_missions` nem `rpg_character_sheets`.
 
----
+## Ordem de execução (após aprovação)
 
-## Entrega 2 — Notificações e comentários
-- Comentários em missão (`operations_mission_comments`) + menções `@`.
-- Preferências finas por evento (atribuição, prazo, menção, conclusão, reabertura).
-- Deduplicação por `deduplication_key` + modos instantâneo/resumo/silencioso.
-- Agrupamento "Missão atualizada com N alterações".
+1. Migration única: novos valores de status + UPDATE dos posts + colunas HP/Energia na ficha (se faltarem) + triggers de XP + GRANTs.
+2. Refactor de `posts.ts` + tokens CSS + componentes que citam status.
+3. `CombatHUD` + integração no layout.
+4. Refactor de `Operations.tsx` para 3 colunas / Tabs mobile.
+5. Tabs Workflow/RPG na `DailyView`.
+6. Verificar build e rodar testes de `use-post-filtering`.
 
-## Entrega 3 — Anexos e métricas
-- Bucket privado `mission-attachments` com URLs assinadas, validação MIME/tamanho, limite por missão, aviso de proximidade do limite. Recomenda link do Drive para vídeos grandes.
-- Métricas separadas (concluídas, no prazo, reabertas, canceladas, por complexidade). Só admin gera relatório de equipe.
-- Sinalização de duplicatas na criação (mesmo título + owner + 60s).
+## Perguntas bloqueantes
 
----
-
-## Detalhes técnicos (para revisão)
-
-**Por que tabela nova e não estender `rpg_missions`:** o banner da home e o painel RPG dependem do formato atual (`status: open|done`, `topics jsonb`). Uma tabela separada evita regressão no RPG e mantém RLS simples. Nome `operations_missions` deixa claro o escopo.
-
-**Reaproveitamento:** o componente de checklist do RPG pode ser extraído para `src/components/missions/ChecklistEditor.tsx` e usado por ambas.
-
-**Migrations desta entrega:**
-1. `create type operations_horizon`, `operations_status`, `operations_priority`, `operations_complexity`.
-2. `create table public.operations_missions` + GRANTs (`authenticated`, `service_role`) + RLS + policies + trigger `updated_at` + trigger de histórico.
-3. `create table public.operations_mission_history` + GRANTs + RLS (leitura pelos mesmos que veem a missão).
-4. `alter table public.daily_items add column completed / completed_at / completed_by / completion_note`.
-5. RPCs `complete_operations_mission`, `reopen_operations_mission`, `move_operations_mission`, `complete_daily_item`, `uncomplete_daily_item` — todas `SECURITY DEFINER`, `search_path=public`, validando `has_role`/ownership.
-
-**Arquivos novos:**
-- `src/pages/Operations.tsx`
-- `src/components/operations/MissionCard.tsx`, `MissionDialog.tsx`, `MissionCompleteDialog.tsx`, `MissionColumn.tsx`, `MissionFilters.tsx`, `OperationsHomeBanner.tsx`
-- `src/hooks/use-operations.ts`
-- `src/components/missions/ChecklistEditor.tsx` (extraído)
-- migration única com tudo acima
-
-**Arquivos editados:**
-- `src/App.tsx` (rota `/operacoes`)
-- `src/components/Sidebar.tsx`, `MobileBottomNav.tsx`, `CommandPalette.tsx`
-- `src/components/DailyView.tsx` + `src/hooks/use-daily-items.ts` (filtros, ordenação, seção recolhível, ação concluir/desfazer)
-- `supabase/functions/send-push-scheduled/index.ts` (checar concluído antes de enviar)
-
-**Nada é excluído do que existe hoje** (RPG, chat, alertas, automações, calendário, eventos, links, contatos, RPG, mobile).
-
----
-
-Confirma essa divisão para eu começar pela Entrega 1?
+1. Posso rodar o UPDATE destrutivo nos posts existentes com o mapeamento acima? Se não, quer que eu faça backup em uma tabela `posts_status_backup` antes?
+2. A ficha RPG do usuário logado já tem HP e Energia definidos? Se não, tudo bem eu adicionar `hp int default 100` e `energy int default 100`?
+3. Confirma a fórmula de nível `floor(sqrt(xp/100)) + 1`, ou prefere tabelas fixas de threshold?

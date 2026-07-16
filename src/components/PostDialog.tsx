@@ -20,6 +20,7 @@ import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
 import { celebratePodcastIfCompleted } from "@/lib/celebrate";
 import { PlatformCaptionsDialog } from "./PlatformCaptionsDialog";
 import { ScriptPicker } from "./ScriptPicker";
+import { StatusSelector } from "./StatusSelector";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
@@ -41,7 +42,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     date: defaultDate || new Date().toISOString().slice(0, 10),
     time: "",
     type: "Post feed",
-    status: "Ideia",
+    status: "para_comecar",
     owner: "",
     campaign: "",
     caption: "",
@@ -230,7 +231,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               date: draft.date || defaultDate || new Date().toISOString().slice(0, 10),
               time: draft.time ?? "",
               type: draft.type ?? "Post feed",
-              status: draft.status ?? "Ideia",
+              status: draft.status ?? "para_comecar",
               owner: draft.owner ?? "",
               campaign: draft.campaign ?? "",
               caption: draft.caption ?? "",
@@ -255,7 +256,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
           date: defaultDate || new Date().toISOString().slice(0, 10),
           time: "",
           type: "Post feed",
-          status: "Ideia",
+          status: "para_comecar",
           owner: "",
           campaign: "",
           caption: "",
@@ -693,12 +694,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 </div>
                 <div className="grid gap-2">
                   <Label>Status</Label>
-                  <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {POST_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
+                  <StatusSelector value={form.status} onChange={(v) => setForm({ ...form, status: v })} />
                 </div>
               </div>
 

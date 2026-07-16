@@ -25,25 +25,58 @@ export const PODCAST_STAGE_ICON: Record<PodcastStage, string> = {
 };
 
 
+/**
+ * Novo workflow ZFORCE — 10 status na ordem lógica de produção.
+ * Cores neon vivem em index.css como tokens --status-*.
+ */
 export const POST_STATUSES = [
-  { value: "Ideia", label: "Em planejamento", color: "status-ideia" },
-  { value: "Roteiro", label: "Roteiro", color: "status-roteiro" },
-  { value: "Produção", label: "Gravando", color: "status-producao" },
-  { value: "Editando", label: "Em edição", color: "status-editando" },
-  { value: "Edição finalizada", label: "Em revisão", color: "status-edicao-finalizada" },
-  { value: "Agendado", label: "Agendado", color: "status-agendado" },
-  { value: "Publicado", label: "Publicado", color: "status-publicado" },
+  { value: "para_comecar", label: "Para Começar", color: "status-para-comecar", category: "producao" },
+  { value: "para_reparar", label: "Para Reparar", color: "status-para-reparar", category: "producao" },
+  { value: "para_gravar", label: "Para Gravar", color: "status-para-gravar", category: "producao" },
+  { value: "para_editar", label: "Para Editar", color: "status-para-editar", category: "producao" },
+  { value: "criando_arte", label: "Criando Arte", color: "status-criando-arte", category: "refinamento" },
+  { value: "para_revisar", label: "Para Revisar", color: "status-para-revisar", category: "refinamento" },
+  { value: "editado", label: "Editado", color: "status-editado", category: "refinamento" },
+  { value: "separado", label: "Separado", color: "status-separado", category: "refinamento" },
+  { value: "programado", label: "Programado", color: "status-programado", category: "finalizacao" },
+  { value: "finalizado", label: "Finalizado", color: "status-finalizado", category: "finalizacao" },
 ] as const;
 
+export const STATUS_CATEGORIES = [
+  { id: "producao", label: "Produção", accent: "hsl(var(--status-para-gravar))" },
+  { id: "refinamento", label: "Refinamento", accent: "hsl(var(--status-criando-arte))" },
+  { id: "finalizacao", label: "Finalização", accent: "hsl(var(--status-finalizado))" },
+] as const;
+
+/** Aliases dos status antigos → novos (para dados legados que possam surgir em fluxos externos). */
+const LEGACY_STATUS_MAP: Record<string, string> = {
+  Ideia: "para_comecar",
+  Roteiro: "para_comecar",
+  "Produção": "para_gravar",
+  "Producao": "para_gravar",
+  Editando: "para_editar",
+  "Edição finalizada": "para_revisar",
+  "Edicao finalizada": "para_revisar",
+  Agendado: "programado",
+  Publicado: "finalizado",
+};
+
+export function normalizeStatus(status: string | null | undefined): string {
+  if (!status) return "para_comecar";
+  return LEGACY_STATUS_MAP[status] ?? status;
+}
+
 export function statusLabel(status: string): string {
-  const s = POST_STATUSES.find((x) => x.value === status);
+  const normalized = normalizeStatus(status);
+  const s = POST_STATUSES.find((x) => x.value === normalized);
   return s?.label ?? status;
 }
 
-/** True when a post's date is in the past and it isn't published/completed. */
+/** True when a post's date is in the past and it isn't finalized/completed. */
 export function isPostOverdue(p: Pick<Post, "date" | "status" | "completed">): boolean {
   if (p.completed) return false;
-  if (p.status === "Publicado") return false;
+  const s = normalizeStatus(p.status);
+  if (s === "finalizado" || s === "programado") return false;
   const today = new Date().toISOString().slice(0, 10);
   return p.date < today;
 }
@@ -54,15 +87,16 @@ export function isPostOverdue(p: Pick<Post, "date" | "status" | "completed">): b
  */
 export function getDisplayStatus(p: Pick<Post, "date" | "status" | "completed">) {
   const overdue = isPostOverdue(p);
+  const normalized = normalizeStatus(p.status);
   if (overdue) {
-    return { label: "Atrasado", color: "hsl(var(--destructive))", overdue: true, real: p.status };
+    return { label: "Atrasado", color: "hsl(var(--destructive))", overdue: true, real: normalized };
   }
-  const s = POST_STATUSES.find((x) => x.value === p.status);
+  const s = POST_STATUSES.find((x) => x.value === normalized);
   return {
     label: s?.label ?? p.status,
-    color: s ? `hsl(var(--${s.color}))` : "hsl(var(--status-ideia))",
+    color: s ? `hsl(var(--${s.color}))` : "hsl(var(--status-para-comecar))",
     overdue: false,
-    real: p.status,
+    real: normalized,
   };
 }
 
@@ -130,8 +164,9 @@ export function typeColor(type: string): string {
 }
 
 export function statusColor(status: string): string {
-  const s = POST_STATUSES.find((x) => x.value === status);
-  return s ? `hsl(var(--${s.color}))` : "hsl(var(--status-ideia))";
+  const normalized = normalizeStatus(status);
+  const s = POST_STATUSES.find((x) => x.value === normalized);
+  return s ? `hsl(var(--${s.color}))` : "hsl(var(--status-para-comecar))";
 }
 
 export function colorFor(p: Post, mode: "type" | "status"): string {

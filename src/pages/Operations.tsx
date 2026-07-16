@@ -21,6 +21,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useOperations, OPS_LABELS, type OpsHorizon, type OpsMission, type OpsStatus, type OpsPriority } from "@/hooks/use-operations";
 import { MissionDialog } from "@/components/operations/MissionDialog";
 import { MissionsPanel } from "@/components/rpg/MissionsPanel";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const HORIZONS: OpsHorizon[] = ["short", "medium", "long"];
 const HORIZON_HINT: Record<OpsHorizon, string> = {
@@ -184,29 +185,34 @@ export default function Operations() {
         ) : tab === "done" ? (
           <DoneList items={filtered} onReopen={async (m) => { try { await ops.reopen(m.id); toast.success("Reaberta."); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }} onOpen={(m) => { setEditing(m); setDialogOpen(true); }} />
         ) : (
-          <div className="grid gap-3 md:grid-cols-3">
-            {HORIZONS.map((h) => (
-              <Column
-                key={h}
-                horizon={h}
-                items={byHorizon.get(h) ?? []}
-                onNew={() => openNew(h)}
+          <>
+            {/* Mobile: seletor por horizonte */}
+            <div className="md:hidden">
+              <MobileHorizonSwitcher
+                byHorizon={byHorizon}
+                onNew={openNew}
                 onOpen={(m) => { setEditing(m); setDialogOpen(true); }}
                 onComplete={(m) => { setCompleting(m); setNote(""); }}
-                onMove={async (m, target) => {
-                  if (target === m.horizon) return;
-                  try { await ops.move(m.id, target); }
-                  catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); }
-                }}
-                onDropId={async (id, target) => {
-                  const m = ops.missions.find((x) => x.id === id);
-                  if (!m || m.horizon === target) return;
-                  try { await ops.move(id, target); }
-                  catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); }
-                }}
+                onMove={async (m, target) => { if (target === m.horizon) return; try { await ops.move(m.id, target); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }}
+                onDropId={async (id, target) => { const m = ops.missions.find((x) => x.id === id); if (!m || m.horizon === target) return; try { await ops.move(id, target); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }}
               />
-            ))}
-          </div>
+            </div>
+            {/* Desktop: 3 colunas */}
+            <div className="hidden md:grid gap-3 md:grid-cols-3 animate-fade-in">
+              {HORIZONS.map((h) => (
+                <Column
+                  key={h}
+                  horizon={h}
+                  items={byHorizon.get(h) ?? []}
+                  onNew={() => openNew(h)}
+                  onOpen={(m) => { setEditing(m); setDialogOpen(true); }}
+                  onComplete={(m) => { setCompleting(m); setNote(""); }}
+                  onMove={async (m, target) => { if (target === m.horizon) return; try { await ops.move(m.id, target); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }}
+                  onDropId={async (id, target) => { const m = ops.missions.find((x) => x.id === id); if (!m || m.horizon === target) return; try { await ops.move(id, target); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }}
+                />
+              ))}
+            </div>
+          </>
         )}
 
         {/* Missões da Guilda — migradas do RPG */}
@@ -392,5 +398,40 @@ function DoneList({ items, onReopen, onOpen }: { items: OpsMission[]; onReopen: 
         </li>
       ))}
     </ul>
+  );
+}
+
+function MobileHorizonSwitcher({ byHorizon, onNew, onOpen, onComplete, onMove, onDropId }: {
+  byHorizon: Map<OpsHorizon, OpsMission[]>;
+  onNew: (h?: OpsHorizon) => void;
+  onOpen: (m: OpsMission) => void;
+  onComplete: (m: OpsMission) => void;
+  onMove: (m: OpsMission, target: OpsHorizon) => void;
+  onDropId: (id: string, target: OpsHorizon) => void;
+}) {
+  return (
+    <Tabs defaultValue="short" className="w-full animate-fade-in">
+      <TabsList className="w-full grid grid-cols-3">
+        {HORIZONS.map((h) => (
+          <TabsTrigger key={h} value={h} className="text-xs">
+            {OPS_LABELS.horizon[h]}
+            <span className="ml-1.5 text-[10px] opacity-70 tabular-nums">({byHorizon.get(h)?.length ?? 0})</span>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {HORIZONS.map((h) => (
+        <TabsContent key={h} value={h} className="mt-3">
+          <Column
+            horizon={h}
+            items={byHorizon.get(h) ?? []}
+            onNew={() => onNew(h)}
+            onOpen={onOpen}
+            onComplete={onComplete}
+            onMove={onMove}
+            onDropId={onDropId}
+          />
+        </TabsContent>
+      ))}
+    </Tabs>
   );
 }

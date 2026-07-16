@@ -148,7 +148,7 @@ export function TodayCommandCenter({
     const todayPending = todayPosts.filter((p) => !p.completed);
 
     const overdue = posts.filter(
-      (p) => p.date < todayStr && !p.completed && p.status !== "Publicado",
+      (p) => p.date < todayStr && !p.completed && p.status !== "finalizado",
     );
     const editing = posts.filter((p) => p.status === "Editando" && !p.completed);
     const awaitingReview = posts.filter(

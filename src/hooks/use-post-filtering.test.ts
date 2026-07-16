@@ -9,7 +9,7 @@ const makePost = (over: Partial<Post> = {}): Post => ({
   date: over.date ?? "2026-07-15",
   time: over.time ?? null,
   type: over.type ?? "Reels",
-  status: over.status ?? "Ideia",
+  status: over.status ?? "para_comecar",
   owner: over.owner ?? null,
   campaign: over.campaign ?? null,
   caption: over.caption ?? null,
@@ -43,9 +43,9 @@ describe("usePostFiltering", () => {
   });
 
   it("filters by status", () => {
-    const posts = [makePost({ status: "Agendado" }), makePost({ status: "Ideia" })];
+    const posts = [makePost({ status: "programado" }), makePost({ status: "para_comecar" })];
     const { result } = renderHook(() => usePostFiltering(posts, july, weekStart));
-    act(() => result.current.setFilterStatus("Agendado"));
+    act(() => result.current.setFilterStatus("programado"));
     expect(result.current.filtered).toHaveLength(1);
   });
 
@@ -120,10 +120,10 @@ describe("usePostFiltering", () => {
 
   it("metrics counts and percentage", () => {
     const posts = [
-      makePost({ date: "2026-07-01", status: "Ideia" }),
-      makePost({ date: "2026-07-02", status: "Roteiro" }),
-      makePost({ date: "2026-07-03", status: "Agendado" }),
-      makePost({ date: "2026-07-04", status: "Publicado", completed: true }),
+      makePost({ date: "2026-07-01", status: "para_comecar" }),
+      makePost({ date: "2026-07-02", status: "para_reparar" }),
+      makePost({ date: "2026-07-03", status: "programado" }),
+      makePost({ date: "2026-07-04", status: "finalizado", completed: true }),
     ];
     const { result } = renderHook(() => usePostFiltering(posts, july, weekStart));
     expect(result.current.metrics.total).toBe(4);
