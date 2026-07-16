@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
 import zforceBrasao from "@/assets/zforce-brasao.jpg.asset.json";
+import loginBg from "@/assets/login-bg.png.asset.json";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -47,12 +48,13 @@ export default function ResetPassword() {
   };
 
   return (
-    <main className="min-h-dvh flex items-center justify-center bg-background p-6 relative overflow-hidden">
+    <main className="min-h-dvh flex items-center justify-center p-6 relative overflow-hidden bg-background">
       <div
         aria-hidden
-        className="absolute inset-0 opacity-[0.06] pointer-events-none"
-        style={{ backgroundImage: `url(${zforceBrasao.url})`, backgroundSize: "320px", backgroundRepeat: "repeat" }}
+        className="absolute inset-0 pointer-events-none bg-cover bg-center"
+        style={{ backgroundImage: `url(${loginBg.url})` }}
       />
+      <div aria-hidden className="absolute inset-0 pointer-events-none bg-background/60 backdrop-blur-sm" />
       <div className="w-full max-w-md bg-card border rounded-lg p-6 space-y-5 shadow-xl relative">
         <div className="text-center space-y-3">
           <div className="flex justify-center">
