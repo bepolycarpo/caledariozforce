@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { BellOff, Check, Pencil, Plus, ShieldAlert, Trash2, Trophy, X } from "lucide-react";
+import { BellOff, Check, Lock, Pencil, Plus, ShieldAlert, Trash2, Trophy, X } from "lucide-react";
+import { toast } from "sonner";
 import { useMissions, type Mission, type MissionTopic } from "@/hooks/use-missions";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,16 @@ export function MissionsPanel() {
     updateMission,
     toggleTopic,
     deleteMission,
+    canCompleteMissions,
   } = useMissions();
+
+  const handleToggleTopic = async (mission: Mission, topicId: string) => {
+    const res = await toggleTopic(mission, topicId);
+    if (!res.ok && res.reason === "unauthorized") {
+      toast.error("Só o admin ou polycarpo@hotmail.com pode concluir/reabrir uma missão da guilda.");
+    }
+  };
+
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Mission | null>(null);
