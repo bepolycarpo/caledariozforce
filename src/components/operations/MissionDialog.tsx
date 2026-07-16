@@ -257,6 +257,26 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
               </Button>
             </div>
 
+            {previewIssues.length > 0 && (
+              <ul className="space-y-1 rounded-md border bg-muted/40 px-2.5 py-2">
+                {previewIssues.map((iss, idx) => {
+                  const Icon = iss.level === "info" ? Info : AlertTriangle;
+                  const color =
+                    iss.level === "error"
+                      ? "text-destructive"
+                      : iss.level === "warn"
+                        ? "text-amber-600 dark:text-amber-400"
+                        : "text-muted-foreground";
+                  return (
+                    <li key={idx} className={`text-[11px] flex items-start gap-1.5 ${color}`}>
+                      <Icon className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                      <span>{iss.msg}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
             <div className="space-y-1">
               <Label className="text-[11px]">Transcrição</Label>
               <Textarea
