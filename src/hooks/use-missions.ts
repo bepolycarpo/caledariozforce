@@ -161,8 +161,8 @@ export function useMissions() {
   );
 
   const toggleTopic = useCallback(
-    async (mission: Mission, topicId: string) => {
-      if (!user) return;
+    async (mission: Mission, topicId: string): Promise<{ ok: boolean; reason?: "unauthorized" }> => {
+      if (!user) return { ok: false };
       const topics = mission.topics.map((t) =>
         t.id === topicId
           ? {
@@ -174,6 +174,14 @@ export function useMissions() {
           : t,
       );
       const allDone = topics.length > 0 && topics.every((t) => t.done);
+      // Bloqueia conclusão da missão para usuários sem autorização
+      if (allDone && mission.status !== "done" && !canCompleteMissions) {
+        return { ok: false, reason: "unauthorized" };
+      }
+      if (!allDone && mission.status === "done" && !canCompleteMissions) {
+        // Reabrir também exige autorização (evita destravar via desmarcar tópico)
+        return { ok: false, reason: "unauthorized" };
+      }
       const patch: MissionUpdate = { topics: topics as unknown as Json };
       if (allDone && mission.status !== "done") {
         patch.status = "done";
@@ -185,10 +193,15 @@ export function useMissions() {
         patch.completed_by = null;
       }
       const { error } = await supabase.from("rpg_missions").update(patch).eq("id", mission.id);
-      if (error) console.error("toggle topic failed:", error);
+      if (error) {
+        console.error("toggle topic failed:", error);
+        return { ok: false };
+      }
+      return { ok: true };
     },
-    [user],
+    [user, canCompleteMissions],
   );
+
 
   const deleteMission = useCallback(async (id: string) => {
     const { error } = await supabase.from("rpg_missions").delete().eq("id", id);
