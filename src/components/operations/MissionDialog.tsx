@@ -192,6 +192,118 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
           </div>
         )}
 
+        {preview && !isDone && (
+          <div className="rounded-lg border border-primary/40 bg-card px-3 py-3 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold">✨ Prévia da captura por voz — revise e ajuste</p>
+              <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setPreview(null)}>
+                Descartar
+              </Button>
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[11px]">Transcrição</Label>
+              <Textarea
+                rows={2}
+                value={preview.transcript}
+                onChange={(e) => setPreview({ ...preview, transcript: e.target.value })}
+                className="text-xs"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[11px]">Título</Label>
+              <Input
+                value={preview.title}
+                onChange={(e) => setPreview({ ...preview, title: e.target.value })}
+                className="h-8"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[11px]">Descrição</Label>
+              <Textarea
+                rows={3}
+                value={preview.description}
+                onChange={(e) => setPreview({ ...preview, description: e.target.value })}
+              />
+            </div>
+
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label className="text-[11px]">Prazo</Label>
+                <Select value={preview.horizon} onValueChange={(v) => setPreview({ ...preview, horizon: v as OpsHorizon })}>
+                  <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {(["short","medium","long"] as OpsHorizon[]).map((h) => (
+                      <SelectItem key={h} value={h}>{OPS_LABELS.horizon[h]}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px]">Prioridade</Label>
+                <Select value={preview.priority} onValueChange={(v) => setPreview({ ...preview, priority: v as OpsPriority })}>
+                  <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {(["urgent","high","normal","low"] as OpsPriority[]).map((p) => (
+                      <SelectItem key={p} value={p}>{OPS_LABELS.priority[p]}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px]">Data limite</Label>
+                <Input type="date" className="h-8" value={preview.due_date} onChange={(e) => setPreview({ ...preview, due_date: e.target.value })} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px]">Horário</Label>
+                <Input type="time" className="h-8" value={preview.due_time} onChange={(e) => setPreview({ ...preview, due_time: e.target.value })} />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <Label className="text-[11px]">Checklist detectado</Label>
+                <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => setPreview({ ...preview, topics: [...preview.topics, ""] })}>
+                  <Plus className="h-3 w-3 mr-1" /> Etapa
+                </Button>
+              </div>
+              <div className="space-y-1">
+                {preview.topics.length === 0 && (
+                  <p className="text-[11px] text-muted-foreground italic">Nenhuma etapa detectada.</p>
+                )}
+                {preview.topics.map((t, i) => (
+                  <div key={i} className="flex items-center gap-1.5">
+                    <Input
+                      value={t}
+                      onChange={(e) => setPreview({
+                        ...preview,
+                        topics: preview.topics.map((x, idx) => idx === i ? e.target.value : x),
+                      })}
+                      className="h-8 flex-1"
+                      placeholder={`Etapa ${i + 1}`}
+                    />
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-7 w-7"
+                      onClick={() => setPreview({ ...preview, topics: preview.topics.filter((_, idx) => idx !== i) })}
+                    >
+                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <Button size="sm" variant="outline" onClick={() => setPreview(null)}>Descartar</Button>
+              <Button size="sm" onClick={confirmPreview}>Aplicar aos campos</Button>
+            </div>
+          </div>
+        )}
+
         {isDone && (
           <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
             <span className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5" /> Missão concluída{mission?.completed_at ? ` em ${new Date(mission.completed_at).toLocaleString("pt-BR")}` : ""}.</span>
