@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { useOperations, OPS_LABELS, type OpsHorizon, type OpsMission, type OpsStatus, type OpsPriority } from "@/hooks/use-operations";
 import { MissionDialog } from "@/components/operations/MissionDialog";
+import { MissionsPanel } from "@/components/rpg/MissionsPanel";
 
 const HORIZONS: OpsHorizon[] = ["short", "medium", "long"];
 const HORIZON_HINT: Record<OpsHorizon, string> = {
@@ -207,6 +208,11 @@ export default function Operations() {
             ))}
           </div>
         )}
+
+        {/* Missões da Guilda — migradas do RPG */}
+        <section className="mt-8 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/[0.06] via-background to-primary/[0.02] p-4 sm:p-6">
+          <MissionsPanel />
+        </section>
       </main>
 
       <MissionDialog
