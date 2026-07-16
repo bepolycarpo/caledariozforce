@@ -39,9 +39,16 @@ export function MissionsPanel() {
     createMission,
     updateMission,
     toggleTopic,
+    completeAllTopics,
+    reopenMission,
     deleteMission,
     canCompleteMissions,
   } = useMissions();
+  const { profiles } = useApprovedProfiles();
+  const profileMap = useMemo(
+    () => new Map(profiles.map((p) => [p.id, p.display_name || p.email])),
+    [profiles],
+  );
 
   const [blockedDialog, setBlockedDialog] = useState<{ open: boolean; action: BlockedAction }>({
     open: false,
