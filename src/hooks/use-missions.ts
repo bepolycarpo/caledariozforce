@@ -222,6 +222,8 @@ export function useMissions() {
     updateMission,
     toggleTopic,
     deleteMission,
+    canCompleteMissions,
     reload: load,
   };
 }
+
