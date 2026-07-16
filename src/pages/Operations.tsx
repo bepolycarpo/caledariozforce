@@ -184,29 +184,34 @@ export default function Operations() {
         ) : tab === "done" ? (
           <DoneList items={filtered} onReopen={async (m) => { try { await ops.reopen(m.id); toast.success("Reaberta."); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }} onOpen={(m) => { setEditing(m); setDialogOpen(true); }} />
         ) : (
-          <div className="grid gap-3 md:grid-cols-3">
-            {HORIZONS.map((h) => (
-              <Column
-                key={h}
-                horizon={h}
-                items={byHorizon.get(h) ?? []}
-                onNew={() => openNew(h)}
+          <>
+            {/* Mobile: seletor por horizonte */}
+            <div className="md:hidden">
+              <MobileHorizonSwitcher
+                byHorizon={byHorizon}
+                onNew={openNew}
                 onOpen={(m) => { setEditing(m); setDialogOpen(true); }}
                 onComplete={(m) => { setCompleting(m); setNote(""); }}
-                onMove={async (m, target) => {
-                  if (target === m.horizon) return;
-                  try { await ops.move(m.id, target); }
-                  catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); }
-                }}
-                onDropId={async (id, target) => {
-                  const m = ops.missions.find((x) => x.id === id);
-                  if (!m || m.horizon === target) return;
-                  try { await ops.move(id, target); }
-                  catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); }
-                }}
+                onMove={async (m, target) => { if (target === m.horizon) return; try { await ops.move(m.id, target); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }}
+                onDropId={async (id, target) => { const m = ops.missions.find((x) => x.id === id); if (!m || m.horizon === target) return; try { await ops.move(id, target); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }}
               />
-            ))}
-          </div>
+            </div>
+            {/* Desktop: 3 colunas */}
+            <div className="hidden md:grid gap-3 md:grid-cols-3 animate-fade-in">
+              {HORIZONS.map((h) => (
+                <Column
+                  key={h}
+                  horizon={h}
+                  items={byHorizon.get(h) ?? []}
+                  onNew={() => openNew(h)}
+                  onOpen={(m) => { setEditing(m); setDialogOpen(true); }}
+                  onComplete={(m) => { setCompleting(m); setNote(""); }}
+                  onMove={async (m, target) => { if (target === m.horizon) return; try { await ops.move(m.id, target); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }}
+                  onDropId={async (id, target) => { const m = ops.missions.find((x) => x.id === id); if (!m || m.horizon === target) return; try { await ops.move(id, target); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }}
+                />
+              ))}
+            </div>
+          </>
         )}
 
         {/* Missões da Guilda — migradas do RPG */}
