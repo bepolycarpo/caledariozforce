@@ -1,16 +1,15 @@
 import { useState } from "react";
-import { Swords, Dice6, Users, Trophy, Sparkles } from "lucide-react";
+import { Swords, Dice6, Users, Sparkles } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { CharacterSheetList } from "./CharacterSheetList";
 import { DiceRoller } from "./DiceRoller";
-import { MissionsPanel } from "./MissionsPanel";
 
 /**
  * RPG ZFORCE — módulo dentro da view Dia a Dia.
- * Subabas: Missões (link para Produções), Fichas, Dados, Ranking.
+ * Subabas: Fichas, Dados. (Missões da guilda migraram para a Central de Operações.)
  */
 export function RpgSection() {
-  const [tab, setTab] = useState("missoes");
+  const [tab, setTab] = useState("fichas");
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/[0.08] via-background to-primary/[0.03] p-5 sm:p-6 shadow-premium">
@@ -36,7 +35,7 @@ export function RpgSection() {
               </span>
             </h2>
             <p className="text-sm text-muted-foreground">
-              Fichas de personagem, rolagens e missões da guilda editorial ZFORCE.
+              Fichas de personagem e rolagens da guilda editorial ZFORCE. Missões vivem agora na Central de Operações.
             </p>
           </div>
         </div>
@@ -44,9 +43,6 @@ export function RpgSection() {
 
       <Tabs value={tab} onValueChange={setTab} className="relative">
         <TabsList className="w-full sm:w-auto flex flex-wrap gap-1 bg-card/80 backdrop-blur border border-border/70 p-1 rounded-xl">
-          <TabsTrigger value="missoes" className="gap-1.5">
-            <Trophy className="h-3.5 w-3.5" /> Missões
-          </TabsTrigger>
           <TabsTrigger value="fichas" className="gap-1.5">
             <Users className="h-3.5 w-3.5" /> Fichas de Personagem
           </TabsTrigger>
@@ -54,10 +50,6 @@ export function RpgSection() {
             <Dice6 className="h-3.5 w-3.5" /> Dados de RPG
           </TabsTrigger>
         </TabsList>
-
-        <TabsContent value="missoes" className="mt-5">
-          <MissionsPanel />
-        </TabsContent>
 
         <TabsContent value="fichas" className="mt-5">
           <CharacterSheetList />
@@ -70,3 +62,4 @@ export function RpgSection() {
     </section>
   );
 }
+
