@@ -255,7 +255,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
           date: defaultDate || new Date().toISOString().slice(0, 10),
           time: "",
           type: "Post feed",
-          status: "Ideia",
+          status: "para_comecar",
           owner: "",
           campaign: "",
           caption: "",
