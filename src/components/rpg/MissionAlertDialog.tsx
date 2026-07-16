@@ -88,6 +88,11 @@ export function MissionAlertDialog() {
           </Button>
         </DialogFooter>
       </DialogContent>
+      <BlockedMissionDialog
+        open={blocked.open}
+        action={blocked.action}
+        onOpenChange={(o) => setBlocked((p) => ({ ...p, open: o }))}
+      />
     </Dialog>
   );
 }
