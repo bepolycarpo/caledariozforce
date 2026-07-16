@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
 import zforceBrasao from "@/assets/zforce-brasao.jpg.asset.json";
+import loginBg from "@/assets/login-bg.png.asset.json";
 
 const PHONE_REGEX = /^[+()\d\s.-]{8,20}$/;
 
