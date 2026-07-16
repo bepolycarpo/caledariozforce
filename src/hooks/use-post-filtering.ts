@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { Post } from "@/lib/posts";
+import { normalizeStatus, type Post } from "@/lib/posts";
 
 const toLocalISO = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
