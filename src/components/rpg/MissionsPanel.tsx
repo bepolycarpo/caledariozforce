@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { BellOff, Check, Lock, Pencil, Plus, ShieldAlert, Trash2, Trophy, X } from "lucide-react";
-import { toast } from "sonner";
+
 import { useMissions, type Mission, type MissionTopic } from "@/hooks/use-missions";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
