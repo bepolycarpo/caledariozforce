@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { useOperations, OPS_LABELS, type OpsHorizon, type OpsMission, type OpsStatus, type OpsPriority } from "@/hooks/use-operations";
 import { MissionDialog } from "@/components/operations/MissionDialog";
+import { MissionsPanel } from "@/components/rpg/MissionsPanel";
 
 const HORIZONS: OpsHorizon[] = ["short", "medium", "long"];
 const HORIZON_HINT: Record<OpsHorizon, string> = {
