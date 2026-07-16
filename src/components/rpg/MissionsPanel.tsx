@@ -406,10 +406,11 @@ function MissionCard({
             </Button>
           )}
           {!silenced && !isDone && (
-            <Button size="sm" variant="ghost" onClick={onSilence} title="Silenciar até o próximo login">
+            <Button size="sm" variant="ghost" onClick={onSilence} title="Silenciar até amanhã de manhã">
               <BellOff className="h-3.5 w-3.5" />
             </Button>
           )}
+
           <Button size="sm" variant="ghost" onClick={onEdit} title="Editar">
             <Pencil className="h-3.5 w-3.5" />
           </Button>
