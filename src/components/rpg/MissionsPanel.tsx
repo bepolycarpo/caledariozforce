@@ -28,10 +28,24 @@ export function MissionsPanel() {
     canCompleteMissions,
   } = useMissions();
 
+  const [blockedDialog, setBlockedDialog] = useState<{ open: boolean; action: "complete" | "reopen" }>({
+    open: false,
+    action: "complete",
+  });
+
   const handleToggleTopic = async (mission: Mission, topicId: string) => {
+    const topic = mission.topics.find((t) => t.id === topicId);
+    const willComplete = topic && !topic.done;
+    const remainingAfter = mission.topics.filter((t) => (t.id === topicId ? !t.done : t.done)).length;
+    const wouldFinishMission = willComplete && remainingAfter === mission.topics.length;
+    const wouldReopenMission = mission.status === "done" && !willComplete;
+
     const res = await toggleTopic(mission, topicId);
     if (!res.ok && res.reason === "unauthorized") {
-      toast.error("Só admins ou usuários com o papel “Mestre da Guilda” podem concluir/reabrir uma missão.");
+      setBlockedDialog({
+        open: true,
+        action: wouldReopenMission ? "reopen" : "complete",
+      });
     }
   };
 
