@@ -146,7 +146,12 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
 
   const [missions, setMissions] = useState<Mission[]>([]);
   const [loading, setLoading] = useState(true);
-  const [silenced, setSilenced] = useState<Set<string>>(() => readSilenced());
+  const [silenceMap, setSilenceMap] = useState<SilenceMap>(() => readSilenceCache());
+  const silenced = useMemo(() => {
+    const now = Date.now();
+    return new Set(Object.entries(silenceMap).filter(([, u]) => new Date(u).getTime() > now).map(([k]) => k));
+  }, [silenceMap]);
+
   const alertedRef = useRef<Set<string>>(new Set());
 
   const load = useCallback(async () => {
