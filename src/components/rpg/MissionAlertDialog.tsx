@@ -19,7 +19,21 @@ export function MissionAlertDialog() {
 
   const [open, setOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<Mission[]>([]);
+  const [blocked, setBlocked] = useState<{ open: boolean; action: BlockedAction }>({
+    open: false,
+    action: "complete",
+  });
   const triggeredRef = useRef(false);
+
+  const handleToggle = async (mission: Mission, topicId: string) => {
+    const topic = mission.topics.find((t) => t.id === topicId);
+    const willComplete = topic && !topic.done;
+    const wouldReopen = mission.status === "done" && !willComplete;
+    const res = await toggleTopic(mission, topicId);
+    if (!res.ok && res.reason === "unauthorized") {
+      setBlocked({ open: true, action: wouldReopen ? "reopen" : "complete" });
+    }
+  };
 
   // Dispara UMA vez, assim que a carga inicial terminar
   useEffect(() => {
