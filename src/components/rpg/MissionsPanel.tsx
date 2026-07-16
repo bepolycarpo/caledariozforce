@@ -519,12 +519,13 @@ function MissionDialog({
   open: boolean;
   onOpenChange: (o: boolean) => void;
   mission: Mission | null;
-  onCreate: (input: { title: string; description?: string; topics: string[]; priority?: Mission["priority"] }) => Promise<Mission | null>;
-  onUpdate: (id: string, patch: Partial<Pick<Mission, "title" | "description" | "priority" | "topics">>) => Promise<void>;
+  onCreate: (input: { title: string; description?: string; topics: string[]; priority?: Mission["priority"]; due_date?: string | null }) => Promise<Mission | null>;
+  onUpdate: (id: string, patch: Partial<Pick<Mission, "title" | "description" | "priority" | "topics" | "due_date">>) => Promise<void>;
 }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Mission["priority"]>("normal");
+  const [dueLocal, setDueLocal] = useState<string>("");
   const [topics, setTopics] = useState<{ id: string; text: string; done: boolean }[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -536,10 +537,18 @@ function MissionDialog({
       setDescription(mission.description ?? "");
       setPriority(mission.priority);
       setTopics(mission.topics.map((t) => ({ id: t.id, text: t.text, done: t.done })));
+      if (mission.due_date) {
+        const d = new Date(mission.due_date);
+        const pad = (n: number) => String(n).padStart(2, "0");
+        setDueLocal(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`);
+      } else {
+        setDueLocal("");
+      }
     } else {
       setTitle("");
       setDescription("");
       setPriority("normal");
+      setDueLocal("");
       setTopics([]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -549,6 +558,7 @@ function MissionDialog({
     setTitle("");
     setDescription("");
     setPriority("normal");
+    setDueLocal("");
     setTopics([]);
   };
 
@@ -561,9 +571,9 @@ function MissionDialog({
   const save = async () => {
     if (!title.trim()) return;
     setSaving(true);
+    const dueIso = dueLocal ? new Date(dueLocal).toISOString() : null;
     try {
       if (mission) {
-        // Preserva done/done_by/done_at por id se existir
         const prevTopics = new Map(mission.topics.map((t) => [t.id, t]));
         const merged = topics
           .filter((t) => t.text.trim())
@@ -578,6 +588,7 @@ function MissionDialog({
           description: description.trim() || null,
           priority,
           topics: merged as MissionTopic[],
+          due_date: dueIso,
         });
       } else {
         await onCreate({
@@ -585,6 +596,7 @@ function MissionDialog({
           description,
           priority,
           topics: topics.map((t) => t.text).filter(Boolean),
+          due_date: dueIso,
         });
       }
       reset();
@@ -593,6 +605,7 @@ function MissionDialog({
       setSaving(false);
     }
   };
+
 
   return (
     <Dialog
