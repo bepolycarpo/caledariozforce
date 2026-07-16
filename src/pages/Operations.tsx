@@ -400,3 +400,38 @@ function DoneList({ items, onReopen, onOpen }: { items: OpsMission[]; onReopen: 
     </ul>
   );
 }
+
+function MobileHorizonSwitcher({ byHorizon, onNew, onOpen, onComplete, onMove, onDropId }: {
+  byHorizon: Map<OpsHorizon, OpsMission[]>;
+  onNew: (h?: OpsHorizon) => void;
+  onOpen: (m: OpsMission) => void;
+  onComplete: (m: OpsMission) => void;
+  onMove: (m: OpsMission, target: OpsHorizon) => void;
+  onDropId: (id: string, target: OpsHorizon) => void;
+}) {
+  return (
+    <Tabs defaultValue="short" className="w-full animate-fade-in">
+      <TabsList className="w-full grid grid-cols-3">
+        {HORIZONS.map((h) => (
+          <TabsTrigger key={h} value={h} className="text-xs">
+            {OPS_LABELS.horizon[h]}
+            <span className="ml-1.5 text-[10px] opacity-70 tabular-nums">({byHorizon.get(h)?.length ?? 0})</span>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {HORIZONS.map((h) => (
+        <TabsContent key={h} value={h} className="mt-3">
+          <Column
+            horizon={h}
+            items={byHorizon.get(h) ?? []}
+            onNew={() => onNew(h)}
+            onOpen={onOpen}
+            onComplete={onComplete}
+            onMove={onMove}
+            onDropId={onDropId}
+          />
+        </TabsContent>
+      ))}
+    </Tabs>
+  );
+}
