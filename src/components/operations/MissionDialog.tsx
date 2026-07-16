@@ -47,6 +47,28 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
   const [dueTime, setDueTime] = useState<string>("");
   const [topics, setTopics] = useState<OpsTopic[]>([]);
   const [saving, setSaving] = useState(false);
+  const [transcript, setTranscript] = useState<string>("");
+
+  function applyVoice(r: VoiceMissionResult) {
+    const m = r.mission ?? {};
+    setTranscript(r.transcript ?? "");
+    if (m.title) setTitle(m.title);
+    if (m.description) setDescription((prev) => (prev ? `${prev}\n\n${m.description}` : m.description!));
+    if (m.category) setCategory(m.category);
+    if (m.horizon) setHorizon(m.horizon);
+    if (m.status) setStatus(m.status);
+    if (m.priority) setPriority(m.priority);
+    if (m.complexity) setComplexity(m.complexity);
+    if (typeof m.estimated_effort_min === "number") setEffort(String(m.estimated_effort_min));
+    if (m.due_date) setDueDate(m.due_date);
+    if (m.due_time) setDueTime(m.due_time);
+    if (Array.isArray(m.topics) && m.topics.length > 0) {
+      setTopics((prev) => [
+        ...prev,
+        ...m.topics!.filter((t) => t && t.trim()).map((t) => newTopic(t.trim())),
+      ]);
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
