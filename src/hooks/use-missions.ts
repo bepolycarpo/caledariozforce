@@ -47,8 +47,12 @@ function writeSilenced(set: Set<string>) {
   }
 }
 
+const AUTHORIZED_COMPLETER_EMAIL = "polycarpo@hotmail.com";
+
 export function useMissions() {
-  const { user } = useAuth();
+  const { user, profile, isAdmin } = useAuth();
+  const canCompleteMissions =
+    isAdmin || (profile?.email?.toLowerCase() === AUTHORIZED_COMPLETER_EMAIL);
   const [missions, setMissions] = useState<Mission[]>([]);
   const [loading, setLoading] = useState(true);
   const [silenced, setSilenced] = useState<Set<string>>(() => readSilenced());
