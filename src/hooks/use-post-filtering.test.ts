@@ -43,9 +43,9 @@ describe("usePostFiltering", () => {
   });
 
   it("filters by status", () => {
-    const posts = [makePost({ status: "Agendado" }), makePost({ status: "Ideia" })];
+    const posts = [makePost({ status: "programado" }), makePost({ status: "para_comecar" })];
     const { result } = renderHook(() => usePostFiltering(posts, july, weekStart));
-    act(() => result.current.setFilterStatus("Agendado"));
+    act(() => result.current.setFilterStatus("programado"));
     expect(result.current.filtered).toHaveLength(1);
   });
 
