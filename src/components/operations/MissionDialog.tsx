@@ -147,6 +147,30 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
           <DialogTitle>{isEdit ? "Editar missão" : "Nova missão"}</DialogTitle>
         </DialogHeader>
 
+        {!isDone && (
+          <div className="rounded-lg border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold flex items-center gap-1.5">
+                  🎙️ Modo de voz
+                </p>
+                <p className="text-[11px] text-muted-foreground leading-tight">
+                  Aperte e fale tudo: título, descrição, prazo, prioridade, etapas. A IA preenche os campos.
+                </p>
+              </div>
+              <VoiceMissionButton onResult={applyVoice} />
+            </div>
+            {transcript && (
+              <details className="mt-2">
+                <summary className="text-[11px] text-muted-foreground cursor-pointer hover:text-foreground">
+                  Ver transcrição
+                </summary>
+                <p className="mt-1 text-[11px] text-muted-foreground italic whitespace-pre-wrap">{transcript}</p>
+              </details>
+            )}
+          </div>
+        )}
+
         {isDone && (
           <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
             <span className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5" /> Missão concluída{mission?.completed_at ? ` em ${new Date(mission.completed_at).toLocaleString("pt-BR")}` : ""}.</span>
