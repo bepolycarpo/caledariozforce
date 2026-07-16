@@ -1,5 +1,9 @@
-import { useEffect, useState } from "react";
-import { BellOff, Check, Lock, Pencil, Plus, ShieldAlert, Trash2, Trophy, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { BellOff, Check, CheckCheck, Lock, Pencil, Plus, Search, ShieldAlert, Trash2, Trophy, X } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useApprovedProfiles } from "@/hooks/use-profiles";
+import { formatDistanceToNow as fmtDist } from "date-fns";
 
 import { useMissions, type Mission, type MissionTopic } from "@/hooks/use-missions";
 import { useAuth } from "@/hooks/use-auth";
@@ -35,9 +39,16 @@ export function MissionsPanel() {
     createMission,
     updateMission,
     toggleTopic,
+    completeAllTopics,
+    reopenMission,
     deleteMission,
     canCompleteMissions,
   } = useMissions();
+  const { profiles } = useApprovedProfiles();
+  const profileMap = useMemo(
+    () => new Map(profiles.map((p) => [p.id, p.display_name || p.email])),
+    [profiles],
+  );
 
   const [blockedDialog, setBlockedDialog] = useState<{ open: boolean; action: BlockedAction }>({
     open: false,
@@ -59,12 +70,46 @@ export function MissionsPanel() {
     }
   };
 
-
+  const handleCompleteAll = async (mission: Mission) => {
+    const res = await completeAllTopics(mission);
+    if (!res.ok) {
+      if (res.reason === "unauthorized") {
+        setBlockedDialog({ open: true, action: "complete" });
+      }
+      return;
+    }
+    toast.success(`"${mission.title}" concluída`, {
+      description: "Todos os tópicos foram marcados.",
+      duration: 10000,
+      action: {
+        label: "Desfazer",
+        onClick: () => {
+          void reopenMission(mission);
+        },
+      },
+    });
+  };
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Mission | null>(null);
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyLimit, setHistoryLimit] = useState(5);
 
   const alerting = openMissions.filter((m) => !silenced.has(m.id));
+
+  const filteredDone = useMemo(() => {
+    const q = historySearch.trim().toLowerCase();
+    if (!q) return doneMissions;
+    return doneMissions.filter((m) => {
+      const authorName = m.completed_by ? profileMap.get(m.completed_by) ?? "" : "";
+      return (
+        m.title.toLowerCase().includes(q) ||
+        (m.description ?? "").toLowerCase().includes(q) ||
+        authorName.toLowerCase().includes(q)
+      );
+    });
+  }, [doneMissions, historySearch, profileMap]);
+  const visibleDone = filteredDone.slice(0, historyLimit);
 
   return (
     <div className="space-y-4">
@@ -130,8 +175,11 @@ export function MissionsPanel() {
               mission={m}
               silenced={silenced.has(m.id)}
               currentUserId={user?.id}
+              profileMap={profileMap}
+              canCompleteMissions={canCompleteMissions}
               onSilence={() => silence(m.id)}
               onToggleTopic={(topicId) => handleToggleTopic(m, topicId)}
+              onCompleteAll={() => handleCompleteAll(m)}
               onEdit={() => {
                 setEditing(m);
                 setDialogOpen(true);
@@ -145,25 +193,60 @@ export function MissionsPanel() {
       {/* Concluídas */}
       {doneMissions.length > 0 && (
         <section className="space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Concluídas ({doneMissions.length})
-          </h4>
-          {doneMissions.slice(0, 5).map((m) => (
-            <MissionCard
-              key={m.id}
-              mission={m}
-              silenced
-              currentUserId={user?.id}
-              onSilence={() => {}}
-              onToggleTopic={(topicId) => handleToggleTopic(m, topicId)}
-              onEdit={() => {
-                setEditing(m);
-                setDialogOpen(true);
-              }}
-              onDelete={() => setPendingDelete(m)}
-              compact
-            />
-          ))}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Histórico ({filteredDone.length}
+              {historySearch ? ` de ${doneMissions.length}` : ""})
+            </h4>
+            <div className="relative">
+              <Search className="h-3.5 w-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={historySearch}
+                onChange={(e) => {
+                  setHistorySearch(e.target.value);
+                  setHistoryLimit(5);
+                }}
+                placeholder="Buscar por título, descrição ou autor…"
+                className="pl-7 h-8 w-64 max-w-full text-xs"
+              />
+            </div>
+          </div>
+          {visibleDone.length === 0 ? (
+            <p className="text-xs text-muted-foreground italic px-1">
+              Nenhuma missão encontrada com esse filtro.
+            </p>
+          ) : (
+            visibleDone.map((m) => (
+              <MissionCard
+                key={m.id}
+                mission={m}
+                silenced
+                currentUserId={user?.id}
+                profileMap={profileMap}
+                canCompleteMissions={canCompleteMissions}
+                onSilence={() => {}}
+                onToggleTopic={(topicId) => handleToggleTopic(m, topicId)}
+                onCompleteAll={() => handleCompleteAll(m)}
+                onEdit={() => {
+                  setEditing(m);
+                  setDialogOpen(true);
+                }}
+                onDelete={() => setPendingDelete(m)}
+                compact
+              />
+            ))
+          )}
+          {filteredDone.length > historyLimit && (
+            <div className="flex justify-center pt-1">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setHistoryLimit((l) => l + 10)}
+              >
+                Carregar mais ({filteredDone.length - historyLimit} restantes)
+              </Button>
+            </div>
+          )}
         </section>
       )}
 
@@ -221,8 +304,11 @@ function MissionCard({
   mission,
   silenced,
   currentUserId,
+  profileMap,
+  canCompleteMissions,
   onSilence,
   onToggleTopic,
+  onCompleteAll,
   onEdit,
   onDelete,
   compact,
@@ -230,8 +316,11 @@ function MissionCard({
   mission: Mission;
   silenced: boolean;
   currentUserId?: string;
+  profileMap: Map<string, string>;
+  canCompleteMissions: boolean;
   onSilence: () => void;
   onToggleTopic: (topicId: string) => void;
+  onCompleteAll: () => void;
   onEdit: () => void;
   onDelete: () => void;
   compact?: boolean;
@@ -241,6 +330,9 @@ function MissionCard({
   const pct = total === 0 ? 0 : Math.round((done / total) * 100);
   const isDone = mission.status === "done";
   const canDelete = currentUserId === mission.created_by;
+  const completedByName = mission.completed_by ? profileMap.get(mission.completed_by) : null;
+  const remaining = total - done;
+  const showCompleteAll = !isDone && canCompleteMissions && remaining > 1;
 
   return (
     <div
@@ -272,9 +364,27 @@ function MissionCard({
           )}
           <p className="text-[10px] text-muted-foreground/80 mt-1">
             Criada {formatDistanceToNow(new Date(mission.created_at), { locale: ptBR, addSuffix: true })}
+            {isDone && mission.completed_at && (
+              <>
+                {" · "}Concluída{" "}
+                {formatDistanceToNow(new Date(mission.completed_at), { locale: ptBR, addSuffix: true })}
+                {completedByName && ` por ${completedByName}`}
+              </>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-1">
+          {showCompleteAll && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={onCompleteAll}
+              title="Marcar todos os tópicos e concluir a missão"
+            >
+              <CheckCheck className="h-3.5 w-3.5 mr-1" />
+              <span className="text-xs">Marcar todos</span>
+            </Button>
+          )}
           {!silenced && !isDone && (
             <Button size="sm" variant="ghost" onClick={onSilence} title="Silenciar até o próximo login">
               <BellOff className="h-3.5 w-3.5" />
@@ -308,7 +418,12 @@ function MissionCard({
       {!compact && (
         <ul className="mt-2 space-y-1">
           {mission.topics.map((t) => (
-            <TopicRow key={t.id} topic={t} onToggle={() => onToggleTopic(t.id)} />
+            <TopicRow
+              key={t.id}
+              topic={t}
+              profileMap={profileMap}
+              onToggle={() => onToggleTopic(t.id)}
+            />
           ))}
         </ul>
       )}
@@ -316,32 +431,58 @@ function MissionCard({
   );
 }
 
-function TopicRow({ topic, onToggle }: { topic: MissionTopic; onToggle: () => void }) {
-  return (
-    <li>
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={topic.done}
-        aria-label={`${topic.done ? "Desmarcar" : "Marcar"} tópico: ${topic.text}`}
-        onClick={onToggle}
+function TopicRow({
+  topic,
+  profileMap,
+  onToggle,
+}: {
+  topic: MissionTopic;
+  profileMap: Map<string, string>;
+  onToggle: () => void;
+}) {
+  const doneByName = topic.done_by ? profileMap.get(topic.done_by) : null;
+  const doneWhen = topic.done_at
+    ? fmtDist(new Date(topic.done_at), { locale: ptBR, addSuffix: true })
+    : null;
+  const tooltip = topic.done && (doneByName || doneWhen)
+    ? `Concluído${doneByName ? ` por ${doneByName}` : ""}${doneWhen ? ` ${doneWhen}` : ""}`
+    : null;
+
+  const button = (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={topic.done}
+      aria-label={`${topic.done ? "Desmarcar" : "Marcar"} tópico: ${topic.text}`}
+      onClick={onToggle}
+      className={cn(
+        "w-full flex items-center gap-2 text-left px-2 py-1.5 rounded-md text-sm transition",
+        "hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      )}
+    >
+      <span
         className={cn(
-          "w-full flex items-center gap-2 text-left px-2 py-1.5 rounded-md text-sm transition",
-          "hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "h-4 w-4 rounded border flex items-center justify-center shrink-0",
+          topic.done ? "bg-primary border-primary text-primary-foreground" : "border-border bg-background",
         )}
       >
-        <span
-          className={cn(
-            "h-4 w-4 rounded border flex items-center justify-center shrink-0",
-            topic.done ? "bg-primary border-primary text-primary-foreground" : "border-border bg-background",
-          )}
-        >
-          {topic.done && <Check className="h-3 w-3" />}
-        </span>
-        <span className={cn("min-w-0 flex-1", topic.done && "line-through text-muted-foreground")}>
-          {topic.text}
-        </span>
-      </button>
+        {topic.done && <Check className="h-3 w-3" />}
+      </span>
+      <span className={cn("min-w-0 flex-1", topic.done && "line-through text-muted-foreground")}>
+        {topic.text}
+      </span>
+    </button>
+  );
+
+  if (!tooltip) return <li>{button}</li>;
+  return (
+    <li>
+      <TooltipProvider delayDuration={200}>
+        <Tooltip>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent side="top" className="text-xs">{tooltip}</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     </li>
   );
 }
