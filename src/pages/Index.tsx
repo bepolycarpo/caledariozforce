@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -35,36 +35,43 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { EnableNotificationsButton } from "@/components/EnableNotificationsButton";
 import { Sidebar, type ColorBy } from "@/components/Sidebar";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
-import { CommandPalette } from "@/components/CommandPalette";
-import { ChatPanel } from "@/components/ChatPanel";
 import { OnboardingTip } from "@/components/OnboardingTip";
 import { MissionsHomeBanner } from "@/components/rpg/MissionsHomeBanner";
 import { TodayCommandCenter } from "@/components/TodayCommandCenter";
 import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { CalendarSkeleton, ListSkeleton } from "@/components/LoadingSkeletons";
+import { ViewSkeleton } from "@/components/ViewSkeleton";
 
+// Views usadas com muita frequência ficam no bundle inicial
+// para trocas instantâneas de calendário ↔ semana ↔ lista.
 import { CalendarView } from "@/components/CalendarView";
 import { WeekView } from "@/components/WeekView";
 import { ListView } from "@/components/ListView";
-import { EventsView } from "@/components/EventsView";
-import { EquipmentView } from "@/components/EquipmentView";
-import { EventEquipmentView } from "@/components/EventEquipmentView";
-import { RecipientsView } from "@/components/RecipientsView";
-import { ContactsView } from "@/components/ContactsView";
-import { LinksView } from "@/components/LinksView";
-import { DailyView } from "@/components/DailyView";
 
-import { PostDialog } from "@/components/PostDialog";
-import { PodcastDialog } from "@/components/PodcastDialog";
-import { EventDialog } from "@/components/EventDialog";
-import { DailyItemDialog } from "@/components/DailyItemDialog";
-import { ContactDialog } from "@/components/ContactDialog";
-import { InstagramDialog } from "@/components/InstagramDialog";
-import { InstallDialog } from "@/components/InstallDialog";
-import { LinkDialog } from "@/components/LinkDialog";
+// Views pesadas e menos acessadas são carregadas sob demanda.
+const EventsView = lazy(() => import("@/components/EventsView").then(m => ({ default: m.EventsView })));
+const EquipmentView = lazy(() => import("@/components/EquipmentView").then(m => ({ default: m.EquipmentView })));
+const EventEquipmentView = lazy(() => import("@/components/EventEquipmentView").then(m => ({ default: m.EventEquipmentView })));
+const RecipientsView = lazy(() => import("@/components/RecipientsView").then(m => ({ default: m.RecipientsView })));
+const ContactsView = lazy(() => import("@/components/ContactsView").then(m => ({ default: m.ContactsView })));
+const LinksView = lazy(() => import("@/components/LinksView").then(m => ({ default: m.LinksView })));
+const DailyView = lazy(() => import("@/components/DailyView").then(m => ({ default: m.DailyView })));
+
+// Diálogos pesados também entram por chunks separados — só carregam quando abertos.
+const PostDialog = lazy(() => import("@/components/PostDialog").then(m => ({ default: m.PostDialog })));
+const PodcastDialog = lazy(() => import("@/components/PodcastDialog").then(m => ({ default: m.PodcastDialog })));
+const EventDialog = lazy(() => import("@/components/EventDialog").then(m => ({ default: m.EventDialog })));
+const DailyItemDialog = lazy(() => import("@/components/DailyItemDialog").then(m => ({ default: m.DailyItemDialog })));
+const ContactDialog = lazy(() => import("@/components/ContactDialog").then(m => ({ default: m.ContactDialog })));
+const InstagramDialog = lazy(() => import("@/components/InstagramDialog").then(m => ({ default: m.InstagramDialog })));
+const InstallDialog = lazy(() => import("@/components/InstallDialog").then(m => ({ default: m.InstallDialog })));
+const LinkDialog = lazy(() => import("@/components/LinkDialog").then(m => ({ default: m.LinkDialog })));
+const ChatPanel = lazy(() => import("@/components/ChatPanel").then(m => ({ default: m.ChatPanel })));
+const CommandPalette = lazy(() => import("@/components/CommandPalette").then(m => ({ default: m.CommandPalette })));
+const MissionAlertDialog = lazy(() => import("@/components/rpg/MissionAlertDialog").then(m => ({ default: m.MissionAlertDialog })));
+
 import type { CreateNewKind } from "@/components/CreateNewMenu";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
-import { MissionAlertDialog } from "@/components/rpg/MissionAlertDialog";
 
 import { type Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
@@ -415,7 +422,7 @@ const Index = () => {
 
   return (
     <>
-      <MissionAlertDialog />
+      <Suspense fallback={null}><MissionAlertDialog /></Suspense>
       <div className="min-h-dvh bg-background flex flex-col md:flex-row">
         {/* ================= Mobile top bar ================= */}
         <header
@@ -588,25 +595,27 @@ const Index = () => {
             </>
           )}
 
-          {renderMainView({
-            view,
-            loading,
-            events,
-            dailyItems,
-            gridPosts,
-            weekPosts,
-            filtered,
-            currentMonth,
-            weekStart,
-            colorBy,
-            userName,
-            onNavigateMonth: setCurrentMonth,
-            onSelectPost: openEdit,
-            onSelectEvent: openEvent,
-            onSelectDaily: openDaily,
-            onCreatePostAt: openNew,
-            onCreateEvent: openNewEvent,
-          })}
+          <Suspense fallback={<ViewSkeleton variant="generic" />}>
+            {renderMainView({
+              view,
+              loading,
+              events,
+              dailyItems,
+              gridPosts,
+              weekPosts,
+              filtered,
+              currentMonth,
+              weekStart,
+              colorBy,
+              userName,
+              onNavigateMonth: setCurrentMonth,
+              onSelectPost: openEdit,
+              onSelectEvent: openEvent,
+              onSelectDaily: openDaily,
+              onCreatePostAt: openNew,
+              onCreateEvent: openNewEvent,
+            })}
+          </Suspense>
         </main>
       </div>
 
@@ -620,71 +629,74 @@ const Index = () => {
       />
 
       {/* ================= Dialogs & overlays ================= */}
-      <PostDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        post={editingPost}
-        defaultDate={defaultDate}
-        defaultUserName={userName}
-      />
-      <PodcastDialog
-        open={podcastDialogOpen}
-        onOpenChange={(o) => { setPodcastDialogOpen(o); if (!o) setEditingPodcastId(null); }}
-        podcastId={editingPodcastId}
-        defaultDate={defaultDate}
-        defaultUserName={userName}
-      />
-      <EventDialog
-        open={eventDialogOpen}
-        onOpenChange={setEventDialogOpen}
-        event={editingEvent}
-        defaultUserName={userName}
-      />
-      <DailyItemDialog
-        open={dailyDialogOpen}
-        onOpenChange={setDailyDialogOpen}
-        item={editingDaily}
-        defaultKind={dailyDefaultKind}
-        defaultUserName={userName}
-      />
-      <ContactDialog
-        open={contactDialogOpen}
-        onOpenChange={setContactDialogOpen}
-        contact={null}
-      />
-      <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
-      <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
-      <LinkDialog
-        open={linkDialogOpen}
-        onOpenChange={setLinkDialogOpen}
-        editing={null}
-        onSaved={() => setLinkDialogOpen(false)}
-      />
+      {/* ================= Dialogs & overlays (carregados sob demanda) ================= */}
+      <Suspense fallback={null}>
+        <PostDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          post={editingPost}
+          defaultDate={defaultDate}
+          defaultUserName={userName}
+        />
+        <PodcastDialog
+          open={podcastDialogOpen}
+          onOpenChange={(o) => { setPodcastDialogOpen(o); if (!o) setEditingPodcastId(null); }}
+          podcastId={editingPodcastId}
+          defaultDate={defaultDate}
+          defaultUserName={userName}
+        />
+        <EventDialog
+          open={eventDialogOpen}
+          onOpenChange={setEventDialogOpen}
+          event={editingEvent}
+          defaultUserName={userName}
+        />
+        <DailyItemDialog
+          open={dailyDialogOpen}
+          onOpenChange={setDailyDialogOpen}
+          item={editingDaily}
+          defaultKind={dailyDefaultKind}
+          defaultUserName={userName}
+        />
+        <ContactDialog
+          open={contactDialogOpen}
+          onOpenChange={setContactDialogOpen}
+          contact={null}
+        />
+        <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
+        <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
+        <LinkDialog
+          open={linkDialogOpen}
+          onOpenChange={setLinkDialogOpen}
+          editing={null}
+          onSaved={() => setLinkDialogOpen(false)}
+        />
 
-      <ChatPanel
-        open={chatOpen}
-        onOpenChange={(o) => { setChatOpen(o); if (!o) setChatInitialName(null); }}
-        presence={presence}
-        initialUserName={chatInitialName}
-        onInitialConsumed={() => setChatInitialName(null)}
-      />
+        <ChatPanel
+          open={chatOpen}
+          onOpenChange={(o) => { setChatOpen(o); if (!o) setChatInitialName(null); }}
+          presence={presence}
+          initialUserName={chatInitialName}
+          onInitialConsumed={() => setChatInitialName(null)}
+        />
 
-      <CommandPalette
-        open={cmdOpen}
-        onOpenChange={setCmdOpen}
-        posts={posts}
-        events={events}
-        isAdmin={isAdmin}
-        onNewPost={() => openNew()}
-        onNewEvent={openNewEvent}
-        onOpenPost={openEdit}
-        onOpenEvent={openEvent}
-        onChangeView={(v) => setView(v)}
-        onGoToday={goToday}
-        onExportCsv={handleExportCsv}
-        onPrint={handlePrint}
-        onSignOut={signOut}
-      />
+        <CommandPalette
+          open={cmdOpen}
+          onOpenChange={setCmdOpen}
+          posts={posts}
+          events={events}
+          isAdmin={isAdmin}
+          onNewPost={() => openNew()}
+          onNewEvent={openNewEvent}
+          onOpenPost={openEdit}
+          onOpenEvent={openEvent}
+          onChangeView={(v) => setView(v)}
+          onGoToday={goToday}
+          onExportCsv={handleExportCsv}
+          onPrint={handlePrint}
+          onSignOut={signOut}
+        />
+      </Suspense>
     </>
   );
 };
