@@ -339,7 +339,7 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
     [user, canCompleteMissions],
   );
 
-
+  const deleteMission = useCallback<MissionsContextValue["deleteMission"]>(async (id) => {
     const { error } = await supabase.from("rpg_missions").delete().eq("id", id);
     if (error) {
       console.error("delete mission failed:", error);
