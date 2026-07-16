@@ -649,6 +649,26 @@ function MissionDialog({
           </div>
 
           <div>
+            <Label>Prazo (opcional)</Label>
+            <div className="flex items-center gap-2">
+              <Input
+                type="datetime-local"
+                value={dueLocal}
+                onChange={(e) => setDueLocal(e.target.value)}
+              />
+              {dueLocal && (
+                <Button size="sm" variant="ghost" onClick={() => setDueLocal("")} title="Limpar prazo">
+                  <X className="h-3.5 w-3.5" />
+                </Button>
+              )}
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-1">
+              Após o prazo, a missão ganha o selo <strong>Atrasada</strong> no painel.
+            </p>
+          </div>
+
+
+          <div>
             <div className="flex items-center justify-between mb-1">
               <Label>Tópicos (checklist)</Label>
               <Button size="sm" variant="ghost" onClick={addTopic}>
