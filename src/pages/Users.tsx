@@ -81,7 +81,9 @@ export default function Users() {
 
         <header>
           <h1 className="text-2xl font-bold text-primary">Gerenciar usuários</h1>
-          <p className="text-sm text-muted-foreground">Aprove ou revogue o acesso e configure o Google Agenda de cada usuário.</p>
+          <p className="text-sm text-muted-foreground">
+            Aprove ou revogue o acesso, configure o Google Agenda e defina quem pode concluir missões da guilda (papel <strong>Mestre da Guilda</strong>).
+          </p>
         </header>
 
         <div className="bg-card border rounded-lg overflow-hidden">
@@ -92,6 +94,7 @@ export default function Users() {
                 <th className="px-4 py-2.5 font-medium">E-mail</th>
                 <th className="px-4 py-2.5 font-medium">Google Agenda</th>
                 <th className="px-4 py-2.5 font-medium">Status</th>
+                <th className="px-4 py-2.5 font-medium">Papéis</th>
                 <th className="px-4 py-2.5 font-medium text-right">Ação</th>
               </tr>
             </thead>
