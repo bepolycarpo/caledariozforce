@@ -76,7 +76,7 @@ export function MissionAlertDialog() {
                 key={live.id}
                 mission={live}
                 onSilence={() => silence(live.id)}
-                onToggleTopic={(topicId) => toggleTopic(live, topicId)}
+                onToggleTopic={(topicId) => handleToggle(live, topicId)}
               />
             );
           })}
