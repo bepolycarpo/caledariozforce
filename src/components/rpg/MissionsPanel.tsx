@@ -1,5 +1,9 @@
-import { useEffect, useState } from "react";
-import { BellOff, Check, Lock, Pencil, Plus, ShieldAlert, Trash2, Trophy, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { BellOff, Check, CheckCheck, Lock, Pencil, Plus, Search, ShieldAlert, Trash2, Trophy, X } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useApprovedProfiles } from "@/hooks/use-profiles";
+import { formatDistanceToNow as fmtDist } from "date-fns";
 
 import { useMissions, type Mission, type MissionTopic } from "@/hooks/use-missions";
 import { useAuth } from "@/hooks/use-auth";
