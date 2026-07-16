@@ -226,14 +226,68 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
     }
   }, [loading, missions, silenced, user]);
 
-  const silence = useCallback((missionId: string) => {
-    setSilenced((prev) => {
-      const next = new Set(prev);
-      next.add(missionId);
-      writeSilenced(next);
-      return next;
-    });
-  }, []);
+  // Carrega silêncios persistentes do usuário
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const { data } = await supabase
+        .from("rpg_mission_silences" as never)
+        .select("mission_id, until")
+        .eq("user_id", user.id)
+        .gt("until", new Date().toISOString());
+      if (!data) return;
+      const rows = data as unknown as Array<{ mission_id: string; until: string }>;
+      const next: SilenceMap = {};
+      for (const r of rows) next[r.mission_id] = r.until;
+      setSilenceMap((prev) => {
+        const merged = { ...prev, ...next };
+        writeSilenceCache(merged);
+        return merged;
+      });
+    })();
+  }, [user]);
+
+  const silence = useCallback<MissionsContextValue["silence"]>(
+    async (missionId, mode = "until_tomorrow") => {
+      const until = mode === "session"
+        ? new Date(Date.now() + 12 * 3600 * 1000).toISOString()
+        : tomorrowMorningIso();
+      setSilenceMap((prev) => {
+        const next = { ...prev, [missionId]: until };
+        writeSilenceCache(next);
+        return next;
+      });
+      if (user && mode === "until_tomorrow") {
+        await supabase
+          .from("rpg_mission_silences" as never)
+          .upsert(
+            { user_id: user.id, mission_id: missionId, until } as never,
+            { onConflict: "user_id,mission_id" } as never,
+          );
+      }
+    },
+    [user],
+  );
+
+  const unsilence = useCallback<MissionsContextValue["unsilence"]>(
+    async (missionId) => {
+      setSilenceMap((prev) => {
+        const next = { ...prev };
+        delete next[missionId];
+        writeSilenceCache(next);
+        return next;
+      });
+      if (user) {
+        await supabase
+          .from("rpg_mission_silences" as never)
+          .delete()
+          .eq("user_id", user.id)
+          .eq("mission_id", missionId);
+      }
+    },
+    [user],
+  );
+
 
   const createMission = useCallback<MissionsContextValue["createMission"]>(
     async (input) => {
