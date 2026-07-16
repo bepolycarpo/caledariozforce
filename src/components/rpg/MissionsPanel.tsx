@@ -178,6 +178,7 @@ export function MissionsPanel() {
               profileMap={profileMap}
               canCompleteMissions={canCompleteMissions}
               onSilence={() => silence(m.id)}
+
               onToggleTopic={(topicId) => handleToggleTopic(m, topicId)}
               onCompleteAll={() => handleCompleteAll(m)}
               onEdit={() => {
