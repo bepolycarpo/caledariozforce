@@ -49,20 +49,35 @@ export interface Mission {
 const SILENCE_KEY = "zforce:mission:silenced";
 export const GUILD_MASTER_ROLE = "guild_master";
 
-function readSilenced(): Set<string> {
+type SilenceMap = Record<string, string>; // missionId -> until ISO
+
+function readSilenceCache(): SilenceMap {
   try {
-    const raw = sessionStorage.getItem(SILENCE_KEY);
-    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+    const raw = localStorage.getItem(SILENCE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as SilenceMap;
+    const now = Date.now();
+    const cleaned: SilenceMap = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (new Date(v).getTime() > now) cleaned[k] = v;
+    }
+    return cleaned;
   } catch {
-    return new Set();
+    return {};
   }
 }
-function writeSilenced(set: Set<string>) {
+function writeSilenceCache(map: SilenceMap) {
   try {
-    sessionStorage.setItem(SILENCE_KEY, JSON.stringify(Array.from(set)));
+    localStorage.setItem(SILENCE_KEY, JSON.stringify(map));
   } catch {
     /* noop */
   }
+}
+function tomorrowMorningIso(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  d.setHours(6, 0, 0, 0);
+  return d.toISOString();
 }
 
 /** Valida topics vindas do banco (jsonb sem schema) sem quebrar a UI. */
@@ -87,9 +102,11 @@ function parseTopics(raw: unknown): MissionTopic[] {
 function normalize(row: MissionRow): Mission {
   return {
     ...row,
+    due_date: (row as { due_date?: string | null }).due_date ?? null,
     topics: parseTopics(row.topics),
   } as Mission;
 }
+
 
 type ToggleResult = { ok: boolean; reason?: "unauthorized" };
 
