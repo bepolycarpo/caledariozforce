@@ -72,10 +72,11 @@ export function statusLabel(status: string): string {
   return s?.label ?? status;
 }
 
-/** True when a post's date is in the past and it isn't published/completed. */
+/** True when a post's date is in the past and it isn't finalized/completed. */
 export function isPostOverdue(p: Pick<Post, "date" | "status" | "completed">): boolean {
   if (p.completed) return false;
-  if (p.status === "Publicado") return false;
+  const s = normalizeStatus(p.status);
+  if (s === "finalizado" || s === "programado") return false;
   const today = new Date().toISOString().slice(0, 10);
   return p.date < today;
 }
@@ -86,15 +87,16 @@ export function isPostOverdue(p: Pick<Post, "date" | "status" | "completed">): b
  */
 export function getDisplayStatus(p: Pick<Post, "date" | "status" | "completed">) {
   const overdue = isPostOverdue(p);
+  const normalized = normalizeStatus(p.status);
   if (overdue) {
-    return { label: "Atrasado", color: "hsl(var(--destructive))", overdue: true, real: p.status };
+    return { label: "Atrasado", color: "hsl(var(--destructive))", overdue: true, real: normalized };
   }
-  const s = POST_STATUSES.find((x) => x.value === p.status);
+  const s = POST_STATUSES.find((x) => x.value === normalized);
   return {
     label: s?.label ?? p.status,
-    color: s ? `hsl(var(--${s.color}))` : "hsl(var(--status-ideia))",
+    color: s ? `hsl(var(--${s.color}))` : "hsl(var(--status-para-comecar))",
     overdue: false,
-    real: p.status,
+    real: normalized,
   };
 }
 
