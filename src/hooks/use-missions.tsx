@@ -360,6 +360,8 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
     createMission,
     updateMission,
     toggleTopic,
+    completeAllTopics,
+    reopenMission,
     deleteMission,
     canCompleteMissions,
     reload: load,
