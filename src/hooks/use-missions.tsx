@@ -286,7 +286,60 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
     [user, canCompleteMissions],
   );
 
-  const deleteMission = useCallback<MissionsContextValue["deleteMission"]>(async (id) => {
+  const completeAllTopics = useCallback<MissionsContextValue["completeAllTopics"]>(
+    async (mission) => {
+      if (!user) return { ok: false };
+      if (!canCompleteMissions) return { ok: false, reason: "unauthorized" };
+      const nowIso = new Date().toISOString();
+      const topics = mission.topics.map((t) =>
+        t.done ? t : { ...t, done: true, done_by: user.id, done_at: nowIso },
+      );
+      const patch: MissionUpdate = {
+        topics: topics as unknown as Json,
+        status: "done",
+        completed_at: nowIso,
+        completed_by: user.id,
+      };
+      const { error } = await supabase.from("rpg_missions").update(patch).eq("id", mission.id);
+      if (error) {
+        console.error("complete all failed:", error);
+        toast.error("Não foi possível concluir a missão.");
+        return { ok: false };
+      }
+      return { ok: true };
+    },
+    [user, canCompleteMissions],
+  );
+
+  const reopenMission = useCallback<MissionsContextValue["reopenMission"]>(
+    async (mission) => {
+      if (!user) return { ok: false };
+      if (!canCompleteMissions) return { ok: false, reason: "unauthorized" };
+      // Reabre missão E desmarca todos os tópicos, pra desfazer completamente
+      const topics = mission.topics.map((t) => ({
+        ...t,
+        done: false,
+        done_by: null,
+        done_at: null,
+      }));
+      const patch: MissionUpdate = {
+        topics: topics as unknown as Json,
+        status: "open",
+        completed_at: null,
+        completed_by: null,
+      };
+      const { error } = await supabase.from("rpg_missions").update(patch).eq("id", mission.id);
+      if (error) {
+        console.error("reopen mission failed:", error);
+        toast.error("Não foi possível reabrir a missão.");
+        return { ok: false };
+      }
+      return { ok: true };
+    },
+    [user, canCompleteMissions],
+  );
+
+
     const { error } = await supabase.from("rpg_missions").delete().eq("id", id);
     if (error) {
       console.error("delete mission failed:", error);
