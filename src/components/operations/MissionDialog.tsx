@@ -48,26 +48,47 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
   const [topics, setTopics] = useState<OpsTopic[]>([]);
   const [saving, setSaving] = useState(false);
   const [transcript, setTranscript] = useState<string>("");
+  const [preview, setPreview] = useState<null | {
+    transcript: string;
+    title: string;
+    description: string;
+    priority: OpsPriority;
+    horizon: OpsHorizon;
+    due_date: string;
+    due_time: string;
+    topics: string[];
+  }>(null);
 
   function applyVoice(r: VoiceMissionResult) {
     const m = r.mission ?? {};
-    setTranscript(r.transcript ?? "");
-    if (m.title) setTitle(m.title);
-    if (m.description) setDescription((prev) => (prev ? `${prev}\n\n${m.description}` : m.description!));
-    if (m.category) setCategory(m.category);
-    if (m.horizon) setHorizon(m.horizon);
-    if (m.status) setStatus(m.status);
-    if (m.priority) setPriority(m.priority);
-    if (m.complexity) setComplexity(m.complexity);
-    if (typeof m.estimated_effort_min === "number") setEffort(String(m.estimated_effort_min));
-    if (m.due_date) setDueDate(m.due_date);
-    if (m.due_time) setDueTime(m.due_time);
-    if (Array.isArray(m.topics) && m.topics.length > 0) {
-      setTopics((prev) => [
-        ...prev,
-        ...m.topics!.filter((t) => t && t.trim()).map((t) => newTopic(t.trim())),
-      ]);
+    setPreview({
+      transcript: r.transcript ?? "",
+      title: m.title ?? "",
+      description: m.description ?? "",
+      priority: (m.priority as OpsPriority) ?? priority,
+      horizon: (m.horizon as OpsHorizon) ?? horizon,
+      due_date: m.due_date ?? "",
+      due_time: m.due_time ?? "",
+      topics: Array.isArray(m.topics) ? m.topics.filter((t) => t && t.trim()) : [],
+    });
+  }
+
+  function confirmPreview() {
+    if (!preview) return;
+    setTranscript(preview.transcript);
+    if (preview.title) setTitle(preview.title);
+    if (preview.description) {
+      setDescription((prev) => (prev ? `${prev}\n\n${preview.description}` : preview.description));
     }
+    setPriority(preview.priority);
+    setHorizon(preview.horizon);
+    if (preview.due_date) setDueDate(preview.due_date);
+    if (preview.due_time) setDueTime(preview.due_time);
+    if (preview.topics.length > 0) {
+      setTopics((prev) => [...prev, ...preview.topics.map((t) => newTopic(t.trim()))]);
+    }
+    setPreview(null);
+    toast.success("Prévia aplicada. Ajuste o restante e salve.");
   }
 
   useEffect(() => {
