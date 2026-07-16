@@ -170,6 +170,43 @@ export function MissionsPanel() {
         onCreate={createMission}
         onUpdate={(id, patch) => updateMission(id, patch)}
       />
+
+      <Dialog
+        open={blockedDialog.open}
+        onOpenChange={(o) => setBlockedDialog((prev) => ({ ...prev, open: o }))}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Lock className="h-4 w-4 text-destructive" />
+              Ação bloqueada
+            </DialogTitle>
+            <DialogDescription>
+              {blockedDialog.action === "reopen"
+                ? "Você não tem permissão para reabrir uma missão já concluída."
+                : "Você não tem permissão para concluir esta missão."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-lg border border-border/70 bg-muted/40 p-3 text-sm space-y-2">
+            <p className="font-medium">Por que estou vendo isso?</p>
+            <p className="text-muted-foreground text-xs leading-relaxed">
+              Só usuários com o papel <strong>Admin</strong> ou <strong>Mestre da Guilda</strong> podem
+              marcar o último tópico (concluindo a missão) ou reabrir uma missão finalizada. Isso evita
+              que a guilda perca o registro de conquistas por engano.
+            </p>
+            <p className="text-muted-foreground text-xs leading-relaxed">
+              Você pode continuar marcando/desmarcando outros tópicos normalmente. Para liberar a
+              conclusão, peça a um admin em <strong>Usuários</strong> para ativar o papel “Mestre da
+              Guilda” na sua conta.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setBlockedDialog((prev) => ({ ...prev, open: false }))}>
+              Entendi
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
