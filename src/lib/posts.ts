@@ -164,8 +164,9 @@ export function typeColor(type: string): string {
 }
 
 export function statusColor(status: string): string {
-  const s = POST_STATUSES.find((x) => x.value === status);
-  return s ? `hsl(var(--${s.color}))` : "hsl(var(--status-ideia))";
+  const normalized = normalizeStatus(status);
+  const s = POST_STATUSES.find((x) => x.value === normalized);
+  return s ? `hsl(var(--${s.color}))` : "hsl(var(--status-para-comecar))";
 }
 
 export function colorFor(p: Post, mode: "type" | "status"): string {
