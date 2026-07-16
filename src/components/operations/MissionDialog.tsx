@@ -14,6 +14,7 @@ import {
   OPS_LABELS, useOperations, type OpsHorizon, type OpsStatus,
   type OpsPriority, type OpsComplexity, type OpsMission, type OpsTopic,
 } from "@/hooks/use-operations";
+import { VoiceMissionButton, type VoiceMissionResult } from "@/components/operations/VoiceMissionButton";
 
 interface Props {
   open: boolean;
