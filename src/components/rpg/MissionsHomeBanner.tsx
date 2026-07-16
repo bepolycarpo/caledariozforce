@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Check, ShieldAlert, Trophy } from "lucide-react";
 import { useMissions, type Mission } from "@/hooks/use-missions";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { BlockedMissionDialog, type BlockedAction } from "./BlockedMissionDialog";
 
 /**
  * Banner grande de missões na home — logo abaixo do aviso de boas-vindas.
