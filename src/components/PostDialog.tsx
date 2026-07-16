@@ -230,7 +230,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               date: draft.date || defaultDate || new Date().toISOString().slice(0, 10),
               time: draft.time ?? "",
               type: draft.type ?? "Post feed",
-              status: draft.status ?? "Ideia",
+              status: draft.status ?? "para_comecar",
               owner: draft.owner ?? "",
               campaign: draft.campaign ?? "",
               caption: draft.caption ?? "",
