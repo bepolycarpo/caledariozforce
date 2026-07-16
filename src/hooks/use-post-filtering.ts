@@ -90,8 +90,11 @@ export function usePostFiltering(
     const concluidos = monthPosts.filter((p) => p.completed).length;
     return {
       total,
-      ideia: monthPosts.filter((p) => p.status === "Ideia" || p.status === "Roteiro").length,
-      agendado: monthPosts.filter((p) => p.status === "Agendado").length,
+      ideia: monthPosts.filter((p) => {
+        const s = normalizeStatus(p.status);
+        return s === "para_comecar" || s === "para_reparar";
+      }).length,
+      agendado: monthPosts.filter((p) => normalizeStatus(p.status) === "programado").length,
       concluidos,
       concluidosPct: total > 0 ? Math.round((concluidos / total) * 100) : 0,
     };
