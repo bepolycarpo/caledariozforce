@@ -48,26 +48,47 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
   const [topics, setTopics] = useState<OpsTopic[]>([]);
   const [saving, setSaving] = useState(false);
   const [transcript, setTranscript] = useState<string>("");
+  const [preview, setPreview] = useState<null | {
+    transcript: string;
+    title: string;
+    description: string;
+    priority: OpsPriority;
+    horizon: OpsHorizon;
+    due_date: string;
+    due_time: string;
+    topics: string[];
+  }>(null);
 
   function applyVoice(r: VoiceMissionResult) {
     const m = r.mission ?? {};
-    setTranscript(r.transcript ?? "");
-    if (m.title) setTitle(m.title);
-    if (m.description) setDescription((prev) => (prev ? `${prev}\n\n${m.description}` : m.description!));
-    if (m.category) setCategory(m.category);
-    if (m.horizon) setHorizon(m.horizon);
-    if (m.status) setStatus(m.status);
-    if (m.priority) setPriority(m.priority);
-    if (m.complexity) setComplexity(m.complexity);
-    if (typeof m.estimated_effort_min === "number") setEffort(String(m.estimated_effort_min));
-    if (m.due_date) setDueDate(m.due_date);
-    if (m.due_time) setDueTime(m.due_time);
-    if (Array.isArray(m.topics) && m.topics.length > 0) {
-      setTopics((prev) => [
-        ...prev,
-        ...m.topics!.filter((t) => t && t.trim()).map((t) => newTopic(t.trim())),
-      ]);
+    setPreview({
+      transcript: r.transcript ?? "",
+      title: m.title ?? "",
+      description: m.description ?? "",
+      priority: (m.priority as OpsPriority) ?? priority,
+      horizon: (m.horizon as OpsHorizon) ?? horizon,
+      due_date: m.due_date ?? "",
+      due_time: m.due_time ?? "",
+      topics: Array.isArray(m.topics) ? m.topics.filter((t) => t && t.trim()) : [],
+    });
+  }
+
+  function confirmPreview() {
+    if (!preview) return;
+    setTranscript(preview.transcript);
+    if (preview.title) setTitle(preview.title);
+    if (preview.description) {
+      setDescription((prev) => (prev ? `${prev}\n\n${preview.description}` : preview.description));
     }
+    setPriority(preview.priority);
+    setHorizon(preview.horizon);
+    if (preview.due_date) setDueDate(preview.due_date);
+    if (preview.due_time) setDueTime(preview.due_time);
+    if (preview.topics.length > 0) {
+      setTopics((prev) => [...prev, ...preview.topics.map((t) => newTopic(t.trim()))]);
+    }
+    setPreview(null);
+    toast.success("Prévia aplicada. Ajuste o restante e salve.");
   }
 
   useEffect(() => {
@@ -168,6 +189,118 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
                 <p className="mt-1 text-[11px] text-muted-foreground italic whitespace-pre-wrap">{transcript}</p>
               </details>
             )}
+          </div>
+        )}
+
+        {preview && !isDone && (
+          <div className="rounded-lg border border-primary/40 bg-card px-3 py-3 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold">✨ Prévia da captura por voz — revise e ajuste</p>
+              <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setPreview(null)}>
+                Descartar
+              </Button>
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[11px]">Transcrição</Label>
+              <Textarea
+                rows={2}
+                value={preview.transcript}
+                onChange={(e) => setPreview({ ...preview, transcript: e.target.value })}
+                className="text-xs"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[11px]">Título</Label>
+              <Input
+                value={preview.title}
+                onChange={(e) => setPreview({ ...preview, title: e.target.value })}
+                className="h-8"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[11px]">Descrição</Label>
+              <Textarea
+                rows={3}
+                value={preview.description}
+                onChange={(e) => setPreview({ ...preview, description: e.target.value })}
+              />
+            </div>
+
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label className="text-[11px]">Prazo</Label>
+                <Select value={preview.horizon} onValueChange={(v) => setPreview({ ...preview, horizon: v as OpsHorizon })}>
+                  <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {(["short","medium","long"] as OpsHorizon[]).map((h) => (
+                      <SelectItem key={h} value={h}>{OPS_LABELS.horizon[h]}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px]">Prioridade</Label>
+                <Select value={preview.priority} onValueChange={(v) => setPreview({ ...preview, priority: v as OpsPriority })}>
+                  <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {(["urgent","high","normal","low"] as OpsPriority[]).map((p) => (
+                      <SelectItem key={p} value={p}>{OPS_LABELS.priority[p]}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px]">Data limite</Label>
+                <Input type="date" className="h-8" value={preview.due_date} onChange={(e) => setPreview({ ...preview, due_date: e.target.value })} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px]">Horário</Label>
+                <Input type="time" className="h-8" value={preview.due_time} onChange={(e) => setPreview({ ...preview, due_time: e.target.value })} />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <Label className="text-[11px]">Checklist detectado</Label>
+                <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => setPreview({ ...preview, topics: [...preview.topics, ""] })}>
+                  <Plus className="h-3 w-3 mr-1" /> Etapa
+                </Button>
+              </div>
+              <div className="space-y-1">
+                {preview.topics.length === 0 && (
+                  <p className="text-[11px] text-muted-foreground italic">Nenhuma etapa detectada.</p>
+                )}
+                {preview.topics.map((t, i) => (
+                  <div key={i} className="flex items-center gap-1.5">
+                    <Input
+                      value={t}
+                      onChange={(e) => setPreview({
+                        ...preview,
+                        topics: preview.topics.map((x, idx) => idx === i ? e.target.value : x),
+                      })}
+                      className="h-8 flex-1"
+                      placeholder={`Etapa ${i + 1}`}
+                    />
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-7 w-7"
+                      onClick={() => setPreview({ ...preview, topics: preview.topics.filter((_, idx) => idx !== i) })}
+                    >
+                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <Button size="sm" variant="outline" onClick={() => setPreview(null)}>Descartar</Button>
+              <Button size="sm" onClick={confirmPreview}>Aplicar aos campos</Button>
+            </div>
           </div>
         )}
 
