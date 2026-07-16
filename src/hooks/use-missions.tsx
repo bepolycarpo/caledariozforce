@@ -444,6 +444,8 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
     loading,
     silenced,
     silence,
+    unsilence,
+
     createMission,
     updateMission,
     toggleTopic,
