@@ -14,8 +14,12 @@ import type { Database } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/use-auth";
 import { playBellChime } from "@/lib/bell";
 
-type MissionRow = Database["public"]["Tables"]["rpg_missions"]["Row"];
-type MissionUpdate = Database["public"]["Tables"]["rpg_missions"]["Update"];
+type MissionRow = Database["public"]["Tables"]["rpg_missions"]["Row"] & {
+  due_date?: string | null;
+};
+type MissionUpdate = Database["public"]["Tables"]["rpg_missions"]["Update"] & {
+  due_date?: string | null;
+};
 type Json = MissionRow["topics"];
 
 export interface MissionTopic {
@@ -36,9 +40,11 @@ export interface Mission {
   created_by: string;
   completed_at: string | null;
   completed_by: string | null;
+  due_date: string | null;
   created_at: string;
   updated_at: string;
 }
+
 
 const SILENCE_KEY = "zforce:mission:silenced";
 export const GUILD_MASTER_ROLE = "guild_master";
