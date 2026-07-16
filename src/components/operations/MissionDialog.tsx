@@ -161,6 +161,62 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
     return Math.round((topics.filter((t) => t.done).length / topics.length) * 100);
   }, [topics]);
 
+  const previewIssues = useMemo(() => {
+    if (!preview) return [] as { level: "error" | "warn" | "info"; msg: string }[];
+    const issues: { level: "error" | "warn" | "info"; msg: string }[] = [];
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+
+    if (!preview.title.trim()) {
+      issues.push({ level: "error", msg: "Título vazio — a missão precisa de um título." });
+    } else if (preview.title.trim().length < 4) {
+      issues.push({ level: "warn", msg: "Título muito curto — considere descrever melhor." });
+    } else if (preview.title.length > 80) {
+      issues.push({ level: "warn", msg: "Título com mais de 80 caracteres." });
+    }
+
+    if (!preview.description.trim()) {
+      issues.push({ level: "warn", msg: "Descrição vazia — adicione contexto para quem for executar." });
+    }
+
+    if (preview.due_date) {
+      const d = new Date(preview.due_date + "T00:00:00");
+      if (Number.isNaN(d.getTime())) {
+        issues.push({ level: "error", msg: "Data limite inválida." });
+      } else if (d < today) {
+        issues.push({ level: "error", msg: "Data limite está no passado." });
+      } else if (preview.horizon === "short") {
+        const diff = (d.getTime() - today.getTime()) / 86400000;
+        if (diff > 30) issues.push({ level: "warn", msg: "Prazo marcado como curto, mas a data é distante (>30 dias)." });
+      } else if (preview.horizon === "long") {
+        const diff = (d.getTime() - today.getTime()) / 86400000;
+        if (diff <= 30) issues.push({ level: "warn", msg: "Prazo marcado como longo, mas a data é próxima (≤30 dias)." });
+      }
+    } else if (preview.due_time) {
+      issues.push({ level: "warn", msg: "Horário definido sem data limite." });
+    }
+
+    if (preview.due_time && !/^\d{2}:\d{2}$/.test(preview.due_time)) {
+      issues.push({ level: "error", msg: "Horário inválido (use HH:MM)." });
+    }
+
+    if (!preview.priority) {
+      issues.push({ level: "error", msg: "Prioridade ausente." });
+    }
+
+    const validTopics = preview.topics.filter((t) => t.trim());
+    if (validTopics.length === 0) {
+      issues.push({ level: "warn", msg: "Checklist vazio — sem etapas identificadas na fala." });
+    } else if (validTopics.length !== preview.topics.length) {
+      issues.push({ level: "info", msg: "Existem etapas em branco — remova ou preencha antes de aplicar." });
+    }
+
+    return issues;
+  }, [preview]);
+
+  const hasBlockingIssue = previewIssues.some((i) => i.level === "error");
+
+
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto">
