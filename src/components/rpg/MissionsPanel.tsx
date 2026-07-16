@@ -100,7 +100,7 @@ export function MissionsPanel() {
               silenced={silenced.has(m.id)}
               currentUserId={user?.id}
               onSilence={() => silence(m.id)}
-              onToggleTopic={(topicId) => toggleTopic(m, topicId)}
+              onToggleTopic={(topicId) => handleToggleTopic(m, topicId)}
               onEdit={() => {
                 setEditing(m);
                 setDialogOpen(true);
@@ -126,7 +126,7 @@ export function MissionsPanel() {
               silenced
               currentUserId={user?.id}
               onSilence={() => {}}
-              onToggleTopic={(topicId) => toggleTopic(m, topicId)}
+              onToggleTopic={(topicId) => handleToggleTopic(m, topicId)}
               onEdit={() => {
                 setEditing(m);
                 setDialogOpen(true);
