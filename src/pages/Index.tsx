@@ -542,7 +542,7 @@ const Index = () => {
               )}
             </div>
 
-            <div className="w-full">
+            <div className="w-full" data-help-id="agenda-view-selector">
               <ViewSelector view={view} onChange={setView} />
             </div>
           </div>
