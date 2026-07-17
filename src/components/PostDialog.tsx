@@ -63,6 +63,7 @@ import {
   type OperationalPriority,
 } from "@/lib/operational-priority";
 import { OperationalChecklist } from "@/components/operational-checklist";
+import { OperationalTimeline } from "@/components/operational-timeline";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
