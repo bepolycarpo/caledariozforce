@@ -723,7 +723,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 improvingTitle={improvingTitle}
               />
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <PostSchedulingSection
                   date={form.date}
                   time={form.time}
@@ -732,8 +732,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                   onTimeChange={handleTimeChange}
                   onTypeChange={handleTypeChange}
                 />
-                <PostStatusSection status={form.status} onChange={handleStatusChange} />
               </div>
+              <PostStatusSection status={form.status} onChange={handleStatusChange} />
 
 
               {form.type === "Aniversário integrante ZForce" && (
