@@ -1018,26 +1018,16 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         </div>
 
 
-        <DialogFooter className="gap-2 sm:gap-0 flex-col-reverse sm:flex-row">
-          {post && (
-            <ConfirmDeleteButton
-              className="sm:mr-auto"
-              triggerAriaLabel="Excluir postagem"
-              title="Excluir esta postagem?"
-              description="Esta ação não pode ser desfeita. A postagem sairá do calendário imediatamente."
-              onConfirm={handleDelete}
-            />
-          )}
-          {!post && (form.title || form.caption || form.notes) && (
-            <Button variant="ghost" onClick={discardDraft} className="sm:mr-auto text-muted-foreground hover:text-destructive" aria-label="Descartar rascunho">
-              <Trash2 className="h-4 w-4 mr-2" /> Descartar rascunho
-            </Button>
-          )}
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={handleSave} disabled={saving || !form.updated_by.trim()}>
-            {saving ? "Salvando..." : "Salvar"}
-          </Button>
-        </DialogFooter>
+        <PostDialogFooter
+          isEdit={Boolean(post)}
+          saving={saving}
+          canSave={form.updated_by.trim().length > 0}
+          showDiscardDraft={hasDraftContent}
+          onCancel={handleCancel}
+          onSave={handleSave}
+          onDelete={handleDelete}
+          onDiscardDraft={discardDraft}
+        />
       </DialogContent>
 
       <PlatformCaptionsDialog
