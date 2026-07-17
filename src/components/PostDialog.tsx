@@ -573,6 +573,41 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     [],
   );
 
+  // ---- Onda 6.2 — prioridade e bloqueio ---------------------------------
+  const handlePriorityChange = useCallback(
+    (v: OperationalPriority) => setForm((f) => ({ ...f, priority: v })),
+    [],
+  );
+  const handleBlockedChange = useCallback((v: boolean) => {
+    setAutoFocusReason(v);
+    setForm((f) =>
+      v
+        ? { ...f, is_blocked: true }
+        : {
+            ...f,
+            is_blocked: false,
+            blocked_reason: "",
+            next_action: "",
+            unblock_expected_at: "",
+          },
+    );
+    if (!v) setBlockedReasonError(null);
+  }, []);
+  const handleBlockedReasonChange = useCallback((v: string) => {
+    setForm((f) => ({ ...f, blocked_reason: v }));
+    if (v.trim().length > 0) setBlockedReasonError(null);
+  }, []);
+  const handleNextActionChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, next_action: v })),
+    [],
+  );
+  const handleUnblockAtChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, unblock_expected_at: v })),
+    [],
+  );
+
+
+
 
   // ---- Handlers estáveis para as seções da Onda 2.3 ---------------------
   const handleCaptionChange = useCallback(
