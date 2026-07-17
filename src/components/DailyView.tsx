@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ClipboardCheck, Swords } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -61,11 +61,14 @@ export function DailyView({ defaultUserName }: Props) {
   const [actionItem, setActionItem] = useState<DailyItem | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<DailyItem | null>(null);
 
+  // Mantém o input imediato; adia a filtragem para reduzir travamentos em listas grandes.
+  const deferredSearch = useDeferredValue(search);
+
   const responsibleOptions = useMemo(() => collectResponsibleOptions(items), [items]);
   const kpis = useMemo(() => computeKpis(items), [items]);
   const filtered = useMemo(
-    () => filterAndSortItems(items, { search, kindFilter, statusFilter, dateFilter, responsibleFilter, hideDone, sort }),
-    [items, search, kindFilter, statusFilter, dateFilter, responsibleFilter, hideDone, sort],
+    () => filterAndSortItems(items, { search: deferredSearch, kindFilter, statusFilter, dateFilter, responsibleFilter, hideDone, sort }),
+    [items, deferredSearch, kindFilter, statusFilter, dateFilter, responsibleFilter, hideDone, sort],
   );
   const grouped = useMemo(() => groupByKind(filtered), [filtered]);
   const itemsById = useMemo(() => {
@@ -226,12 +229,12 @@ export function DailyView({ defaultUserName }: Props) {
           ) : view === "list" ? (
             <ListMode
               items={filtered}
-              onOpen={openEditItem}
-              onDuplicate={handleDuplicate}
-              onPrint={printDailyItem}
-              onDelete={setConfirmDelete}
-              onComplete={handleComplete}
-              onUncomplete={handleUncomplete}
+              onOpen={cardOnOpen}
+              onDuplicate={cardOnDuplicate}
+              onPrint={cardOnPrint}
+              onDelete={cardOnDelete}
+              onComplete={cardOnComplete}
+              onUncomplete={cardOnUncomplete}
             />
           ) : (
             <div className="space-y-6">
