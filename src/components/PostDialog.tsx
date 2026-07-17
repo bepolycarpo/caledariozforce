@@ -874,7 +874,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
 
           {post && (
             <TabsContent value="historico" className="mt-4">
-              <PostHistory postId={post.id} />
+              <PostHistorySection postId={post.id} />
             </TabsContent>
           )}
         </Tabs>
