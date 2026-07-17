@@ -384,6 +384,90 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
     version: 1,
   },
+  {
+    id: "pending-items",
+    title: "Ajuda — Pendências",
+    description:
+      "Consulte itens urgentes, bloqueados ou atrasados e encontre a próxima ação necessária.",
+    quickStart: [
+      "Comece pelos itens mais importantes.",
+      "Use os filtros para reduzir a lista.",
+      "Leia o motivo dos itens bloqueados.",
+      "Confira a próxima ação.",
+      "Abra o item para editar ou concluir.",
+    ],
+    tutorialSteps: [
+      {
+        id: "summary",
+        title: "Resumo",
+        description:
+          "Cada card mostra a quantidade de itens em uma situação (urgente, bloqueado, atrasado). Clique para ativar o filtro correspondente.",
+        target: "pending-summary",
+        placement: "bottom",
+      },
+      {
+        id: "filters",
+        title: "Filtros",
+        description:
+          "Combine situação, prioridade, origem e responsável. Os filtros se somam entre si (AND).",
+        target: "pending-filters",
+        placement: "bottom",
+      },
+      {
+        id: "search",
+        title: "Busca",
+        description:
+          "Busque por título, responsável, motivo do bloqueio ou próxima ação. Acentos e maiúsculas são ignorados.",
+        target: "pending-search",
+        placement: "bottom",
+        optional: true,
+      },
+      {
+        id: "list",
+        title: "Lista de pendências",
+        description:
+          "Cada linha mostra prioridade, bloqueio, responsável, prazo e dias em atraso. A ordem padrão prioriza o que exige atenção primeiro.",
+        target: "pending-list",
+        placement: "top",
+      },
+      {
+        id: "actions",
+        title: "Abrir um item",
+        description:
+          "Clique em uma pendência para abrir o módulo de origem, onde é possível editar, alterar prioridade, bloquear, desbloquear ou concluir.",
+        target: "pending-item-actions",
+        placement: "top",
+        optional: true,
+      },
+    ],
+    faq: [
+      {
+        question: "O que aparece nesta página?",
+        answer:
+          "Posts e itens do Dia a Dia que estejam urgentes, bloqueados, atrasados, sem responsável ou sem data.",
+      },
+      {
+        question: "Por que um item de prioridade Alta não aparece?",
+        answer:
+          "Prioridade Alta ajuda na ordenação, mas o item só entra como pendência quando também estiver urgente, bloqueado, atrasado ou em outra situação operacional prevista.",
+      },
+      {
+        question: "Como resolver um item bloqueado?",
+        answer:
+          "Abra o item, confira o motivo e execute a próxima ação indicada. Depois, remova o bloqueio.",
+      },
+      {
+        question: "Posso alterar a prioridade nesta tela?",
+        answer:
+          "A alteração é feita ao abrir o item — o dialog de edição preserva permissões e histórico.",
+      },
+      {
+        question: "Os itens concluídos aparecem?",
+        answer: "Não. A página é voltada ao que ainda exige ação.",
+      },
+    ],
+    version: 1,
+  },
 ];
 
 export function getHelpTopic(id: string): HelpTopic | undefined {
