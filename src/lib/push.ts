@@ -40,7 +40,7 @@ export async function registerPushSW(): Promise<ServiceWorkerRegistration | null
     await navigator.serviceWorker.ready;
     return reg;
   } catch (e) {
-    console.error("push-sw registration failed", e);
+    log.error("sw registration failed", e);
     return null;
   }
 }
@@ -111,6 +111,6 @@ export async function notifyNewPost(payload: {
   try {
     await supabase.functions.invoke("send-web-push", { body: payload });
   } catch (e) {
-    console.warn("send-web-push failed", e);
+    log.warn("send-web-push failed", e);
   }
 }
