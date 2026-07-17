@@ -18,6 +18,7 @@ type AuthContextValue = {
   user: User | null;
   profile: Profile | null;
   isAdmin: boolean;
+  isMaster: boolean;
   roles: string[];
   loading: boolean;
   signOut: () => Promise<void>;
