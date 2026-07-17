@@ -625,12 +625,34 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     onOpenChange(false);
   };
 
+  // ---- Handlers estáveis para as seções extraídas (Onda 2.1) ------------
+  const handleTitleChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, title: v })),
+    [],
+  );
+  const handleDateChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, date: v })),
+    [],
+  );
+  const handleTimeChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, time: v })),
+    [],
+  );
+  const handleTypeChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, type: v })),
+    [],
+  );
+  const handleStatusChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, status: v })),
+    [],
+  );
+  const handleCancel = useCallback(() => onOpenChange(false), [onOpenChange]);
+  const hasDraftContent = Boolean(form.title || form.caption || form.notes);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{post ? "Editar postagem" : "Nova postagem"}</DialogTitle>
-        </DialogHeader>
+        <PostDialogHeader isEdit={Boolean(post)} />
 
         <Tabs defaultValue="dados">
           <TabsList className={post ? "grid w-full grid-cols-2" : "hidden"}>
@@ -654,53 +676,25 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 />
               </div>
 
-              <div className="grid gap-2">
-                <Label>Título</Label>
-                <div className="flex gap-2">
-                  <Input
-                    className="flex-1"
-                    value={form.title}
-                    onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    placeholder="Ex: Reels sobre tendências"
-                  />
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="outline"
-                    onClick={improveTitle}
-                    disabled={improvingTitle || !form.title.trim()}
-                    title="Melhorar título com IA"
-                    aria-label="Melhorar título com IA"
-                  >
-                    {improvingTitle ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
-                  </Button>
-                </div>
-              </div>
+              <PostBasicInfoSection
+                title={form.title}
+                onTitleChange={handleTitleChange}
+                onImproveTitle={improveTitle}
+                improvingTitle={improvingTitle}
+              />
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="grid gap-2">
-                  <Label>Data</Label>
-                  <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
-                  <DateQuickShortcuts value={form.date} onChange={(d) => setForm({ ...form, date: d })} />
-                </div>
-                <div className="grid gap-2">
-                  <Label>Hora</Label>
-                  <Input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
-                </div>
-                <div className="grid gap-2">
-                  <Label>Tipo</Label>
-                  <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {POST_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.value}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid gap-2">
-                  <Label>Status</Label>
-                  <StatusSelector value={form.status} onChange={(v) => setForm({ ...form, status: v })} />
-                </div>
+                <PostSchedulingSection
+                  date={form.date}
+                  time={form.time}
+                  type={form.type}
+                  onDateChange={handleDateChange}
+                  onTimeChange={handleTimeChange}
+                  onTypeChange={handleTypeChange}
+                />
+                <PostStatusSection status={form.status} onChange={handleStatusChange} />
               </div>
+
 
               {form.type === "Aniversário integrante ZForce" && (
                 <BirthdayIntegrantesPicker
