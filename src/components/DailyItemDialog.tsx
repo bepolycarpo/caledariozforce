@@ -46,6 +46,13 @@ import { ProductionForm, ProductionObservationsField } from "@/components/daily/
 import { ScriptForm } from "@/components/daily/ScriptForm";
 import { RecordingDayForm } from "@/components/daily/RecordingDayForm";
 import { CalendarLinkBadge } from "@/components/daily/CalendarLinkBadge";
+import { PostOperationalSection } from "@/components/post-dialog";
+import {
+  clearBlockedFields,
+  normalizePriority,
+  validateBlockedState,
+  type OperationalPriority,
+} from "@/lib/operational-priority";
 
 interface Props {
   open: boolean;
