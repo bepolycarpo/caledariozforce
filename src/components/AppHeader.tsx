@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { NotificationBell } from "@/components/NotificationBell";
 import { EnableNotificationsButton } from "@/components/EnableNotificationsButton";
 import { CombatHUD } from "@/components/CombatHUD";
+import { XpBadge } from "@/components/XpBadge";
 import { HelpButton } from "@/components/help";
 import type { Post } from "@/lib/posts";
 import type { useNotifications } from "@/hooks/use-notifications";
@@ -59,6 +60,7 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, n
         </Link>
 
         <EnableNotificationsButton compact />
+        <XpBadge />
         <NotificationBell onOpenPost={onOpenPost} shared={notifications} />
         {helpTopicId && <HelpButton topicId={helpTopicId} />}
       </div>
