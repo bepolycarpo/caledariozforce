@@ -468,6 +468,85 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
     version: 1,
   },
+  {
+    id: "operational-checklists",
+    title: "Checklists operacionais",
+    description: "Divida um trabalho em etapas menores e acompanhe o que já foi realizado.",
+    quickStart: [
+      "Abra um post ou item do Dia a Dia.",
+      "Vá até a seção Checklist.",
+      "Digite uma etapa e clique em Adicionar.",
+      "Marque a etapa quando terminar.",
+      "Use os controles para editar, remover ou reorganizar.",
+    ],
+    tutorialSteps: [
+      {
+        id: "checklist-progress",
+        title: "Progresso do checklist",
+        description: "Aqui você vê quantas etapas já foram concluídas e o percentual do trabalho.",
+        target: "checklist-progress",
+        placement: "top",
+        optional: true,
+      },
+      {
+        id: "checklist-list",
+        title: "Lista de etapas",
+        description: "Cada linha é uma etapa do trabalho. Marque a caixinha quando terminar.",
+        target: "checklist-list",
+        placement: "top",
+        optional: true,
+      },
+      {
+        id: "checklist-add",
+        title: "Adicionar etapa",
+        description: "Digite o texto e pressione Enter ou clique em Adicionar. Use o switch para marcar como obrigatória.",
+        target: "checklist-add",
+        placement: "top",
+        optional: true,
+      },
+      {
+        id: "checklist-toggle",
+        title: "Marcar como concluída",
+        description: "Clique na caixinha para concluir. Clique novamente para reabrir.",
+        target: "checklist-toggle",
+        placement: "right",
+        optional: true,
+      },
+      {
+        id: "checklist-actions",
+        title: "Reorganizar ou editar",
+        description: "Use as setas para mover, o lápis para editar o texto e a lixeira para remover.",
+        target: "checklist-actions",
+        placement: "left",
+        optional: true,
+      },
+    ],
+    faq: [
+      {
+        question: "O checklist conclui o item automaticamente?",
+        answer:
+          "Não. O checklist mostra o progresso das etapas, mas a conclusão do item continua sendo uma ação separada.",
+      },
+      {
+        question: "Posso criar checklist antes de salvar o item?",
+        answer: "Não. Primeiro salve o item e depois adicione as etapas.",
+      },
+      {
+        question: "Qual é a diferença entre checklist e bloqueio?",
+        answer:
+          "O checklist descreve os passos do trabalho. O bloqueio informa que o item não consegue avançar por depender de algo externo.",
+      },
+      {
+        question: "Posso reorganizar as etapas?",
+        answer: "Sim. Use as ações Mover para cima e Mover para baixo.",
+      },
+      {
+        question: "Quem pode alterar o checklist?",
+        answer: "As mesmas pessoas que possuem permissão para editar o item principal.",
+      },
+    ],
+    version: 1,
+  },
 ];
 
 export function getHelpTopic(id: string): HelpTopic | undefined {

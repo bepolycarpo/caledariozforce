@@ -47,6 +47,7 @@ import { ScriptForm } from "@/components/daily/ScriptForm";
 import { RecordingDayForm } from "@/components/daily/RecordingDayForm";
 import { CalendarLinkBadge } from "@/components/daily/CalendarLinkBadge";
 import { PostOperationalSection } from "@/components/post-dialog";
+import { OperationalChecklist } from "@/components/operational-checklist";
 import {
   clearBlockedFields,
   normalizePriority,
@@ -381,6 +382,16 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
             reasonError={reasonError}
             autoFocusReason={autoFocusReason}
           />
+
+          {item ? (
+            <OperationalChecklist dailyItemId={item.id} />
+          ) : (
+            <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+              Salve o item para adicionar etapas ao checklist.
+            </div>
+          )}
+
+
 
 
           {/* Observações comum a todos */}

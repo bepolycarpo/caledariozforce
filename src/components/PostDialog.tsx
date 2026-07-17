@@ -62,6 +62,7 @@ import {
   validateBlockedState,
   type OperationalPriority,
 } from "@/lib/operational-priority";
+import { OperationalChecklist } from "@/components/operational-checklist";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
@@ -752,6 +753,14 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 reasonError={blockedReasonError}
                 autoFocusReason={autoFocusReason}
               />
+
+              {post ? (
+                <OperationalChecklist postId={post.id} />
+              ) : (
+                <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                  Salve o post para adicionar etapas ao checklist.
+                </div>
+              )}
 
               <PostCoverSection
                 coverUrl={form.cover_url}

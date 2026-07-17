@@ -1026,6 +1026,66 @@ export type Database = {
         }
         Relationships: []
       }
+      operational_checklist_items: {
+        Row: {
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          created_by: string | null
+          daily_item_id: string | null
+          id: string
+          is_completed: boolean
+          is_required: boolean
+          position: number
+          post_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          daily_item_id?: string | null
+          id?: string
+          is_completed?: boolean
+          is_required?: boolean
+          position?: number
+          post_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          daily_item_id?: string | null
+          id?: string
+          is_completed?: boolean
+          is_required?: boolean
+          position?: number
+          post_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "operational_checklist_items_daily_item_id_fkey"
+            columns: ["daily_item_id"]
+            isOneToOne: false
+            referencedRelation: "daily_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "operational_checklist_items_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       operations_mission_history: {
         Row: {
           action: string
