@@ -50,7 +50,7 @@ export function usePostCoverUpload(): UsePostCoverUploadResult {
       toast.success("Imagem enviada");
       return url;
     } catch (e) {
-      console.error(e);
+      log.error("upload failed", e);
       toast.error("Falha ao enviar imagem");
       return null;
     } finally {
