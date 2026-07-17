@@ -14,6 +14,7 @@ import {
   Shield,
   Smartphone,
   Target,
+  AlertCircle,
   Users,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
