@@ -14,6 +14,9 @@ import { isPostOverdue, normalizeStatus } from "@/lib/posts";
 import type { DailyItem } from "@/lib/daily";
 import type { EventItem } from "@/lib/events";
 import type { OperationItem, OpsKpis, TeamRow, WeeklyIndicators } from "./types";
+import { normalizePriority, comparePending as comparePendingBase } from "@/lib/operational-priority";
+
+export { comparePendingBase as comparePending };
 
 export function todayISO(now: Date = new Date()): string {
   const y = now.getFullYear();
