@@ -561,7 +561,7 @@ const Index = () => {
 
               <OverdueCheckIn posts={posts} userName={userName} onOpenPost={openEdit} />
 
-              <div className="mb-4 space-y-3">
+              <div className="mb-4 space-y-3" data-help-id="agenda-today-center">
                 <TodayCommandCenter
                   posts={posts}
                   events={events}
