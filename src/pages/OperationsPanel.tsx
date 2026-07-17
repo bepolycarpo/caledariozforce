@@ -187,7 +187,7 @@ export default function OperationsPanel() {
               description="Urgentes, bloqueadas e atrasadas — ordenadas por impacto."
               action={
                 <Button variant="ghost" size="sm" asChild aria-label="Ver todas as pendências">
-                  <Link to="/">Ver todas <ArrowRight className="h-3.5 w-3.5 ml-1" /></Link>
+                  <Link to="/pendencias">Ver todas <ArrowRight className="h-3.5 w-3.5 ml-1" /></Link>
                 </Button>
               }
             >

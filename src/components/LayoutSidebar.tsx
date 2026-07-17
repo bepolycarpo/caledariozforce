@@ -14,6 +14,7 @@ import {
   Shield,
   Smartphone,
   Target,
+  AlertCircle,
   Users,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -162,6 +163,10 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
 
       <Button asChild variant="outline" className="w-full" size="lg">
         <Link to="/painel"><Target className="h-4 w-4 mr-2" /> Painel de Operações</Link>
+      </Button>
+
+      <Button asChild variant="ghost" className="w-full" size="sm">
+        <Link to="/pendencias"><AlertCircle className="h-4 w-4 mr-2" /> Pendências</Link>
       </Button>
 
       <Button asChild variant="ghost" className="w-full" size="sm">
