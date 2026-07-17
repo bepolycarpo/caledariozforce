@@ -353,10 +353,25 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         return;
       }
     }
+    // Validação de bloqueio (Onda 6.2)
+    const blockError = validateBlockedState({
+      is_blocked: form.is_blocked,
+      blocked_reason: form.blocked_reason,
+    });
+    if (blockError) {
+      setBlockedReasonError(blockError);
+      toast.error(blockError);
+      return;
+    }
+    setBlockedReasonError(null);
+
     setSaving(true);
     try {
       localStorage.setItem("zforces:lastUser", form.updated_by.trim());
     } catch { /* noop */ }
+
+    // Concluir limpa o bloqueio automaticamente
+    const blockedCleared = form.completed ? clearBlockedFields() : null;
 
     // --- montagem do payload --------------------------------------------
     const payload = {
@@ -379,7 +394,25 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       platforms: form.platforms,
       birthday_user_ids: form.type === "Aniversário integrante ZForce" ? form.birthday_user_ids : [],
       script_id: form.script_id,
+      priority: form.priority,
+      is_blocked: blockedCleared ? blockedCleared.is_blocked : form.is_blocked,
+      blocked_reason: blockedCleared
+        ? blockedCleared.blocked_reason
+        : form.is_blocked
+        ? form.blocked_reason.trim()
+        : null,
+      next_action: blockedCleared
+        ? blockedCleared.next_action
+        : form.is_blocked
+        ? form.next_action.trim() || null
+        : null,
+      unblock_expected_at: blockedCleared
+        ? blockedCleared.unblock_expected_at
+        : form.is_blocked
+        ? form.unblock_expected_at || null
+        : null,
     };
+
 
     if (post) {
       // --- update ------------------------------------------------------
