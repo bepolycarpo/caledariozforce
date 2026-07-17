@@ -911,10 +911,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         notes={form.notes}
         type={form.type}
         platforms={form.platforms}
-        onUseAsMain={(text) => {
-          captionBackupRef.current = form.caption;
-          setForm((f) => ({ ...f, caption: text }));
-        }}
+        onUseAsMain={handlePlatformCaptionsUseAsMain}
       />
     </Dialog>
   );
