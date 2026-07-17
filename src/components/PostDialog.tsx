@@ -210,31 +210,28 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       // Try to restore draft
       let restored = false;
       try {
-        const raw = localStorage.getItem(DRAFT_KEY);
-        if (raw) {
-          const draft = JSON.parse(raw);
-          if (draft && typeof draft === "object" && (draft.title || draft.caption || draft.notes || (draft.drive_links?.length ?? 0) > 0 || (draft.platforms?.length ?? 0) > 0)) {
-            setForm({
-              title: draft.title ?? "",
-              date: draft.date || defaultDate || new Date().toISOString().slice(0, 10),
-              time: draft.time ?? "",
-              type: draft.type ?? "Post feed",
-              status: draft.status ?? "para_comecar",
-              owner: draft.owner ?? "",
-              campaign: draft.campaign ?? "",
-              caption: draft.caption ?? "",
-              notes: draft.notes ?? "",
-              updated_by: draft.updated_by || defaultUserName || "",
-              cover_url: draft.cover_url ?? "",
-              drive_links: Array.isArray(draft.drive_links) ? draft.drive_links : [],
-              completed: false,
-              platforms: Array.isArray(draft.platforms) ? draft.platforms : [],
-              birthday_user_ids: Array.isArray(draft.birthday_user_ids) ? draft.birthday_user_ids : [],
-              script_id: typeof draft.script_id === "string" ? draft.script_id : null,
-            });
-            restored = true;
-            toast.info("Rascunho recuperado", { description: "Continuando de onde você parou." });
-          }
+        const draft = loadPostDraft() as any;
+        if (draft && hasMeaningfulDraft(draft)) {
+          setForm({
+            title: draft.title ?? "",
+            date: draft.date || defaultDate || new Date().toISOString().slice(0, 10),
+            time: draft.time ?? "",
+            type: draft.type ?? "Post feed",
+            status: draft.status ?? "para_comecar",
+            owner: draft.owner ?? "",
+            campaign: draft.campaign ?? "",
+            caption: draft.caption ?? "",
+            notes: draft.notes ?? "",
+            updated_by: draft.updated_by || defaultUserName || "",
+            cover_url: draft.cover_url ?? "",
+            drive_links: Array.isArray(draft.drive_links) ? draft.drive_links : [],
+            completed: false,
+            platforms: Array.isArray(draft.platforms) ? draft.platforms : [],
+            birthday_user_ids: Array.isArray(draft.birthday_user_ids) ? draft.birthday_user_ids : [],
+            script_id: typeof draft.script_id === "string" ? draft.script_id : null,
+          });
+          restored = true;
+          toast.info("Rascunho recuperado", { description: "Continuando de onde você parou." });
         }
       } catch { /* ignore */ }
       if (!restored) {
