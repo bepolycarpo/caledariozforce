@@ -151,6 +151,13 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
 
   async function handleSave() {
     if (!title.trim()) { toast.error("Informe um título."); return; }
+    const blockError = validateBlockedState({ is_blocked: isBlocked, blocked_reason: blockedReason });
+    if (blockError) {
+      setReasonError(blockError);
+      toast.error(blockError);
+      return;
+    }
+    setReasonError(null);
     setSaving(true);
     try {
       const ctx = makeCtx();
@@ -173,6 +180,15 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
         nextData = (await syncProduction(ctx, cleanTitle, date, pd, progress, cleanResp, cleanNotes)) as unknown as Record<string, unknown>;
       }
 
+      const blockedFields = isBlocked
+        ? {
+            is_blocked: true,
+            blocked_reason: blockedReason.trim(),
+            next_action: nextAction.trim() || null,
+            unblock_expected_at: unblockAt || null,
+          }
+        : clearBlockedFields();
+
       if (item) {
         await updateItem(item.id, {
           kind,
@@ -182,6 +198,8 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
           notes: cleanNotes,
           data: nextData,
           updated_by: defaultUserName ?? null,
+          priority,
+          ...blockedFields,
         });
         toast.success("Checklist atualizado e sincronizado com o calendário.");
       } else {
@@ -193,6 +211,8 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
           notes: cleanNotes,
           data: nextData,
           updated_by: defaultUserName ?? null,
+          priority,
+          ...blockedFields,
         });
         toast.success(
           kind === "script" ? "Roteiro criado e evento adicionado ao calendário."
