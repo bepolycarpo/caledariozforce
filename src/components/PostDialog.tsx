@@ -66,8 +66,7 @@ interface Props {
 }
 
 export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserName }: Props) {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
+  const { uploading, uploadCover } = usePostCoverUpload();
   const [form, setForm] = useState({
     title: "",
     date: defaultDate || new Date().toISOString().slice(0, 10),
@@ -97,16 +96,22 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   }, [syncToGoogle]);
   const [recurrence, setRecurrence] = useState<string>("none");
   const [recurrenceCount, setRecurrenceCount] = useState<number>(4);
-  const [recording, setRecording] = useState(false);
-  const [transcribing, setTranscribing] = useState(false);
   const [improving, setImproving] = useState(false);
   const [improvingTitle, setImprovingTitle] = useState(false);
   const [captionsDialogOpen, setCaptionsDialogOpen] = useState(false);
   const captionBackupRef = useRef<string | null>(null);
   const titleBackupRef = useRef<string | null>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
-  const audioStreamRef = useRef<MediaStream | null>(null);
+
+  // Áudio + transcrição — shell continua orquestrando append/backup da legenda.
+  const handleTranscribed = useCallback((text: string) => {
+    setForm((f) => ({ ...f, caption: f.caption ? `${f.caption}\n${text}` : text }));
+  }, []);
+  const {
+    recording,
+    transcribing,
+    startRecording,
+    stopRecording,
+  } = usePostAudioTranscription({ onTranscribed: handleTranscribed });
 
   const improveCopy = async () => {
     const text = form.caption.trim();
