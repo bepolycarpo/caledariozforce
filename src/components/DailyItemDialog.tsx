@@ -47,6 +47,7 @@ import { ScriptForm } from "@/components/daily/ScriptForm";
 import { RecordingDayForm } from "@/components/daily/RecordingDayForm";
 import { CalendarLinkBadge } from "@/components/daily/CalendarLinkBadge";
 import { PostOperationalSection } from "@/components/post-dialog";
+import { OperationalChecklist } from "@/components/operational-checklist";
 import {
   clearBlockedFields,
   normalizePriority,
