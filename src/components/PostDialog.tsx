@@ -311,11 +311,10 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
 
 
   const handleSave = async () => {
+    // --- validação de entrada -------------------------------------------
     if (!form.title.trim()) { toast.error("Informe um título"); return; }
     if (!form.updated_by.trim()) { toast.error("Informe o nome de quem está finalizando a postagem"); return; }
-    const cleanLinks: DriveLink[] = form.drive_links
-      .map((l) => ({ label: (l.label || "").trim() || "Link", url: (l.url || "").trim() }))
-      .filter((l) => l.url.length > 0);
+    const cleanLinks: DriveLink[] = cleanDriveLinks(form.drive_links);
     for (const l of cleanLinks) {
       if (!/^https?:\/\//i.test(l.url)) {
         toast.error(`O link "${l.label}" deve começar com http:// ou https://`);
@@ -326,6 +325,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     try {
       localStorage.setItem("zforces:lastUser", form.updated_by.trim());
     } catch { /* noop */ }
+
+    // --- montagem do payload --------------------------------------------
     const payload = {
       title: form.title,
       date: form.date,
@@ -347,68 +348,66 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       birthday_user_ids: form.type === "Aniversário integrante ZForce" ? form.birthday_user_ids : [],
       script_id: form.script_id,
     };
+
     if (post) {
+      // --- update ------------------------------------------------------
       const wasCompleted = post.completed;
       const prevStatus = post.status;
       const { data, error } = await supabase.from("posts").update(payload as never).eq("id", post.id).select().single();
       if (error) toast.error("Erro ao salvar");
       else {
         toast.success("Postagem atualizada");
+        // calendário
         if (data && syncToGoogle) {
-          await syncCalendar("upsert", data as Post);
+          await syncPostWithGoogleCalendar("upsert", data as Post);
         }
-        // Alerta de aprovação pendente: disparado quando status muda para "Edição finalizada"
+        // notificação de aprovação pendente
         if (data && prevStatus !== "Edição finalizada" && form.status === "Edição finalizada") {
-          void sendApprovalPending(data as Post);
+          void sendApprovalPendingEmail(data as Post);
         }
-        // Confetti quando fecha a última etapa do podcast
+        // podcast — confetti ao fechar a última etapa
         if (data && !wasCompleted && form.completed && post.podcast_id) {
           void celebratePodcastIfCompleted(post.podcast_id, post.id);
         }
       }
     } else {
+      // --- insert ------------------------------------------------------
       const { data, error } = await supabase.from("posts").insert(payload as never).select().single();
       if (error) toast.error("Erro ao criar");
       else {
         toast.success("Postagem criada");
         if (data) {
-          if (syncToGoogle) await syncCalendar("upsert", data as Post);
-          notifyByEmail(data as Post);
+          if (syncToGoogle) await syncPostWithGoogleCalendar("upsert", data as Post);
+          notifyNewPostByEmail(data as Post);
           const p = data as Post;
           const { data: userRes } = await supabase.auth.getUser();
           notifyNewPost({ postId: p.id, title: p.title, date: p.date, time: p.time, excludeUserId: userRes.user?.id });
         }
-        // Recorrência: criar cópias em datas futuras
+        // --- recorrência --------------------------------------------
         if (recurrence !== "none" && recurrenceCount > 0) {
-          const stepDays = recurrence === "daily" ? 1
-            : recurrence === "every2" ? 2
-            : recurrence === "weekly" ? 7
-            : recurrence === "biweekly" ? 14
-            : recurrence === "monthly" ? 30
-            : 0;
+          const stepDays = computeRecurrenceStepDays(recurrence);
           if (stepDays > 0) {
-            const base = new Date(`${form.date}T00:00:00`);
-            const copies = [];
-            for (let i = 1; i <= recurrenceCount; i++) {
-              const d = new Date(base);
-              d.setDate(d.getDate() + stepDays * i);
-              copies.push({ ...payload, date: d.toISOString().slice(0, 10), completed: false, completed_at: null, completed_by: null });
-            }
+            const dates = buildRecurrenceDates(form.date, stepDays, recurrenceCount);
+            const copies = dates.map((date) => ({
+              ...payload,
+              date,
+              completed: false,
+              completed_at: null,
+              completed_by: null,
+            }));
             const { data: rec, error: recErr } = await supabase.from("posts").insert(copies as never).select();
             if (recErr) toast.error("Erro ao criar recorrências");
             else {
               toast.success(`${rec?.length ?? copies.length} cópias recorrentes criadas`);
-              if (rec && syncToGoogle) for (const r of rec) syncCalendar("upsert", r as Post).catch(() => {});
+              if (rec && syncToGoogle) for (const r of rec) syncPostWithGoogleCalendar("upsert", r as Post).catch(() => {});
             }
           }
         }
       }
     }
     setSaving(false);
-    // Clear draft on successful save of a new post
-    if (!post) {
-      try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
-    }
+    // --- limpeza de rascunho + fechar modal ------------------------------
+    if (!post) clearPostDraft();
     onOpenChange(false);
   };
 
@@ -418,7 +417,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     const { error } = await supabase.from("posts").delete().eq("id", post.id);
     if (error) { toast.error("Erro ao excluir"); return; }
     // Fire-and-forget: sync + report do lado remoto
-    void syncCalendar("delete", snapshot);
+    void syncPostWithGoogleCalendar("delete", snapshot);
     // Report de exclusão é adiado até o desfazer expirar
     let undone = false;
     toast.success("Postagem excluída", {
@@ -437,12 +436,12 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
             .single();
           if (reErr) { toast.error("Não foi possível desfazer"); return; }
           toast.success("Postagem restaurada");
-          if (data) void syncCalendar("upsert", data as Post);
+          if (data) void syncPostWithGoogleCalendar("upsert", data as Post);
         },
       },
     });
     // Só envia o e-mail de exclusão se ninguém desfizer no tempo
-    setTimeout(() => { if (!undone) sendDeletionReport(snapshot); }, 6500);
+    setTimeout(() => { if (!undone) sendDeletionReportEmail(snapshot); }, 6500);
     onOpenChange(false);
   };
 
