@@ -9,6 +9,7 @@ import {
 import {
   KIND_META, STATUS_META, cardMeta, deriveStatus, progressLabel, type DailyItem,
 } from "@/lib/daily";
+import { PriorityBadge, BlockedBadge } from "@/components/operational";
 
 interface Props {
   item: DailyItem;
