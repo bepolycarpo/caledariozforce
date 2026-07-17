@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
 import { notifyNewPost } from "@/lib/push";
-import { Checkbox } from "@/components/ui/checkbox";
+
 import { PLATFORMS } from "@/lib/platforms";
 import { celebratePodcastIfCompleted } from "@/lib/celebrate";
 import { PlatformCaptionsDialog } from "./PlatformCaptionsDialog";
@@ -27,6 +27,7 @@ import {
   PostCoverSection,
   PostDriveLinksSection,
   PostHistorySection,
+  PostGoogleCalendarSection,
   type PostDialogProfile,
 } from "./post-dialog";
 
@@ -747,6 +748,11 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     [],
   );
 
+  const handleSyncToGoogleChange = useCallback(
+    (v: boolean) => setSyncToGoogle(v),
+    [],
+  );
+
   const hasDraftContent = Boolean(form.title || form.caption || form.notes);
   const canOpenPlatformCaptions =
     form.platforms.length > 0 && Boolean(form.title.trim() || form.caption.trim());
@@ -879,16 +885,10 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
           )}
         </Tabs>
 
-        <div className="mt-2 flex items-center gap-2 rounded-md border bg-muted/30 px-3 py-2">
-          <Checkbox
-            id="sync-google-calendar"
-            checked={syncToGoogle}
-            onCheckedChange={(v) => setSyncToGoogle(v === true)}
-          />
-          <Label htmlFor="sync-google-calendar" className="text-xs text-muted-foreground cursor-pointer select-none">
-            Enviar também para o Google Calendário ao salvar
-          </Label>
-        </div>
+        <PostGoogleCalendarSection
+          enabled={syncToGoogle}
+          onChange={handleSyncToGoogleChange}
+        />
 
 
         <PostDialogFooter
