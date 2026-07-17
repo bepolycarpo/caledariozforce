@@ -4,15 +4,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
 import { notifyNewPost } from "@/lib/push";
-import { Upload, X, CheckCircle2, Mic, Square, Loader2, Plus, Link2, Cake, Search, Sparkles } from "lucide-react";
+import { Upload, X, Mic, Square, Loader2, Plus, Link2, Sparkles } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
 import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
 import { celebratePodcastIfCompleted } from "@/lib/celebrate";
@@ -24,6 +23,13 @@ import {
   PostSchedulingSection,
   PostStatusSection,
   PostDialogFooter,
+  PostSubmitterSection,
+  PostResponsibilitiesSection,
+  PostPlatformsSection,
+  PostRecurrenceSection,
+  PostCompletionToggle,
+  BirthdayIntegrantesPicker,
+  type PostDialogProfile,
 } from "./post-dialog";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
@@ -59,7 +65,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     birthday_user_ids: [] as string[],
     script_id: null as string | null,
   });
-  const [profiles, setProfiles] = useState<Array<{ id: string; display_name: string | null; email: string; avatar_url: string | null }>>([]);
+  const [profiles, setProfiles] = useState<PostDialogProfile[]>([]);
   const [saving, setSaving] = useState(false);
   const GCAL_PREF_KEY = "postdialog:syncGoogleCalendar";
   const [syncToGoogle, setSyncToGoogle] = useState<boolean>(() => {
@@ -647,6 +653,47 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     [],
   );
   const handleCancel = useCallback(() => onOpenChange(false), [onOpenChange]);
+
+  // ---- Handlers estáveis para as seções da Onda 2.2 ---------------------
+  const handleSubmitterChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, updated_by: v })),
+    [],
+  );
+  const handleOwnerChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, owner: v })),
+    [],
+  );
+  const handleCampaignChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, campaign: v })),
+    [],
+  );
+  const handlePlatformToggle = useCallback(
+    (value: string) =>
+      setForm((f) => ({
+        ...f,
+        platforms: f.platforms.includes(value)
+          ? f.platforms.filter((x) => x !== value)
+          : [...f.platforms, value],
+      })),
+    [],
+  );
+  const handleBirthdayIdsChange = useCallback(
+    (ids: string[]) => setForm((f) => ({ ...f, birthday_user_ids: ids })),
+    [],
+  );
+  const handleRecurrenceChange = useCallback(
+    (v: string) => setRecurrence(v),
+    [],
+  );
+  const handleRecurrenceCountChange = useCallback(
+    (v: number) => setRecurrenceCount(v),
+    [],
+  );
+  const handleCompletionChange = useCallback(
+    (v: boolean) => setForm((f) => ({ ...f, completed: v })),
+    [],
+  );
+
   const hasDraftContent = Boolean(form.title || form.caption || form.notes);
 
   return (
@@ -663,18 +710,11 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
           <TabsContent value="dados" className="mt-4">
             <div className="grid gap-4">
 
-              <div className="grid gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3">
-                <Label className="text-sm font-semibold">
-                  Quem está fazendo esta postagem? <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  required
-                  autoFocus={!post}
-                  value={form.updated_by}
-                  onChange={(e) => setForm({ ...form, updated_by: e.target.value })}
-                  placeholder="Digite seu nome (obrigatório)"
-                />
-              </div>
+              <PostSubmitterSection
+                value={form.updated_by}
+                onChange={handleSubmitterChange}
+                autoFocus={!post}
+              />
 
               <PostBasicInfoSection
                 title={form.title}
@@ -700,57 +740,24 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 <BirthdayIntegrantesPicker
                   profiles={profiles}
                   selectedIds={form.birthday_user_ids}
-                  onChange={(ids) => setForm({ ...form, birthday_user_ids: ids })}
+                  onChange={handleBirthdayIdsChange}
                 />
               )}
 
 
 
-              <div className="grid gap-2">
-                <Label>Onde vai ser postado? <span className="text-muted-foreground text-xs font-normal">(selecione um ou vários)</span></Label>
-                <div className="flex flex-wrap gap-2">
-                  {PLATFORMS.map((p) => {
-                    const active = form.platforms.includes(p.value);
-                    const Icon = p.icon;
-                    return (
-                      <button
-                        type="button"
-                        key={p.value}
-                        aria-pressed={active}
-                        onClick={() =>
-                          setForm({
-                            ...form,
-                            platforms: active
-                              ? form.platforms.filter((x) => x !== p.value)
-                              : [...form.platforms, p.value],
-                          })
-                        }
-                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium border transition ${
-                          active
-                            ? "text-white border-transparent shadow-sm"
-                            : "bg-background text-foreground border-border hover:bg-muted"
-                        }`}
-                        style={active ? { backgroundColor: p.color } : undefined}
-                      >
-                        <Icon className="h-4 w-4" />
-                        {p.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <PostPlatformsSection
+                platforms={form.platforms}
+                onToggle={handlePlatformToggle}
+              />
 
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="grid gap-2">
-                  <Label>Responsável</Label>
-                  <Input value={form.owner} onChange={(e) => setForm({ ...form, owner: e.target.value })} placeholder="Nome" />
-                </div>
-                <div className="grid gap-2">
-                  <Label>Campanha</Label>
-                  <Input value={form.campaign} onChange={(e) => setForm({ ...form, campaign: e.target.value })} placeholder="Nome da campanha" />
-                </div>
-              </div>
+              <PostResponsibilitiesSection
+                owner={form.owner}
+                campaign={form.campaign}
+                onOwnerChange={handleOwnerChange}
+                onCampaignChange={handleCampaignChange}
+              />
 
               <div className="grid gap-2">
                 <Label>Imagem / referência</Label>
@@ -929,73 +936,20 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               </div>
 
               {!post && (
-                <div className="grid gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
-                  <Label className="text-sm font-semibold">Repetir postagem (recorrência)</Label>
-                  <p className="text-xs text-muted-foreground -mt-1">
-                    Cria cópias idênticas em datas futuras a partir da data acima. Cada cópia pode ser editada individualmente depois.
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="grid gap-1">
-                      <Label className="text-xs">Frequência</Label>
-                      <Select value={recurrence} onValueChange={setRecurrence}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">Não repetir</SelectItem>
-                          <SelectItem value="daily">Todos os dias</SelectItem>
-                          <SelectItem value="every2">A cada 2 dias</SelectItem>
-                          <SelectItem value="weekly">Toda semana (7 dias)</SelectItem>
-                          <SelectItem value="biweekly">A cada 15 dias</SelectItem>
-                          <SelectItem value="monthly">Todo mês (30 dias)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="grid gap-1">
-                      <Label className="text-xs">Quantas repetições?</Label>
-                      <Input
-                        type="number"
-                        min={1}
-                        max={60}
-                        value={recurrenceCount}
-                        disabled={recurrence === "none"}
-                        onChange={(e) => setRecurrenceCount(Math.max(1, Math.min(60, Number(e.target.value) || 1)))}
-                      />
-                    </div>
-                  </div>
-                  {recurrence !== "none" && (
-                    <p className="text-xs text-primary font-medium">
-                      Serão criadas 1 postagem original + {recurrenceCount} cópias ({recurrenceCount + 1} no total).
-                    </p>
-                  )}
-                </div>
+                <PostRecurrenceSection
+                  recurrence={recurrence}
+                  recurrenceCount={recurrenceCount}
+                  onRecurrenceChange={handleRecurrenceChange}
+                  onRecurrenceCountChange={handleRecurrenceCountChange}
+                />
               )}
 
-              <label
-                htmlFor="post-completed"
-                className={`flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${
-                  form.completed
-                    ? "border-success/60 bg-success/10"
-                    : "border-border hover:bg-muted/50"
-                }`}
-              >
-                <Checkbox
-                  id="post-completed"
-                  checked={form.completed}
-                  onCheckedChange={(v) => setForm({ ...form, completed: v === true })}
-                  className="mt-0.5"
-                />
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 text-sm font-semibold">
-                    <CheckCircle2 className="h-4 w-4 text-success" />
-                    Deu tudo certo
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Marque após a publicação para confirmar que o post foi ao ar no dia/hora previstos.
-                    {post?.completed_at && form.completed && (
-                      <> Confirmado por <strong>{post.completed_by ?? "—"}</strong> em {new Date(post.completed_at).toLocaleString("pt-BR")}.</>
-                    )}
-                  </p>
-                </div>
-              </label>
+              <PostCompletionToggle
+                completed={form.completed}
+                onChange={handleCompletionChange}
+                completedAt={post?.completed_at ?? null}
+                completedBy={post?.completed_by ?? null}
+              />
             </div>
           </TabsContent>
 
@@ -1044,111 +998,5 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         }}
       />
     </Dialog>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Seletor de integrantes ZForce para postagens de aniversário          */
-/* ------------------------------------------------------------------ */
-function BirthdayIntegrantesPicker({
-  profiles,
-  selectedIds,
-  onChange,
-}: {
-  profiles: Array<{ id: string; display_name: string | null; email: string; avatar_url: string | null }>;
-  selectedIds: string[];
-  onChange: (ids: string[]) => void;
-}) {
-  const [query, setQuery] = useState("");
-  const q = query.trim().toLowerCase();
-  const filtered = q
-    ? profiles.filter((p) => `${p.display_name ?? ""} ${p.email}`.toLowerCase().includes(q))
-    : profiles;
-  const selected = profiles.filter((p) => selectedIds.includes(p.id));
-  const toggle = (id: string) => {
-    if (selectedIds.includes(id)) onChange(selectedIds.filter((x) => x !== id));
-    else onChange([...selectedIds, id]);
-  };
-  const initials = (p: { display_name: string | null; email: string }) =>
-    (p.display_name || p.email).split(/\s+/).slice(0, 2).map((s) => s[0]?.toUpperCase()).join("");
-
-  return (
-    <div className="rounded-lg border border-pink-500/30 bg-pink-500/5 p-3 space-y-3">
-      <div className="flex items-start gap-2">
-        <div className="h-8 w-8 rounded-lg bg-pink-500/15 flex items-center justify-center shrink-0">
-          <Cake className="h-4 w-4 text-pink-600 dark:text-pink-400" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <Label className="text-sm font-semibold">Integrantes aniversariantes</Label>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Vincule os integrantes da ZForce que estão fazendo aniversário nesta postagem.
-          </p>
-        </div>
-      </div>
-
-      {selected.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {selected.map((p) => (
-            <Badge key={p.id} variant="secondary" className="gap-1.5 pl-1 pr-1.5 py-0.5">
-              <span className="h-5 w-5 rounded-full bg-pink-500/20 text-pink-700 dark:text-pink-300 text-[10px] font-semibold flex items-center justify-center overflow-hidden">
-                {p.avatar_url ? <img src={p.avatar_url} alt="" className="h-full w-full object-cover" /> : initials(p)}
-              </span>
-              <span className="text-[11px]">{p.display_name || p.email}</span>
-              <button
-                type="button"
-                onClick={() => toggle(p.id)}
-                className="text-muted-foreground hover:text-destructive"
-                aria-label="Remover"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </Badge>
-          ))}
-        </div>
-      )}
-
-      <div className="relative">
-        <Search className="h-3.5 w-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar integrante…"
-          className="h-8 pl-7 text-sm"
-        />
-      </div>
-
-      <div className="max-h-52 overflow-y-auto rounded-md border bg-background divide-y">
-        {filtered.length === 0 ? (
-          <p className="text-xs text-muted-foreground text-center py-4">
-            {profiles.length === 0 ? "Nenhum integrante cadastrado." : "Nenhum resultado."}
-          </p>
-        ) : (
-          filtered.map((p) => {
-            const checked = selectedIds.includes(p.id);
-            return (
-              <label
-                key={p.id}
-                className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-muted/50"
-              >
-                <Checkbox checked={checked} onCheckedChange={() => toggle(p.id)} />
-                <span className="h-6 w-6 rounded-full bg-muted text-[10px] font-semibold flex items-center justify-center overflow-hidden shrink-0">
-                  {p.avatar_url ? <img src={p.avatar_url} alt="" className="h-full w-full object-cover" /> : initials(p)}
-                </span>
-                <span className="flex-1 truncate">
-                  <span className="font-medium">{p.display_name || "(sem nome)"}</span>
-                  <span className="text-[10px] text-muted-foreground ml-1.5">{p.email}</span>
-                </span>
-              </label>
-            );
-          })
-        )}
-      </div>
-
-      {selected.length > 0 && (
-        <p className="text-[11px] text-muted-foreground">
-          {selected.length} integrante{selected.length > 1 ? "s" : ""} vinculado{selected.length > 1 ? "s" : ""}.
-        </p>
-      )}
-    </div>
   );
 }
