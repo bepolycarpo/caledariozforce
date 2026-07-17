@@ -311,12 +311,8 @@
   }
 }
 
-@media print {
-  body * { visibility: hidden; }
-  #print-area, #print-area * { visibility: visible; }
-  #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 16px; }
-  .no-print { display: none !important; }
-}
+/* Print styles extracted to ./styles/print.css */
+@import "./styles/print.css";
 
 /* ===== Character Sheet — usa tokens do tema (claro/escuro) ===== */
 .paper-sheet {
