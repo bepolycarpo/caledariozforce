@@ -354,6 +354,35 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
             />
           )}
 
+          {/* Onda 6.2 — prioridade e bloqueio */}
+          <PostOperationalSection
+            priority={priority}
+            isBlocked={isBlocked}
+            blockedReason={blockedReason}
+            nextAction={nextAction}
+            unblockExpectedAt={unblockAt}
+            onPriorityChange={setPriority}
+            onBlockedChange={(v) => {
+              setAutoFocusReason(v);
+              setIsBlocked(v);
+              if (!v) {
+                setBlockedReason("");
+                setNextAction("");
+                setUnblockAt("");
+                setReasonError(null);
+              }
+            }}
+            onBlockedReasonChange={(v) => {
+              setBlockedReason(v);
+              if (v.trim().length > 0) setReasonError(null);
+            }}
+            onNextActionChange={setNextAction}
+            onUnblockAtChange={setUnblockAt}
+            reasonError={reasonError}
+            autoFocusReason={autoFocusReason}
+          />
+
+
           {/* Observações comum a todos */}
           {kind === "production" ? (
             <ProductionObservationsField value={notes} onChange={setNotes} />
