@@ -6,6 +6,28 @@ import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
 import { notifyNewPost } from "@/lib/push";
+import { improveText } from "@/lib/post-ai";
+import { syncPostWithGoogleCalendar } from "@/lib/post-google-calendar";
+import {
+  notifyNewPostByEmail,
+  sendApprovalPendingEmail,
+  sendDeletionReportEmail,
+} from "@/lib/post-notifications";
+import {
+  POST_DRAFT_KEY,
+  loadPostDraft,
+  savePostDraft,
+  clearPostDraft,
+} from "@/lib/post-draft-storage";
+import {
+  cleanDriveLinks,
+  computeRecurrenceStepDays,
+  buildRecurrenceDates,
+  getNextDriveLinkLabel,
+  hasMeaningfulDraft,
+} from "@/lib/post-dialog-utils";
+import { usePostCoverUpload } from "@/hooks/use-post-cover-upload";
+import { usePostAudioTranscription } from "@/hooks/use-post-audio-transcription";
 
 import { PLATFORMS } from "@/lib/platforms";
 import { celebratePodcastIfCompleted } from "@/lib/celebrate";
@@ -44,8 +66,7 @@ interface Props {
 }
 
 export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserName }: Props) {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
+  const { uploading, uploadCover } = usePostCoverUpload();
   const [form, setForm] = useState({
     title: "",
     date: defaultDate || new Date().toISOString().slice(0, 10),
@@ -75,32 +96,37 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   }, [syncToGoogle]);
   const [recurrence, setRecurrence] = useState<string>("none");
   const [recurrenceCount, setRecurrenceCount] = useState<number>(4);
-  const [recording, setRecording] = useState(false);
-  const [transcribing, setTranscribing] = useState(false);
   const [improving, setImproving] = useState(false);
   const [improvingTitle, setImprovingTitle] = useState(false);
   const [captionsDialogOpen, setCaptionsDialogOpen] = useState(false);
   const captionBackupRef = useRef<string | null>(null);
   const titleBackupRef = useRef<string | null>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
-  const audioStreamRef = useRef<MediaStream | null>(null);
+
+  // Áudio + transcrição — shell continua orquestrando append/backup da legenda.
+  const handleTranscribed = useCallback((text: string) => {
+    setForm((f) => ({ ...f, caption: f.caption ? `${f.caption}\n${text}` : text }));
+  }, []);
+  const {
+    recording,
+    transcribing,
+    startRecording,
+    stopRecording,
+  } = usePostAudioTranscription({ onTranscribed: handleTranscribed });
 
   const improveCopy = async () => {
     const text = form.caption.trim();
     if (!text) { toast.error("Escreva algo primeiro pra IA refinar"); return; }
     setImproving(true);
     try {
-      const { data, error } = await supabase.functions.invoke("improve-copy", {
-        body: { text, tone: "natural", platform: form.platforms?.[0] ?? "" },
+      const { improved, error } = await improveText({
+        text,
+        tone: "natural",
+        platform: form.platforms?.[0] ?? "",
       });
       if (error) {
-        const details = (error as any)?.context ? await (error as any).context.text().catch(() => "") : "";
-        console.error("improve-copy failed:", details || error.message);
         toast.error("Não consegui melhorar agora", { description: "Tente novamente em instantes." });
         return;
       }
-      const improved = (data as { improved?: string })?.improved?.trim();
       if (!improved || improved === text) { toast.info("O texto já está afiado ✨"); return; }
       captionBackupRef.current = text;
       setForm((f) => ({ ...f, caption: improved }));
@@ -127,14 +153,15 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     if (!text) { toast.error("Escreva um título primeiro"); return; }
     setImprovingTitle(true);
     try {
-      const { data, error } = await supabase.functions.invoke("improve-copy", {
-        body: { text, tone: "título curto, direto e chamativo para post de rede social", platform: form.platforms?.[0] ?? "" },
+      const { improved, error } = await improveText({
+        text,
+        tone: "título curto, direto e chamativo para post de rede social",
+        platform: form.platforms?.[0] ?? "",
       });
       if (error) {
         toast.error("Não consegui melhorar agora", { description: "Tente novamente em instantes." });
         return;
       }
-      const improved = (data as { improved?: string })?.improved?.trim();
       if (!improved || improved === text) { toast.info("O título já está afiado ✨"); return; }
       titleBackupRef.current = text;
       setForm((f) => ({ ...f, title: improved }));
@@ -157,54 +184,6 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   };
 
 
-  const startRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      audioStreamRef.current = stream;
-      const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
-      const rec = new MediaRecorder(stream, { mimeType: mime });
-      audioChunksRef.current = [];
-      rec.ondataavailable = (e) => { if (e.data.size > 0) audioChunksRef.current.push(e.data); };
-      rec.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(audioChunksRef.current, { type: mime });
-        if (blob.size < 2048) { toast.error("Gravação muito curta"); return; }
-        setTranscribing(true);
-        try {
-          const fd = new FormData();
-          const ext = mime === "audio/webm" ? "webm" : "mp4";
-          fd.append("file", blob, `recording.${ext}`);
-          const { data, error } = await supabase.functions.invoke("voice-to-post", { body: fd });
-          if (error) throw error;
-          const text = (data as { text?: string })?.text?.trim();
-          if (text) {
-            setForm((f) => ({ ...f, caption: f.caption ? `${f.caption}\n${text}` : text }));
-            toast.success("Transcrição adicionada");
-          } else {
-            toast.error("Não foi possível transcrever");
-          }
-        } catch (e) {
-          console.error(e);
-          toast.error("Falha ao transcrever áudio");
-        } finally {
-          setTranscribing(false);
-        }
-      };
-      rec.start();
-      mediaRecorderRef.current = rec;
-      setRecording(true);
-    } catch (e) {
-      console.error(e);
-      toast.error("Não foi possível acessar o microfone");
-    }
-  };
-
-  const stopRecording = () => {
-    mediaRecorderRef.current?.stop();
-    setRecording(false);
-  };
-
-  const DRAFT_KEY = "zforces:post-draft";
 
   useEffect(() => {
     if (!open) return;
@@ -231,31 +210,28 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       // Try to restore draft
       let restored = false;
       try {
-        const raw = localStorage.getItem(DRAFT_KEY);
-        if (raw) {
-          const draft = JSON.parse(raw);
-          if (draft && typeof draft === "object" && (draft.title || draft.caption || draft.notes || (draft.drive_links?.length ?? 0) > 0 || (draft.platforms?.length ?? 0) > 0)) {
-            setForm({
-              title: draft.title ?? "",
-              date: draft.date || defaultDate || new Date().toISOString().slice(0, 10),
-              time: draft.time ?? "",
-              type: draft.type ?? "Post feed",
-              status: draft.status ?? "para_comecar",
-              owner: draft.owner ?? "",
-              campaign: draft.campaign ?? "",
-              caption: draft.caption ?? "",
-              notes: draft.notes ?? "",
-              updated_by: draft.updated_by || defaultUserName || "",
-              cover_url: draft.cover_url ?? "",
-              drive_links: Array.isArray(draft.drive_links) ? draft.drive_links : [],
-              completed: false,
-              platforms: Array.isArray(draft.platforms) ? draft.platforms : [],
-              birthday_user_ids: Array.isArray(draft.birthday_user_ids) ? draft.birthday_user_ids : [],
-              script_id: typeof draft.script_id === "string" ? draft.script_id : null,
-            });
-            restored = true;
-            toast.info("Rascunho recuperado", { description: "Continuando de onde você parou." });
-          }
+        const draft = loadPostDraft() as any;
+        if (draft && hasMeaningfulDraft(draft)) {
+          setForm({
+            title: draft.title ?? "",
+            date: draft.date || defaultDate || new Date().toISOString().slice(0, 10),
+            time: draft.time ?? "",
+            type: draft.type ?? "Post feed",
+            status: draft.status ?? "para_comecar",
+            owner: draft.owner ?? "",
+            campaign: draft.campaign ?? "",
+            caption: draft.caption ?? "",
+            notes: draft.notes ?? "",
+            updated_by: draft.updated_by || defaultUserName || "",
+            cover_url: draft.cover_url ?? "",
+            drive_links: Array.isArray(draft.drive_links) ? draft.drive_links : [],
+            completed: false,
+            platforms: Array.isArray(draft.platforms) ? draft.platforms : [],
+            birthday_user_ids: Array.isArray(draft.birthday_user_ids) ? draft.birthday_user_ids : [],
+            script_id: typeof draft.script_id === "string" ? draft.script_id : null,
+          });
+          restored = true;
+          toast.info("Rascunho recuperado", { description: "Continuando de onde você parou." });
         }
       } catch { /* ignore */ }
       if (!restored) {
@@ -289,19 +265,14 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     if (!open || post) return;
     const isEmpty = !form.title && !form.caption && !form.notes && (form.drive_links?.length ?? 0) === 0 && (form.platforms?.length ?? 0) === 0;
     const t = setTimeout(() => {
-      try {
-        if (isEmpty) {
-          localStorage.removeItem(DRAFT_KEY);
-        } else {
-          localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
-        }
-      } catch { /* ignore */ }
+      if (isEmpty) clearPostDraft();
+      else savePostDraft(form);
     }, 600);
     return () => clearTimeout(t);
   }, [form, open, post]);
 
   const discardDraft = () => {
-    try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
+    clearPostDraft();
     setForm((f) => ({
       ...f,
       title: "",
@@ -328,178 +299,22 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       });
   }, [open]);
 
-  const syncCalendar = async (action: "upsert" | "delete", record: Post) => {
-    try {
-      const { error } = await supabase.functions.invoke("sync-google-calendar", { body: { action, post: record } });
-      if (error) toast.warning("Salvou, mas falhou ao sincronizar com Google Calendar");
-    } catch {
-      toast.warning("Salvou, mas falhou ao sincronizar com Google Calendar");
-    }
-  };
+  const handleUpload = useCallback(async (file: File) => {
+    const url = await uploadCover(file);
+    if (url) setForm((f) => ({ ...f, cover_url: url }));
+  }, [uploadCover]);
 
-  const notifyByEmail = async (record: Post) => {
-    const { data: rows, error } = await supabase
-      .from("notification_recipients")
-      .select("email,active,notify_new_post")
-      .eq("active", true)
-      .eq("notify_new_post", true);
-    if (error) {
-      console.warn("recipients fetch failed", error);
-      return;
-    }
-    const recipients = (rows ?? []).map((r) => r.email).filter(Boolean);
-    if (recipients.length === 0) return;
-    const templateData = {
-      title: record.title,
-      date: record.date,
-      time: record.time,
-      type: record.type,
-      status: record.status,
-      updatedBy: record.updated_by ?? "",
-      campaign: record.campaign,
-      caption: record.caption,
-      driveUrl: record.drive_url ?? null,
-    };
-    await Promise.all(
-      recipients.map((to) =>
-        supabase.functions
-          .invoke("send-transactional-email", {
-            body: {
-              templateName: "new-post-notification",
-              recipientEmail: to,
-              idempotencyKey: `new-post-${record.id}-${to}`,
-              templateData,
-            },
-          })
-          .catch((e) => console.warn("email send failed", to, e))
-      )
-    );
-  };
 
-  const sendApprovalPending = async (record: Post) => {
-    const { data: rows, error } = await supabase
-      .from("notification_recipients")
-      .select("email,active,notify_approval_pending")
-      .eq("active", true)
-      .eq("notify_approval_pending", true);
-    if (error) { console.warn("recipients fetch failed", error); return; }
-    const recipients = (rows ?? []).map((r) => r.email).filter(Boolean);
-    if (recipients.length === 0) return;
-    const templateData = {
-      title: record.title,
-      postId: record.id,
-      type: record.type,
-      date: record.date,
-      time: record.time,
-      owner: record.owner ?? null,
-      submittedBy: record.updated_by ?? "",
-      campaign: record.campaign,
-      caption: record.caption,
-      driveUrl: record.drive_url ?? null,
-    };
-    await Promise.all(
-      recipients.map((to) =>
-        supabase.functions
-          .invoke("send-transactional-email", {
-            body: {
-              templateName: "approval-pending",
-              recipientEmail: to,
-              idempotencyKey: `approval-pending-${record.id}-${to}`,
-              templateData,
-            },
-          })
-          .catch((e) => console.warn("email send failed", to, e))
-      )
-    );
-  };
-
-  const sendDeletionReport = async (record: Post) => {
-    const { data: rows, error } = await supabase
-      .from("notification_recipients")
-      .select("email,active,notify_deletion")
-      .eq("active", true)
-      .eq("notify_deletion", true);
-    if (error) {
-      console.warn("recipients fetch failed", error);
-      return;
-    }
-    const recipients = (rows ?? []).map((r) => r.email).filter(Boolean);
-    if (recipients.length === 0) return;
-    const now = new Date();
-    const deletedAt = now.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-    const { data: authData } = await supabase.auth.getUser();
-    const deletedBy = authData?.user?.email ?? record.updated_by ?? "usuário";
-    const templateData = {
-      title: record.title,
-      date: record.date,
-      time: record.time,
-      type: record.type,
-      status: record.status,
-      responsible: record.updated_by ?? "",
-      campaign: record.campaign,
-      caption: record.caption,
-      notes: (record as any).notes ?? null,
-      platforms: (record as any).platforms ?? null,
-      driveUrl: record.drive_url ?? null,
-      deletedBy,
-      deletedAt,
-      postId: record.id,
-    };
-    await Promise.all(
-      recipients.map((to) =>
-        supabase.functions
-          .invoke("send-transactional-email", {
-            body: {
-              templateName: "post-deleted-report",
-              recipientEmail: to,
-              idempotencyKey: `post-deleted-${record.id}-${to}`,
-              templateData,
-            },
-          })
-          .catch((e) => console.warn("email send failed", to, e))
-      )
-    );
-  };
-
-  const handleUpload = async (file: File) => {
-    if (!file) return;
-    const MAX_MB = 200;
-    if (file.size > MAX_MB * 1024 * 1024) { toast.error(`Arquivo maior que ${MAX_MB}MB`); return; }
-    setUploading(true);
-    try {
-      const ext = file.name.split(".").pop() || "jpg";
-      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await supabase.storage.from("post-covers").upload(path, file, { upsert: false, contentType: file.type });
-      if (error) throw error;
-      const { data } = supabase.storage.from("post-covers").getPublicUrl(path);
-      // bucket is private; getPublicUrl path may 401. Try signed instead.
-      let url = data.publicUrl;
-      const probe = await fetch(url, { method: "HEAD" }).catch(() => null);
-      if (!probe || !probe.ok) {
-        const { data: signed } = await supabase.storage.from("post-covers").createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
-        if (signed?.signedUrl) url = signed.signedUrl;
-      }
-      setForm((f) => ({ ...f, cover_url: url }));
-      toast.success("Imagem enviada");
-    } catch (e) {
-      console.error(e);
-      toast.error("Falha ao enviar imagem");
-    } finally {
-      setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
-    }
-  };
 
 
 
 
 
   const handleSave = async () => {
+    // --- validação de entrada -------------------------------------------
     if (!form.title.trim()) { toast.error("Informe um título"); return; }
     if (!form.updated_by.trim()) { toast.error("Informe o nome de quem está finalizando a postagem"); return; }
-    const cleanLinks: DriveLink[] = form.drive_links
-      .map((l) => ({ label: (l.label || "").trim() || "Link", url: (l.url || "").trim() }))
-      .filter((l) => l.url.length > 0);
+    const cleanLinks: DriveLink[] = cleanDriveLinks(form.drive_links);
     for (const l of cleanLinks) {
       if (!/^https?:\/\//i.test(l.url)) {
         toast.error(`O link "${l.label}" deve começar com http:// ou https://`);
@@ -510,6 +325,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     try {
       localStorage.setItem("zforces:lastUser", form.updated_by.trim());
     } catch { /* noop */ }
+
+    // --- montagem do payload --------------------------------------------
     const payload = {
       title: form.title,
       date: form.date,
@@ -531,68 +348,66 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       birthday_user_ids: form.type === "Aniversário integrante ZForce" ? form.birthday_user_ids : [],
       script_id: form.script_id,
     };
+
     if (post) {
+      // --- update ------------------------------------------------------
       const wasCompleted = post.completed;
       const prevStatus = post.status;
       const { data, error } = await supabase.from("posts").update(payload as never).eq("id", post.id).select().single();
       if (error) toast.error("Erro ao salvar");
       else {
         toast.success("Postagem atualizada");
+        // calendário
         if (data && syncToGoogle) {
-          await syncCalendar("upsert", data as Post);
+          await syncPostWithGoogleCalendar("upsert", data as Post);
         }
-        // Alerta de aprovação pendente: disparado quando status muda para "Edição finalizada"
+        // notificação de aprovação pendente
         if (data && prevStatus !== "Edição finalizada" && form.status === "Edição finalizada") {
-          void sendApprovalPending(data as Post);
+          void sendApprovalPendingEmail(data as Post);
         }
-        // Confetti quando fecha a última etapa do podcast
+        // podcast — confetti ao fechar a última etapa
         if (data && !wasCompleted && form.completed && post.podcast_id) {
           void celebratePodcastIfCompleted(post.podcast_id, post.id);
         }
       }
     } else {
+      // --- insert ------------------------------------------------------
       const { data, error } = await supabase.from("posts").insert(payload as never).select().single();
       if (error) toast.error("Erro ao criar");
       else {
         toast.success("Postagem criada");
         if (data) {
-          if (syncToGoogle) await syncCalendar("upsert", data as Post);
-          notifyByEmail(data as Post);
+          if (syncToGoogle) await syncPostWithGoogleCalendar("upsert", data as Post);
+          notifyNewPostByEmail(data as Post);
           const p = data as Post;
           const { data: userRes } = await supabase.auth.getUser();
           notifyNewPost({ postId: p.id, title: p.title, date: p.date, time: p.time, excludeUserId: userRes.user?.id });
         }
-        // Recorrência: criar cópias em datas futuras
+        // --- recorrência --------------------------------------------
         if (recurrence !== "none" && recurrenceCount > 0) {
-          const stepDays = recurrence === "daily" ? 1
-            : recurrence === "every2" ? 2
-            : recurrence === "weekly" ? 7
-            : recurrence === "biweekly" ? 14
-            : recurrence === "monthly" ? 30
-            : 0;
+          const stepDays = computeRecurrenceStepDays(recurrence);
           if (stepDays > 0) {
-            const base = new Date(`${form.date}T00:00:00`);
-            const copies = [];
-            for (let i = 1; i <= recurrenceCount; i++) {
-              const d = new Date(base);
-              d.setDate(d.getDate() + stepDays * i);
-              copies.push({ ...payload, date: d.toISOString().slice(0, 10), completed: false, completed_at: null, completed_by: null });
-            }
+            const dates = buildRecurrenceDates(form.date, stepDays, recurrenceCount);
+            const copies = dates.map((date) => ({
+              ...payload,
+              date,
+              completed: false,
+              completed_at: null,
+              completed_by: null,
+            }));
             const { data: rec, error: recErr } = await supabase.from("posts").insert(copies as never).select();
             if (recErr) toast.error("Erro ao criar recorrências");
             else {
               toast.success(`${rec?.length ?? copies.length} cópias recorrentes criadas`);
-              if (rec && syncToGoogle) for (const r of rec) syncCalendar("upsert", r as Post).catch(() => {});
+              if (rec && syncToGoogle) for (const r of rec) syncPostWithGoogleCalendar("upsert", r as Post).catch(() => {});
             }
           }
         }
       }
     }
     setSaving(false);
-    // Clear draft on successful save of a new post
-    if (!post) {
-      try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
-    }
+    // --- limpeza de rascunho + fechar modal ------------------------------
+    if (!post) clearPostDraft();
     onOpenChange(false);
   };
 
@@ -602,7 +417,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     const { error } = await supabase.from("posts").delete().eq("id", post.id);
     if (error) { toast.error("Erro ao excluir"); return; }
     // Fire-and-forget: sync + report do lado remoto
-    void syncCalendar("delete", snapshot);
+    void syncPostWithGoogleCalendar("delete", snapshot);
     // Report de exclusão é adiado até o desfazer expirar
     let undone = false;
     toast.success("Postagem excluída", {
@@ -621,12 +436,12 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
             .single();
           if (reErr) { toast.error("Não foi possível desfazer"); return; }
           toast.success("Postagem restaurada");
-          if (data) void syncCalendar("upsert", data as Post);
+          if (data) void syncPostWithGoogleCalendar("upsert", data as Post);
         },
       },
     });
     // Só envia o e-mail de exclusão se ninguém desfizer no tempo
-    setTimeout(() => { if (!undone) sendDeletionReport(snapshot); }, 6500);
+    setTimeout(() => { if (!undone) sendDeletionReportEmail(snapshot); }, 6500);
     onOpenChange(false);
   };
 
@@ -729,8 +544,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   }, []);
   const handleDriveLinkAdd = useCallback(() => {
     setForm((f) => {
-      const len = f.drive_links.length;
-      const label = len === 0 ? "Capa" : len === 1 ? "Vídeo" : len === 2 ? "Descrição" : "Link";
+      const label = getNextDriveLinkLabel(f.drive_links.length);
       return { ...f, drive_links: [...f.drive_links, { label, url: "" }] };
     });
   }, []);
