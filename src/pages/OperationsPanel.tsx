@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BellRing, ClipboardCheck, Users2, CalendarDays, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { useOperationsPanel } from "@/hooks/use-operations-panel";
 import {
@@ -27,7 +28,17 @@ import {
   sortOperationItems,
   todayISO,
 } from "@/components/operations-panel";
+import { comparePending, isUrgentPriority } from "@/lib/operational-priority";
+import type { OperationItem } from "@/components/operations-panel";
 import type { CreateNewKind } from "@/components/CreateNewMenu";
+
+type PendingFilter = "all" | "urgent" | "blocked" | "overdue";
+const PENDING_FILTERS: { id: PendingFilter; label: string }[] = [
+  { id: "all", label: "Todas" },
+  { id: "urgent", label: "Urgentes" },
+  { id: "blocked", label: "Bloqueadas" },
+  { id: "overdue", label: "Atrasadas" },
+];
 
 const SECTION_LIMIT = 6;
 
