@@ -544,8 +544,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   }, []);
   const handleDriveLinkAdd = useCallback(() => {
     setForm((f) => {
-      const len = f.drive_links.length;
-      const label = len === 0 ? "Capa" : len === 1 ? "Vídeo" : len === 2 ? "Descrição" : "Link";
+      const label = getNextDriveLinkLabel(f.drive_links.length);
       return { ...f, drive_links: [...f.drive_links, { label, url: "" }] };
     });
   }, []);
