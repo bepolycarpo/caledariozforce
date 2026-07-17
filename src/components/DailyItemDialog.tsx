@@ -82,6 +82,13 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
   const [saving, setSaving] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [priority, setPriority] = useState<OperationalPriority>("normal");
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [blockedReason, setBlockedReason] = useState("");
+  const [nextAction, setNextAction] = useState("");
+  const [unblockAt, setUnblockAt] = useState("");
+  const [reasonError, setReasonError] = useState<string | null>(null);
+  const [autoFocusReason, setAutoFocusReason] = useState(false);
 
   useEffect(() => {
     if (!open) return;
