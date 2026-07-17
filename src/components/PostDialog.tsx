@@ -738,6 +738,21 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 onCampaignChange={handleCampaignChange}
               />
 
+              <PostOperationalSection
+                priority={form.priority}
+                isBlocked={form.is_blocked}
+                blockedReason={form.blocked_reason}
+                nextAction={form.next_action}
+                unblockExpectedAt={form.unblock_expected_at}
+                onPriorityChange={handlePriorityChange}
+                onBlockedChange={handleBlockedChange}
+                onBlockedReasonChange={handleBlockedReasonChange}
+                onNextActionChange={handleNextActionChange}
+                onUnblockAtChange={handleUnblockAtChange}
+                reasonError={blockedReasonError}
+                autoFocusReason={autoFocusReason}
+              />
+
               <PostCoverSection
                 coverUrl={form.cover_url}
                 uploading={uploading}
