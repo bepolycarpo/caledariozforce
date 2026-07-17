@@ -547,6 +547,52 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
     version: 1,
   },
+  {
+    id: "operational-timeline",
+    title: "Comentários e histórico",
+    description: "Converse com a equipe e acompanhe cada alteração feita no item.",
+    quickStart: [
+      "Abra um post ou item do Dia a Dia salvo.",
+      "Role até a seção Comentários e histórico.",
+      "Escreva um comentário e clique em Comentar.",
+      "Use os ícones para editar ou remover seus próprios comentários.",
+      "As alterações do item aparecem automaticamente ao lado dos comentários.",
+    ],
+    tutorialSteps: [
+      {
+        id: "timeline-new",
+        title: "Novo comentário",
+        description: "Compartilhe atualizações, dúvidas ou combinados com a equipe. Máximo de 4000 caracteres.",
+        target: "timeline-new",
+        placement: "top",
+        optional: true,
+      },
+      {
+        id: "timeline-list",
+        title: "Linha do tempo",
+        description: "Comentários e alterações aparecem juntos, do mais recente para o mais antigo.",
+        target: "timeline-list",
+        placement: "top",
+        optional: true,
+      },
+    ],
+    faq: [
+      {
+        question: "Quem pode editar ou remover um comentário?",
+        answer: "Apenas o autor do comentário ou um administrador.",
+      },
+      {
+        question: "As alterações do item são registradas automaticamente?",
+        answer:
+          "Sim. Mudanças de título, data, responsável, status, prioridade, bloqueio e etapas do checklist entram sozinhas no histórico.",
+      },
+      {
+        question: "Posso comentar antes de salvar o item?",
+        answer: "Não. Salve o item primeiro — comentários e histórico ficam vinculados ao registro salvo.",
+      },
+    ],
+    version: 1,
+  },
 ];
 
 export function getHelpTopic(id: string): HelpTopic | undefined {
