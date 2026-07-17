@@ -55,6 +55,11 @@ export function useDailyItems() {
     notes?: string | null;
     data: Record<string, unknown>;
     updated_by?: string | null;
+    priority?: string | null;
+    is_blocked?: boolean | null;
+    blocked_reason?: string | null;
+    next_action?: string | null;
+    unblock_expected_at?: string | null;
   }) {
     const { data: auth } = await supabase.auth.getUser();
     const owner_id = auth.user?.id ?? null;
@@ -71,6 +76,11 @@ export function useDailyItems() {
         progress,
         owner_id,
         updated_by: input.updated_by ?? null,
+        priority: input.priority ?? "normal",
+        is_blocked: input.is_blocked ?? false,
+        blocked_reason: input.blocked_reason ?? null,
+        next_action: input.next_action ?? null,
+        unblock_expected_at: input.unblock_expected_at ?? null,
       } as any)
       .select()
       .single();
