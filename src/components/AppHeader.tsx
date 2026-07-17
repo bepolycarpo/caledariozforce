@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { NotificationBell } from "@/components/NotificationBell";
 import { EnableNotificationsButton } from "@/components/EnableNotificationsButton";
 import { CombatHUD } from "@/components/CombatHUD";
+import { HelpButton } from "@/components/help";
 import type { Post } from "@/lib/posts";
 import type { useNotifications } from "@/hooks/use-notifications";
 
@@ -12,9 +13,10 @@ interface Props {
   onOpenCommandPalette: () => void;
   onOpenPost?: (p: Post) => void;
   notifications?: ReturnType<typeof useNotifications>;
+  helpTopicId?: string;
 }
 
-export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, notifications }: Props) {
+export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, notifications, helpTopicId }: Props) {
   return (
     <div className="no-print mb-5 space-y-3">
       <CombatHUD />
@@ -58,6 +60,7 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, n
 
         <EnableNotificationsButton compact />
         <NotificationBell onOpenPost={onOpenPost} shared={notifications} />
+        {helpTopicId && <HelpButton topicId={helpTopicId} />}
       </div>
     </div>
   );

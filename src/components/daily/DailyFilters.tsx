@@ -37,7 +37,7 @@ function DailyFiltersBase(props: Props) {
   } = props;
 
   return (
-    <div className="sticky top-0 z-10 bg-background/95 backdrop-blur -mx-2 sm:mx-0 px-2 sm:px-0 py-2 border-b sm:border-b-0">
+    <div className="sticky top-0 z-10 bg-background/95 backdrop-blur -mx-2 sm:mx-0 px-2 sm:px-0 py-2 border-b sm:border-b-0" data-help-id="daily-filters">
       <div className="flex flex-wrap gap-2 items-center">
         <div className="relative flex-1 min-w-[180px] max-w-md">
           <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />

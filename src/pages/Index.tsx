@@ -487,6 +487,7 @@ const Index = () => {
             onOpenCommandPalette={() => setCmdOpen(true)}
             onOpenPost={openEdit}
             notifications={notifications}
+            helpTopicId={view === "daily" ? "daily-view" : view === "events" ? "events" : view === "equipment" ? "equipment" : view === "contacts" ? "contacts" : view === "links" ? "links" : "agenda"}
           />
 
           <div className="flex flex-col gap-4 mb-6 no-print">
@@ -541,7 +542,7 @@ const Index = () => {
               )}
             </div>
 
-            <div className="w-full">
+            <div className="w-full" data-help-id="agenda-view-selector">
               <ViewSelector view={view} onChange={setView} />
             </div>
           </div>
@@ -560,7 +561,7 @@ const Index = () => {
 
               <OverdueCheckIn posts={posts} userName={userName} onOpenPost={openEdit} />
 
-              <div className="mb-4 space-y-3">
+              <div className="mb-4 space-y-3" data-help-id="agenda-today-center">
                 <TodayCommandCenter
                   posts={posts}
                   events={events}

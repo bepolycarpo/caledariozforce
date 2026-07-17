@@ -308,7 +308,7 @@ export function EventsView({ events, onSelectEvent, onCreate }: Props) {
                 <Download className="h-4 w-4 mr-1.5" /> .ics
               </Button>
             )}
-            <Button onClick={onCreate} size="sm" className="btn-press"><Plus className="h-4 w-4 mr-1.5" /> Nova cobertura</Button>
+            <Button onClick={onCreate} size="sm" className="btn-press" data-help-id="events-new-button"><Plus className="h-4 w-4 mr-1.5" /> Nova cobertura</Button>
           </div>
         </div>
       </div>
