@@ -710,18 +710,11 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
           <TabsContent value="dados" className="mt-4">
             <div className="grid gap-4">
 
-              <div className="grid gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3">
-                <Label className="text-sm font-semibold">
-                  Quem está fazendo esta postagem? <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  required
-                  autoFocus={!post}
-                  value={form.updated_by}
-                  onChange={(e) => setForm({ ...form, updated_by: e.target.value })}
-                  placeholder="Digite seu nome (obrigatório)"
-                />
-              </div>
+              <PostSubmitterSection
+                value={form.updated_by}
+                onChange={handleSubmitterChange}
+                autoFocus={!post}
+              />
 
               <PostBasicInfoSection
                 title={form.title}
@@ -747,57 +740,24 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 <BirthdayIntegrantesPicker
                   profiles={profiles}
                   selectedIds={form.birthday_user_ids}
-                  onChange={(ids) => setForm({ ...form, birthday_user_ids: ids })}
+                  onChange={handleBirthdayIdsChange}
                 />
               )}
 
 
 
-              <div className="grid gap-2">
-                <Label>Onde vai ser postado? <span className="text-muted-foreground text-xs font-normal">(selecione um ou vários)</span></Label>
-                <div className="flex flex-wrap gap-2">
-                  {PLATFORMS.map((p) => {
-                    const active = form.platforms.includes(p.value);
-                    const Icon = p.icon;
-                    return (
-                      <button
-                        type="button"
-                        key={p.value}
-                        aria-pressed={active}
-                        onClick={() =>
-                          setForm({
-                            ...form,
-                            platforms: active
-                              ? form.platforms.filter((x) => x !== p.value)
-                              : [...form.platforms, p.value],
-                          })
-                        }
-                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium border transition ${
-                          active
-                            ? "text-white border-transparent shadow-sm"
-                            : "bg-background text-foreground border-border hover:bg-muted"
-                        }`}
-                        style={active ? { backgroundColor: p.color } : undefined}
-                      >
-                        <Icon className="h-4 w-4" />
-                        {p.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <PostPlatformsSection
+                platforms={form.platforms}
+                onToggle={handlePlatformToggle}
+              />
 
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="grid gap-2">
-                  <Label>Responsável</Label>
-                  <Input value={form.owner} onChange={(e) => setForm({ ...form, owner: e.target.value })} placeholder="Nome" />
-                </div>
-                <div className="grid gap-2">
-                  <Label>Campanha</Label>
-                  <Input value={form.campaign} onChange={(e) => setForm({ ...form, campaign: e.target.value })} placeholder="Nome da campanha" />
-                </div>
-              </div>
+              <PostResponsibilitiesSection
+                owner={form.owner}
+                campaign={form.campaign}
+                onOwnerChange={handleOwnerChange}
+                onCampaignChange={handleCampaignChange}
+              />
 
               <div className="grid gap-2">
                 <Label>Imagem / referência</Label>
