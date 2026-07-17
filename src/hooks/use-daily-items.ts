@@ -122,6 +122,19 @@ export function useDailyItems() {
   }
 
   async function completeItem(id: string, note?: string | null) {
+    // Onda 6.2: concluir limpa o bloqueio (dependência deixou de ser relevante).
+    const cur = items.find((i) => i.id === id);
+    if (cur?.is_blocked) {
+      await supabase
+        .from("daily_items" as any)
+        .update({
+          is_blocked: false,
+          blocked_reason: null,
+          next_action: null,
+          unblock_expected_at: null,
+        } as any)
+        .eq("id", id);
+    }
     const { data, error } = await supabase.rpc("complete_daily_item", { _item_id: id, _note: note ?? null });
     if (error) throw error;
     return data as unknown as DailyItem;
