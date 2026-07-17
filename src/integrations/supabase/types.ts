@@ -478,6 +478,7 @@ export type Database = {
       }
       daily_items: {
         Row: {
+          blocked_reason: string | null
           completed: boolean
           completed_at: string | null
           completed_by: string | null
@@ -486,17 +487,22 @@ export type Database = {
           data: Json
           date: string
           id: string
+          is_blocked: boolean
           kind: string
+          next_action: string | null
           notes: string | null
           owner_id: string | null
+          priority: string
           progress: number
           push_pending_sent_at: string | null
           responsible: string | null
           title: string
+          unblock_expected_at: string | null
           updated_at: string
           updated_by: string | null
         }
         Insert: {
+          blocked_reason?: string | null
           completed?: boolean
           completed_at?: string | null
           completed_by?: string | null
@@ -505,17 +511,22 @@ export type Database = {
           data?: Json
           date?: string
           id?: string
+          is_blocked?: boolean
           kind: string
+          next_action?: string | null
           notes?: string | null
           owner_id?: string | null
+          priority?: string
           progress?: number
           push_pending_sent_at?: string | null
           responsible?: string | null
           title: string
+          unblock_expected_at?: string | null
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
+          blocked_reason?: string | null
           completed?: boolean
           completed_at?: string | null
           completed_by?: string | null
@@ -524,13 +535,17 @@ export type Database = {
           data?: Json
           date?: string
           id?: string
+          is_blocked?: boolean
           kind?: string
+          next_action?: string | null
           notes?: string | null
           owner_id?: string | null
+          priority?: string
           progress?: number
           push_pending_sent_at?: string | null
           responsible?: string | null
           title?: string
+          unblock_expected_at?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -1282,6 +1297,7 @@ export type Database = {
       posts: {
         Row: {
           birthday_user_ids: string[]
+          blocked_reason: string | null
           campaign: string | null
           caption: string | null
           completed: boolean
@@ -1294,11 +1310,14 @@ export type Database = {
           drive_url: string | null
           google_event_id: string | null
           id: string
+          is_blocked: boolean
+          next_action: string | null
           notes: string | null
           owner: string | null
           platforms: string[]
           podcast_id: string | null
           podcast_stage: string | null
+          priority: string
           push_late_sent_at: string | null
           push_upcoming_sent_at: string | null
           reminder_15m_sent_at: string | null
@@ -1309,11 +1328,13 @@ export type Database = {
           time: string | null
           title: string
           type: string
+          unblock_expected_at: string | null
           updated_at: string
           updated_by: string | null
         }
         Insert: {
           birthday_user_ids?: string[]
+          blocked_reason?: string | null
           campaign?: string | null
           caption?: string | null
           completed?: boolean
@@ -1326,11 +1347,14 @@ export type Database = {
           drive_url?: string | null
           google_event_id?: string | null
           id?: string
+          is_blocked?: boolean
+          next_action?: string | null
           notes?: string | null
           owner?: string | null
           platforms?: string[]
           podcast_id?: string | null
           podcast_stage?: string | null
+          priority?: string
           push_late_sent_at?: string | null
           push_upcoming_sent_at?: string | null
           reminder_15m_sent_at?: string | null
@@ -1341,11 +1365,13 @@ export type Database = {
           time?: string | null
           title: string
           type?: string
+          unblock_expected_at?: string | null
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
           birthday_user_ids?: string[]
+          blocked_reason?: string | null
           campaign?: string | null
           caption?: string | null
           completed?: boolean
@@ -1358,11 +1384,14 @@ export type Database = {
           drive_url?: string | null
           google_event_id?: string | null
           id?: string
+          is_blocked?: boolean
+          next_action?: string | null
           notes?: string | null
           owner?: string | null
           platforms?: string[]
           podcast_id?: string | null
           podcast_stage?: string | null
+          priority?: string
           push_late_sent_at?: string | null
           push_upcoming_sent_at?: string | null
           reminder_15m_sent_at?: string | null
@@ -1373,6 +1402,7 @@ export type Database = {
           time?: string | null
           title?: string
           type?: string
+          unblock_expected_at?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -2040,6 +2070,7 @@ export type Database = {
       complete_daily_item: {
         Args: { _item_id: string; _note?: string }
         Returns: {
+          blocked_reason: string | null
           completed: boolean
           completed_at: string | null
           completed_by: string | null
@@ -2048,13 +2079,17 @@ export type Database = {
           data: Json
           date: string
           id: string
+          is_blocked: boolean
           kind: string
+          next_action: string | null
           notes: string | null
           owner_id: string | null
+          priority: string
           progress: number
           push_pending_sent_at: string | null
           responsible: string | null
           title: string
+          unblock_expected_at: string | null
           updated_at: string
           updated_by: string | null
         }
@@ -2244,6 +2279,7 @@ export type Database = {
       uncomplete_daily_item: {
         Args: { _item_id: string }
         Returns: {
+          blocked_reason: string | null
           completed: boolean
           completed_at: string | null
           completed_by: string | null
@@ -2252,13 +2288,17 @@ export type Database = {
           data: Json
           date: string
           id: string
+          is_blocked: boolean
           kind: string
+          next_action: string | null
           notes: string | null
           owner_id: string | null
+          priority: string
           progress: number
           push_pending_sent_at: string | null
           responsible: string | null
           title: string
+          unblock_expected_at: string | null
           updated_at: string
           updated_by: string | null
         }

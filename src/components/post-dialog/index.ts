@@ -14,4 +14,5 @@ export { PostCoverSection } from "./PostCoverSection";
 export { PostDriveLinksSection } from "./PostDriveLinksSection";
 export { PostHistorySection } from "./PostHistorySection";
 export { PostGoogleCalendarSection } from "./PostGoogleCalendarSection";
+export { PostOperationalSection } from "./PostOperationalSection";
 export type { PostFormState, PostFormPatch, PostDialogProfile } from "./types";

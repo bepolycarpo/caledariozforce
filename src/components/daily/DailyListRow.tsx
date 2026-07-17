@@ -9,6 +9,7 @@ import {
 import {
   KIND_META, STATUS_META, deriveStatus, type DailyItem, type DailyKind,
 } from "@/lib/daily";
+import { PriorityBadge, BlockedBadge } from "@/components/operational";
 
 const KIND_ICON_CLS: Record<DailyKind, { Icon: typeof Video; tint: string; accent: string }> = {
   production: { Icon: Video, tint: "bg-sky-500/10", accent: "text-sky-600 dark:text-sky-400" },
@@ -49,6 +50,8 @@ function DailyListRowBase({
           <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-semibold ${st.cls} inline-flex items-center gap-1`}>
             <span className={`h-1 w-1 rounded-full ${st.dot}`} />{st.short}
           </span>
+          <PriorityBadge priority={item.priority} />
+          {item.is_blocked && <BlockedBadge reason={item.blocked_reason} />}
         </div>
         <div className="sm:hidden text-[11px] text-muted-foreground truncate">
           {new Date(item.date + "T00:00:00").toLocaleDateString("pt-BR")}

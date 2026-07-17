@@ -55,6 +55,11 @@ export function useDailyItems() {
     notes?: string | null;
     data: Record<string, unknown>;
     updated_by?: string | null;
+    priority?: string | null;
+    is_blocked?: boolean | null;
+    blocked_reason?: string | null;
+    next_action?: string | null;
+    unblock_expected_at?: string | null;
   }) {
     const { data: auth } = await supabase.auth.getUser();
     const owner_id = auth.user?.id ?? null;
@@ -71,6 +76,11 @@ export function useDailyItems() {
         progress,
         owner_id,
         updated_by: input.updated_by ?? null,
+        priority: input.priority ?? "normal",
+        is_blocked: input.is_blocked ?? false,
+        blocked_reason: input.blocked_reason ?? null,
+        next_action: input.next_action ?? null,
+        unblock_expected_at: input.unblock_expected_at ?? null,
       } as any)
       .select()
       .single();
@@ -112,6 +122,19 @@ export function useDailyItems() {
   }
 
   async function completeItem(id: string, note?: string | null) {
+    // Onda 6.2: concluir limpa o bloqueio (dependência deixou de ser relevante).
+    const cur = items.find((i) => i.id === id);
+    if (cur?.is_blocked) {
+      await supabase
+        .from("daily_items" as any)
+        .update({
+          is_blocked: false,
+          blocked_reason: null,
+          next_action: null,
+          unblock_expected_at: null,
+        } as any)
+        .eq("id", id);
+    }
     const { data, error } = await supabase.rpc("complete_daily_item", { _item_id: id, _note: note ?? null });
     if (error) throw error;
     return data as unknown as DailyItem;

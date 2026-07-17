@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  comparePending,
   computeOperationsKpis,
   computeWeeklyIndicators,
   filterOverdueItems,
@@ -28,6 +29,11 @@ function mk(over: Partial<OperationItem>): OperationItem {
     completed: false,
     overdue: false,
     href: "/",
+    priority: "normal",
+    isBlocked: false,
+    blockedReason: null,
+    nextAction: null,
+    unblockExpectedAt: null,
     ...over,
   };
 }
@@ -106,5 +112,18 @@ describe("operations-panel/utils", () => {
     const before = arr.slice();
     expect(limitSectionItems(arr, 2)).toEqual([1, 2]);
     expect(arr).toEqual(before);
+  });
+
+  it("comparePending: urgente + bloqueado sobe acima de normal atrasado curto", () => {
+    const items: OperationItem[] = [
+      mk({ id: "u", priority: "urgent", isBlocked: true, blockedReason: "x" }),
+      mk({ id: "n", priority: "normal", date: "2026-07-14", overdue: true }),
+    ];
+    const out = items.slice().sort((a, b) => comparePending(
+      { priority: a.priority, is_blocked: a.isBlocked, date: a.date, completed: a.completed, overdue: a.overdue, title: a.title },
+      { priority: b.priority, is_blocked: b.isBlocked, date: b.date, completed: b.completed, overdue: b.overdue, title: b.title },
+      TODAY,
+    ));
+    expect(out.map((x) => x.id)).toEqual(["u", "n"]);
   });
 });

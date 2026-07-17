@@ -46,6 +46,13 @@ import { ProductionForm, ProductionObservationsField } from "@/components/daily/
 import { ScriptForm } from "@/components/daily/ScriptForm";
 import { RecordingDayForm } from "@/components/daily/RecordingDayForm";
 import { CalendarLinkBadge } from "@/components/daily/CalendarLinkBadge";
+import { PostOperationalSection } from "@/components/post-dialog";
+import {
+  clearBlockedFields,
+  normalizePriority,
+  validateBlockedState,
+  type OperationalPriority,
+} from "@/lib/operational-priority";
 
 interface Props {
   open: boolean;
@@ -75,6 +82,13 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
   const [saving, setSaving] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [priority, setPriority] = useState<OperationalPriority>("normal");
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [blockedReason, setBlockedReason] = useState("");
+  const [nextAction, setNextAction] = useState("");
+  const [unblockAt, setUnblockAt] = useState("");
+  const [reasonError, setReasonError] = useState<string | null>(null);
+  const [autoFocusReason, setAutoFocusReason] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -85,6 +99,11 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
       setResponsible(item.responsible ?? "");
       setNotes(item.notes ?? "");
       setData(item.data ?? defaultDataFor(item.kind));
+      setPriority(normalizePriority(item.priority));
+      setIsBlocked(Boolean(item.is_blocked));
+      setBlockedReason(item.blocked_reason ?? "");
+      setNextAction(item.next_action ?? "");
+      setUnblockAt(item.unblock_expected_at ?? "");
     } else {
       setKind(defaultKind);
       setTitle("");
@@ -92,7 +111,14 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
       setResponsible(defaultUserName ?? "");
       setNotes("");
       setData(defaultDataFor(defaultKind));
+      setPriority("normal");
+      setIsBlocked(false);
+      setBlockedReason("");
+      setNextAction("");
+      setUnblockAt("");
     }
+    setReasonError(null);
+    setAutoFocusReason(false);
   }, [open, item, defaultKind, defaultUserName]);
 
   function handleKindChange(nextKind: DailyKind) {
@@ -125,6 +151,13 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
 
   async function handleSave() {
     if (!title.trim()) { toast.error("Informe um título."); return; }
+    const blockError = validateBlockedState({ is_blocked: isBlocked, blocked_reason: blockedReason });
+    if (blockError) {
+      setReasonError(blockError);
+      toast.error(blockError);
+      return;
+    }
+    setReasonError(null);
     setSaving(true);
     try {
       const ctx = makeCtx();
@@ -147,6 +180,15 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
         nextData = (await syncProduction(ctx, cleanTitle, date, pd, progress, cleanResp, cleanNotes)) as unknown as Record<string, unknown>;
       }
 
+      const blockedFields = isBlocked
+        ? {
+            is_blocked: true,
+            blocked_reason: blockedReason.trim(),
+            next_action: nextAction.trim() || null,
+            unblock_expected_at: unblockAt || null,
+          }
+        : clearBlockedFields();
+
       if (item) {
         await updateItem(item.id, {
           kind,
@@ -156,6 +198,8 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
           notes: cleanNotes,
           data: nextData,
           updated_by: defaultUserName ?? null,
+          priority,
+          ...blockedFields,
         });
         toast.success("Checklist atualizado e sincronizado com o calendário.");
       } else {
@@ -167,6 +211,8 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
           notes: cleanNotes,
           data: nextData,
           updated_by: defaultUserName ?? null,
+          priority,
+          ...blockedFields,
         });
         toast.success(
           kind === "script" ? "Roteiro criado e evento adicionado ao calendário."
@@ -307,6 +353,35 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
               onChange={(v) => setData(v as unknown as Record<string, unknown>)}
             />
           )}
+
+          {/* Onda 6.2 — prioridade e bloqueio */}
+          <PostOperationalSection
+            priority={priority}
+            isBlocked={isBlocked}
+            blockedReason={blockedReason}
+            nextAction={nextAction}
+            unblockExpectedAt={unblockAt}
+            onPriorityChange={setPriority}
+            onBlockedChange={(v) => {
+              setAutoFocusReason(v);
+              setIsBlocked(v);
+              if (!v) {
+                setBlockedReason("");
+                setNextAction("");
+                setUnblockAt("");
+                setReasonError(null);
+              }
+            }}
+            onBlockedReasonChange={(v) => {
+              setBlockedReason(v);
+              if (v.trim().length > 0) setReasonError(null);
+            }}
+            onNextActionChange={setNextAction}
+            onUnblockAtChange={setUnblockAt}
+            reasonError={reasonError}
+            autoFocusReason={autoFocusReason}
+          />
+
 
           {/* Observações comum a todos */}
           {kind === "production" ? (

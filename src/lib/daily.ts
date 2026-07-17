@@ -17,6 +17,11 @@ export interface DailyItem {
   completed_at?: string | null;
   completed_by?: string | null;
   completion_note?: string | null;
+  priority?: string | null;
+  is_blocked?: boolean | null;
+  blocked_reason?: string | null;
+  next_action?: string | null;
+  unblock_expected_at?: string | null;
 }
 
 // ---------- PRODUÇÃO DE VÍDEO ----------

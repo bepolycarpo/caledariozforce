@@ -153,6 +153,11 @@ export interface Post {
   podcast_id?: string | null;
   podcast_stage?: PodcastStage | null;
   script_id?: string | null;
+  priority?: string | null;
+  is_blocked?: boolean | null;
+  blocked_reason?: string | null;
+  next_action?: string | null;
+  unblock_expected_at?: string | null;
   created_at: string;
   updated_at: string;
 }

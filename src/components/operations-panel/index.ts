@@ -6,3 +6,4 @@ export { OperationsSkeleton } from "./OperationsSkeleton";
 export { OperationsEmptyState } from "./OperationsEmptyState";
 export * from "./types";
 export * from "./utils";
+export { comparePending } from "@/lib/operational-priority";

@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BellRing, ClipboardCheck, Users2, CalendarDays, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { useOperationsPanel } from "@/hooks/use-operations-panel";
 import {
@@ -20,14 +21,23 @@ import {
   computeOperationsKpis,
   computeWeeklyIndicators,
   filterEventsInNextDays,
-  filterOverdueItems,
   filterTodayItems,
   groupItemsByResponsible,
   limitSectionItems,
   sortOperationItems,
   todayISO,
 } from "@/components/operations-panel";
+import { comparePending, isUrgentPriority } from "@/lib/operational-priority";
+import type { OperationItem } from "@/components/operations-panel";
 import type { CreateNewKind } from "@/components/CreateNewMenu";
+
+type PendingFilter = "all" | "urgent" | "blocked" | "overdue";
+const PENDING_FILTERS: { id: PendingFilter; label: string }[] = [
+  { id: "all", label: "Todas" },
+  { id: "urgent", label: "Urgentes" },
+  { id: "blocked", label: "Bloqueadas" },
+  { id: "overdue", label: "Atrasadas" },
+];
 
 const SECTION_LIMIT = 6;
 
@@ -49,10 +59,35 @@ export default function OperationsPanel() {
     () => limitSectionItems(sortOperationItems(filterTodayItems(items, today)), SECTION_LIMIT),
     [items, today],
   );
-  const overdueItems = useMemo(
-    () => limitSectionItems(sortOperationItems(filterOverdueItems(items)), SECTION_LIMIT),
-    [items],
-  );
+  // Onda 6.2: pendências consideram atraso + prioridade + bloqueio.
+  const [pendingFilter, setPendingFilter] = useState<PendingFilter>("all");
+  const pendingBase = useMemo<OperationItem[]>(() => {
+    const notCompleted = items.filter((i) => !i.completed);
+    // Universo de pendências: qualquer item não concluído que esteja atrasado,
+    // urgente ou bloqueado.
+    const universe = notCompleted.filter(
+      (i) => i.overdue || i.isBlocked || isUrgentPriority(i.priority),
+    );
+    return universe.slice().sort((a, b) => comparePending(
+      { priority: a.priority, is_blocked: a.isBlocked, date: a.date, completed: a.completed, overdue: a.overdue, title: a.title },
+      { priority: b.priority, is_blocked: b.isBlocked, date: b.date, completed: b.completed, overdue: b.overdue, title: b.title },
+      today,
+    ));
+  }, [items, today]);
+  const pendingCounts = useMemo(() => ({
+    urgent: pendingBase.filter((i) => isUrgentPriority(i.priority)).length,
+    blocked: pendingBase.filter((i) => i.isBlocked).length,
+    overdue: pendingBase.filter((i) => i.overdue).length,
+  }), [pendingBase]);
+  const overdueItems = useMemo(() => {
+    const filtered = pendingBase.filter((i) => {
+      if (pendingFilter === "urgent") return isUrgentPriority(i.priority);
+      if (pendingFilter === "blocked") return i.isBlocked;
+      if (pendingFilter === "overdue") return i.overdue;
+      return true;
+    });
+    return limitSectionItems(filtered, SECTION_LIMIT);
+  }, [pendingBase, pendingFilter]);
   const teamRows = useMemo(
     () => limitSectionItems(groupItemsByResponsible(items), SECTION_LIMIT),
     [items],
@@ -149,19 +184,56 @@ export default function OperationsPanel() {
             <OperationsSection
               helpId="operations-pending"
               title="Pendências"
-              description="Itens atrasados que precisam de decisão ou conclusão."
+              description="Urgentes, bloqueadas e atrasadas — ordenadas por impacto."
               action={
                 <Button variant="ghost" size="sm" asChild aria-label="Ver todas as pendências">
                   <Link to="/">Ver todas <ArrowRight className="h-3.5 w-3.5 ml-1" /></Link>
                 </Button>
               }
             >
+              <div
+                className="mb-2 flex flex-wrap items-center gap-1"
+                data-help-id="pending-filters"
+                role="tablist"
+                aria-label="Filtrar pendências"
+              >
+                {PENDING_FILTERS.map((f) => {
+                  const active = pendingFilter === f.id;
+                  const count =
+                    f.id === "urgent" ? pendingCounts.urgent
+                    : f.id === "blocked" ? pendingCounts.blocked
+                    : f.id === "overdue" ? pendingCounts.overdue
+                    : pendingBase.length;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setPendingFilter(f.id)}
+                      className={cn(
+                        "text-[11px] rounded-full border px-2 py-0.5 transition-colors",
+                        active
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-card hover:bg-accent border-border text-muted-foreground",
+                      )}
+                    >
+                      {f.label}
+                      <span className="ml-1 tabular-nums opacity-80">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
               {loading.any && overdueItems.length === 0 ? (
                 <OperationsSkeleton />
               ) : overdueItems.length === 0 ? (
                 <OperationsEmptyState
                   title="Nenhuma pendência encontrada"
-                  description="Não há itens atrasados ou incompletos no momento."
+                  description={
+                    pendingFilter === "all"
+                      ? "Não há itens urgentes, bloqueados ou atrasados no momento."
+                      : "Nenhum item nesta categoria. Troque o filtro para ver outras pendências."
+                  }
                 />
               ) : (
                 <div className="space-y-1.5">
@@ -169,13 +241,14 @@ export default function OperationsPanel() {
                     <OperationsItemRow
                       key={it.id}
                       item={it}
-                      hint={it.date ? `desde ${it.date}` : undefined}
+                      hint={it.overdue && it.date ? `desde ${it.date}` : undefined}
                     />
                   ))}
                 </div>
               )}
             </OperationsSection>
           </SectionBoundary>
+
 
           {/* APROVAÇÕES — estado educativo (Onda 6.1: sem workflow real dedicado) */}
           <SectionBoundary label="Aprovações">

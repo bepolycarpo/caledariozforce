@@ -308,6 +308,82 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
     version: 1,
   },
+  {
+    id: "pending-priorities",
+    title: "Ajuda — Pendências e prioridades",
+    description:
+      "Organize o que precisa de atenção, identifique bloqueios e escolha o que deve ser resolvido primeiro.",
+    quickStart: [
+      "Comece pelos itens urgentes.",
+      "Verifique os itens bloqueados.",
+      "Leia o motivo do bloqueio.",
+      "Defina a próxima ação.",
+      "Atualize o item quando a dependência for resolvida.",
+    ],
+    tutorialSteps: [
+      {
+        id: "priority",
+        title: "Prioridade",
+        description:
+          "Defina a prioridade do item — Baixa, Normal, Alta ou Urgente. Use Urgente apenas quando exigir ação imediata.",
+        target: "operational-priority",
+        placement: "top",
+        optional: true,
+      },
+      {
+        id: "blocked-toggle",
+        title: "Bloqueio",
+        description:
+          "Marque como bloqueado quando o item não consegue avançar por depender de pessoa, decisão, informação ou recurso.",
+        target: "operational-blocked-toggle",
+        placement: "top",
+        optional: true,
+      },
+      {
+        id: "blocked-fields",
+        title: "Motivo e próxima ação",
+        description:
+          "Descreva o que impede o avanço e qual é o próximo passo. Uma previsão de desbloqueio ajuda a acompanhar.",
+        target: "operational-blocked-fields",
+        placement: "top",
+        optional: true,
+      },
+      {
+        id: "filters",
+        title: "Filtre as pendências",
+        description:
+          "No Painel de Operações, alterne entre Todas, Urgentes, Bloqueadas e Atrasadas para focar no que importa.",
+        target: "pending-filters",
+        placement: "bottom",
+        optional: true,
+      },
+    ],
+    faq: [
+      {
+        question: "Qual é a diferença entre atrasado e bloqueado?",
+        answer:
+          "Atrasado significa que o prazo passou. Bloqueado significa que o item não consegue avançar por depender de uma pessoa, decisão, informação ou recurso.",
+      },
+      {
+        question: "Quando usar prioridade urgente?",
+        answer:
+          "Use apenas quando o item exigir ação imediata ou puder causar impacto importante na operação.",
+      },
+      {
+        question: "O que colocar em próxima ação?",
+        answer: "Descreva a ação concreta necessária para o item voltar a avançar.",
+      },
+      {
+        question: "Um item pode ser bloqueado sem estar atrasado?",
+        answer: "Sim. O bloqueio pode acontecer antes do prazo.",
+      },
+      {
+        question: "O que acontece quando o item é concluído?",
+        answer: "O bloqueio é removido, porque o item não precisa mais avançar.",
+      },
+    ],
+    version: 1,
+  },
 ];
 
 export function getHelpTopic(id: string): HelpTopic | undefined {

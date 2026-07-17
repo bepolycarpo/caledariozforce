@@ -14,6 +14,9 @@ import { isPostOverdue, normalizeStatus } from "@/lib/posts";
 import type { DailyItem } from "@/lib/daily";
 import type { EventItem } from "@/lib/events";
 import type { OperationItem, OpsKpis, TeamRow, WeeklyIndicators } from "./types";
+import { normalizePriority, comparePending as comparePendingBase } from "@/lib/operational-priority";
+
+export { comparePendingBase as comparePending };
 
 export function todayISO(now: Date = new Date()): string {
   const y = now.getFullYear();
@@ -49,6 +52,11 @@ export function postToItem(p: Post): OperationItem {
     completed: Boolean(p.completed),
     overdue: isPostOverdue(p),
     href: "/",
+    priority: normalizePriority(p.priority),
+    isBlocked: Boolean(p.is_blocked),
+    blockedReason: p.blocked_reason ?? null,
+    nextAction: p.next_action ?? null,
+    unblockExpectedAt: p.unblock_expected_at ?? null,
   };
 }
 
@@ -68,6 +76,11 @@ export function dailyToItem(it: DailyItem, today: string): OperationItem {
     completed,
     overdue,
     href: "/",
+    priority: normalizePriority(it.priority),
+    isBlocked: Boolean(it.is_blocked),
+    blockedReason: it.blocked_reason ?? null,
+    nextAction: it.next_action ?? null,
+    unblockExpectedAt: it.unblock_expected_at ?? null,
   };
 }
 
@@ -86,6 +99,11 @@ export function eventToItem(e: EventItem, today: string): OperationItem {
     completed: done,
     overdue,
     href: "/",
+    priority: "normal",
+    isBlocked: false,
+    blockedReason: null,
+    nextAction: null,
+    unblockExpectedAt: null,
   };
 }
 

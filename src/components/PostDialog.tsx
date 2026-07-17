@@ -53,8 +53,15 @@ import {
   PostDriveLinksSection,
   PostHistorySection,
   PostGoogleCalendarSection,
+  PostOperationalSection,
   type PostDialogProfile,
 } from "./post-dialog";
+import {
+  clearBlockedFields,
+  normalizePriority,
+  validateBlockedState,
+  type OperationalPriority,
+} from "@/lib/operational-priority";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
@@ -87,7 +94,14 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     platforms: [] as string[],
     birthday_user_ids: [] as string[],
     script_id: null as string | null,
+    priority: "normal" as OperationalPriority,
+    is_blocked: false,
+    blocked_reason: "",
+    next_action: "",
+    unblock_expected_at: "",
   });
+  const [blockedReasonError, setBlockedReasonError] = useState<string | null>(null);
+  const [autoFocusReason, setAutoFocusReason] = useState(false);
   const [profiles, setProfiles] = useState<PostDialogProfile[]>([]);
   const [saving, setSaving] = useState(false);
   const GCAL_PREF_KEY = "postdialog:syncGoogleCalendar";
@@ -208,6 +222,11 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         platforms: post.platforms ?? [],
         birthday_user_ids: post.birthday_user_ids ?? [],
         script_id: post.script_id ?? null,
+        priority: normalizePriority(post.priority),
+        is_blocked: Boolean(post.is_blocked),
+        blocked_reason: post.blocked_reason ?? "",
+        next_action: post.next_action ?? "",
+        unblock_expected_at: post.unblock_expected_at ?? "",
       });
     } else {
       // Try to restore draft
@@ -232,6 +251,11 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
             platforms: Array.isArray(draft.platforms) ? draft.platforms : [],
             birthday_user_ids: Array.isArray(draft.birthday_user_ids) ? draft.birthday_user_ids : [],
             script_id: typeof draft.script_id === "string" ? draft.script_id : null,
+            priority: normalizePriority(draft.priority),
+            is_blocked: Boolean(draft.is_blocked),
+            blocked_reason: typeof draft.blocked_reason === "string" ? draft.blocked_reason : "",
+            next_action: typeof draft.next_action === "string" ? draft.next_action : "",
+            unblock_expected_at: typeof draft.unblock_expected_at === "string" ? draft.unblock_expected_at : "",
           });
           restored = true;
           toast.info("Rascunho recuperado", { description: "Continuando de onde você parou." });
@@ -256,6 +280,11 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
           platforms: [],
           birthday_user_ids: [],
           script_id: null,
+          priority: "normal" as OperationalPriority,
+          is_blocked: false,
+          blocked_reason: "",
+          next_action: "",
+          unblock_expected_at: "",
         }));
       }
     }
@@ -324,10 +353,25 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         return;
       }
     }
+    // Validação de bloqueio (Onda 6.2)
+    const blockError = validateBlockedState({
+      is_blocked: form.is_blocked,
+      blocked_reason: form.blocked_reason,
+    });
+    if (blockError) {
+      setBlockedReasonError(blockError);
+      toast.error(blockError);
+      return;
+    }
+    setBlockedReasonError(null);
+
     setSaving(true);
     try {
       localStorage.setItem("zforces:lastUser", form.updated_by.trim());
     } catch { /* noop */ }
+
+    // Concluir limpa o bloqueio automaticamente
+    const blockedCleared = form.completed ? clearBlockedFields() : null;
 
     // --- montagem do payload --------------------------------------------
     const payload = {
@@ -350,7 +394,25 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       platforms: form.platforms,
       birthday_user_ids: form.type === "Aniversário integrante ZForce" ? form.birthday_user_ids : [],
       script_id: form.script_id,
+      priority: form.priority,
+      is_blocked: blockedCleared ? blockedCleared.is_blocked : form.is_blocked,
+      blocked_reason: blockedCleared
+        ? blockedCleared.blocked_reason
+        : form.is_blocked
+        ? form.blocked_reason.trim()
+        : null,
+      next_action: blockedCleared
+        ? blockedCleared.next_action
+        : form.is_blocked
+        ? form.next_action.trim() || null
+        : null,
+      unblock_expected_at: blockedCleared
+        ? blockedCleared.unblock_expected_at
+        : form.is_blocked
+        ? form.unblock_expected_at || null
+        : null,
     };
+
 
     if (post) {
       // --- update ------------------------------------------------------
@@ -511,6 +573,41 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     [],
   );
 
+  // ---- Onda 6.2 — prioridade e bloqueio ---------------------------------
+  const handlePriorityChange = useCallback(
+    (v: OperationalPriority) => setForm((f) => ({ ...f, priority: v })),
+    [],
+  );
+  const handleBlockedChange = useCallback((v: boolean) => {
+    setAutoFocusReason(v);
+    setForm((f) =>
+      v
+        ? { ...f, is_blocked: true }
+        : {
+            ...f,
+            is_blocked: false,
+            blocked_reason: "",
+            next_action: "",
+            unblock_expected_at: "",
+          },
+    );
+    if (!v) setBlockedReasonError(null);
+  }, []);
+  const handleBlockedReasonChange = useCallback((v: string) => {
+    setForm((f) => ({ ...f, blocked_reason: v }));
+    if (v.trim().length > 0) setBlockedReasonError(null);
+  }, []);
+  const handleNextActionChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, next_action: v })),
+    [],
+  );
+  const handleUnblockAtChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, unblock_expected_at: v })),
+    [],
+  );
+
+
+
 
   // ---- Handlers estáveis para as seções da Onda 2.3 ---------------------
   const handleCaptionChange = useCallback(
@@ -639,6 +736,21 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 campaign={form.campaign}
                 onOwnerChange={handleOwnerChange}
                 onCampaignChange={handleCampaignChange}
+              />
+
+              <PostOperationalSection
+                priority={form.priority}
+                isBlocked={form.is_blocked}
+                blockedReason={form.blocked_reason}
+                nextAction={form.next_action}
+                unblockExpectedAt={form.unblock_expected_at}
+                onPriorityChange={handlePriorityChange}
+                onBlockedChange={handleBlockedChange}
+                onBlockedReasonChange={handleBlockedReasonChange}
+                onNextActionChange={handleNextActionChange}
+                onUnblockAtChange={handleUnblockAtChange}
+                reasonError={blockedReasonError}
+                autoFocusReason={autoFocusReason}
               />
 
               <PostCoverSection
