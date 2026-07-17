@@ -18,6 +18,7 @@ type AuthContextValue = {
   user: User | null;
   profile: Profile | null;
   isAdmin: boolean;
+  isMaster: boolean;
   roles: string[];
   loading: boolean;
   signOut: () => Promise<void>;
@@ -72,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user: session?.user ?? null,
     profile,
     isAdmin,
+    isMaster: roles.includes("master") || isAdmin,
     roles,
     loading,
     signOut: async () => {

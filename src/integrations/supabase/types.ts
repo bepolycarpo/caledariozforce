@@ -862,6 +862,69 @@ export type Database = {
         }
         Relationships: []
       }
+      guild_tasks: {
+        Row: {
+          assigned_to: string
+          cancelled_at: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          due_date: string | null
+          id: string
+          priority: string
+          started_at: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to: string
+          cancelled_at?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          priority?: string
+          started_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string
+          cancelled_at?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          priority?: string
+          started_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_tasks_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guild_tasks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       important_links: {
         Row: {
           category: string
@@ -2089,6 +2152,91 @@ export type Database = {
         }
         Relationships: []
       }
+      user_xp: {
+        Row: {
+          created_at: string
+          current_streak: number
+          last_daily_reward_date: string | null
+          level: number
+          longest_streak: number
+          total_xp: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_streak?: number
+          last_daily_reward_date?: string | null
+          level?: number
+          longest_streak?: number
+          total_xp?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_streak?: number
+          last_daily_reward_date?: string | null
+          level?: number
+          longest_streak?: number
+          total_xp?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_xp_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_xp_events: {
+        Row: {
+          created_at: string
+          event_date: string | null
+          event_type: string
+          id: string
+          metadata: Json
+          reference_id: string | null
+          reference_type: string | null
+          user_id: string
+          xp_amount: number
+        }
+        Insert: {
+          created_at?: string
+          event_date?: string | null
+          event_type: string
+          id?: string
+          metadata?: Json
+          reference_id?: string | null
+          reference_type?: string | null
+          user_id: string
+          xp_amount: number
+        }
+        Update: {
+          created_at?: string
+          event_date?: string | null
+          event_type?: string
+          id?: string
+          metadata?: Json
+          reference_id?: string | null
+          reference_type?: string | null
+          user_id?: string
+          xp_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_xp_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       z_news_items: {
         Row: {
           caption_suggestion: string | null
@@ -2214,6 +2362,7 @@ export type Database = {
           phone: string
         }[]
       }
+      calc_xp_level: { Args: { _xp: number }; Returns: number }
       can_edit_operations_mission: {
         Args: {
           _mission: Database["public"]["Tables"]["operations_missions"]["Row"]
@@ -2226,6 +2375,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      claim_daily_xp: { Args: never; Returns: Json }
       complete_daily_item: {
         Args: { _item_id: string; _note?: string }
         Returns: {
@@ -2445,6 +2595,30 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      set_my_guild_task_status: {
+        Args: { _new_status: string; _task_id: string }
+        Returns: {
+          assigned_to: string
+          cancelled_at: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          due_date: string | null
+          id: string
+          priority: string
+          started_at: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "guild_tasks"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       uncomplete_daily_item: {
         Args: { _item_id: string }
         Returns: {
@@ -2485,7 +2659,7 @@ export type Database = {
       zforce_recalc_level: { Args: { _xp: number }; Returns: number }
     }
     Enums: {
-      app_role: "admin" | "member" | "guild_master"
+      app_role: "admin" | "member" | "guild_master" | "master"
       contact_category:
         | "loja"
         | "cosplayer"
@@ -2650,7 +2824,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "member", "guild_master"],
+      app_role: ["admin", "member", "guild_master", "master"],
       contact_category: [
         "loja",
         "cosplayer",
