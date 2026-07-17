@@ -120,4 +120,45 @@ describe("daily-view-utils", () => {
       }),
     ).toBe(3);
   });
+
+  it("filterAndSortItems: empty search returns all", () => {
+    const items = [mk({ id: "a" }), mk({ id: "b" })];
+    const r = filterAndSortItems(items, {
+      search: "", kindFilter: "all", statusFilter: "all", dateFilter: "all",
+      responsibleFilter: "all", hideDone: false, sort: "date_desc",
+    });
+    expect(r).toHaveLength(2);
+  });
+
+  it("filterAndSortItems: no-match search returns empty", () => {
+    const items = [mk({ title: "Alpha" }), mk({ title: "Beta" })];
+    const r = filterAndSortItems(items, {
+      search: "zzz-nope", kindFilter: "all", statusFilter: "all", dateFilter: "all",
+      responsibleFilter: "all", hideDone: false, sort: "date_desc",
+    });
+    expect(r).toHaveLength(0);
+  });
+
+  it("filterAndSortItems: search matches responsible", () => {
+    const items = [
+      mk({ id: "a", title: "X", responsible: "Fulano" }),
+      mk({ id: "b", title: "Y", responsible: "Ciclano" }),
+    ];
+    const r = filterAndSortItems(items, {
+      search: "cicl", kindFilter: "all", statusFilter: "all", dateFilter: "all",
+      responsibleFilter: "all", hideDone: false, sort: "title",
+    });
+    expect(r.map((i) => i.id)).toEqual(["b"]);
+  });
+
+  it("filterAndSortItems: does not mutate input array", () => {
+    const items = [mk({ id: "1", title: "Z" }), mk({ id: "2", title: "A" })];
+    const snapshot = items.slice();
+    filterAndSortItems(items, {
+      search: "", kindFilter: "all", statusFilter: "all", dateFilter: "all",
+      responsibleFilter: "all", hideDone: false, sort: "title",
+    });
+    expect(items).toEqual(snapshot);
+    expect(items[0].id).toBe("1");
+  });
 });
