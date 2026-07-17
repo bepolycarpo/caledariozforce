@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,17 +10,21 @@ import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
 import { notifyNewPost } from "@/lib/push";
-import { Trash2, Upload, X, CheckCircle2, Mic, Square, Loader2, Plus, Link2, Cake, Search, Sparkles } from "lucide-react";
+import { Upload, X, CheckCircle2, Mic, Square, Loader2, Plus, Link2, Cake, Search, Sparkles } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
-import { DateQuickShortcuts } from "@/components/DateQuickShortcuts";
-import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
 import { celebratePodcastIfCompleted } from "@/lib/celebrate";
 import { PlatformCaptionsDialog } from "./PlatformCaptionsDialog";
 import { ScriptPicker } from "./ScriptPicker";
-import { StatusSelector } from "./StatusSelector";
+import {
+  PostDialogHeader,
+  PostBasicInfoSection,
+  PostSchedulingSection,
+  PostStatusSection,
+  PostDialogFooter,
+} from "./post-dialog";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
@@ -621,12 +625,34 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     onOpenChange(false);
   };
 
+  // ---- Handlers estáveis para as seções extraídas (Onda 2.1) ------------
+  const handleTitleChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, title: v })),
+    [],
+  );
+  const handleDateChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, date: v })),
+    [],
+  );
+  const handleTimeChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, time: v })),
+    [],
+  );
+  const handleTypeChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, type: v })),
+    [],
+  );
+  const handleStatusChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, status: v })),
+    [],
+  );
+  const handleCancel = useCallback(() => onOpenChange(false), [onOpenChange]);
+  const hasDraftContent = Boolean(form.title || form.caption || form.notes);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{post ? "Editar postagem" : "Nova postagem"}</DialogTitle>
-        </DialogHeader>
+        <PostDialogHeader isEdit={Boolean(post)} />
 
         <Tabs defaultValue="dados">
           <TabsList className={post ? "grid w-full grid-cols-2" : "hidden"}>
@@ -650,53 +676,25 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 />
               </div>
 
-              <div className="grid gap-2">
-                <Label>Título</Label>
-                <div className="flex gap-2">
-                  <Input
-                    className="flex-1"
-                    value={form.title}
-                    onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    placeholder="Ex: Reels sobre tendências"
-                  />
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="outline"
-                    onClick={improveTitle}
-                    disabled={improvingTitle || !form.title.trim()}
-                    title="Melhorar título com IA"
-                    aria-label="Melhorar título com IA"
-                  >
-                    {improvingTitle ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
-                  </Button>
-                </div>
-              </div>
+              <PostBasicInfoSection
+                title={form.title}
+                onTitleChange={handleTitleChange}
+                onImproveTitle={improveTitle}
+                improvingTitle={improvingTitle}
+              />
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="grid gap-2">
-                  <Label>Data</Label>
-                  <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
-                  <DateQuickShortcuts value={form.date} onChange={(d) => setForm({ ...form, date: d })} />
-                </div>
-                <div className="grid gap-2">
-                  <Label>Hora</Label>
-                  <Input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
-                </div>
-                <div className="grid gap-2">
-                  <Label>Tipo</Label>
-                  <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {POST_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.value}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid gap-2">
-                  <Label>Status</Label>
-                  <StatusSelector value={form.status} onChange={(v) => setForm({ ...form, status: v })} />
-                </div>
+                <PostSchedulingSection
+                  date={form.date}
+                  time={form.time}
+                  type={form.type}
+                  onDateChange={handleDateChange}
+                  onTimeChange={handleTimeChange}
+                  onTypeChange={handleTypeChange}
+                />
+                <PostStatusSection status={form.status} onChange={handleStatusChange} />
               </div>
+
 
               {form.type === "Aniversário integrante ZForce" && (
                 <BirthdayIntegrantesPicker
@@ -1020,26 +1018,16 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         </div>
 
 
-        <DialogFooter className="gap-2 sm:gap-0 flex-col-reverse sm:flex-row">
-          {post && (
-            <ConfirmDeleteButton
-              className="sm:mr-auto"
-              triggerAriaLabel="Excluir postagem"
-              title="Excluir esta postagem?"
-              description="Esta ação não pode ser desfeita. A postagem sairá do calendário imediatamente."
-              onConfirm={handleDelete}
-            />
-          )}
-          {!post && (form.title || form.caption || form.notes) && (
-            <Button variant="ghost" onClick={discardDraft} className="sm:mr-auto text-muted-foreground hover:text-destructive" aria-label="Descartar rascunho">
-              <Trash2 className="h-4 w-4 mr-2" /> Descartar rascunho
-            </Button>
-          )}
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={handleSave} disabled={saving || !form.updated_by.trim()}>
-            {saving ? "Salvando..." : "Salvar"}
-          </Button>
-        </DialogFooter>
+        <PostDialogFooter
+          isEdit={Boolean(post)}
+          saving={saving}
+          canSave={form.updated_by.trim().length > 0}
+          showDiscardDraft={hasDraftContent}
+          onCancel={handleCancel}
+          onSave={handleSave}
+          onDelete={handleDelete}
+          onDiscardDraft={discardDraft}
+        />
       </DialogContent>
 
       <PlatformCaptionsDialog
