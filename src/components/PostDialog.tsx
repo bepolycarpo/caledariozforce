@@ -27,6 +27,7 @@ import {
   PostCoverSection,
   PostDriveLinksSection,
   PostHistorySection,
+  PostGoogleCalendarSection,
   type PostDialogProfile,
 } from "./post-dialog";
 
