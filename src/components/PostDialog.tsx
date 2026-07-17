@@ -653,6 +653,47 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     [],
   );
   const handleCancel = useCallback(() => onOpenChange(false), [onOpenChange]);
+
+  // ---- Handlers estáveis para as seções da Onda 2.2 ---------------------
+  const handleSubmitterChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, updated_by: v })),
+    [],
+  );
+  const handleOwnerChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, owner: v })),
+    [],
+  );
+  const handleCampaignChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, campaign: v })),
+    [],
+  );
+  const handlePlatformToggle = useCallback(
+    (value: string) =>
+      setForm((f) => ({
+        ...f,
+        platforms: f.platforms.includes(value)
+          ? f.platforms.filter((x) => x !== value)
+          : [...f.platforms, value],
+      })),
+    [],
+  );
+  const handleBirthdayIdsChange = useCallback(
+    (ids: string[]) => setForm((f) => ({ ...f, birthday_user_ids: ids })),
+    [],
+  );
+  const handleRecurrenceChange = useCallback(
+    (v: string) => setRecurrence(v),
+    [],
+  );
+  const handleRecurrenceCountChange = useCallback(
+    (v: number) => setRecurrenceCount(v),
+    [],
+  );
+  const handleCompletionChange = useCallback(
+    (v: boolean) => setForm((f) => ({ ...f, completed: v })),
+    [],
+  );
+
   const hasDraftContent = Boolean(form.title || form.caption || form.notes);
 
   return (
