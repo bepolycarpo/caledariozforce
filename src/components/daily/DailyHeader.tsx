@@ -59,7 +59,7 @@ function DailyHeaderBase({
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm">
+            <Button size="sm" data-help-id="daily-new-button">
               <Plus className="h-4 w-4 mr-1.5" /> Novo
               <ChevronDown className="h-3.5 w-3.5 ml-1 opacity-70" />
             </Button>
