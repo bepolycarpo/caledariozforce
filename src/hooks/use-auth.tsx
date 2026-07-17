@@ -73,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user: session?.user ?? null,
     profile,
     isAdmin,
+    isMaster: roles.includes("master") || isAdmin,
     roles,
     loading,
     signOut: async () => {
