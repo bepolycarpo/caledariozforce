@@ -94,7 +94,14 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     platforms: [] as string[],
     birthday_user_ids: [] as string[],
     script_id: null as string | null,
+    priority: "normal" as OperationalPriority,
+    is_blocked: false,
+    blocked_reason: "",
+    next_action: "",
+    unblock_expected_at: "",
   });
+  const [blockedReasonError, setBlockedReasonError] = useState<string | null>(null);
+  const [autoFocusReason, setAutoFocusReason] = useState(false);
   const [profiles, setProfiles] = useState<PostDialogProfile[]>([]);
   const [saving, setSaving] = useState(false);
   const GCAL_PREF_KEY = "postdialog:syncGoogleCalendar";
