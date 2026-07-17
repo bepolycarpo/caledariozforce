@@ -28,6 +28,11 @@ function mk(over: Partial<OperationItem>): OperationItem {
     completed: false,
     overdue: false,
     href: "/",
+    priority: "normal",
+    isBlocked: false,
+    blockedReason: null,
+    nextAction: null,
+    unblockExpectedAt: null,
     ...over,
   };
 }
