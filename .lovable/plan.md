@@ -1,86 +1,106 @@
+# Onda 6.2 — Pendências, Prioridades e Bloqueios
 
-# Onda 2 — Refatoração cirúrgica e redução de re-renders
+## Auditoria (concluída)
 
-Objetivo: quebrar monólitos, reduzir renders, organizar a home e limpar wrappers redundantes — sem tocar em regras de negócio, schema, status, permissões, paginação de `use-posts`, Kanban ou Edge Functions.
+Verifiquei as colunas de `posts`, `daily_items`, `events` e `operations_missions`:
 
-## Escopo confirmado (ordem de execução)
+- **posts**: nenhum campo de prioridade/bloqueio. Tem `notes` (livre), `owner` (texto), `status`, `completed`.
+- **daily_items**: mesmo cenário. Tem `notes`, `responsible` (texto), `completed`, `progress`, `data` (jsonb).
+- **events**: são compromissos (data/local/status planejado/realizado/cancelado). **Fora do escopo** desta onda.
+- **operations_missions**: já possui workflow próprio (horizon/status/collaborators). **Não alterar**.
 
-### 1. Baseline de medição
-- Registrar tamanho dos chunks (`bun run build`) antes.
-- Instrumentação temporária com `console.count("render:<comp>")` no PostDialog raiz e DailyItemCard para contagem de renders (removida antes do commit final).
-- Registrar tempos com `performance.now()` na montagem do PostDialog e DailyView.
+Conclusão: precisa migration; não há campos equivalentes a `priority`/`is_blocked`.
 
-### 2. PostDialog (1.166 → alvo ~250 linhas no shell)
-Extrair para `src/components/post-dialog/`:
-- `PostDialogHeader.tsx`
-- `PostBasicInfoSection.tsx` (título, tipo, campanha)
-- `PostSchedulingSection.tsx` (data, hora, atalhos)
-- `PostStatusSection.tsx` (StatusSelector + concluído)
-- `PostContentSection.tsx` (caption, notes, cover)
-- `PostPlatformsSection.tsx`
-- `PostResponsibilitiesSection.tsx` (owner, aniversariantes)
-- `PostDriveLinksSection.tsx`
-- `PostPodcastSection.tsx`
-- `PostNotificationsSection.tsx`
-- `PostDialogFooter.tsx` (salvar, excluir, histórico)
-- `use-post-form.ts` — hook único que consolida estado do formulário (tipos estritos, sem `any`), com `onChange` estável e reducer opcional.
+## Escopo
 
-Regras:
-- Um único `handleSave` no shell (`PostDialog.tsx`).
-- Sem inserts parciais.
-- Sem alterar shape enviado ao backend.
-- `React.memo` em cada section; handlers com `useCallback`; derivados com `useMemo`.
-- Acessibilidade preservada (labels, aria, foco).
+Aplicar prioridade + bloqueio a **posts** e **daily_items** apenas.
 
-### 3. DailyView (794 → alvo ~200 no shell)
-Extrair para `src/components/daily/`:
-- `DailyHeader.tsx`, `DailyToolbar.tsx`, `DailyFilters.tsx`
-- `DailySummary.tsx`, `DailySection.tsx`
-- `DailyPendingList.tsx`, `DailyCompletedList.tsx`
-- `DailyItemCard.tsx` (memo com comparador raso por `id`, `updated_at`, `completed`, `status`, `date`, `responsible`, `progress`)
-- `DailyEmptyState.tsx`, `DailyMobileActions.tsx`
+## Migration
 
-Preservar: filtros, conclusão/reabertura, histórico, integração com DailyItemDialog, blocos RPG.
+Para cada uma das duas tabelas:
 
-### 4. Memoização CalendarView / WeekView / ListView
-- Extrair `PostChip`/`PostRow` como componentes memoizados.
-- Comparador raso restrito a campos visuais.
-- `useCallback` para `onSelectPost`, `onCreateForDate`.
-- Listas ordenadas via `useMemo` estável.
+```sql
+ALTER TABLE public.<t>
+  ADD COLUMN priority text NOT NULL DEFAULT 'normal'
+    CHECK (priority IN ('low','normal','high','urgent')),
+  ADD COLUMN is_blocked boolean NOT NULL DEFAULT false,
+  ADD COLUMN blocked_reason text NULL,
+  ADD COLUMN next_action text NULL,
+  ADD COLUMN unblock_expected_at date NULL,
+  ADD CONSTRAINT <t>_blocked_reason_when_blocked
+    CHECK (NOT is_blocked OR (blocked_reason IS NOT NULL AND length(btrim(blocked_reason)) > 0));
+```
 
-### 5. TodayPanel
-- `TodayCommandCenter` continua base.
-- Novo `src/components/home/TodayPanel.tsx` orquestra:
-  - `TodayCommandCenter` (principal)
-  - `OverdueCheckIn` (condicional)
-  - `MissionsHomeBanner` (colapsável, secundário)
-  - `OnboardingTip` (condicional)
-- Migrar conteúdo exclusivo do `TodaySummary` para o command center e remover `TodaySummary` apenas se não houver mais consumidores. Se houver, manter como fallback.
+Sem trigger, sem mudanças de RLS, sem tocar em dados antigos.
 
-### 6. CSS — preparação segura
-- Mapear `src/index.css` em blocos (tokens, animações, utilities, overrides, globais, print).
-- Extrair só o que é isolado:
-  - `src/styles/animations.css`
-  - `src/styles/print.css`
-- Manter tokens em `index.css`. Ordem de import preservada em `main.tsx`/`index.css`.
+## Código
 
-### 7. Sidebar wrapper
-- `src/components/Sidebar.tsx` é re-export puro, único consumidor é `src/pages/Index.tsx`.
-- Substituir import por `LayoutSidebar` e remover wrapper.
+### Novo módulo `src/lib/operational-priority.ts`
+Utilitários puros: `normalizePriority`, `priorityLabel`, `priorityWeight`, `comparePriority`, `isUrgentPriority`, `isOperationallyBlocked`, `validateBlockedState`, `clearBlockedFields`, `comparePending` (combina atraso + prioridade + prazo).
 
-### 8. Verificação
-- `bun run test` (18/18 devem passar).
-- Build + typecheck.
-- Playwright smoke: abrir PostDialog, editar campo, salvar; abrir DailyView, concluir/reabrir item; alternar Calendário/Semana/Lista.
-- Reexecutar medição de bundle e comparar.
+### Novo módulo `src/components/operational/`
+- `types.ts`
+- `PrioritySelect.tsx` (Select shadcn com Baixa/Normal/Alta/Urgente + descrição)
+- `PriorityBadge.tsx` (texto + ícone; oculto se `normal` salvo prop `showNormal`)
+- `BlockedToggle.tsx` (Switch)
+- `BlockedFields.tsx` (motivo obrigatório com `aria-describedby`; próxima ação; previsão)
+- `BlockedBadge.tsx`
+- `OperationalStatusSummary.tsx` (linha usada em cards)
+- `index.ts`
 
-## Fora de escopo (adiado)
-- Kanban, consolidação de Edge Functions, paginação de `use-posts`, migração completa do `index.css`, mudanças em status editoriais/schema/permissões.
+### PostDialog
+Novo `src/components/post-dialog/PostOperationalSection.tsx` posicionado após `PostResponsibilitiesSection`. Estado adicionado ao form existente (sem reducer). Validação de motivo local antes de salvar.
 
-## Riscos e mitigação
-- **PostDialog** é o componente mais crítico; refatoração incremental section por section, rodando build após cada extração.
-- **DailyView** idem.
-- Se algum comparador de memo causar bug visual, revertê-lo isoladamente sem desfazer a extração.
+### DailyItemDialog
+Adicionar mesma seção reutilizando componentes. Passar campos ao `createItem`/`updateItem` no `use-daily-items` (`data`? não — colunas próprias). Atualizar tipo `DailyItem` em `src/lib/daily.ts`.
 
-## Entregável final
-Relatório com: arquivos alterados, componentes extraídos, redução de linhas, delta de bundle, delta de renders medido, regressões encontradas, pontos adiados.
+### Cards / linhas
+- `DailyItemCard`, `DailyListRow`: exibir `PriorityBadge` para high/urgent, `BlockedBadge` sempre que `is_blocked`. Atualizar comparadores memo.
+- `ListRow` de posts: idem.
+
+### Painel de Operações
+- `OperationItem` (types): adicionar `priority`, `isBlocked`, `blockedReason`, `nextAction`, `unblockExpectedAt`.
+- `postToItem` / `dailyToItem`: mapear.
+- Nova função `comparePending` substitui `sortOperationItems` no bloco Pendências (urgente > atraso combinado).
+- `OperationsItemRow`: exibir badges + motivo truncado + próxima ação.
+- Novos filtros locais no bloco Pendências: Todas / Urgentes / Bloqueadas / Atrasadas.
+- Contadores "X urgentes · X bloqueadas" no header do bloco. **Não** adicionar novo KPI principal.
+
+### Tipos Supabase
+Após aprovação da migration, `src/integrations/supabase/types.ts` é regenerado automaticamente; adaptar `Post` em `src/lib/posts.ts` e `DailyItem` em `src/lib/daily.ts`.
+
+### Ajuda contextual
+Novo tópico `operations-pending` em `help-content.ts` com quick start, FAQ e tutorial de 4 passos usando `data-help-id`: `operational-priority`, `operational-blocked-toggle`, `operational-blocked-fields`, `pending-filters`.
+
+### SELECT explícitos
+`use-posts` e `use-daily-items` usam `select("*")` hoje → novos campos vêm de graça. Não alterar.
+
+## Fora do escopo (adiado)
+
+- Rota `/pendencias` (o bloco do Painel + filtros locais atende por ora).
+- Eventos e operations_missions.
+- Histórico de bloqueio, `next_action_owner` relacional.
+- Exportação CSV (não altera nesta onda).
+
+## Regras confirmadas
+
+- **Concluir** item bloqueado: limpa `is_blocked`, `blocked_reason`, `next_action`, `unblock_expected_at`. Implementado no cliente antes do update (evita trigger).
+- **Reabrir**: não restaura bloqueio.
+- **Desbloquear**: limpa campos sem modal.
+- **Prioridade normal** não exibe badge nos cards.
+
+## Testes
+
+Novos em `src/lib/operational-priority.test.ts` (~15 casos) + atualizações em `operations-panel/utils.test.ts` cobrindo `comparePending`. Meta: manter 100% verde.
+
+## Entregáveis
+
+Migration + ~10 arquivos novos + ~10 edições. Sem regressão em Agenda, Eventos, RPG, Alertas.
+
+## Próxima onda (recomendação a confirmar no relatório final)
+
+Provável **D — Visão completa de Pendências (/pendencias)**, pois a base de dados fica pronta e a demanda natural será consolidar filtros pesados fora do dashboard.
+
+---
+
+Aprove para eu rodar a migration e implementar.
