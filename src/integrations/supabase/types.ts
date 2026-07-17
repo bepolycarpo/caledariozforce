@@ -1026,6 +1026,54 @@ export type Database = {
         }
         Relationships: []
       }
+      operational_activity: {
+        Row: {
+          actor_id: string | null
+          checklist_item_id: string | null
+          created_at: string
+          daily_item_id: string | null
+          event_type: string
+          id: string
+          metadata: Json
+          post_id: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          checklist_item_id?: string | null
+          created_at?: string
+          daily_item_id?: string | null
+          event_type: string
+          id?: string
+          metadata?: Json
+          post_id?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          checklist_item_id?: string | null
+          created_at?: string
+          daily_item_id?: string | null
+          event_type?: string
+          id?: string
+          metadata?: Json
+          post_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "operational_activity_daily_item_id_fkey"
+            columns: ["daily_item_id"]
+            isOneToOne: false
+            referencedRelation: "daily_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "operational_activity_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       operational_checklist_items: {
         Row: {
           completed_at: string | null
@@ -1079,6 +1127,57 @@ export type Database = {
           },
           {
             foreignKeyName: "operational_checklist_items_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      operational_comments: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string
+          daily_item_id: string | null
+          edited_at: string | null
+          id: string
+          is_deleted: boolean
+          post_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          created_by: string
+          daily_item_id?: string | null
+          edited_at?: string | null
+          id?: string
+          is_deleted?: boolean
+          post_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string
+          daily_item_id?: string | null
+          edited_at?: string | null
+          id?: string
+          is_deleted?: boolean
+          post_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "operational_comments_daily_item_id_fkey"
+            columns: ["daily_item_id"]
+            isOneToOne: false
+            referencedRelation: "daily_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "operational_comments_post_id_fkey"
             columns: ["post_id"]
             isOneToOne: false
             referencedRelation: "posts"
@@ -2231,6 +2330,16 @@ export type Database = {
       is_conversation_participant: {
         Args: { _conversation_id: string; _user_id: string }
         Returns: boolean
+      }
+      log_operational_activity: {
+        Args: {
+          _checklist_item_id: string
+          _daily_item_id: string
+          _event_type: string
+          _metadata: Json
+          _post_id: string
+        }
+        Returns: undefined
       }
       move_operations_mission: {
         Args: {
