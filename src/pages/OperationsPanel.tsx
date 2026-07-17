@@ -184,19 +184,56 @@ export default function OperationsPanel() {
             <OperationsSection
               helpId="operations-pending"
               title="Pendências"
-              description="Itens atrasados que precisam de decisão ou conclusão."
+              description="Urgentes, bloqueadas e atrasadas — ordenadas por impacto."
               action={
                 <Button variant="ghost" size="sm" asChild aria-label="Ver todas as pendências">
                   <Link to="/">Ver todas <ArrowRight className="h-3.5 w-3.5 ml-1" /></Link>
                 </Button>
               }
             >
+              <div
+                className="mb-2 flex flex-wrap items-center gap-1"
+                data-help-id="pending-filters"
+                role="tablist"
+                aria-label="Filtrar pendências"
+              >
+                {PENDING_FILTERS.map((f) => {
+                  const active = pendingFilter === f.id;
+                  const count =
+                    f.id === "urgent" ? pendingCounts.urgent
+                    : f.id === "blocked" ? pendingCounts.blocked
+                    : f.id === "overdue" ? pendingCounts.overdue
+                    : pendingBase.length;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setPendingFilter(f.id)}
+                      className={cn(
+                        "text-[11px] rounded-full border px-2 py-0.5 transition-colors",
+                        active
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-card hover:bg-accent border-border text-muted-foreground",
+                      )}
+                    >
+                      {f.label}
+                      <span className="ml-1 tabular-nums opacity-80">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
               {loading.any && overdueItems.length === 0 ? (
                 <OperationsSkeleton />
               ) : overdueItems.length === 0 ? (
                 <OperationsEmptyState
                   title="Nenhuma pendência encontrada"
-                  description="Não há itens atrasados ou incompletos no momento."
+                  description={
+                    pendingFilter === "all"
+                      ? "Não há itens urgentes, bloqueados ou atrasados no momento."
+                      : "Nenhum item nesta categoria. Troque o filtro para ver outras pendências."
+                  }
                 />
               ) : (
                 <div className="space-y-1.5">
@@ -204,13 +241,14 @@ export default function OperationsPanel() {
                     <OperationsItemRow
                       key={it.id}
                       item={it}
-                      hint={it.date ? `desde ${it.date}` : undefined}
+                      hint={it.overdue && it.date ? `desde ${it.date}` : undefined}
                     />
                   ))}
                 </div>
               )}
             </OperationsSection>
           </SectionBoundary>
+
 
           {/* APROVAÇÕES — estado educativo (Onda 6.1: sem workflow real dedicado) */}
           <SectionBoundary label="Aprovações">
