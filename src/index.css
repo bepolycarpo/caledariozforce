@@ -313,8 +313,7 @@
   }
 }
 
-/* Print styles extracted to ./styles/print.css */
-@import "./styles/print.css";
+/* Print styles are imported at the top of this file from ./styles/print.css */
 
 /* ===== Character Sheet — usa tokens do tema (claro/escuro) ===== */
 .paper-sheet {
