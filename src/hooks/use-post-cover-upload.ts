@@ -1,6 +1,9 @@
 import { useCallback, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("post-cover-upload");
 
 /**
  * Hook do upload de capa do PostDialog (Onda 2.5).
