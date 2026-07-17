@@ -11,6 +11,9 @@ import { KIND_META, DAILY_KINDS, type DailyItem, type DailyKind } from "@/lib/da
 import { EVENT_CATEGORIES, EVENT_CATEGORY_META, type EventCategory, type EventItem } from "@/lib/events";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("calendar-view");
 
 
 interface Props {
@@ -147,7 +150,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
       if (error) { toast.error("Não foi possível copiar a postagem"); return; }
       toast.success(`Copiada para ${new Date(date + "T00:00:00").toLocaleDateString("pt-BR")}`);
       if (data) {
-        supabase.functions.invoke("sync-google-calendar", { body: { action: "upsert", post: data } }).catch(() => {});
+        supabase.functions.invoke("sync-google-calendar", { body: { action: "upsert", post: data } }).catch((e) => log.warn("gcal upsert failed", e));
       }
       return;
     }
@@ -160,7 +163,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
     if (error) { toast.error("Não foi possível mover a postagem"); return; }
     toast.success(`Movida para ${new Date(date + "T00:00:00").toLocaleDateString("pt-BR")}`);
     if (data) {
-      supabase.functions.invoke("sync-google-calendar", { body: { action: "upsert", post: data } }).catch(() => {});
+      supabase.functions.invoke("sync-google-calendar", { body: { action: "upsert", post: data } }).catch((e) => log.warn("gcal upsert failed", e));
     }
   };
 
