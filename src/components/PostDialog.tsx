@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
 import { notifyNewPost } from "@/lib/push";
-import { Checkbox } from "@/components/ui/checkbox";
+
 import { PLATFORMS } from "@/lib/platforms";
 import { celebratePodcastIfCompleted } from "@/lib/celebrate";
 import { PlatformCaptionsDialog } from "./PlatformCaptionsDialog";
