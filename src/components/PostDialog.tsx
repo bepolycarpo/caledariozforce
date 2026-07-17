@@ -8,6 +8,9 @@ import { toast } from "sonner";
 import { notifyNewPost } from "@/lib/push";
 import { improveText } from "@/lib/post-ai";
 import { syncPostWithGoogleCalendar } from "@/lib/post-google-calendar";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("post-dialog");
 import {
   notifyNewPostByEmail,
   sendApprovalPendingEmail,
@@ -399,7 +402,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
             if (recErr) toast.error("Erro ao criar recorrências");
             else {
               toast.success(`${rec?.length ?? copies.length} cópias recorrentes criadas`);
-              if (rec && syncToGoogle) for (const r of rec) syncPostWithGoogleCalendar("upsert", r as Post).catch(() => {});
+              if (rec && syncToGoogle) for (const r of rec) syncPostWithGoogleCalendar("upsert", r as Post).catch((e) => log.warn("gcal upsert failed", e));
             }
           }
         }
