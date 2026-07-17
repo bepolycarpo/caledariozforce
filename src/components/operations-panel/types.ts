@@ -21,6 +21,11 @@ export interface OperationItem {
   completed: boolean;
   overdue: boolean;
   href: string;
+  priority: import("@/lib/operational-priority").OperationalPriority;
+  isBlocked: boolean;
+  blockedReason: string | null;
+  nextAction: string | null;
+  unblockExpectedAt: string | null;
 }
 
 export interface OpsKpis {
