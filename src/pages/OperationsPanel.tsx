@@ -60,10 +60,38 @@ export default function OperationsPanel() {
     () => limitSectionItems(sortOperationItems(filterTodayItems(items, today)), SECTION_LIMIT),
     [items, today],
   );
-  const overdueItems = useMemo(
-    () => limitSectionItems(sortOperationItems(filterOverdueItems(items)), SECTION_LIMIT),
-    [items],
-  );
+  // Onda 6.2: pendências consideram atraso + prioridade + bloqueio.
+  const [pendingFilter, setPendingFilter] = useState<PendingFilter>("all");
+  const pendingBase = useMemo<OperationItem[]>(() => {
+    const notCompleted = items.filter((i) => !i.completed);
+    // Universo de pendências: qualquer item não concluído que esteja atrasado,
+    // urgente ou bloqueado.
+    const universe = notCompleted.filter(
+      (i) => i.overdue || i.isBlocked || isUrgentPriority(i.priority),
+    );
+    return universe.slice().sort((a, b) => comparePending(
+      { priority: a.priority, is_blocked: a.isBlocked, date: a.date, completed: a.completed, overdue: a.overdue, title: a.title },
+      { priority: b.priority, is_blocked: b.isBlocked, date: b.date, completed: b.completed, overdue: b.overdue, title: b.title },
+      today,
+    ));
+  }, [items, today]);
+  const pendingCounts = useMemo(() => ({
+    urgent: pendingBase.filter((i) => isUrgentPriority(i.priority)).length,
+    blocked: pendingBase.filter((i) => i.isBlocked).length,
+    overdue: pendingBase.filter((i) => i.overdue).length,
+  }), [pendingBase]);
+  const overdueItems = useMemo(() => {
+    const filtered = pendingBase.filter((i) => {
+      if (pendingFilter === "urgent") return isUrgentPriority(i.priority);
+      if (pendingFilter === "blocked") return i.isBlocked;
+      if (pendingFilter === "overdue") return i.overdue;
+      return true;
+    });
+    return limitSectionItems(filtered, SECTION_LIMIT);
+  }, [pendingBase, pendingFilter]);
+  // Mantido para eventual reuso (não referenciado abaixo, evita ruído de lint).
+  void filterOverdueItems;
+  void sortOperationItems;
   const teamRows = useMemo(
     () => limitSectionItems(groupItemsByResponsible(items), SECTION_LIMIT),
     [items],
