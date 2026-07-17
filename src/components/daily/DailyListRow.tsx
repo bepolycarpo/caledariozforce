@@ -9,6 +9,7 @@ import {
 import {
   KIND_META, STATUS_META, deriveStatus, type DailyItem, type DailyKind,
 } from "@/lib/daily";
+import { PriorityBadge, BlockedBadge } from "@/components/operational";
 
 const KIND_ICON_CLS: Record<DailyKind, { Icon: typeof Video; tint: string; accent: string }> = {
   production: { Icon: Video, tint: "bg-sky-500/10", accent: "text-sky-600 dark:text-sky-400" },
