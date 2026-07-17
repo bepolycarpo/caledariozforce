@@ -748,6 +748,11 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     [],
   );
 
+  const handleSyncToGoogleChange = useCallback(
+    (v: boolean) => setSyncToGoogle(v),
+    [],
+  );
+
   const hasDraftContent = Boolean(form.title || form.caption || form.notes);
   const canOpenPlatformCaptions =
     form.platforms.length > 0 && Boolean(form.title.trim() || form.caption.trim());
