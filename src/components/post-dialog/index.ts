@@ -9,4 +9,8 @@ export { PostPlatformsSection } from "./PostPlatformsSection";
 export { PostRecurrenceSection } from "./PostRecurrenceSection";
 export { PostCompletionToggle } from "./PostCompletionToggle";
 export { BirthdayIntegrantesPicker } from "./BirthdayIntegrantesPicker";
+export { PostContentSection } from "./PostContentSection";
+export { PostCoverSection } from "./PostCoverSection";
+export { PostDriveLinksSection } from "./PostDriveLinksSection";
+export { PostHistorySection } from "./PostHistorySection";
 export type { PostFormState, PostFormPatch, PostDialogProfile } from "./types";

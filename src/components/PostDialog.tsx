@@ -1,18 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
 import { notifyNewPost } from "@/lib/push";
-import { Upload, X, Mic, Square, Loader2, Plus, Link2, Sparkles } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
 import { celebratePodcastIfCompleted } from "@/lib/celebrate";
 import { PlatformCaptionsDialog } from "./PlatformCaptionsDialog";
@@ -29,6 +23,10 @@ import {
   PostRecurrenceSection,
   PostCompletionToggle,
   BirthdayIntegrantesPicker,
+  PostContentSection,
+  PostCoverSection,
+  PostDriveLinksSection,
+  PostHistorySection,
   type PostDialogProfile,
 } from "./post-dialog";
 
@@ -694,7 +692,68 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     [],
   );
 
+
+  // ---- Handlers estáveis para as seções da Onda 2.3 ---------------------
+  const handleCaptionChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, caption: v })),
+    [],
+  );
+  const handleNotesChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, notes: v })),
+    [],
+  );
+  const handleCoverRemove = useCallback(
+    () => setForm((f) => ({ ...f, cover_url: "" })),
+    [],
+  );
+  const handleOpenPlatformCaptions = useCallback(
+    () => setCaptionsDialogOpen(true),
+    [],
+  );
+  const handleScriptChange = useCallback(
+    (id: string | null) => setForm((f) => ({ ...f, script_id: id })),
+    [],
+  );
+  const handleScriptCopyToCaption = useCallback((text: string) => {
+    setForm((f) => {
+      captionBackupRef.current = f.caption;
+      return { ...f, caption: f.caption ? `${f.caption}\n\n${text}` : text };
+    });
+  }, []);
+  const handlePlatformCaptionsUseAsMain = useCallback((text: string) => {
+    setForm((f) => {
+      captionBackupRef.current = f.caption;
+      return { ...f, caption: text };
+    });
+  }, []);
+  const handleDriveLinkAdd = useCallback(() => {
+    setForm((f) => {
+      const len = f.drive_links.length;
+      const label = len === 0 ? "Capa" : len === 1 ? "Vídeo" : len === 2 ? "Descrição" : "Link";
+      return { ...f, drive_links: [...f.drive_links, { label, url: "" }] };
+    });
+  }, []);
+  const handleDriveLinkUpdate = useCallback(
+    (index: number, patch: Partial<DriveLink>) =>
+      setForm((f) => {
+        const next = f.drive_links.map((l, i) => (i === index ? { ...l, ...patch } : l));
+        return { ...f, drive_links: next };
+      }),
+    [],
+  );
+  const handleDriveLinkRemove = useCallback(
+    (index: number) =>
+      setForm((f) => ({ ...f, drive_links: f.drive_links.filter((_, i) => i !== index) })),
+    [],
+  );
+
   const hasDraftContent = Boolean(form.title || form.caption || form.notes);
+  const canOpenPlatformCaptions =
+    form.platforms.length > 0 && Boolean(form.title.trim() || form.caption.trim());
+  const platformCaptionsTitle =
+    form.platforms.length === 0
+      ? "Selecione uma plataforma primeiro"
+      : "Gera uma legenda adaptada pra cada rede selecionada";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -759,181 +818,41 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 onCampaignChange={handleCampaignChange}
               />
 
-              <div className="grid gap-2">
-                <Label>Imagem / referência</Label>
-                <div className="flex items-center gap-3">
-              {form.cover_url ? (
-                <div className="relative">
-                  <img src={form.cover_url} alt="capa" className="h-32 w-32 rounded-md border object-cover" />
-                  <button
-                    type="button"
-                    aria-label="Remover imagem"
-                    onClick={() => setForm({ ...form, cover_url: "" })}
-                    className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full h-5 w-5 flex items-center justify-center"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              ) : (
-                <div className="h-32 w-32 rounded-md border border-dashed flex items-center justify-center text-muted-foreground text-xs">Sem imagem</div>
-              )}
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUpload(f); }}
-                  />
-                  <Button type="button" variant="outline" disabled={uploading} onClick={() => fileRef.current?.click()}>
-                    <Upload className="h-4 w-4 mr-2" />
-                    {uploading ? "Enviando…" : "Enviar imagem"}
-                  </Button>
-                </div>
-              </div>
+              <PostCoverSection
+                coverUrl={form.cover_url}
+                uploading={uploading}
+                onFileSelected={handleUpload}
+                onRemove={handleCoverRemove}
+              />
 
-              <div className="grid gap-2">
-                <div className="flex items-center justify-between">
-                  <Label className="flex items-center gap-1.5"><Link2 className="h-4 w-4" /> Links do Drive / referências</Label>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() =>
-                      setForm({
-                        ...form,
-                        drive_links: [
-                          ...form.drive_links,
-                          { label: form.drive_links.length === 0 ? "Capa" : form.drive_links.length === 1 ? "Vídeo" : form.drive_links.length === 2 ? "Descrição" : "Link", url: "" },
-                        ],
-                      })
-                    }
-                    className="h-8"
-                  >
-                    <Plus className="h-3.5 w-3.5 mr-1" /> Adicionar link
-                  </Button>
-                </div>
-                {form.drive_links.length === 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    Nenhum link. Adicione um ou mais (ex.: Capa, Vídeo, Descrição) apontando para Google Drive ou qualquer URL.
-                  </p>
-                )}
-                <div className="space-y-2">
-                  {form.drive_links.map((link, idx) => {
-                    const valid = /^https?:\/\//i.test(link.url);
-                    return (
-                      <div key={idx} className="flex gap-2 items-start">
-                        <Input
-                          className="w-32 shrink-0"
-                          placeholder="Rótulo"
-                          value={link.label}
-                          onChange={(e) => {
-                            const next = [...form.drive_links];
-                            next[idx] = { ...next[idx], label: e.target.value };
-                            setForm({ ...form, drive_links: next });
-                          }}
-                        />
-                        <Input
-                          type="url"
-                          inputMode="url"
-                          placeholder="https://drive.google.com/..."
-                          value={link.url}
-                          onChange={(e) => {
-                            const next = [...form.drive_links];
-                            next[idx] = { ...next[idx], url: e.target.value };
-                            setForm({ ...form, drive_links: next });
-                          }}
-                        />
-                        {valid && (
-                          <Button type="button" variant="outline" size="icon" asChild aria-label={`Abrir ${link.label}`}>
-                            <a href={link.url} target="_blank" rel="noopener noreferrer">
-                              <Link2 className="h-4 w-4" />
-                            </a>
-                          </Button>
-                        )}
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label="Remover link"
-                          onClick={() => setForm({ ...form, drive_links: form.drive_links.filter((_, i) => i !== idx) })}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              <PostDriveLinksSection
+                driveLinks={form.drive_links}
+                onAdd={handleDriveLinkAdd}
+                onUpdate={handleDriveLinkUpdate}
+                onRemove={handleDriveLinkRemove}
+              />
 
               <ScriptPicker
                 scriptId={form.script_id}
-                onChange={(id) => setForm({ ...form, script_id: id })}
-                onCopyToCaption={(text) => {
-                  captionBackupRef.current = form.caption;
-                  setForm((f) => ({ ...f, caption: f.caption ? `${f.caption}\n\n${text}` : text }));
-                }}
+                onChange={handleScriptChange}
+                onCopyToCaption={handleScriptCopyToCaption}
               />
 
-
-              <div className="grid gap-2">
-                <div className="flex items-center justify-between">
-                  <Label>Legenda / ideia central</Label>
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={improveCopy}
-                      disabled={improving || !form.caption.trim()}
-                      className="h-8"
-                      title="Refina o texto com IA (Gemini Flash Lite — gasto mínimo)"
-                    >
-                      {improving ? (
-                        <><Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> Melhorando…</>
-                      ) : (
-                        <><Sparkles className="h-3.5 w-3.5 mr-1.5" /> Melhorar copy</>
-                      )}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setCaptionsDialogOpen(true)}
-                      disabled={form.platforms.length === 0 || (!form.title.trim() && !form.caption.trim())}
-                      className="h-8"
-                      title={
-                        form.platforms.length === 0
-                          ? "Selecione uma plataforma primeiro"
-                          : "Gera uma legenda adaptada pra cada rede selecionada"
-                      }
-                    >
-                      <Sparkles className="h-3.5 w-3.5 mr-1.5 text-primary" />
-                      Por plataforma
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={recording ? "destructive" : "outline"}
-                      onClick={recording ? stopRecording : startRecording}
-                      disabled={transcribing}
-                      className="h-8"
-                    >
-                      {transcribing ? (
-                        <><Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> Transcrevendo…</>
-                      ) : recording ? (
-                        <><Square className="h-3.5 w-3.5 mr-1.5" /> Parar</>
-                      ) : (
-                        <><Mic className="h-3.5 w-3.5 mr-1.5" /> Ditar</>
-                      )}
-                    </Button>
-                  </div>
-                </div>
-                <Textarea rows={3} value={form.caption} onChange={(e) => setForm({ ...form, caption: e.target.value })} />
-              </div>
-              <div className="grid gap-2">
-                <Label>Observações</Label>
-                <Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
-              </div>
+              <PostContentSection
+                caption={form.caption}
+                notes={form.notes}
+                onCaptionChange={handleCaptionChange}
+                onNotesChange={handleNotesChange}
+                improving={improving}
+                onImproveCopy={improveCopy}
+                canOpenPlatformCaptions={canOpenPlatformCaptions}
+                platformCaptionsTitle={platformCaptionsTitle}
+                onOpenPlatformCaptions={handleOpenPlatformCaptions}
+                recording={recording}
+                transcribing={transcribing}
+                onStartRecording={startRecording}
+                onStopRecording={stopRecording}
+              />
 
               {!post && (
                 <PostRecurrenceSection
@@ -955,7 +874,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
 
           {post && (
             <TabsContent value="historico" className="mt-4">
-              <PostHistory postId={post.id} />
+              <PostHistorySection postId={post.id} />
             </TabsContent>
           )}
         </Tabs>
@@ -992,10 +911,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         notes={form.notes}
         type={form.type}
         platforms={form.platforms}
-        onUseAsMain={(text) => {
-          captionBackupRef.current = form.caption;
-          setForm((f) => ({ ...f, caption: text }));
-        }}
+        onUseAsMain={handlePlatformCaptionsUseAsMain}
       />
     </Dialog>
   );
