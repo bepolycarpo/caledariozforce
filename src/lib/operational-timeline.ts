@@ -103,7 +103,7 @@ type DbActivityRow = {
   checklist_item_id: string | null;
   actor_id: string | null;
   event_type: string;
-  metadata: Record<string, unknown> | null;
+  metadata: unknown;
   created_at: string;
 };
 
