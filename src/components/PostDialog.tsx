@@ -222,6 +222,11 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         platforms: post.platforms ?? [],
         birthday_user_ids: post.birthday_user_ids ?? [],
         script_id: post.script_id ?? null,
+        priority: normalizePriority(post.priority),
+        is_blocked: Boolean(post.is_blocked),
+        blocked_reason: post.blocked_reason ?? "",
+        next_action: post.next_action ?? "",
+        unblock_expected_at: post.unblock_expected_at ?? "",
       });
     } else {
       // Try to restore draft
