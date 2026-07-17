@@ -28,6 +28,7 @@ const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy.tsx"));
 const Operations = lazy(() => import("./pages/Operations.tsx"));
 const OperationsPanel = lazy(() => import("./pages/OperationsPanel.tsx"));
 const Help = lazy(() => import("./pages/Help.tsx"));
+const PendingItems = lazy(() => import("./pages/PendingItems.tsx"));
 
 const queryClient = new QueryClient();
 
