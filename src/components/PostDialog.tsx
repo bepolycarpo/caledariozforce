@@ -65,7 +65,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     birthday_user_ids: [] as string[],
     script_id: null as string | null,
   });
-  const [profiles, setProfiles] = useState<Array<{ id: string; display_name: string | null; email: string; avatar_url: string | null }>>([]);
+  const [profiles, setProfiles] = useState<PostDialogProfile[]>([]);
   const [saving, setSaving] = useState(false);
   const GCAL_PREF_KEY = "postdialog:syncGoogleCalendar";
   const [syncToGoogle, setSyncToGoogle] = useState<boolean>(() => {
