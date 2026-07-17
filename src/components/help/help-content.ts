@@ -1,0 +1,230 @@
+/**
+ * Conteúdo centralizado da ajuda contextual (Onda 6.0).
+ *
+ * Cada tópico é versionado. Aumente `version` apenas quando o tutorial
+ * mudar de forma significativa — pequenos ajustes de texto não contam.
+ */
+
+import type { HelpTopic } from "./types";
+
+export const HELP_TOPICS: HelpTopic[] = [
+  {
+    id: "agenda",
+    title: "Ajuda — Agenda",
+    description: "Organize e acompanhe conteúdos, compromissos e atividades por data.",
+    quickStart: [
+      "Escolha a visualização desejada (calendário, semana ou lista).",
+      "Use os filtros da lateral para encontrar itens.",
+      "Clique em um item para abrir os detalhes.",
+      "Use Novo para criar um registro.",
+    ],
+    tutorialSteps: [
+      {
+        id: "welcome",
+        title: "Bem-vindo à Agenda",
+        description: "Aqui você acompanha todas as postagens, eventos e produções em um só lugar.",
+      },
+      {
+        id: "view-selector",
+        title: "Alterne a visualização",
+        description: "Use os botões para trocar entre calendário, semana, lista, eventos e outros modos.",
+        target: "agenda-view-selector",
+        placement: "bottom",
+        optional: true,
+      },
+      {
+        id: "today",
+        title: "Central do dia",
+        description: "Aqui aparecem as pendências de hoje, atrasados e itens aguardando revisão.",
+        target: "agenda-today-center",
+        placement: "top",
+        optional: true,
+      },
+    ],
+    faq: [
+      {
+        question: "Como filtrar por tipo ou status?",
+        answer: "Use os filtros na lateral (desktop) ou abra o menu no mobile para ajustar tipo, status e conclusão.",
+      },
+      {
+        question: "Posso buscar rapidamente por uma postagem?",
+        answer: "Sim. Use Ctrl+K (ou o ícone de busca) para abrir a busca global.",
+      },
+    ],
+    version: 1,
+  },
+  {
+    id: "daily-view",
+    title: "Ajuda — Dia a Dia",
+    description: "Acompanhe e conclua as atividades operacionais de cada dia.",
+    quickStart: [
+      "Escolha entre Produções ou RPG ZFORCE.",
+      "Use os filtros para encontrar uma atividade.",
+      "Clique em uma atividade para abrir os detalhes.",
+      "Marque como concluída ao finalizar.",
+    ],
+    tutorialSteps: [
+      {
+        id: "welcome",
+        title: "Bem-vindo ao Dia a Dia",
+        description: "Este é o centro operacional do dia — produções, roteiros e planejamento de gravação.",
+      },
+      {
+        id: "new-item",
+        title: "Criar nova atividade",
+        description: "Use o botão Novo para adicionar uma produção, roteiro ou dia de gravação.",
+        target: "daily-new-button",
+        placement: "left",
+        optional: true,
+      },
+      {
+        id: "filters",
+        title: "Filtros e busca",
+        description: "Use os filtros para reduzir a lista por tipo, status, responsável ou data.",
+        target: "daily-filters",
+        placement: "bottom",
+        optional: true,
+      },
+    ],
+    faq: [
+      {
+        question: "Concluir remove o item da lista?",
+        answer: "Não. O item permanece como registro. Você pode ocultar concluídos pelo filtro ou reabrir com Desfazer.",
+      },
+      {
+        question: "Posso duplicar uma atividade?",
+        answer: "Sim, pelo menu de cada card você encontra a opção Duplicar.",
+      },
+    ],
+    version: 1,
+  },
+  {
+    id: "alerts",
+    title: "Ajuda — Central de Alertas",
+    description: "Acompanhe avisos automáticos e manuais que precisam de atenção.",
+    quickStart: [
+      "Confira os alertas ativos.",
+      "Abra um alerta para entender sua origem.",
+      "Execute a ação recomendada.",
+      "Consulte o histórico quando necessário.",
+    ],
+    faq: [
+      {
+        question: "Quem recebe os alertas automáticos?",
+        answer: "Depende de cada automação. Verifique a aba Automações para ver os destinatários configurados.",
+      },
+    ],
+    version: 1,
+  },
+  {
+    id: "events",
+    title: "Ajuda — Eventos",
+    description: "Planeje e acompanhe eventos, coberturas e suas informações operacionais.",
+    quickStart: [
+      "Veja os KPIs para localizar próximos eventos ou os de hoje.",
+      "Filtre por período usando os cartões superiores.",
+      "Clique em um evento para abrir os detalhes.",
+      "Use Nova cobertura para criar um evento.",
+    ],
+    tutorialSteps: [
+      {
+        id: "welcome",
+        title: "Modo Cobertura",
+        description: "Aqui você vê tudo que a ZForce está cobrindo — presencial ou remoto.",
+      },
+      {
+        id: "new-event",
+        title: "Criar cobertura",
+        description: "Use este botão para registrar um novo evento com data, local e responsáveis.",
+        target: "events-new-button",
+        placement: "left",
+        optional: true,
+      },
+    ],
+    faq: [
+      {
+        question: "Posso exportar eventos para meu calendário?",
+        answer: "Sim, use o botão .ics para exportar e importar no Google, Outlook ou Apple.",
+      },
+    ],
+    version: 1,
+  },
+  {
+    id: "equipment",
+    title: "Ajuda — Equipamentos",
+    description: "Cadastre equipamentos e acompanhe disponibilidade, utilização e reservas.",
+    quickStart: [
+      "Filtre por status ou categoria.",
+      "Abra um equipamento para ver detalhes e histórico.",
+      "Use Novo equipamento para cadastrar.",
+      "Exporte para CSV quando precisar de um relatório.",
+    ],
+    faq: [
+      {
+        question: "Como marcar um equipamento como indisponível?",
+        answer: "Abra o equipamento e altere o status. As mudanças ficam registradas no histórico.",
+      },
+    ],
+    version: 1,
+  },
+  {
+    id: "contacts",
+    title: "Ajuda — Contatos",
+    description: "Consulte e organize pessoas, responsáveis e informações de contato.",
+    quickStart: [
+      "Busque um contato pelo nome ou grupo.",
+      "Abra um contato para ver detalhes.",
+      "Use Novo contato para adicionar alguém.",
+    ],
+    version: 1,
+  },
+  {
+    id: "chat",
+    title: "Ajuda — Chat",
+    description: "Troque mensagens rápidas com a equipe dentro do sistema.",
+    quickStart: [
+      "Selecione uma pessoa para abrir a conversa.",
+      "Digite sua mensagem e envie.",
+      "Presença online aparece ao lado do nome.",
+    ],
+    version: 1,
+  },
+  {
+    id: "links",
+    title: "Ajuda — Links",
+    description: "Guarde e consulte links importantes da operação.",
+    quickStart: [
+      "Busque pelo título ou descrição do link.",
+      "Clique para abrir o link em nova aba.",
+      "Use Novo link para adicionar.",
+    ],
+    version: 1,
+  },
+  {
+    id: "help-center",
+    title: "Como usar a ajuda",
+    description: "Aprenda a navegar pela central de ajuda do Agenda ZFORCE.",
+    quickStart: [
+      "Abra uma tela do Agenda ZFORCE.",
+      "Clique no botão Ajuda no cabeçalho.",
+      "Leia o guia rápido e as perguntas frequentes.",
+      "Inicie o tutorial para conhecer os principais controles.",
+      "Use Pular caso não queira continuar — você pode reiniciar depois.",
+    ],
+    faq: [
+      {
+        question: "O tutorial vai reaparecer sozinho?",
+        answer: "Não. Após concluir ou pular, ele só volta se você clicar em Reiniciar tutorial.",
+      },
+      {
+        question: "Onde encontro toda a ajuda?",
+        answer: "Na Central de Ajuda, acessível pelo endereço /ajuda ou pelo menu.",
+      },
+    ],
+    version: 1,
+  },
+];
+
+export function getHelpTopic(id: string): HelpTopic | undefined {
+  return HELP_TOPICS.find((t) => t.id === id);
+}
