@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,17 +10,21 @@ import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
 import { notifyNewPost } from "@/lib/push";
-import { Trash2, Upload, X, CheckCircle2, Mic, Square, Loader2, Plus, Link2, Cake, Search, Sparkles } from "lucide-react";
+import { Upload, X, CheckCircle2, Mic, Square, Loader2, Plus, Link2, Cake, Search, Sparkles } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
-import { DateQuickShortcuts } from "@/components/DateQuickShortcuts";
-import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
 import { celebratePodcastIfCompleted } from "@/lib/celebrate";
 import { PlatformCaptionsDialog } from "./PlatformCaptionsDialog";
 import { ScriptPicker } from "./ScriptPicker";
-import { StatusSelector } from "./StatusSelector";
+import {
+  PostDialogHeader,
+  PostBasicInfoSection,
+  PostSchedulingSection,
+  PostStatusSection,
+  PostDialogFooter,
+} from "./post-dialog";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
