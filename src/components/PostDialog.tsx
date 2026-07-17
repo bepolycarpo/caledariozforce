@@ -118,16 +118,15 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     if (!text) { toast.error("Escreva algo primeiro pra IA refinar"); return; }
     setImproving(true);
     try {
-      const { data, error } = await supabase.functions.invoke("improve-copy", {
-        body: { text, tone: "natural", platform: form.platforms?.[0] ?? "" },
+      const { improved, error } = await improveText({
+        text,
+        tone: "natural",
+        platform: form.platforms?.[0] ?? "",
       });
       if (error) {
-        const details = (error as any)?.context ? await (error as any).context.text().catch(() => "") : "";
-        console.error("improve-copy failed:", details || error.message);
         toast.error("Não consegui melhorar agora", { description: "Tente novamente em instantes." });
         return;
       }
-      const improved = (data as { improved?: string })?.improved?.trim();
       if (!improved || improved === text) { toast.info("O texto já está afiado ✨"); return; }
       captionBackupRef.current = text;
       setForm((f) => ({ ...f, caption: improved }));
@@ -154,14 +153,15 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     if (!text) { toast.error("Escreva um título primeiro"); return; }
     setImprovingTitle(true);
     try {
-      const { data, error } = await supabase.functions.invoke("improve-copy", {
-        body: { text, tone: "título curto, direto e chamativo para post de rede social", platform: form.platforms?.[0] ?? "" },
+      const { improved, error } = await improveText({
+        text,
+        tone: "título curto, direto e chamativo para post de rede social",
+        platform: form.platforms?.[0] ?? "",
       });
       if (error) {
         toast.error("Não consegui melhorar agora", { description: "Tente novamente em instantes." });
         return;
       }
-      const improved = (data as { improved?: string })?.improved?.trim();
       if (!improved || improved === text) { toast.info("O título já está afiado ✨"); return; }
       titleBackupRef.current = text;
       setForm((f) => ({ ...f, title: improved }));
@@ -184,54 +184,6 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   };
 
 
-  const startRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      audioStreamRef.current = stream;
-      const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
-      const rec = new MediaRecorder(stream, { mimeType: mime });
-      audioChunksRef.current = [];
-      rec.ondataavailable = (e) => { if (e.data.size > 0) audioChunksRef.current.push(e.data); };
-      rec.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(audioChunksRef.current, { type: mime });
-        if (blob.size < 2048) { toast.error("Gravação muito curta"); return; }
-        setTranscribing(true);
-        try {
-          const fd = new FormData();
-          const ext = mime === "audio/webm" ? "webm" : "mp4";
-          fd.append("file", blob, `recording.${ext}`);
-          const { data, error } = await supabase.functions.invoke("voice-to-post", { body: fd });
-          if (error) throw error;
-          const text = (data as { text?: string })?.text?.trim();
-          if (text) {
-            setForm((f) => ({ ...f, caption: f.caption ? `${f.caption}\n${text}` : text }));
-            toast.success("Transcrição adicionada");
-          } else {
-            toast.error("Não foi possível transcrever");
-          }
-        } catch (e) {
-          console.error(e);
-          toast.error("Falha ao transcrever áudio");
-        } finally {
-          setTranscribing(false);
-        }
-      };
-      rec.start();
-      mediaRecorderRef.current = rec;
-      setRecording(true);
-    } catch (e) {
-      console.error(e);
-      toast.error("Não foi possível acessar o microfone");
-    }
-  };
-
-  const stopRecording = () => {
-    mediaRecorderRef.current?.stop();
-    setRecording(false);
-  };
-
-  const DRAFT_KEY = "zforces:post-draft";
 
   useEffect(() => {
     if (!open) return;
