@@ -1,4 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("push");
 
 // VAPID public key — safe to ship in client
 export const VAPID_PUBLIC_KEY =
