@@ -107,7 +107,7 @@ function DailyItemCardBase({
 
       <div className="flex items-start justify-between gap-2 mb-2 pr-8">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 mb-0.5">
+          <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
             <span className={`inline-flex h-4 w-4 rounded items-center justify-center ${kindMeta.tint}`}>
               <kindMeta.icon className={`h-2.5 w-2.5 ${kindMeta.accent}`} />
             </span>
@@ -115,6 +115,8 @@ function DailyItemCardBase({
               <span className={`h-1.5 w-1.5 rounded-full ${stMeta.dot}`} />
               {stMeta.short}
             </span>
+            <PriorityBadge priority={item.priority} />
+            {item.is_blocked && <BlockedBadge reason={item.blocked_reason} />}
           </div>
           <h4 className={`font-semibold text-sm leading-tight group-hover:text-primary transition line-clamp-2 ${item.completed ? "line-through text-muted-foreground" : ""}`}>
             {item.completed && <Check className="inline h-3.5 w-3.5 mr-1 text-emerald-600" />}
