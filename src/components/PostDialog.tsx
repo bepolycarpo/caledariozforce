@@ -10,9 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
 import { notifyNewPost } from "@/lib/push";
-import { Upload, X, CheckCircle2, Mic, Square, Loader2, Plus, Link2, Cake, Search, Sparkles } from "lucide-react";
+import { Upload, X, Mic, Square, Loader2, Plus, Link2, Sparkles } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
 import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
 import { celebratePodcastIfCompleted } from "@/lib/celebrate";
@@ -24,6 +23,13 @@ import {
   PostSchedulingSection,
   PostStatusSection,
   PostDialogFooter,
+  PostSubmitterSection,
+  PostResponsibilitiesSection,
+  PostPlatformsSection,
+  PostRecurrenceSection,
+  PostCompletionToggle,
+  BirthdayIntegrantesPicker,
+  type PostDialogProfile,
 } from "./post-dialog";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
