@@ -3,11 +3,18 @@ import { Link } from "react-router-dom";
 import { NotificationBell } from "@/components/NotificationBell";
 import { EnableNotificationsButton } from "@/components/EnableNotificationsButton";
 import { CombatHUD } from "@/components/CombatHUD";
+import { HelpButton } from "@/components/help";
 import type { Post } from "@/lib/posts";
 import type { useNotifications } from "@/hooks/use-notifications";
 
 interface Props {
   title: string;
+  subtitle?: string;
+  onOpenCommandPalette: () => void;
+  onOpenPost?: (p: Post) => void;
+  notifications?: ReturnType<typeof useNotifications>;
+  helpTopicId?: string;
+}
   subtitle?: string;
   onOpenCommandPalette: () => void;
   onOpenPost?: (p: Post) => void;
