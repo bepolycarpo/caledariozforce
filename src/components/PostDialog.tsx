@@ -753,6 +753,14 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 autoFocusReason={autoFocusReason}
               />
 
+              {post ? (
+                <OperationalChecklist postId={post.id} />
+              ) : (
+                <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                  Salve o post para adicionar etapas ao checklist.
+                </div>
+              )}
+
               <PostCoverSection
                 coverUrl={form.cover_url}
                 uploading={uploading}
