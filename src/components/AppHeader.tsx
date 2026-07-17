@@ -60,6 +60,7 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, n
 
         <EnableNotificationsButton compact />
         <NotificationBell onOpenPost={onOpenPost} shared={notifications} />
+        {helpTopicId && <HelpButton topicId={helpTopicId} />}
       </div>
     </div>
   );
