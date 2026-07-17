@@ -89,9 +89,6 @@ export default function OperationsPanel() {
     });
     return limitSectionItems(filtered, SECTION_LIMIT);
   }, [pendingBase, pendingFilter]);
-  // Mantido para eventual reuso (não referenciado abaixo, evita ruído de lint).
-  void filterOverdueItems;
-  void sortOperationItems;
   const teamRows = useMemo(
     () => limitSectionItems(groupItemsByResponsible(items), SECTION_LIMIT),
     [items],
