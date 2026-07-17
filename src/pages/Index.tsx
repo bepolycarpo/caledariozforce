@@ -487,6 +487,7 @@ const Index = () => {
             onOpenCommandPalette={() => setCmdOpen(true)}
             onOpenPost={openEdit}
             notifications={notifications}
+            helpTopicId={view === "daily" ? "daily-view" : view === "events" ? "events" : view === "equipment" ? "equipment" : view === "contacts" ? "contacts" : view === "links" ? "links" : "agenda"}
           />
 
           <div className="flex flex-col gap-4 mb-6 no-print">
