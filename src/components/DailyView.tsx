@@ -61,11 +61,14 @@ export function DailyView({ defaultUserName }: Props) {
   const [actionItem, setActionItem] = useState<DailyItem | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<DailyItem | null>(null);
 
+  // Mantém o input imediato; adia a filtragem para reduzir travamentos em listas grandes.
+  const deferredSearch = useDeferredValue(search);
+
   const responsibleOptions = useMemo(() => collectResponsibleOptions(items), [items]);
   const kpis = useMemo(() => computeKpis(items), [items]);
   const filtered = useMemo(
-    () => filterAndSortItems(items, { search, kindFilter, statusFilter, dateFilter, responsibleFilter, hideDone, sort }),
-    [items, search, kindFilter, statusFilter, dateFilter, responsibleFilter, hideDone, sort],
+    () => filterAndSortItems(items, { search: deferredSearch, kindFilter, statusFilter, dateFilter, responsibleFilter, hideDone, sort }),
+    [items, deferredSearch, kindFilter, statusFilter, dateFilter, responsibleFilter, hideDone, sort],
   );
   const grouped = useMemo(() => groupByKind(filtered), [filtered]);
   const itemsById = useMemo(() => {
