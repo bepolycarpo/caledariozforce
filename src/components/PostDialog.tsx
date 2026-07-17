@@ -53,8 +53,15 @@ import {
   PostDriveLinksSection,
   PostHistorySection,
   PostGoogleCalendarSection,
+  PostOperationalSection,
   type PostDialogProfile,
 } from "./post-dialog";
+import {
+  clearBlockedFields,
+  normalizePriority,
+  validateBlockedState,
+  type OperationalPriority,
+} from "@/lib/operational-priority";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
