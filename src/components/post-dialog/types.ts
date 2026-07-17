@@ -26,3 +26,14 @@ export interface PostFormState {
 
 /** Handler que aceita atualizações parciais do formulário. */
 export type PostFormPatch = (patch: Partial<PostFormState>) => void;
+
+/**
+ * Perfil enxuto usado por seções que listam integrantes (aniversariantes, etc.).
+ * Reflete a query atual em PostDialog.tsx: id, display_name, email, avatar_url.
+ */
+export interface PostDialogProfile {
+  id: string;
+  display_name: string | null;
+  email: string;
+  avatar_url: string | null;
+}
