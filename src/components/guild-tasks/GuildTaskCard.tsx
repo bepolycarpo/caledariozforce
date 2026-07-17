@@ -157,11 +157,11 @@ export const GuildTaskCard = memo(function GuildTaskCard({
             )}
             <ConfirmDeleteButton
               onConfirm={() => onDelete(task)}
-              label="Excluir tarefa"
+              title="Excluir tarefa"
               description={`Excluir "${task.title}"? Essa ação não pode ser desfeita.`}
-            >
-              <Trash2 className="h-4 w-4" />
-            </ConfirmDeleteButton>
+              triggerAriaLabel="Excluir tarefa"
+              triggerLabel={<Trash2 className="h-4 w-4" />}
+            />
           </>
         )}
       </div>
