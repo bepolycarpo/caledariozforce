@@ -15,13 +15,8 @@ interface Props {
   notifications?: ReturnType<typeof useNotifications>;
   helpTopicId?: string;
 }
-  subtitle?: string;
-  onOpenCommandPalette: () => void;
-  onOpenPost?: (p: Post) => void;
-  notifications?: ReturnType<typeof useNotifications>;
-}
 
-export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, notifications }: Props) {
+export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, notifications, helpTopicId }: Props) {
   return (
     <div className="no-print mb-5 space-y-3">
       <CombatHUD />
