@@ -130,7 +130,7 @@ export default function GuildTasks() {
             </p>
           </div>
           <XpBadge />
-          <HelpButton topicId="tarefas-da-guilda" variant="ghost" />
+          <HelpButton topicId="tarefas-da-guilda" />
           {canManage && (
             <Button
               onClick={() => {
@@ -165,11 +165,11 @@ export default function GuildTasks() {
         ) : filtered.length === 0 ? (
           <EmptyState
             title="Nenhuma tarefa por aqui"
-            description={
+            hints={[
               canManage
                 ? "Crie a primeira missão da Guilda para começar a delegar."
-                : "Você está em dia! Nenhuma tarefa aberta no momento."
-            }
+                : "Você está em dia! Nenhuma tarefa aberta no momento.",
+            ]}
           />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
