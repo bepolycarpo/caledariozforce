@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronDown,
   FilterX,
+  HelpCircle,
   Instagram,
   LogOut,
   MessageCircle,
@@ -161,6 +162,10 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
 
       <Button asChild variant="outline" className="w-full" size="lg">
         <Link to="/operacoes"><Target className="h-4 w-4 mr-2" /> Central de Operações</Link>
+      </Button>
+
+      <Button asChild variant="ghost" className="w-full" size="sm">
+        <Link to="/ajuda"><HelpCircle className="h-4 w-4 mr-2" /> Central de Ajuda</Link>
       </Button>
 
 
