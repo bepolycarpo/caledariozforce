@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Clock, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { OperationItem } from "./types";
+import { PriorityBadge, BlockedBadge } from "@/components/operational";
+import { formatBlockedReason } from "@/lib/operational-priority";
 
 /**
  * Linha compacta usada em Meu Dia, Pendências e Eventos.
@@ -15,6 +17,7 @@ export const OperationsItemRow = memo(function OperationsItemRow({
   item: OperationItem;
   hint?: string;
 }) {
+  const blockedShort = item.isBlocked ? formatBlockedReason(item.blockedReason, 40) : "";
   return (
     <Link
       to={item.href}
@@ -35,13 +38,27 @@ export const OperationsItemRow = memo(function OperationsItemRow({
         )}
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block truncate font-medium text-foreground/90">{item.title}</span>
+        <span className="flex items-center gap-1.5 flex-wrap">
+          <span className="truncate font-medium text-foreground/90">{item.title}</span>
+          <PriorityBadge priority={item.priority} />
+          {item.isBlocked && <BlockedBadge reason={item.blockedReason} />}
+        </span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
           <span className="uppercase tracking-wide">{item.sourceLabel}</span>
           {item.time && <span>{item.time}</span>}
           {item.responsible && <span className="truncate max-w-[10rem]">{item.responsible}</span>}
           {hint && <span className="text-destructive">{hint}</span>}
         </span>
+        {item.isBlocked && blockedShort && (
+          <span className="mt-0.5 block truncate text-[11px] text-destructive/90" title={item.blockedReason ?? undefined}>
+            {blockedShort}
+          </span>
+        )}
+        {item.isBlocked && item.nextAction && (
+          <span className="mt-0.5 block truncate text-[11px] text-muted-foreground" title={item.nextAction}>
+            Próxima ação: {item.nextAction}
+          </span>
+        )}
       </span>
       <ArrowRight aria-hidden className="mt-1 h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
     </Link>
