@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/EmptyState";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import AutomationsTab from "@/components/alerts/AutomationsTab";
+import { HelpButton } from "@/components/help";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -66,7 +67,7 @@ export default function Alerts() {
             <Bell className="h-5 w-5 text-primary" />
             <h1 className="text-xl sm:text-2xl font-bold">Central de Alertas</h1>
           </div>
-          <div className="w-16" />
+          <HelpButton topicId="alerts" />
         </header>
 
         <p className="text-sm text-muted-foreground">
