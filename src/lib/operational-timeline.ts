@@ -111,6 +111,9 @@ export function normalizeActivity(row: DbActivityRow): OperationalActivity {
   const type = (OPERATIONAL_EVENT_TYPES as readonly string[]).includes(row.event_type)
     ? (row.event_type as OperationalEventType)
     : ("item_created" as OperationalEventType);
+  const meta = row.metadata && typeof row.metadata === "object" && !Array.isArray(row.metadata)
+    ? (row.metadata as Record<string, unknown>)
+    : {};
   return {
     id: row.id,
     postId: row.post_id,
@@ -118,7 +121,7 @@ export function normalizeActivity(row: DbActivityRow): OperationalActivity {
     checklistItemId: row.checklist_item_id,
     actorId: row.actor_id,
     eventType: type,
-    metadata: (row.metadata ?? {}) as Record<string, unknown>,
+    metadata: meta,
     createdAt: row.created_at,
   };
 }
