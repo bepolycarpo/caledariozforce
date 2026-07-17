@@ -100,7 +100,14 @@ export function useGuildTasks() {
 
   const updateTask = useCallback(
     async (id: string, input: UpdateGuildTaskInput) => {
-      const patch: Record<string, unknown> = {};
+      const patch: {
+        title?: string;
+        description?: string | null;
+        assigned_to?: string;
+        priority?: GuildTaskPriority;
+        status?: GuildTaskStatus;
+        due_date?: string | null;
+      } = {};
       if (input.title !== undefined) patch.title = input.title.trim();
       if (input.description !== undefined)
         patch.description = input.description?.trim() || null;
