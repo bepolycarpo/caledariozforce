@@ -1,5 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Post } from "@/lib/posts";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("post-notifications");
 
 /**
  * Serviços de notificação por e-mail para posts.
@@ -15,7 +18,7 @@ async function fetchRecipients(flagColumn: "notify_new_post" | "notify_approval_
     .eq("active", true)
     .eq(flagColumn, true);
   if (error) {
-    console.warn("recipients fetch failed", error);
+    log.warn("recipients fetch failed", error);
     return [];
   }
   return (rows ?? []).map((r: any) => r.email).filter(Boolean);
@@ -46,7 +49,7 @@ export async function notifyNewPostByEmail(record: Post): Promise<void> {
             templateData,
           },
         })
-        .catch((e) => console.warn("email send failed", to, e))
+        .catch((e) => log.warn("email send failed", { to, error: e }))
     )
   );
 }
@@ -77,7 +80,7 @@ export async function sendApprovalPendingEmail(record: Post): Promise<void> {
             templateData,
           },
         })
-        .catch((e) => console.warn("email send failed", to, e))
+        .catch((e) => log.warn("email send failed", { to, error: e }))
     )
   );
 }
@@ -116,7 +119,7 @@ export async function sendDeletionReportEmail(record: Post): Promise<void> {
             templateData,
           },
         })
-        .catch((e) => console.warn("email send failed", to, e))
+        .catch((e) => log.warn("email send failed", { to, error: e }))
     )
   );
 }

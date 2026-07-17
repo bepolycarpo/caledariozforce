@@ -5,6 +5,9 @@ import { KIND_META, type DailyItem } from "@/lib/daily";
 import type { EventItem } from "@/lib/events";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("week-view");
 
 interface Props {
   posts: Post[];
@@ -60,7 +63,7 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
     const { data, error } = await supabase.from("posts").update({ date }).eq("id", post.id).select().single();
     if (error) { toast.error("Não foi possível mover"); return; }
     toast.success("Postagem movida");
-    if (data) supabase.functions.invoke("sync-google-calendar", { body: { action: "upsert", post: data } }).catch(() => {});
+    if (data) supabase.functions.invoke("sync-google-calendar", { body: { action: "upsert", post: data } }).catch((e) => log.warn("gcal upsert failed", e));
   };
 
   const postTop = (p: Post) => {

@@ -7,6 +7,9 @@
  */
 import type { DailyItem, ProductionData, RecordingDayData, ScriptData } from "./daily";
 import type { EventItem, EventCategory, EventStatus } from "./events";
+import { createLogger } from "./logger";
+
+const log = createLogger("daily-calendar-sync");
 
 export type EventDraft = Partial<EventItem> & { title: string; date: string };
 

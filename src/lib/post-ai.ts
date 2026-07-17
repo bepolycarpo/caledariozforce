@@ -1,4 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("post-ai");
 
 /**
  * Cliente assíncrono da Edge Function `improve-copy`.
@@ -26,8 +29,8 @@ export async function improveText({ text, tone, platform }: ImproveTextParams): 
     // Preserva o log detalhado que existia no shell.
     try {
       const details = (error as any)?.context ? await (error as any).context.text().catch(() => "") : "";
-      if (details) console.error("improve-copy failed:", details);
-      else console.error("improve-copy failed:", (error as any).message);
+      if (details) log.error("improve-copy failed", details);
+      else log.error("improve-copy failed", (error as any).message);
     } catch { /* noop */ }
     return { improved: null, error };
   }
