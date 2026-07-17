@@ -223,6 +223,91 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
     version: 1,
   },
+  {
+    id: "operations-panel",
+    title: "Ajuda — Painel de Operações",
+    description:
+      "Acompanhe o que exige atenção hoje, as pendências da equipe, os próximos eventos, os alertas e os indicadores da semana.",
+    quickStart: [
+      "Comece pelo bloco Meu Dia.",
+      "Revise as Pendências.",
+      "Consulte Aprovações, quando disponíveis.",
+      "Observe a distribuição da Equipe.",
+      "Confira Eventos e Alertas.",
+      "Use os Indicadores para acompanhar a semana.",
+    ],
+    tutorialSteps: [
+      {
+        id: "today",
+        title: "Meu Dia",
+        description:
+          "Aqui aparecem as atividades, compromissos e itens que precisam da sua atenção hoje. Atrasados aparecem primeiro.",
+        target: "operations-today",
+        placement: "bottom",
+      },
+      {
+        id: "pending",
+        title: "Pendências",
+        description:
+          "Itens atrasados ou incompletos. Comece pelos mais antigos e defina responsável ou data quando estiverem ausentes.",
+        target: "operations-pending",
+        placement: "bottom",
+      },
+      {
+        id: "approvals",
+        title: "Aprovações",
+        description:
+          "Área para trabalhos aguardando revisão. Estará disponível quando o workflow de aprovação for ativado.",
+        target: "operations-approvals",
+        placement: "top",
+        optional: true,
+      },
+      {
+        id: "team",
+        title: "Equipe",
+        description:
+          "Distribuição de itens em aberto por pessoa. Use como apoio operacional — não é uma avaliação de produtividade.",
+        target: "operations-team",
+        placement: "top",
+        optional: true,
+      },
+      {
+        id: "indicators",
+        title: "Indicadores da semana",
+        description:
+          "Compare planejados, concluídos e atrasados na semana atual. Ajuda a identificar gargalos rapidamente.",
+        target: "operations-indicators",
+        placement: "top",
+        optional: true,
+      },
+    ],
+    faq: [
+      {
+        question: "Os dados do painel são diferentes dos outros módulos?",
+        answer:
+          "Não. O painel apresenta resumos das informações já existentes no Agenda ZFORCE.",
+      },
+      {
+        question: "Como abro todos os itens de um bloco?",
+        answer: "Use o botão Ver todos ou clique no indicador correspondente.",
+      },
+      {
+        question: "Por que o bloco de Aprovações não aparece com itens?",
+        answer:
+          "Porque ainda não existe um workflow de aprovação dedicado. Quando estiver ativo, os itens aguardando decisão aparecerão aqui.",
+      },
+      {
+        question: "Os indicadores avaliam a produtividade das pessoas?",
+        answer:
+          "Não. Eles ajudam a entender a carga de trabalho e o andamento da operação.",
+      },
+      {
+        question: "Como assistir ao tutorial novamente?",
+        answer: "Clique em Ajuda no cabeçalho do painel e depois em Reiniciar tutorial.",
+      },
+    ],
+    version: 1,
+  },
 ];
 
 export function getHelpTopic(id: string): HelpTopic | undefined {
