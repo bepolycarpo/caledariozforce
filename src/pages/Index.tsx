@@ -33,7 +33,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { FilterChips } from "@/components/FilterChips";
 import { NotificationBell } from "@/components/NotificationBell";
 import { EnableNotificationsButton } from "@/components/EnableNotificationsButton";
-import { Sidebar, type ColorBy } from "@/components/Sidebar";
+import { LayoutSidebar as Sidebar, type ColorBy } from "@/components/LayoutSidebar";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { OnboardingTip } from "@/components/OnboardingTip";
 import { MissionsHomeBanner } from "@/components/rpg/MissionsHomeBanner";

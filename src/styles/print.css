@@ -1,0 +1,7 @@
+/* Print styles — extracted from index.css (Onda 2 CSS split). */
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 16px; }
+  .no-print { display: none !important; }
+}
