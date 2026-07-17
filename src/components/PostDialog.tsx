@@ -280,6 +280,11 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
           platforms: [],
           birthday_user_ids: [],
           script_id: null,
+          priority: "normal" as OperationalPriority,
+          is_blocked: false,
+          blocked_reason: "",
+          next_action: "",
+          unblock_expected_at: "",
         }));
       }
     }
