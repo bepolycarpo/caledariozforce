@@ -756,10 +756,13 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               />
 
               {post ? (
-                <OperationalChecklist postId={post.id} />
+                <>
+                  <OperationalChecklist postId={post.id} />
+                  <OperationalTimeline postId={post.id} />
+                </>
               ) : (
                 <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                  Salve o post para adicionar etapas ao checklist.
+                  Salve o post para adicionar etapas ao checklist e comentários.
                 </div>
               )}
 
