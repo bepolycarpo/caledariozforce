@@ -21,7 +21,6 @@ import {
   computeOperationsKpis,
   computeWeeklyIndicators,
   filterEventsInNextDays,
-  filterOverdueItems,
   filterTodayItems,
   groupItemsByResponsible,
   limitSectionItems,
