@@ -265,19 +265,14 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     if (!open || post) return;
     const isEmpty = !form.title && !form.caption && !form.notes && (form.drive_links?.length ?? 0) === 0 && (form.platforms?.length ?? 0) === 0;
     const t = setTimeout(() => {
-      try {
-        if (isEmpty) {
-          localStorage.removeItem(DRAFT_KEY);
-        } else {
-          localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
-        }
-      } catch { /* ignore */ }
+      if (isEmpty) clearPostDraft();
+      else savePostDraft(form);
     }, 600);
     return () => clearTimeout(t);
   }, [form, open, post]);
 
   const discardDraft = () => {
-    try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
+    clearPostDraft();
     setForm((f) => ({
       ...f,
       title: "",
