@@ -58,6 +58,7 @@ const App = () => (
                 <Route path="/unsubscribe" element={<Unsubscribe />} />
                 <Route path="/privacidade" element={<PrivacyPolicy />} />
                 <Route path="/operacoes" element={<ProtectedRoute><Operations /></ProtectedRoute>} />
+                <Route path="/painel" element={<ProtectedRoute><OperationsPanel /></ProtectedRoute>} />
                 <Route path="/ajuda" element={<ProtectedRoute><Help /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
