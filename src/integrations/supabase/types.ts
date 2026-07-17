@@ -2485,7 +2485,7 @@ export type Database = {
       zforce_recalc_level: { Args: { _xp: number }; Returns: number }
     }
     Enums: {
-      app_role: "admin" | "member" | "guild_master"
+      app_role: "admin" | "member" | "guild_master" | "master"
       contact_category:
         | "loja"
         | "cosplayer"
@@ -2650,7 +2650,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "member", "guild_master"],
+      app_role: ["admin", "member", "guild_master", "master"],
       contact_category: [
         "loja",
         "cosplayer",
