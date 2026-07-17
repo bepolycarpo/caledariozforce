@@ -48,6 +48,7 @@ import { RecordingDayForm } from "@/components/daily/RecordingDayForm";
 import { CalendarLinkBadge } from "@/components/daily/CalendarLinkBadge";
 import { PostOperationalSection } from "@/components/post-dialog";
 import { OperationalChecklist } from "@/components/operational-checklist";
+import { OperationalTimeline } from "@/components/operational-timeline";
 import {
   clearBlockedFields,
   normalizePriority,
@@ -384,12 +385,17 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
           />
 
           {item ? (
-            <OperationalChecklist dailyItemId={item.id} />
+            <>
+              <OperationalChecklist dailyItemId={item.id} />
+              <OperationalTimeline dailyItemId={item.id} />
+            </>
           ) : (
             <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-              Salve o item para adicionar etapas ao checklist.
+              Salve o item para adicionar etapas ao checklist e comentários.
             </div>
           )}
+
+
 
 
 

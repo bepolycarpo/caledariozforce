@@ -63,6 +63,7 @@ import {
   type OperationalPriority,
 } from "@/lib/operational-priority";
 import { OperationalChecklist } from "@/components/operational-checklist";
+import { OperationalTimeline } from "@/components/operational-timeline";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
@@ -755,10 +756,13 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               />
 
               {post ? (
-                <OperationalChecklist postId={post.id} />
+                <>
+                  <OperationalChecklist postId={post.id} />
+                  <OperationalTimeline postId={post.id} />
+                </>
               ) : (
                 <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                  Salve o post para adicionar etapas ao checklist.
+                  Salve o post para adicionar etapas ao checklist e comentários.
                 </div>
               )}
 
