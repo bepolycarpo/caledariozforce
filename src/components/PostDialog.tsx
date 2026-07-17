@@ -692,7 +692,68 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     [],
   );
 
+
+  // ---- Handlers estáveis para as seções da Onda 2.3 ---------------------
+  const handleCaptionChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, caption: v })),
+    [],
+  );
+  const handleNotesChange = useCallback(
+    (v: string) => setForm((f) => ({ ...f, notes: v })),
+    [],
+  );
+  const handleCoverRemove = useCallback(
+    () => setForm((f) => ({ ...f, cover_url: "" })),
+    [],
+  );
+  const handleOpenPlatformCaptions = useCallback(
+    () => setCaptionsDialogOpen(true),
+    [],
+  );
+  const handleScriptChange = useCallback(
+    (id: string | null) => setForm((f) => ({ ...f, script_id: id })),
+    [],
+  );
+  const handleScriptCopyToCaption = useCallback((text: string) => {
+    setForm((f) => {
+      captionBackupRef.current = f.caption;
+      return { ...f, caption: f.caption ? `${f.caption}\n\n${text}` : text };
+    });
+  }, []);
+  const handlePlatformCaptionsUseAsMain = useCallback((text: string) => {
+    setForm((f) => {
+      captionBackupRef.current = f.caption;
+      return { ...f, caption: text };
+    });
+  }, []);
+  const handleDriveLinkAdd = useCallback(() => {
+    setForm((f) => {
+      const len = f.drive_links.length;
+      const label = len === 0 ? "Capa" : len === 1 ? "Vídeo" : len === 2 ? "Descrição" : "Link";
+      return { ...f, drive_links: [...f.drive_links, { label, url: "" }] };
+    });
+  }, []);
+  const handleDriveLinkUpdate = useCallback(
+    (index: number, patch: Partial<DriveLink>) =>
+      setForm((f) => {
+        const next = f.drive_links.map((l, i) => (i === index ? { ...l, ...patch } : l));
+        return { ...f, drive_links: next };
+      }),
+    [],
+  );
+  const handleDriveLinkRemove = useCallback(
+    (index: number) =>
+      setForm((f) => ({ ...f, drive_links: f.drive_links.filter((_, i) => i !== index) })),
+    [],
+  );
+
   const hasDraftContent = Boolean(form.title || form.caption || form.notes);
+  const canOpenPlatformCaptions =
+    form.platforms.length > 0 && Boolean(form.title.trim() || form.caption.trim());
+  const platformCaptionsTitle =
+    form.platforms.length === 0
+      ? "Selecione uma plataforma primeiro"
+      : "Gera uma legenda adaptada pra cada rede selecionada";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
