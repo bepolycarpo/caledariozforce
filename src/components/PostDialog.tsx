@@ -6,6 +6,28 @@ import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
 import { notifyNewPost } from "@/lib/push";
+import { improveText } from "@/lib/post-ai";
+import { syncPostWithGoogleCalendar } from "@/lib/post-google-calendar";
+import {
+  notifyNewPostByEmail,
+  sendApprovalPendingEmail,
+  sendDeletionReportEmail,
+} from "@/lib/post-notifications";
+import {
+  POST_DRAFT_KEY,
+  loadPostDraft,
+  savePostDraft,
+  clearPostDraft,
+} from "@/lib/post-draft-storage";
+import {
+  cleanDriveLinks,
+  computeRecurrenceStepDays,
+  buildRecurrenceDates,
+  getNextDriveLinkLabel,
+  hasMeaningfulDraft,
+} from "@/lib/post-dialog-utils";
+import { usePostCoverUpload } from "@/hooks/use-post-cover-upload";
+import { usePostAudioTranscription } from "@/hooks/use-post-audio-transcription";
 
 import { PLATFORMS } from "@/lib/platforms";
 import { celebratePodcastIfCompleted } from "@/lib/celebrate";
