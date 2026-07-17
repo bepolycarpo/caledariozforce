@@ -1,18 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { POST_TYPES, POST_STATUSES, getDriveLinks, type Post, type DriveLink } from "@/lib/posts";
 import { toast } from "sonner";
 import { notifyNewPost } from "@/lib/push";
-import { Upload, X, Mic, Square, Loader2, Plus, Link2, Sparkles } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { PostHistory } from "./PostHistory";
 import { PLATFORMS } from "@/lib/platforms";
 import { celebratePodcastIfCompleted } from "@/lib/celebrate";
 import { PlatformCaptionsDialog } from "./PlatformCaptionsDialog";
@@ -29,6 +23,10 @@ import {
   PostRecurrenceSection,
   PostCompletionToggle,
   BirthdayIntegrantesPicker,
+  PostContentSection,
+  PostCoverSection,
+  PostDriveLinksSection,
+  PostHistorySection,
   type PostDialogProfile,
 } from "./post-dialog";
 
