@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("post-audio-transcription");
 
 /**
  * Hook de captura de áudio + transcrição para o PostDialog (Onda 2.5).
@@ -65,7 +68,7 @@ export function usePostAudioTranscription(
             toast.error("Não foi possível transcrever");
           }
         } catch (e) {
-          console.error(e);
+          log.error("transcribe failed", e);
           toast.error("Falha ao transcrever áudio");
         } finally {
           setTranscribing(false);
@@ -75,7 +78,7 @@ export function usePostAudioTranscription(
       mediaRecorderRef.current = rec;
       setRecording(true);
     } catch (e) {
-      console.error(e);
+      log.error("mic access failed", e);
       toast.error("Não foi possível acessar o microfone");
     }
   }, []);

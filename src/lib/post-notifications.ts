@@ -1,5 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Post } from "@/lib/posts";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("post-notifications");
 
 /**
  * Serviços de notificação por e-mail para posts.
