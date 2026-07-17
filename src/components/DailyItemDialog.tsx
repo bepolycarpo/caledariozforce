@@ -99,6 +99,11 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
       setResponsible(item.responsible ?? "");
       setNotes(item.notes ?? "");
       setData(item.data ?? defaultDataFor(item.kind));
+      setPriority(normalizePriority(item.priority));
+      setIsBlocked(Boolean(item.is_blocked));
+      setBlockedReason(item.blocked_reason ?? "");
+      setNextAction(item.next_action ?? "");
+      setUnblockAt(item.unblock_expected_at ?? "");
     } else {
       setKind(defaultKind);
       setTitle("");
@@ -106,7 +111,14 @@ export function DailyItemDialog({ open, onOpenChange, item, defaultKind = "produ
       setResponsible(defaultUserName ?? "");
       setNotes("");
       setData(defaultDataFor(defaultKind));
+      setPriority("normal");
+      setIsBlocked(false);
+      setBlockedReason("");
+      setNextAction("");
+      setUnblockAt("");
     }
+    setReasonError(null);
+    setAutoFocusReason(false);
   }, [open, item, defaultKind, defaultUserName]);
 
   function handleKindChange(nextKind: DailyKind) {
