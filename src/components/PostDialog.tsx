@@ -251,6 +251,11 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
             platforms: Array.isArray(draft.platforms) ? draft.platforms : [],
             birthday_user_ids: Array.isArray(draft.birthday_user_ids) ? draft.birthday_user_ids : [],
             script_id: typeof draft.script_id === "string" ? draft.script_id : null,
+            priority: normalizePriority(draft.priority),
+            is_blocked: Boolean(draft.is_blocked),
+            blocked_reason: typeof draft.blocked_reason === "string" ? draft.blocked_reason : "",
+            next_action: typeof draft.next_action === "string" ? draft.next_action : "",
+            unblock_expected_at: typeof draft.unblock_expected_at === "string" ? draft.unblock_expected_at : "",
           });
           restored = true;
           toast.info("Rascunho recuperado", { description: "Continuando de onde você parou." });
