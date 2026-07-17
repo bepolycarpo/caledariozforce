@@ -48,6 +48,7 @@ import { RecordingDayForm } from "@/components/daily/RecordingDayForm";
 import { CalendarLinkBadge } from "@/components/daily/CalendarLinkBadge";
 import { PostOperationalSection } from "@/components/post-dialog";
 import { OperationalChecklist } from "@/components/operational-checklist";
+import { OperationalTimeline } from "@/components/operational-timeline";
 import {
   clearBlockedFields,
   normalizePriority,
