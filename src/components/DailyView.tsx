@@ -226,12 +226,12 @@ export function DailyView({ defaultUserName }: Props) {
           ) : view === "list" ? (
             <ListMode
               items={filtered}
-              onOpen={openEditItem}
-              onDuplicate={handleDuplicate}
-              onPrint={printDailyItem}
-              onDelete={setConfirmDelete}
-              onComplete={handleComplete}
-              onUncomplete={handleUncomplete}
+              onOpen={cardOnOpen}
+              onDuplicate={cardOnDuplicate}
+              onPrint={cardOnPrint}
+              onDelete={cardOnDelete}
+              onComplete={cardOnComplete}
+              onUncomplete={cardOnUncomplete}
             />
           ) : (
             <div className="space-y-6">
