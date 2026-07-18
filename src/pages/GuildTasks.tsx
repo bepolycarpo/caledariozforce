@@ -13,7 +13,7 @@ import {
   GuildTaskCard,
   GuildTaskDialog,
 } from "@/components/guild-tasks";
-import { isActionable, type GuildTask, type GuildTaskStatus } from "@/lib/guild-tasks";
+import { isActionable, xpForCompletion, type GuildTask, type GuildTaskStatus } from "@/lib/guild-tasks";
 import { XpBadge } from "@/components/XpBadge";
 
 type Filter = "all" | "mine" | GuildTaskStatus;
@@ -67,7 +67,15 @@ export default function GuildTasks() {
         await updateTask(task.id, { status: next as GuildTaskStatus });
       }
       if (next === "completed") {
-        toast({ title: "Missão concluída 🎉", description: "XP creditada em breve." });
+        const firstTime = !task.completed_at;
+        toast({
+          title: firstTime
+            ? `Missão concluída 🎉 +${xpForCompletion(task.priority)} XP`
+            : "Missão concluída novamente",
+          description: firstTime
+            ? "XP creditado à sua ficha."
+            : "XP só é concedido na primeira conclusão — sem duplicação.",
+        });
       }
     } catch (err) {
       toast({
