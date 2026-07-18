@@ -67,7 +67,15 @@ export default function GuildTasks() {
         await updateTask(task.id, { status: next as GuildTaskStatus });
       }
       if (next === "completed") {
-        toast({ title: "Missão concluída 🎉", description: "XP creditada em breve." });
+        const firstTime = !task.completed_at;
+        toast({
+          title: firstTime
+            ? `Missão concluída 🎉 +${xpForCompletion(task.priority)} XP`
+            : "Missão concluída novamente",
+          description: firstTime
+            ? "XP creditado à sua ficha."
+            : "XP só é concedido na primeira conclusão — sem duplicação.",
+        });
       }
     } catch (err) {
       toast({
