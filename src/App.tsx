@@ -31,6 +31,7 @@ const Help = lazy(() => import("./pages/Help.tsx"));
 const PendingItems = lazy(() => import("./pages/PendingItems.tsx"));
 const GuildTasks = lazy(() => import("./pages/GuildTasks.tsx"));
 const MySpace = lazy(() => import("./pages/MySpace.tsx"));
+const Guild = lazy(() => import("./pages/Guild.tsx"));
 
 const queryClient = new QueryClient();
 
