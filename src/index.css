@@ -204,6 +204,20 @@
     background: hsl(var(--primary) / 0.25);
     color: hsl(var(--foreground));
   }
+
+  /* Respeita prefers-reduced-motion em toda a aplicação.
+     Mantém micro-transições instantâneas em vez de bloqueá-las (evita
+     quebrar componentes que dependem de transitionend). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 @layer components {
