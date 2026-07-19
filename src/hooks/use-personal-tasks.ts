@@ -46,7 +46,7 @@ export function usePersonalTasks() {
     load().finally(() => setLoading(false));
 
     const channel = supabase
-      .channel(`personal_tasks_${user.id}`)
+      .channel(`personal_tasks_${user.id}_${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         {
