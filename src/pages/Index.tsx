@@ -137,6 +137,7 @@ type MainViewProps = {
   userName: string;
   onNavigateMonth: (d: Date) => void;
   onSelectPost: (p: Post) => void;
+  onEditPost: (p: Post) => void;
   onSelectEvent: (ev: EventItem) => void;
   onSelectDaily: (it: DailyItem) => void;
   onCreatePostAt: (date?: string) => void;
