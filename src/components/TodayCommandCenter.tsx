@@ -192,6 +192,19 @@ export function TodayCommandCenter({
     data.upcomingEventsCount === 0 &&
     data.pendingDailyCount === 0;
 
+  const [collapsed, setCollapsed] = useState<boolean>(() => safeStorage.get(COLLAPSE_KEY) === "1");
+  useEffect(() => {
+    safeStorage.set(COLLAPSE_KEY, collapsed ? "1" : "0");
+  }, [collapsed]);
+
+  const totalPending =
+    data.todayPendingCount +
+    data.overdueCount +
+    data.editingCount +
+    data.awaitingReviewCount +
+    data.upcomingEventsCount +
+    data.pendingDailyCount;
+
   return (
     <section
       aria-label="Hoje na ZFORCE"
