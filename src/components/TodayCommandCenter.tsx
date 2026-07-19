@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CalendarClock,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   Film,
   ListChecks,
@@ -12,6 +13,9 @@ import {
 import type { Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
 import type { DailyItem } from "@/lib/daily";
+import { safeStorage } from "@/lib/safe-storage";
+
+const COLLAPSE_KEY = "zforce:today-command-collapsed";
 
 type Tone = "primary" | "destructive" | "editando" | "review" | "warning" | "success";
 
@@ -188,6 +192,19 @@ export function TodayCommandCenter({
     data.upcomingEventsCount === 0 &&
     data.pendingDailyCount === 0;
 
+  const [collapsed, setCollapsed] = useState<boolean>(() => safeStorage.get(COLLAPSE_KEY) === "1");
+  useEffect(() => {
+    safeStorage.set(COLLAPSE_KEY, collapsed ? "1" : "0");
+  }, [collapsed]);
+
+  const totalPending =
+    data.todayPendingCount +
+    data.overdueCount +
+    data.editingCount +
+    data.awaitingReviewCount +
+    data.upcomingEventsCount +
+    data.pendingDailyCount;
+
   return (
     <section
       aria-label="Hoje na ZFORCE"
@@ -202,90 +219,116 @@ export function TodayCommandCenter({
         className="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-primary-glow/10 blur-3xl"
       />
 
-      <div className="relative flex items-center justify-between gap-3 mb-3.5">
+      <button
+        type="button"
+        onClick={() => setCollapsed((c) => !c)}
+        aria-expanded={!collapsed}
+        aria-controls="today-command-grid"
+        className="relative w-full flex items-center justify-between gap-3 text-left rounded-xl -m-1 p-1 hover:bg-accent/30 transition-colors"
+      >
         <div className="flex items-center gap-2 min-w-0">
           <span className="inline-flex items-center justify-center h-8 w-8 rounded-xl bg-gradient-brand text-white shadow-glow">
             <Sparkles className="h-4 w-4" aria-hidden />
           </span>
           <div className="min-w-0">
-            <h2 className="font-display text-base sm:text-lg font-semibold leading-tight tracking-tight">
+            <h2 className="font-display text-base sm:text-lg font-semibold leading-tight tracking-tight flex items-center gap-2">
               Hoje na ZFORCE
+              {collapsed && totalPending > 0 && (
+                <span className="inline-flex items-center rounded-full bg-primary/12 text-primary border border-primary/25 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums">
+                  {totalPending}
+                </span>
+              )}
             </h2>
             <p className="text-[11px] text-muted-foreground capitalize leading-tight">{nowLabel}</p>
           </div>
         </div>
 
-        {allZero ? (
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-success border border-success/30 bg-success/10 rounded-full px-2.5 py-1">
-            <CheckCircle2 className="h-3.5 w-3.5" /> Tudo em dia
-          </span>
-        ) : (
-          data.nextEventLabel && (
-            <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] text-muted-foreground max-w-[45%] truncate">
-              Próximo evento:{" "}
-              <span className="font-medium text-foreground truncate">
-                {data.nextEventLabel.title}
-              </span>
+        <div className="flex items-center gap-2">
+          {allZero ? (
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-success border border-success/30 bg-success/10 rounded-full px-2.5 py-1">
+              <CheckCircle2 className="h-3.5 w-3.5" /> Tudo em dia
             </span>
-          )
-        )}
-      </div>
+          ) : (
+            data.nextEventLabel && (
+              <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] text-muted-foreground max-w-[40vw] truncate">
+                Próximo evento:{" "}
+                <span className="font-medium text-foreground truncate">
+                  {data.nextEventLabel.title}
+                </span>
+              </span>
+            )
+          )}
+          <span
+            aria-hidden
+            className={`inline-flex items-center justify-center h-7 w-7 rounded-full border border-border/70 bg-background/60 text-muted-foreground transition-transform ${
+              collapsed ? "" : "rotate-180"
+            }`}
+          >
+            <ChevronDown className="h-4 w-4" />
+          </span>
+        </div>
+      </button>
 
-      <div className="relative grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
-        <StatCard
-          icon={CalendarClock}
-          value={data.todayCount}
-          label="Postagens de hoje"
-          hint={
-            data.todayCount === 0
-              ? "Sem postagens hoje"
-              : `${data.todayPendingCount} pendente${data.todayPendingCount === 1 ? "" : "s"}`
-          }
-          tone="primary"
-          onClick={onOpenToday}
-        />
-        <StatCard
-          icon={AlertTriangle}
-          value={data.overdueCount}
-          label="Atrasadas"
-          hint={data.overdueCount === 0 ? "Nada atrasado" : "Precisam de atenção"}
-          tone="destructive"
-          emphasis
-          onClick={onOpenOverdue}
-        />
-        <StatCard
-          icon={Film}
-          value={data.editingCount}
-          label="Em edição"
-          hint="Status: Editando"
-          tone="editando"
-          onClick={onOpenEditing}
-        />
-        <StatCard
-          icon={ClipboardList}
-          value={data.awaitingReviewCount}
-          label="Aguardando revisão"
-          hint="Edição finalizada"
-          tone="review"
-          onClick={onOpenAwaitingReview}
-        />
-        <StatCard
-          icon={CalendarClock}
-          value={data.upcomingEventsCount}
-          label="Eventos próximos"
-          hint="Próximos 7 dias"
-          tone="warning"
-          onClick={onOpenUpcomingEvents}
-        />
-        <StatCard
-          icon={ListChecks}
-          value={data.pendingDailyCount}
-          label="Dia a Dia"
-          hint="Itens pendentes"
-          tone="success"
-          onClick={onOpenPendingDaily}
-        />
-      </div>
+      {!collapsed && (
+        <div
+          id="today-command-grid"
+          className="relative mt-3.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 animate-fade-in"
+        >
+          <StatCard
+            icon={CalendarClock}
+            value={data.todayCount}
+            label="Postagens de hoje"
+            hint={
+              data.todayCount === 0
+                ? "Sem postagens hoje"
+                : `${data.todayPendingCount} pendente${data.todayPendingCount === 1 ? "" : "s"}`
+            }
+            tone="primary"
+            onClick={onOpenToday}
+          />
+          <StatCard
+            icon={AlertTriangle}
+            value={data.overdueCount}
+            label="Atrasadas"
+            hint={data.overdueCount === 0 ? "Nada atrasado" : "Precisam de atenção"}
+            tone="destructive"
+            emphasis
+            onClick={onOpenOverdue}
+          />
+          <StatCard
+            icon={Film}
+            value={data.editingCount}
+            label="Em edição"
+            hint="Status: Editando"
+            tone="editando"
+            onClick={onOpenEditing}
+          />
+          <StatCard
+            icon={ClipboardList}
+            value={data.awaitingReviewCount}
+            label="Aguardando revisão"
+            hint="Edição finalizada"
+            tone="review"
+            onClick={onOpenAwaitingReview}
+          />
+          <StatCard
+            icon={CalendarClock}
+            value={data.upcomingEventsCount}
+            label="Eventos próximos"
+            hint="Próximos 7 dias"
+            tone="warning"
+            onClick={onOpenUpcomingEvents}
+          />
+          <StatCard
+            icon={ListChecks}
+            value={data.pendingDailyCount}
+            label="Dia a Dia"
+            hint="Itens pendentes"
+            tone="success"
+            onClick={onOpenPendingDaily}
+          />
+        </div>
+      )}
     </section>
   );
 }
