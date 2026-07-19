@@ -28,6 +28,8 @@ import { usePostFiltering } from "@/hooks/use-post-filtering";
 import { useCalendarNavigation } from "@/hooks/use-calendar-navigation";
 import { useNotifications } from "@/hooks/use-notifications";
 import { useChat } from "@/hooks/use-chat";
+import { useMediaQuery } from "@/hooks/use-media-query";
+
 
 import { AppHeader } from "@/components/AppHeader";
 import { FilterChips } from "@/components/FilterChips";
