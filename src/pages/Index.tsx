@@ -74,6 +74,7 @@ const LinkDialog = lazy(() => import("@/components/LinkDialog").then(m => ({ def
 const ChatPanel = lazy(() => import("@/components/ChatPanel").then(m => ({ default: m.ChatPanel })));
 const CommandPalette = lazy(() => import("@/components/CommandPalette").then(m => ({ default: m.CommandPalette })));
 const MissionAlertDialog = lazy(() => import("@/components/rpg/MissionAlertDialog").then(m => ({ default: m.MissionAlertDialog })));
+const PostPreviewDialog = lazy(() => import("@/components/PostPreviewDialog").then(m => ({ default: m.PostPreviewDialog })));
 
 import type { CreateNewKind } from "@/components/CreateNewMenu";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
