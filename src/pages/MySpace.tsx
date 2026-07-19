@@ -19,6 +19,7 @@ export default function MySpace() {
   const { summary } = usePersonalTasks();
   const { xp } = useUserXp();
   const { tasks: guildTasks } = useGuildTasks();
+  const { events: xpEvents, loading: xpLoading } = useRecentXpEvents(20);
 
   const myGuildOpen = guildTasks.filter(
     (t) => t.assigned_to === user?.id && (t.status === "pending" || t.status === "in_progress"),
