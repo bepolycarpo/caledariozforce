@@ -7,6 +7,7 @@ import {
   Menu,
   MessageCircle,
   MoreVertical,
+  PanelLeftClose,
   Plus,
   Printer,
   Search,
