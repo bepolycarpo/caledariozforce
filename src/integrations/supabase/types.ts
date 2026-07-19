@@ -862,6 +862,39 @@ export type Database = {
         }
         Relationships: []
       }
+      guild_progress: {
+        Row: {
+          completed_posts_count: number
+          completed_quests_count: number
+          completed_tasks_count: number
+          created_at: string
+          id: string
+          level: number
+          total_xp: number
+          updated_at: string
+        }
+        Insert: {
+          completed_posts_count?: number
+          completed_quests_count?: number
+          completed_tasks_count?: number
+          created_at?: string
+          id?: string
+          level?: number
+          total_xp?: number
+          updated_at?: string
+        }
+        Update: {
+          completed_posts_count?: number
+          completed_quests_count?: number
+          completed_tasks_count?: number
+          created_at?: string
+          id?: string
+          level?: number
+          total_xp?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       guild_tasks: {
         Row: {
           assigned_to: string
@@ -1582,14 +1615,17 @@ export type Database = {
           completed: boolean
           completed_at: string | null
           completed_by: string | null
+          completed_by_id: string | null
           cover_url: string | null
           created_at: string
+          created_by: string | null
           date: string
           drive_links: Json
           drive_url: string | null
           google_event_id: string | null
           id: string
           is_blocked: boolean
+          is_system_generated: boolean
           next_action: string | null
           notes: string | null
           owner: string | null
@@ -1610,6 +1646,8 @@ export type Database = {
           unblock_expected_at: string | null
           updated_at: string
           updated_by: string | null
+          xp_completion_awarded_at: string | null
+          xp_creation_awarded_at: string | null
         }
         Insert: {
           birthday_user_ids?: string[]
@@ -1619,14 +1657,17 @@ export type Database = {
           completed?: boolean
           completed_at?: string | null
           completed_by?: string | null
+          completed_by_id?: string | null
           cover_url?: string | null
           created_at?: string
+          created_by?: string | null
           date: string
           drive_links?: Json
           drive_url?: string | null
           google_event_id?: string | null
           id?: string
           is_blocked?: boolean
+          is_system_generated?: boolean
           next_action?: string | null
           notes?: string | null
           owner?: string | null
@@ -1647,6 +1688,8 @@ export type Database = {
           unblock_expected_at?: string | null
           updated_at?: string
           updated_by?: string | null
+          xp_completion_awarded_at?: string | null
+          xp_creation_awarded_at?: string | null
         }
         Update: {
           birthday_user_ids?: string[]
@@ -1656,14 +1699,17 @@ export type Database = {
           completed?: boolean
           completed_at?: string | null
           completed_by?: string | null
+          completed_by_id?: string | null
           cover_url?: string | null
           created_at?: string
+          created_by?: string | null
           date?: string
           drive_links?: Json
           drive_url?: string | null
           google_event_id?: string | null
           id?: string
           is_blocked?: boolean
+          is_system_generated?: boolean
           next_action?: string | null
           notes?: string | null
           owner?: string | null
@@ -1684,6 +1730,8 @@ export type Database = {
           unblock_expected_at?: string | null
           updated_at?: string
           updated_by?: string | null
+          xp_completion_awarded_at?: string | null
+          xp_creation_awarded_at?: string | null
         }
         Relationships: [
           {
@@ -1836,7 +1884,9 @@ export type Database = {
           created_by: string | null
           description: string | null
           ends_at: string | null
+          guild_xp_reward: number
           id: string
+          personal_xp_reward: number
           quest_type: string
           repeat_rule: string | null
           scope: string
@@ -1853,7 +1903,9 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           ends_at?: string | null
+          guild_xp_reward?: number
           id?: string
+          personal_xp_reward?: number
           quest_type?: string
           repeat_rule?: string | null
           scope?: string
@@ -1870,7 +1922,9 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           ends_at?: string | null
+          guild_xp_reward?: number
           id?: string
+          personal_xp_reward?: number
           quest_type?: string
           repeat_rule?: string | null
           scope?: string
@@ -2317,9 +2371,13 @@ export type Database = {
         Row: {
           created_at: string
           current_streak: number
+          guild_tasks_completed_count: number
           last_daily_reward_date: string | null
           level: number
           longest_streak: number
+          posts_completed_count: number
+          posts_created_count: number
+          quests_completed_count: number
           total_xp: number
           updated_at: string
           user_id: string
@@ -2327,9 +2385,13 @@ export type Database = {
         Insert: {
           created_at?: string
           current_streak?: number
+          guild_tasks_completed_count?: number
           last_daily_reward_date?: string | null
           level?: number
           longest_streak?: number
+          posts_completed_count?: number
+          posts_created_count?: number
+          quests_completed_count?: number
           total_xp?: number
           updated_at?: string
           user_id: string
@@ -2337,9 +2399,13 @@ export type Database = {
         Update: {
           created_at?: string
           current_streak?: number
+          guild_tasks_completed_count?: number
           last_daily_reward_date?: string | null
           level?: number
           longest_streak?: number
+          posts_completed_count?: number
+          posts_created_count?: number
+          quests_completed_count?: number
           total_xp?: number
           updated_at?: string
           user_id?: string
@@ -2359,8 +2425,11 @@ export type Database = {
           created_at: string
           event_date: string | null
           event_type: string
+          guild_xp: number
           id: string
+          idempotency_key: string
           metadata: Json
+          recipient_user_id: string | null
           reference_id: string | null
           reference_type: string | null
           user_id: string
@@ -2370,8 +2439,11 @@ export type Database = {
           created_at?: string
           event_date?: string | null
           event_type: string
+          guild_xp?: number
           id?: string
+          idempotency_key: string
           metadata?: Json
+          recipient_user_id?: string | null
           reference_id?: string | null
           reference_type?: string | null
           user_id: string
@@ -2381,8 +2453,11 @@ export type Database = {
           created_at?: string
           event_date?: string | null
           event_type?: string
+          guild_xp?: number
           id?: string
+          idempotency_key?: string
           metadata?: Json
+          recipient_user_id?: string | null
           reference_id?: string | null
           reference_type?: string | null
           user_id?: string
@@ -2523,6 +2598,23 @@ export type Database = {
           phone: string
         }[]
       }
+      award_gamification_event: {
+        Args: {
+          _actor_user_id: string
+          _event_type: string
+          _guild_xp: number
+          _idempotency_key: string
+          _metadata: Json
+          _personal_xp: number
+          _recipient_user_id: string
+          _reference_id: string
+          _reference_type: string
+        }
+        Returns: Json
+      }
+      award_post_creation_xp: { Args: { _post_id: string }; Returns: Json }
+      calc_guild_level: { Args: { _xp: number }; Returns: number }
+      calc_user_level: { Args: { _xp: number }; Returns: number }
       calc_xp_level: { Args: { _xp: number }; Returns: number }
       can_edit_operations_mission: {
         Args: {
@@ -2611,6 +2703,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      complete_post: { Args: { _post_id: string }; Returns: Json }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
