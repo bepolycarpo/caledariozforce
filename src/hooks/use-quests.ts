@@ -31,7 +31,7 @@ export function useQuests() {
   const load = useCallback(async () => {
     if (!user) return;
     const [qRes, pRes] = await Promise.all([
-      supabase.from("quests").select("*").eq("active", true).order("created_at", { ascending: false }),
+      supabase.from("quests").select("*").eq("status", "active").order("created_at", { ascending: false }),
       supabase.from("user_quest_progress").select("*").eq("user_id", user.id),
     ]);
     if (qRes.error) {
