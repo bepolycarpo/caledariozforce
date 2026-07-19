@@ -9,6 +9,7 @@
  */
 
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { BackHomeButtons } from "@/components/BackHomeButtons";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -137,9 +138,7 @@ export default function PendingItems() {
     <div className="min-h-dvh bg-background">
       <header className="border-b bg-card/50 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-2">
-          <Button asChild variant="ghost" size="sm" aria-label="Voltar ao Painel de Operações">
-            <Link to="/painel"><ArrowLeft className="h-4 w-4 mr-1.5" /> Painel</Link>
-          </Button>
+          <BackHomeButtons />
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-semibold leading-tight">Pendências</h1>
             <p className="text-xs text-muted-foreground truncate">

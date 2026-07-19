@@ -3,6 +3,7 @@ import { Shield, ScrollText, CheckCircle2, Trophy } from "lucide-react";
 import { useGuildProgress } from "@/hooks/use-guild-progress";
 import { GuildProgressWidget } from "@/components/gamification/GuildProgressWidget";
 import { calculateGuildLevelProgress } from "@/lib/gamification";
+import { BackHomeButtons } from "@/components/BackHomeButtons";
 
 export default function GuildPage() {
   const { progress, loading } = useGuildProgress();
@@ -10,6 +11,7 @@ export default function GuildPage() {
 
   return (
     <div className="mx-auto max-w-4xl p-4 sm:p-6 space-y-6">
+      <BackHomeButtons />
       <header className="flex items-center gap-3">
         <Shield className="h-6 w-6 text-primary" aria-hidden />
         <div>

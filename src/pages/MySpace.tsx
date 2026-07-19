@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { BackHomeButtons } from "@/components/BackHomeButtons";
 import { ArrowLeft, Lock, Sparkles, Swords, Trophy, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -36,9 +37,7 @@ export default function MySpace() {
     <div className="min-h-dvh bg-background p-4 md:p-6 max-w-5xl mx-auto space-y-6">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Button asChild variant="ghost" size="icon">
-            <Link to="/" aria-label="Voltar"><ArrowLeft className="h-4 w-4" /></Link>
-          </Button>
+          <BackHomeButtons />
           <div>
             <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">
               ZForces · Meu Espaço

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { BackHomeButtons } from "@/components/BackHomeButtons";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -142,9 +143,7 @@ export default function EmailsDashboard() {
     <main className="min-h-dvh bg-background p-4 sm:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex items-center justify-between gap-3">
-          <Link to="/" className="inline-flex items-center text-sm text-primary hover:underline">
-            <ArrowLeft className="h-4 w-4 mr-1.5" /> Voltar ao calendário
-          </Link>
+          <BackHomeButtons backLabel="Voltar ao calendário" />
           <Button variant="outline" size="sm" onClick={load} disabled={loading}>
             <RefreshCw className={`h-4 w-4 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Atualizar

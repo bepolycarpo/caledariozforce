@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BackHomeButtons } from "@/components/BackHomeButtons";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Bell, BellOff, Camera, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, Save, Send, Smartphone, Sparkles, Trash2, User as UserIcon } from "lucide-react";
 import { isPushSupported, subscribeToPush, unsubscribeFromPush, isCurrentlySubscribed, getPushPermission } from "@/lib/push";
@@ -225,9 +226,7 @@ export default function Profile() {
       <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/" aria-label="Voltar para o calendário"><ArrowLeft className="h-4 w-4 mr-1.5" /> Voltar</Link>
-            </Button>
+            <BackHomeButtons />
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />

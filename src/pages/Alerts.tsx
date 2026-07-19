@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BackHomeButtons } from "@/components/BackHomeButtons";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Bell, Plus, Send, Trash2, Pencil, Loader2, History, Zap, FileText, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
@@ -60,9 +61,7 @@ export default function Alerts() {
     <main className="min-h-screen bg-background">
       <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
         <header className="flex items-center justify-between gap-3">
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/" aria-label="Voltar"><ArrowLeft className="h-4 w-4 mr-1.5" /> Voltar</Link>
-          </Button>
+          <BackHomeButtons />
           <div className="flex items-center gap-2">
             <Bell className="h-5 w-5 text-primary" />
             <h1 className="text-xl sm:text-2xl font-bold">Central de Alertas</h1>
