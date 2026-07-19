@@ -8,6 +8,7 @@ import { useUserProgress } from "@/hooks/use-user-progress";
 import { HelpButton } from "@/components/help";
 import type { Post } from "@/lib/posts";
 import type { useNotifications } from "@/hooks/use-notifications";
+import { APP_EVENTS, dispatchAppEvent } from "@/lib/app-keys";
 
 interface Props {
   title: string;
@@ -53,7 +54,7 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, n
 
         <Link
           to="/"
-          onClick={() => window.dispatchEvent(new CustomEvent("zforce:go-home"))}
+          onClick={() => dispatchAppEvent(APP_EVENTS.goHome)}
           className="inline-flex items-center justify-center h-9 w-9 rounded-full border hover:bg-accent/50"
           aria-label="Ir para a página inicial (calendário do mês)"
           title="Página inicial"

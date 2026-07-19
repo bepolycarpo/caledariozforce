@@ -78,6 +78,7 @@ import type { EventItem } from "@/lib/events";
 import type { DailyItem, DailyKind } from "@/lib/daily";
 import { exportPostsCsv, printPosts } from "@/lib/export";
 import { safeStorage } from "@/lib/safe-storage";
+import { STORAGE_KEYS, APP_EVENTS, dispatchAppEvent } from "@/lib/app-keys";
 import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
 
 // ============================================================
@@ -225,14 +226,14 @@ const Index = () => {
       setView("calendar");
       goToday();
     };
-    window.addEventListener("zforce:go-home", handler);
-    return () => window.removeEventListener("zforce:go-home", handler);
+    window.addEventListener(APP_EVENTS.goHome, handler);
+    return () => window.removeEventListener(APP_EVENTS.goHome, handler);
   }, [goToday]);
 
   // UI state
   const [colorBy, setColorBy] = useState<ColorBy>("type");
   const [reminderHours, setReminderHours] = useState<number>(() => {
-    const raw = safeStorage.get("zforces:reminderHours");
+    const raw = safeStorage.get(STORAGE_KEYS.reminderHours);
     const v = Number(raw);
     return raw !== null && Number.isFinite(v) ? clampReminder(v) : 1;
   });
@@ -275,7 +276,7 @@ const Index = () => {
   useReminders(posts, reminderHours);
 
   useEffect(() => {
-    safeStorage.set("zforces:reminderHours", String(reminderHours));
+    safeStorage.set(STORAGE_KEYS.reminderHours, String(reminderHours));
   }, [reminderHours]);
 
   const filtering = usePostFiltering(posts, currentMonth, weekStart);
@@ -455,7 +456,7 @@ const Index = () => {
           <div className="ml-auto flex items-center gap-0.5">
             <Link
               to="/"
-              onClick={() => window.dispatchEvent(new CustomEvent("zforce:go-home"))}
+              onClick={() => dispatchAppEvent(APP_EVENTS.goHome)}
               className="inline-flex items-center justify-center h-9 w-9 rounded-md hover:bg-accent/50"
               aria-label="Ir para a página inicial (calendário do mês)"
               title="Página inicial"
