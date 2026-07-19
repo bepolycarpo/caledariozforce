@@ -1,106 +1,97 @@
-# Onda 6.2 — Pendências, Prioridades e Bloqueios
+## Onda 7.0 — Guilda, Quests, XP e Agenda Particular
 
-## Auditoria (concluída)
+Escopo grande, dividido em fases seguras. Cada fase é validável isoladamente.
 
-Verifiquei as colunas de `posts`, `daily_items`, `events` e `operations_missions`:
+### Auditoria (já feita no contexto)
 
-- **posts**: nenhum campo de prioridade/bloqueio. Tem `notes` (livre), `owner` (texto), `status`, `completed`.
-- **daily_items**: mesmo cenário. Tem `notes`, `responsible` (texto), `completed`, `progress`, `data` (jsonb).
-- **events**: são compromissos (data/local/status planejado/realizado/cancelado). **Fora do escopo** desta onda.
-- **operations_missions**: já possui workflow próprio (horizon/status/collaborators). **Não alterar**.
+Reutilizar (sem duplicar):
+- `guild_tasks` + RPC `set_my_guild_task_status` + `xpForCompletion` (Onda 6.6 — já existe).
+- `user_xp`, `user_xp_events`, `claim_daily_xp` (já existem).
+- `rpg_missions` como base de quests (evoluir, não duplicar tabela).
+- `has_role` + role `master` (já existe) — servirá de `is_guild_master`.
+- `createLogger`, sistema de help, sidebar, MobileBottomNav.
 
-Conclusão: precisa migration; não há campos equivalentes a `priority`/`is_blocked`.
+Faltando (a criar):
+- Tabela `personal_tasks` + RLS estrita por `auth.uid()`.
+- Campo `xp_reward` em `guild_tasks` + RPC `claim_guild_task_xp` idempotente (parte já existe via trigger, mas sem coluna configurável).
+- Sistema de quests como camada sobre `rpg_missions` OU tabela nova `quests` + `user_quest_progress` (decisão: criar `quests`/`user_quest_progress` novas — `rpg_missions` tem semântica narrativa diferente, misturar quebraria RPG existente).
+- Página `/meu-espaco` + `/minhas-tarefas`.
+- Widget XP no header (já existe `XpBadge` — reutilizar).
 
-## Escopo
-
-Aplicar prioridade + bloqueio a **posts** e **daily_items** apenas.
-
-## Migration
-
-Para cada uma das duas tabelas:
+### Fase 1 — Backend: Tarefas Pessoais (migration 1)
 
 ```sql
-ALTER TABLE public.<t>
-  ADD COLUMN priority text NOT NULL DEFAULT 'normal'
-    CHECK (priority IN ('low','normal','high','urgent')),
-  ADD COLUMN is_blocked boolean NOT NULL DEFAULT false,
-  ADD COLUMN blocked_reason text NULL,
-  ADD COLUMN next_action text NULL,
-  ADD COLUMN unblock_expected_at date NULL,
-  ADD CONSTRAINT <t>_blocked_reason_when_blocked
-    CHECK (NOT is_blocked OR (blocked_reason IS NOT NULL AND length(btrim(blocked_reason)) > 0));
+create table public.personal_tasks (
+  id uuid pk, user_id uuid default auth.uid() not null,
+  title text not null check (length(btrim(title)) between 1 and 200),
+  description text check (length(description) <= 2000),
+  status text default 'pending' check (status in ('pending','completed','cancelled')),
+  priority text default 'normal' check (priority in ('low','normal','high','urgent')),
+  due_date date, due_time time, location text, contact_name text, contact_phone text,
+  reminder_at timestamptz, completed_at timestamptz,
+  created_at, updated_at
+);
 ```
 
-Sem trigger, sem mudanças de RLS, sem tocar em dados antigos.
+- GRANT `SELECT,INSERT,UPDATE,DELETE` ao `authenticated`; `ALL` ao `service_role`. Sem `anon`.
+- RLS: 4 policies com `user_id = auth.uid()` (SELECT/INSERT/UPDATE/DELETE). WITH CHECK bloqueia troca de `user_id`.
+- Índices: `(user_id)`, `(user_id,status)`, `(user_id,due_date)`, `(user_id,priority)`, `(reminder_at) where reminder_at is not null`.
+- Trigger `updated_at`.
 
-## Código
+### Fase 2 — Backend: Quests (migration 2)
 
-### Novo módulo `src/lib/operational-priority.ts`
-Utilitários puros: `normalizePriority`, `priorityLabel`, `priorityWeight`, `comparePriority`, `isUrgentPriority`, `isOperationallyBlocked`, `validateBlockedState`, `clearBlockedFields`, `comparePending` (combina atraso + prioridade + prazo).
+- Tabela `quests` (title, description, quest_type, scope, status, xp_reward, starts_at, ends_at, target_type, target_value, created_by).
+- Tabela `user_quest_progress` (quest_id, user_id, current_value, target_value, status, started_at, completed_at, claimed_at).
+- RLS quests: `SELECT` para authenticated se `status='active'`; INSERT/UPDATE/DELETE só master.
+- RLS progress: usuário vê o próprio; master vê tudo apenas para quests `scope='guild'`.
+- RPC `claim_quest_reward(_quest_id)` — SECURITY DEFINER, idempotente via `claimed_at`, credita em `user_xp_events` com `event_type='quest_completed'`.
+- Constraint única `user_xp_events(user_id, event_type, reference_id)` para bloquear XP duplicado.
 
-### Novo módulo `src/components/operational/`
-- `types.ts`
-- `PrioritySelect.tsx` (Select shadcn com Baixa/Normal/Alta/Urgente + descrição)
-- `PriorityBadge.tsx` (texto + ícone; oculto se `normal` salvo prop `showNormal`)
-- `BlockedToggle.tsx` (Switch)
-- `BlockedFields.tsx` (motivo obrigatório com `aria-describedby`; próxima ação; previsão)
-- `BlockedBadge.tsx`
-- `OperationalStatusSummary.tsx` (linha usada em cards)
-- `index.ts`
+### Fase 3 — Backend: XP em guild_tasks
 
-### PostDialog
-Novo `src/components/post-dialog/PostOperationalSection.tsx` posicionado após `PostResponsibilitiesSection`. Estado adicionado ao form existente (sem reducer). Validação de motivo local antes de salvar.
+- Adicionar coluna `xp_reward integer default 0 check (>=0)` em `guild_tasks`.
+- Atualizar trigger `trg_xp_on_guild_task_completed` para usar `xp_reward` quando > 0 (fallback à tabela de prioridade atual se 0). Idempotência já existe via ON CONFLICT.
 
-### DailyItemDialog
-Adicionar mesma seção reutilizando componentes. Passar campos ao `createItem`/`updateItem` no `use-daily-items` (`data`? não — colunas próprias). Atualizar tipo `DailyItem` em `src/lib/daily.ts`.
+### Fase 4 — Frontend: Tarefas Pessoais
 
-### Cards / linhas
-- `DailyItemCard`, `DailyListRow`: exibir `PriorityBadge` para high/urgent, `BlockedBadge` sempre que `is_blocked`. Atualizar comparadores memo.
-- `ListRow` de posts: idem.
+- `src/lib/personal-tasks.ts` — tipos, filtros, sort, summary, validações, labels.
+- `src/lib/personal-tasks.test.ts` — testes puros (sort, filter, overdue, summary).
+- `src/hooks/use-personal-tasks.ts` — CRUD + realtime filtrado por `user_id=eq.{uid}`.
+- `src/components/personal-tasks/` — Panel, Header, List, Card, Dialog, Filters, QuickAdd, Badges, Empty, Skeleton, index.
+- Logger `personal-tasks` (sem logar título/descrição/telefone/contato/local).
 
-### Painel de Operações
-- `OperationItem` (types): adicionar `priority`, `isBlocked`, `blockedReason`, `nextAction`, `unblockExpectedAt`.
-- `postToItem` / `dailyToItem`: mapear.
-- Nova função `comparePending` substitui `sortOperationItems` no bloco Pendências (urgente > atraso combinado).
-- `OperationsItemRow`: exibir badges + motivo truncado + próxima ação.
-- Novos filtros locais no bloco Pendências: Todas / Urgentes / Bloqueadas / Atrasadas.
-- Contadores "X urgentes · X bloqueadas" no header do bloco. **Não** adicionar novo KPI principal.
+### Fase 5 — Frontend: Meu Espaço
 
-### Tipos Supabase
-Após aprovação da migration, `src/integrations/supabase/types.ts` é regenerado automaticamente; adaptar `Post` em `src/lib/posts.ts` e `DailyItem` em `src/lib/daily.ts`.
+- `src/pages/MySpace.tsx` — abas Visão geral | Minhas tarefas | Quests | XP (usando shadcn Tabs).
+- Rotas `/meu-espaco` e `/minhas-tarefas` (ambas lazy) em `App.tsx`, ambas apontam para MySpace com aba inicial diferente.
+- Clique no avatar (AppHeader) → `/meu-espaco`.
 
-### Ajuda contextual
-Novo tópico `operations-pending` em `help-content.ts` com quick start, FAQ e tutorial de 4 passos usando `data-help-id`: `operational-priority`, `operational-blocked-toggle`, `operational-blocked-fields`, `pending-filters`.
+### Fase 6 — Frontend: Quests
 
-### SELECT explícitos
-`use-posts` e `use-daily-items` usam `select("*")` hoje → novos campos vêm de graça. Não alterar.
+- `src/lib/quests.ts` + tipos + fórmulas de progresso.
+- `src/hooks/use-quests.ts` — lista quests ativas + progresso do usuário + `claimReward`.
+- Componentes `QuestCard`, `QuestList` dentro da aba Quests do MySpace.
 
-## Fora do escopo (adiado)
+### Fase 7 — Sidebar, Help, Mobile
 
-- Rota `/pendencias` (o bloco do Painel + filtros locais atende por ora).
-- Eventos e operations_missions.
-- Histórico de bloqueio, `next_action_owner` relacional.
-- Exportação CSV (não altera nesta onda).
+- LayoutSidebar: grupos "Operações", "Pessoal" (Meu espaço, Minhas tarefas), "RPG" (Missões estratégicas, Quests).
+- MobileBottomNav: adicionar atalho para /meu-espaco.
+- `help-content.ts`: 5 tópicos novos.
 
-## Regras confirmadas
+### Fase 8 — Testes
 
-- **Concluir** item bloqueado: limpa `is_blocked`, `blocked_reason`, `next_action`, `unblock_expected_at`. Implementado no cliente antes do update (evita trigger).
-- **Reabrir**: não restaura bloqueio.
-- **Desbloquear**: limpa campos sem modal.
-- **Prioridade normal** não exibe badge nos cards.
+- Puros (vitest): personal-tasks (sort/filter/summary/validation), quests (progress calc), user-xp (já existe). ~20 novos.
+- RLS: validação via read_query com diferentes JWTs não é trivial no ambiente — documentar limitação e validar manualmente as policies via inspeção.
 
-## Testes
+### Fora de escopo (explícito)
 
-Novos em `src/lib/operational-priority.test.ts` (~15 casos) + atualizações em `operations-panel/utils.test.ts` cobrindo `comparePending`. Meta: manter 100% verde.
+Ranking, loja, moedas, chat em tarefa, XP por tarefa pessoal, IA, geolocalização, refactor Index, React Query.
 
-## Entregáveis
+### Ordem de execução
 
-Migration + ~10 arquivos novos + ~10 edições. Sem regressão em Agenda, Eventos, RPG, Alertas.
+1. Migration 1 (personal_tasks) → aprovar.
+2. Migration 2 (quests + xp_reward em guild_tasks + índice único user_xp_events) → aprovar.
+3. Frontend em paralelo por camada (lib → hook → componentes → páginas → rota → sidebar).
+4. Testes + typecheck + build.
 
-## Próxima onda (recomendação a confirmar no relatório final)
-
-Provável **D — Visão completa de Pendências (/pendencias)**, pois a base de dados fica pronta e a demanda natural será consolidar filtros pesados fora do dashboard.
-
----
-
-Aprove para eu rodar a migration e implementar.
+Volume estimado: ~25 arquivos novos, ~5 alterados, ~2 migrations. Vou executar após sua aprovação.

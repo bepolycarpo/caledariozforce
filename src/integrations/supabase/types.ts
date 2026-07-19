@@ -877,6 +877,7 @@ export type Database = {
           status: string
           title: string
           updated_at: string
+          xp_reward: number
         }
         Insert: {
           assigned_to: string
@@ -892,6 +893,7 @@ export type Database = {
           status?: string
           title: string
           updated_at?: string
+          xp_reward?: number
         }
         Update: {
           assigned_to?: string
@@ -907,6 +909,7 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
+          xp_reward?: number
         }
         Relationships: [
           {
@@ -1379,6 +1382,60 @@ export type Database = {
         }
         Relationships: []
       }
+      personal_tasks: {
+        Row: {
+          completed_at: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          due_time: string | null
+          id: string
+          location: string | null
+          priority: string
+          reminder_at: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          due_time?: string | null
+          id?: string
+          location?: string | null
+          priority?: string
+          reminder_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          completed_at?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          due_time?: string | null
+          id?: string
+          location?: string | null
+          priority?: string
+          reminder_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       podcasts: {
         Row: {
           cover_url: string | null
@@ -1773,6 +1830,60 @@ export type Database = {
         }
         Relationships: []
       }
+      quests: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          ends_at: string | null
+          id: string
+          quest_type: string
+          repeat_rule: string | null
+          scope: string
+          starts_at: string | null
+          status: string
+          target_type: string
+          target_value: number
+          title: string
+          updated_at: string
+          xp_reward: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          quest_type?: string
+          repeat_rule?: string | null
+          scope?: string
+          starts_at?: string | null
+          status?: string
+          target_type?: string
+          target_value?: number
+          title: string
+          updated_at?: string
+          xp_reward?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          quest_type?: string
+          repeat_rule?: string | null
+          scope?: string
+          starts_at?: string | null
+          status?: string
+          target_type?: string
+          target_value?: number
+          title?: string
+          updated_at?: string
+          xp_reward?: number
+        }
+        Relationships: []
+      }
       rpg_character_sheets: {
         Row: {
           archetype: string | null
@@ -2131,6 +2242,56 @@ export type Database = {
         }
         Relationships: []
       }
+      user_quest_progress: {
+        Row: {
+          claimed_at: string | null
+          completed_at: string | null
+          created_at: string
+          current_value: number
+          id: string
+          quest_id: string
+          started_at: string
+          status: string
+          target_value: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          claimed_at?: string | null
+          completed_at?: string | null
+          created_at?: string
+          current_value?: number
+          id?: string
+          quest_id: string
+          started_at?: string
+          status?: string
+          target_value?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          claimed_at?: string | null
+          completed_at?: string | null
+          created_at?: string
+          current_value?: number
+          id?: string
+          quest_id?: string
+          started_at?: string
+          status?: string
+          target_value?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_quest_progress_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2376,6 +2537,7 @@ export type Database = {
         Returns: boolean
       }
       claim_daily_xp: { Args: never; Returns: Json }
+      claim_quest_reward: { Args: { _quest_id: string }; Returns: Json }
       complete_daily_item: {
         Args: { _item_id: string; _note?: string }
         Returns: {
@@ -2611,6 +2773,7 @@ export type Database = {
           status: string
           title: string
           updated_at: string
+          xp_reward: number
         }
         SetofOptions: {
           from: "*"

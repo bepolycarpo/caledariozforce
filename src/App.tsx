@@ -30,6 +30,7 @@ const OperationsPanel = lazy(() => import("./pages/OperationsPanel.tsx"));
 const Help = lazy(() => import("./pages/Help.tsx"));
 const PendingItems = lazy(() => import("./pages/PendingItems.tsx"));
 const GuildTasks = lazy(() => import("./pages/GuildTasks.tsx"));
+const MySpace = lazy(() => import("./pages/MySpace.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -63,6 +64,8 @@ const App = () => (
                 <Route path="/painel" element={<ProtectedRoute><OperationsPanel /></ProtectedRoute>} />
                 <Route path="/pendencias" element={<ProtectedRoute><PendingItems /></ProtectedRoute>} />
                 <Route path="/tarefas-da-guilda" element={<ProtectedRoute><GuildTasks /></ProtectedRoute>} />
+                <Route path="/meu-espaco" element={<ProtectedRoute><MySpace /></ProtectedRoute>} />
+                <Route path="/minhas-tarefas" element={<ProtectedRoute><MySpace /></ProtectedRoute>} />
                 <Route path="/ajuda" element={<ProtectedRoute><Help /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
