@@ -420,10 +420,19 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       // --- update ------------------------------------------------------
       const wasCompleted = post.completed;
       const prevStatus = post.status;
+      const isCompletionTransition = prevStatus !== "finalizado" && form.status === "finalizado";
       const { data, error } = await supabase.from("posts").update(payload as never).eq("id", post.id).select().single();
       if (error) toast.error("Erro ao salvar");
       else {
         toast.success("Postagem atualizada");
+        // Onda 7.1: XP de conclusão via RPC idempotente (independente de trigger).
+        if (isCompletionTransition && data) {
+          const { data: xpRes } = await supabase.rpc("complete_post" as never, { _post_id: (data as Post).id } as never);
+          const r = xpRes as { awarded?: boolean; personal_xp?: number; guild_xp?: number } | null;
+          if (r?.awarded) {
+            toast.success(`+${r.personal_xp ?? 20} XP pessoal · +${r.guild_xp ?? 10} XP para a Guilda`);
+          }
+        }
         // calendário
         if (data && syncToGoogle) {
           await syncPostWithGoogleCalendar("upsert", data as Post);
@@ -444,9 +453,13 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       else {
         toast.success("Postagem criada");
         if (data) {
-          if (syncToGoogle) await syncPostWithGoogleCalendar("upsert", data as Post);
-          notifyNewPostByEmail(data as Post);
           const p = data as Post;
+          // Onda 7.1: XP de criação — cap diário e idempotência ficam no banco.
+          const { data: xpRes } = await supabase.rpc("award_post_creation_xp" as never, { _post_id: p.id } as never);
+          const r = xpRes as { awarded?: boolean; personal_xp?: number; cap_reached?: boolean } | null;
+          if (r?.awarded) toast.success(`+${r.personal_xp ?? 10} XP — Postagem criada`);
+          if (syncToGoogle) await syncPostWithGoogleCalendar("upsert", p);
+          notifyNewPostByEmail(p);
           const { data: userRes } = await supabase.auth.getUser();
           notifyNewPost({ postId: p.id, title: p.title, date: p.date, time: p.time, excludeUserId: userRes.user?.id });
         }
@@ -461,6 +474,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               completed: false,
               completed_at: null,
               completed_by: null,
+              // Onda 7.1: recorrências geradas pelo sistema não pagam XP de criação.
+              is_system_generated: true,
             }));
             const { data: rec, error: recErr } = await supabase.from("posts").insert(copies as never).select();
             if (recErr) toast.error("Erro ao criar recorrências");
