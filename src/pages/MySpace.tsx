@@ -19,7 +19,7 @@ import { useRecentXpEvents } from "@/hooks/use-recent-xp-events";
 import { xpForLevel } from "@/lib/user-xp";
 
 export default function MySpace() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { summary } = usePersonalTasks();
   const { xp } = useUserXp();
   const { progress, loading: progressLoading } = useUserProgress();
