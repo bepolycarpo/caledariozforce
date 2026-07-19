@@ -1878,6 +1878,48 @@ export type Database = {
         }
         Relationships: []
       }
+      quest_progress_events: {
+        Row: {
+          created_at: string
+          id: string
+          instance_key: string
+          quest_id: string
+          source_event_id: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          instance_key: string
+          quest_id: string
+          source_event_id: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          instance_key?: string
+          quest_id?: string
+          source_event_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_progress_events_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quest_progress_events_source_event_id_fkey"
+            columns: ["source_event_id"]
+            isOneToOne: false
+            referencedRelation: "user_xp_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quests: {
         Row: {
           created_at: string
@@ -1890,6 +1932,7 @@ export type Database = {
           quest_type: string
           repeat_rule: string | null
           scope: string
+          slug: string | null
           starts_at: string | null
           status: string
           target_type: string
@@ -1909,6 +1952,7 @@ export type Database = {
           quest_type?: string
           repeat_rule?: string | null
           scope?: string
+          slug?: string | null
           starts_at?: string | null
           status?: string
           target_type?: string
@@ -1928,6 +1972,7 @@ export type Database = {
           quest_type?: string
           repeat_rule?: string | null
           scope?: string
+          slug?: string | null
           starts_at?: string | null
           status?: string
           target_type?: string
@@ -2303,6 +2348,7 @@ export type Database = {
           created_at: string
           current_value: number
           id: string
+          instance_key: string
           quest_id: string
           started_at: string
           status: string
@@ -2316,6 +2362,7 @@ export type Database = {
           created_at?: string
           current_value?: number
           id?: string
+          instance_key?: string
           quest_id: string
           started_at?: string
           status?: string
@@ -2329,6 +2376,7 @@ export type Database = {
           created_at?: string
           current_value?: number
           id?: string
+          instance_key?: string
           quest_id?: string
           started_at?: string
           status?: string
@@ -2798,7 +2846,15 @@ export type Database = {
         }
         Returns: number
       }
+      process_quest_progress_for_event: {
+        Args: { _event_id: string }
+        Returns: undefined
+      }
       push_dispatch: { Args: { payload: Json }; Returns: undefined }
+      quest_instance_key: {
+        Args: { _at?: string; _quest_type: string }
+        Returns: string
+      }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
