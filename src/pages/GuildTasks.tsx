@@ -125,9 +125,7 @@ export default function GuildTasks() {
     <div className="min-h-dvh bg-background">
       <header className="border-b bg-card">
         <div className="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center gap-3">
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/"><ArrowLeft className="h-4 w-4 mr-1.5" /> Voltar</Link>
-          </Button>
+          <BackHomeButtons />
           <div className="flex-1 min-w-0">
             <h1 className="text-xl font-bold flex items-center gap-2">
               <Swords className="h-5 w-5 text-primary" /> Tarefas da Guilda
