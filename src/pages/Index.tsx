@@ -219,6 +219,13 @@ const Index = () => {
   // View + calendar navigation
   const [view, setView] = useState<ViewMode>("calendar");
   const isDesktop = useMediaQuery("(min-width: 768px)");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    return safeStorage.get(STORAGE_KEYS.sidebarCollapsed) === "1";
+  });
+  useEffect(() => {
+    safeStorage.set(STORAGE_KEYS.sidebarCollapsed, sidebarCollapsed ? "1" : "0");
+  }, [sidebarCollapsed]);
+
 
   const nav = useCalendarNavigation(view === "week" ? "week" : "month");
   const {
