@@ -265,6 +265,8 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
         </button>
       </div>
       <div className="rounded-2xl border border-border/40 bg-[hsl(var(--card))] overflow-hidden shadow-premium">
+      <div className="overflow-x-auto">
+      <div className="min-w-[1120px]">
       <div className="grid grid-cols-7 border-b border-border/40">
         {WEEKDAYS.map((d) => (
           <div key={d} className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70 text-center">{d}</div>
@@ -368,7 +370,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                           )}
                           <div className="min-w-0 flex-1">
                             <div className="flex items-start gap-1.5">
-                              <h4 className={`text-[13px] font-semibold leading-snug min-w-0 flex-1 whitespace-normal break-words ${p.completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                              <h4 className={`text-[11px] font-medium leading-[1.25] min-w-0 flex-1 line-clamp-2 [overflow-wrap:normal] hyphens-none ${p.completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
                                 {p.title}
                               </h4>
                               {p.time && (
@@ -568,6 +570,8 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
         })}
       </div>
       </div>
+      </div>
+    </div>
     </div>
     </>
   );
