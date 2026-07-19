@@ -86,7 +86,7 @@ function PostPreviewDialogBase({ open, onOpenChange, post, onEdit, onToggleCompl
             <Badge variant="outline" className="text-[11px]">{post.type}</Badge>
             <PriorityBadge priority={post.priority} />
             {post.is_blocked && (
-              <BlockedBadge blocked reason={post.blocked_reason ?? undefined} />
+              <BlockedBadge reason={post.blocked_reason ?? undefined} />
             )}
             {post.completed && (
               <span className="inline-flex items-center gap-1 text-[11px] text-success">
