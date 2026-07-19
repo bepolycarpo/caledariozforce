@@ -761,6 +761,7 @@ const Index = () => {
               userName,
               onNavigateMonth: setCurrentMonth,
               onSelectPost: openPreview,
+              onEditPost: openEdit,
               onSelectEvent: openEvent,
               onSelectDaily: openDaily,
               onCreatePostAt: openNew,
