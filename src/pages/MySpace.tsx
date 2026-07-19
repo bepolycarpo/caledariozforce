@@ -132,7 +132,8 @@ export default function MySpace() {
         <TabsContent value="quests" className="mt-4">
           <QuestsPanel />
         </TabsContent>
-        <TabsContent value="xp" className="mt-4">
+        <TabsContent value="xp" className="mt-4 space-y-4">
+          {isAdmin && <AdminXpPanel />}
           <RecentXpHistory events={xpEvents} loading={xpLoading} />
         </TabsContent>
       </Tabs>
