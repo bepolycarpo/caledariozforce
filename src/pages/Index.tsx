@@ -265,7 +265,8 @@ const Index = () => {
   const { totalUnread: chatUnread } = useChat();
 
   // Refs / auth / derived hooks
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const desktopSearchRef = useRef<HTMLInputElement>(null);
+  const mobileSearchRef = useRef<HTMLInputElement>(null);
   const { profile, isAdmin, signOut } = useAuth();
   const userName = profile?.display_name?.trim() || "Visitante";
 
