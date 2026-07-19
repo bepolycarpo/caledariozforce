@@ -123,16 +123,16 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
 
       <div className="flex flex-wrap gap-2">
         {isAdmin && (
-          <Button asChild variant="outline" size="sm" className="flex-1">
+          <Button asChild variant="outline" size="sm" className="flex-1 justify-start">
             <Link to="/usuarios"><Shield className="h-4 w-4 mr-1.5" /> Usuários</Link>
           </Button>
         )}
         {isAdmin && (
-          <Button asChild variant="outline" size="sm" className="flex-1">
+          <Button asChild variant="outline" size="sm" className="flex-1 justify-start">
             <Link to="/alertas"><BellRing className="h-4 w-4 mr-1.5" /> Alertas</Link>
           </Button>
         )}
-        <Button variant="outline" size="sm" onClick={onSignOut} className="flex-1">
+        <Button variant="outline" size="sm" onClick={onSignOut} className="flex-1 justify-start">
           <LogOut className="h-4 w-4 mr-1.5" /> Sair
         </Button>
       </div>
@@ -153,7 +153,7 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
         </Button>
       </CreateNewMenu>
 
-      <Button onClick={onOpenChat} variant="outline" className="w-full relative" size="lg">
+      <Button onClick={onOpenChat} variant="outline" className="w-full justify-start relative" size="lg">
         <MessageCircle className="h-4 w-4 mr-2" /> Mensagens
         {chatUnread > 0 && (
           <Badge className="ml-2 h-5 min-w-5 px-1.5 rounded-full text-[10px]">
@@ -162,23 +162,23 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
         )}
       </Button>
 
-      <Button asChild variant="outline" className="w-full" size="lg">
+      <Button asChild variant="outline" className="w-full justify-start" size="lg">
         <Link to="/painel"><Target className="h-4 w-4 mr-2" /> Painel de Operações</Link>
       </Button>
 
-      <Button asChild variant="ghost" className="w-full" size="sm">
+      <Button asChild variant="ghost" className="w-full justify-start" size="sm">
         <Link to="/pendencias"><AlertCircle className="h-4 w-4 mr-2" /> Pendências</Link>
       </Button>
 
-      <Button asChild variant="ghost" className="w-full" size="sm">
+      <Button asChild variant="ghost" className="w-full justify-start" size="sm">
         <Link to="/tarefas-da-guilda"><Swords className="h-4 w-4 mr-2" /> Tarefas da Guilda</Link>
       </Button>
 
-      <Button asChild variant="ghost" className="w-full" size="sm">
+      <Button asChild variant="ghost" className="w-full justify-start" size="sm">
         <Link to="/operacoes"><Target className="h-4 w-4 mr-2" /> Missões estratégicas</Link>
       </Button>
 
-      <Button asChild variant="ghost" className="w-full" size="sm">
+      <Button asChild variant="ghost" className="w-full justify-start" size="sm">
         <Link to="/ajuda"><HelpCircle className="h-4 w-4 mr-2" /> Central de Ajuda</Link>
       </Button>
 
@@ -186,7 +186,7 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
       <Button
         onClick={onOpenInstagram}
         size="lg"
-        className="w-full border-0 text-white bg-gradient-to-r from-fuchsia-500 via-pink-500 to-amber-400 hover:opacity-95 shadow-premium"
+        className="w-full justify-start border-0 text-white bg-gradient-to-r from-fuchsia-500 via-pink-500 to-amber-400 hover:opacity-95 shadow-premium"
       >
         <Instagram className="h-4 w-4 mr-2" /> Instagram
       </Button>
