@@ -19,6 +19,7 @@ interface Props {
 }
 
 export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, notifications, helpTopicId }: Props) {
+  const { progress, loading } = useUserProgress();
   return (
     <div className="no-print mb-5 space-y-3">
       <CombatHUD />
