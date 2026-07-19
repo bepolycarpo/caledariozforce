@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { toast } from "@/hooks/use-toast";
 import { useQuests } from "@/hooks/use-quests";
 import { questTypeLabel, type QuestWithProgress } from "@/lib/quests";
+import { playQuestComplete } from "@/lib/dragon-roar";
 
 export function QuestsPanel() {
   const { quests, loading, claim } = useQuests();
