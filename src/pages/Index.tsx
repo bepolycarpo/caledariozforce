@@ -215,6 +215,8 @@ const Index = () => {
 
   // View + calendar navigation
   const [view, setView] = useState<ViewMode>("calendar");
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+
   const nav = useCalendarNavigation(view === "week" ? "week" : "month");
   const {
     currentMonth, weekStart, setCurrentMonth,
