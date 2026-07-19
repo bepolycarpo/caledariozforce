@@ -113,7 +113,7 @@ export default function Operations() {
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card/70 backdrop-blur sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
-          <Button asChild variant="ghost" size="sm"><Link to="/"><ArrowLeft className="h-4 w-4 mr-1.5" />Voltar</Link></Button>
+          <BackHomeButtons />
           <div className="flex-1 min-w-0">
             <h1 className="text-lg font-semibold flex items-center gap-2">
               <Target className="h-5 w-5 text-primary" /> Central de Operações ZFORCE
