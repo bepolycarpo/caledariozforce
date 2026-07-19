@@ -395,9 +395,9 @@ const Index = () => {
     printPosts();
   };
 
-  const sidebar = (
+  const renderSidebar = (ref: React.Ref<HTMLInputElement>) => (
     <Sidebar
-      ref={searchInputRef}
+      ref={ref}
       isAdmin={isAdmin}
       onSignOut={signOut}
       onCreateNew={handleCreateNew}
