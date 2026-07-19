@@ -15,7 +15,8 @@ import {
   GuildTaskDialog,
 } from "@/components/guild-tasks";
 import { isActionable, xpForCompletion, type GuildTask, type GuildTaskStatus } from "@/lib/guild-tasks";
-import { XpBadge } from "@/components/XpBadge";
+import { UserXpWidget } from "@/components/gamification/UserXpWidget";
+import { useUserProgress } from "@/hooks/use-user-progress";
 
 type Filter = "all" | "mine" | GuildTaskStatus;
 
