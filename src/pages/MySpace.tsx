@@ -9,6 +9,7 @@ import { UserXpWidget } from "@/components/gamification/UserXpWidget";
 import { PersonalTasksPanel } from "@/components/personal-tasks";
 import { QuestsPanel } from "@/components/quests";
 import { RecentXpHistory } from "@/components/gamification/RecentXpHistory";
+import { AdminXpPanel } from "@/components/gamification/AdminXpPanel";
 import { usePersonalTasks } from "@/hooks/use-personal-tasks";
 import { useUserXp } from "@/hooks/use-user-xp";
 import { useUserProgress } from "@/hooks/use-user-progress";
