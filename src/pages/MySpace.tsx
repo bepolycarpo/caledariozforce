@@ -1,15 +1,17 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, Lock, Sparkles, Swords, Trophy } from "lucide-react";
+import { ArrowLeft, Lock, Sparkles, Swords, Trophy, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProfileBadge } from "@/components/ProfileBadge";
 import { XpBadge } from "@/components/XpBadge";
 import { PersonalTasksPanel } from "@/components/personal-tasks";
 import { QuestsPanel } from "@/components/quests";
+import { RecentXpHistory } from "@/components/gamification/RecentXpHistory";
 import { usePersonalTasks } from "@/hooks/use-personal-tasks";
 import { useUserXp } from "@/hooks/use-user-xp";
 import { useAuth } from "@/hooks/use-auth";
 import { useGuildTasks } from "@/hooks/use-guild-tasks";
+import { useRecentXpEvents } from "@/hooks/use-recent-xp-events";
 import { xpForLevel } from "@/lib/user-xp";
 
 export default function MySpace() {
