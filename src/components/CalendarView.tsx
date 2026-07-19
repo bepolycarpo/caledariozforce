@@ -264,14 +264,14 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
           Compacto
         </button>
       </div>
-      <div className="bg-card rounded-2xl border border-border/70 overflow-hidden shadow-premium">
-      <div className="grid grid-cols-7 border-b bg-muted/40">
+      <div className="rounded-2xl border border-border/40 bg-[hsl(var(--card))] overflow-hidden shadow-premium">
+      <div className="grid grid-cols-7 border-b border-border/40">
         {WEEKDAYS.map((d) => (
-          <div key={d} className="px-2 py-2 text-xs font-medium text-muted-foreground text-center">{d}</div>
+          <div key={d} className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70 text-center">{d}</div>
         ))}
       </div>
 
-      <div className="grid grid-cols-7">
+      <div className="grid grid-cols-7 gap-px bg-border/30">
         {cells.map((cell, i) => {
           const dayPosts = postsByDate[cell.date] || [];
           const dayEvents = eventsByDate[cell.date] || [];
@@ -279,6 +279,9 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
 
           const isToday = !cell.outside && cell.date === todayStr;
           const isHover = hoverDate === cell.date;
+          const doneCount = dayPosts.filter((p) => p.completed).length;
+          const pendingCount = dayPosts.length - doneCount;
+
           const handleOutsideClick = () => {
             if (!cell.outside || !onNavigateMonth) return;
             const [yy, mm] = cell.date.split("-").map(Number);
@@ -291,164 +294,228 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
               onDragLeave={() => { if (hoverDate === cell.date) setHoverDate(null); }}
               onDrop={(e) => handleDrop(cell.date, e.altKey || dragCopy)}
               onClick={handleOutsideClick}
-              className={`${cellMinHeight} border-r border-b last:border-r-0 p-2 group transition-all duration-200 ${
+              className={`${cellMinHeight} p-2 group transition-colors duration-150 ${
                 cell.outside
-                  ? "bg-muted/30 cursor-pointer hover:bg-muted/50"
+                  ? "bg-[hsl(var(--card))]/40 cursor-pointer hover:bg-muted/30"
                   : isHover
-                    ? (dragCopy ? "bg-success/20 ring-2 ring-success/50" : "bg-accent/60")
-                    : isToday
-                      ? "today-cell"
-                      : "bg-card hover:bg-accent/20"
+                    ? (dragCopy ? "bg-success/10 ring-2 ring-inset ring-success/50" : "bg-primary/5 ring-1 ring-inset ring-primary/30")
+                    : "bg-[hsl(var(--card))] hover:bg-muted/20"
               }`}
             >
-              <div className="flex items-center justify-between mb-1">
-                <span className={`text-xs font-semibold ${
-                  isToday
-                    ? "bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center shadow-sm"
-                    : cell.outside
-                      ? "text-muted-foreground/60 px-1 font-medium"
-                      : "text-foreground/80 px-1 font-medium"
-                }`} aria-label={isToday ? `Hoje, dia ${cell.day}` : `Dia ${cell.day}`}>
+              {/* Cabeçalho do dia — número + ponto do hoje + resumo + ação */}
+              <div className="flex items-center gap-1.5 mb-1.5 px-0.5">
+                <span
+                  className={`text-[13px] font-semibold tabular-nums ${
+                    cell.outside ? "text-muted-foreground/40" : isToday ? "text-primary" : "text-foreground/80"
+                  }`}
+                  aria-label={isToday ? `Hoje, dia ${cell.day}` : `Dia ${cell.day}`}
+                >
                   {cell.day}
                 </span>
+                {isToday && (
+                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_6px_hsl(var(--primary))]" />
+                )}
+                {!cell.outside && dayPosts.length > 0 && (
+                  <span className="text-[10px] text-muted-foreground/70 tabular-nums">
+                    {dayPosts.length} {dayPosts.length === 1 ? "post" : "posts"}
+                    {doneCount > 0 && <span className="text-success"> · {doneCount}✓</span>}
+                    {pendingCount > 0 && doneCount > 0 && <span className="text-muted-foreground/60"> · {pendingCount}</span>}
+                  </span>
+                )}
                 {!cell.outside && (
                   <Button
                     size="icon"
                     variant="ghost"
                     aria-label={`Adicionar postagem em ${cell.date}`}
-                    className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="ml-auto h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-primary/15 text-muted-foreground hover:text-primary"
                     onClick={(e) => { e.stopPropagation(); onCreateAt(cell.date); }}
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </Button>
                 )}
               </div>
-              <div className="space-y-1">
+
+              {/* Cards do dia */}
+              <div className="space-y-1.5">
                 {(expanded.has(cell.date) ? dayPosts : dayPosts.slice(0, cardsBefore)).map((p) => {
                   const isCardOpen = expandedCards.has(p.id);
                   const driveLinks = getDriveLinks(p);
+                  const accent = colorFor(p, colorBy);
+                  const stColor = statusColor(p.status);
+                  const stLabel = statusLabel(p.status);
                   return (
-                  <div
-                    key={p.id}
-                    draggable
-                    onDragStart={() => setDragId(p.id)}
-                    onDragEnd={() => { setDragId(null); setHoverDate(null); }}
-                    className={`w-full text-left text-xs leading-tight rounded text-white transition-all animate-fade-in ${p.completed ? "opacity-60" : ""}`}
-                    style={{ backgroundColor: colorFor(p, colorBy) }}
-                    title={`${p.type} • ${statusLabel(p.status)} • ${p.title}${p.podcast_stage ? ` • Podcast: ${PODCAST_STAGE_LABEL[p.podcast_stage]}` : ""}${p.completed ? " (concluído)" : ""}`}
-                  >
-                    {/* Linha principal: título limpo + chevron */}
-                    <div className="w-full flex items-stretch gap-0.5 min-w-0">
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
-                        className="flex-1 min-w-0 px-2 py-1.5 flex items-center gap-1.5 hover:bg-white/10 hover:-translate-y-px transition-all rounded-l cursor-grab active:cursor-grabbing text-left"
-                      >
-                        {p.completed && <span aria-hidden className="shrink-0">✓</span>}
-                        {p.podcast_stage && (
-                          <span
-                            aria-label={`Podcast: ${PODCAST_STAGE_LABEL[p.podcast_stage]}`}
-                            title={`Podcast · ${PODCAST_STAGE_LABEL[p.podcast_stage]}`}
-                            className="shrink-0 inline-flex items-center rounded-sm bg-white/25 px-1 text-[10px] leading-none font-semibold"
-                          >
-                            <span aria-hidden>{PODCAST_STAGE_ICON[p.podcast_stage]}</span>
-                          </span>
-                        )}
-                        {p.cover_url && (
-                          <img src={p.cover_url} alt="" loading="lazy" className="h-5 w-5 rounded-sm object-cover shrink-0" />
-                        )}
-                        <span className={`truncate flex-1 font-medium ${p.completed ? "line-through" : ""}`}>{p.title}</span>
-                        {p.time && (
-                          <span className="tabular-nums opacity-90 text-[10px] shrink-0">{p.time.slice(0, 5)}</span>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); toggleCard(p.id); }}
-                        aria-label={isCardOpen ? "Recolher detalhes" : "Ver detalhes"}
-                        aria-expanded={isCardOpen}
-                        className="shrink-0 px-1.5 flex items-center justify-center hover:bg-white/20 rounded-r transition-colors"
-                      >
-                        {isCardOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                      </button>
-                    </div>
+                    <div
+                      key={p.id}
+                      draggable
+                      onDragStart={() => setDragId(p.id)}
+                      onDragEnd={() => { setDragId(null); setHoverDate(null); }}
+                      onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
+                      className={`relative overflow-hidden rounded-[12px] bg-muted/40 hover:bg-muted/60 border border-border/40 shadow-[0_1px_2px_rgba(0,0,0,0.15)] hover:shadow-md transition-all duration-150 cursor-pointer animate-fade-in group/card ${p.completed ? "opacity-60" : ""}`}
+                      title={`${p.type} • ${stLabel} • ${p.title}${p.completed ? " (concluído)" : ""}`}
+                    >
+                      {/* Faixa lateral colorida */}
+                      <span
+                        aria-hidden
+                        className="absolute left-0 top-0 bottom-0 w-1"
+                        style={{ backgroundColor: accent }}
+                      />
 
-                    {/* Detalhes expandidos */}
-                    {isCardOpen && (
-                      <div className="px-2 pb-1.5 pt-0.5 space-y-1 border-t border-white/15 animate-fade-in">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span
-                            aria-hidden
-                            title={`Status: ${statusLabel(p.status)}`}
-                            className="h-2.5 w-2.5 rounded-full ring-1 ring-white/70 shadow-sm shrink-0"
-                            style={{ backgroundColor: statusColor(p.status) }}
-                          />
-                          <span className="text-[10px] opacity-90 capitalize">{statusLabel(p.status)}</span>
-                          {p.script_id && <FileText className="h-3 w-3 opacity-90" aria-label="Roteiro vinculado" />}
-                          {p.owner && (
-                            <span
-                              aria-label={`Responsável: ${p.owner}`}
-                              title={`Responsável: ${p.owner}`}
-                              className="inline-flex items-center justify-center h-4 w-4 rounded-full bg-white/25 text-[9px] font-bold uppercase leading-none"
-                            >
-                              {p.owner.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").slice(0, 2)}
-                            </span>
+                      <div className="pl-2.5 pr-2 py-2 space-y-1.5">
+                        {/* Linha 1: título + horário */}
+                        <div className="flex items-start gap-1.5">
+                          {p.cover_url && (
+                            <img src={p.cover_url} alt="" loading="lazy" className="h-8 w-8 rounded-md object-cover shrink-0 ring-1 ring-border/60" />
                           )}
-                          {p.platforms && p.platforms.length > 0 && (
-                            <span className="flex items-center gap-0.5 ml-auto">
-                              {p.platforms.slice(0, 4).map((pv) => {
-                                const pl = getPlatform(pv);
-                                if (!pl) return null;
-                                return (
-                                  <span
-                                    key={pv}
-                                    aria-label={pl.label}
-                                    title={pl.label}
-                                    className="h-2.5 w-2.5 rounded-sm ring-1 ring-white/70"
-                                    style={{ backgroundColor: pl.color }}
-                                  />
-                                );
-                              })}
-                            </span>
-                          )}
-                        </div>
-                        {driveLinks.length > 0 && (
-                          <div className="flex items-center gap-1 flex-wrap">
-                            {driveLinks.slice(0, 4).map((link, i) => (
-                              <DriveLinkPreview
-                                key={i}
-                                url={link.url}
-                                label={link.label}
-                                className="opacity-90 hover:opacity-100 px-1.5 py-0.5 bg-white/15 text-white hover:bg-white/25 rounded text-[10px]"
-                                iconClassName="hidden"
-                                onClick={(e) => e.stopPropagation()}
-                              />
-                            ))}
-                          </div>
-                        )}
-                        {p.podcast_id && (
-                          <div
-                            className="flex items-center gap-0.5"
-                            aria-label="Progresso do podcast"
-                            title={`Podcast · ${(podcastProgress.get(p.podcast_id)?.size ?? 0)}/3 etapa(s) concluída(s)`}
-                          >
-                            {STAGE_ORDER.map((stage) => {
-                              const done = podcastProgress.get(p.podcast_id!)?.has(stage);
-                              const isCurrent = p.podcast_stage === stage;
-                              return (
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-baseline gap-1.5">
+                              <h4 className={`text-[13px] font-semibold leading-snug flex-1 truncate ${p.completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                                {p.title}
+                              </h4>
+                              {p.time && (
+                                <span className="text-[10px] tabular-nums text-muted-foreground shrink-0">
+                                  {p.time.slice(0, 5)}
+                                </span>
+                              )}
+                            </div>
+                            {/* Linha 2: status capsula + tipo + plataformas */}
+                            <div className="mt-1 flex items-center gap-1 flex-wrap">
+                              <span
+                                className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9.5px] font-medium leading-none border"
+                                style={{
+                                  color: stColor,
+                                  borderColor: `${stColor}55`,
+                                  backgroundColor: `${stColor}18`,
+                                }}
+                              >
+                                <span aria-hidden className="h-1 w-1 rounded-full" style={{ backgroundColor: stColor }} />
+                                {stLabel}
+                              </span>
+                              <span className="text-[9.5px] text-muted-foreground/70 truncate">{p.type}</span>
+                              {p.script_id && <FileText className="h-3 w-3 text-muted-foreground/60" aria-label="Roteiro vinculado" />}
+                              {p.podcast_stage && (
                                 <span
-                                  key={stage}
-                                  className={`h-1.5 rounded-full transition-all ${
-                                    done ? "bg-white w-3" : isCurrent ? "bg-white/60 w-2.5" : "bg-white/25 w-2"
-                                  }`}
-                                />
-                              );
-                            })}
+                                  title={`Podcast · ${PODCAST_STAGE_LABEL[p.podcast_stage]}`}
+                                  className="text-[10px] leading-none"
+                                >
+                                  {PODCAST_STAGE_ICON[p.podcast_stage]}
+                                </span>
+                              )}
+                              {p.platforms && p.platforms.length > 0 && (
+                                <span className="flex items-center gap-0.5 ml-auto">
+                                  {p.platforms.slice(0, 4).map((pv) => {
+                                    const pl = getPlatform(pv);
+                                    if (!pl) return null;
+                                    const Icon = pl.icon;
+                                    return (
+                                      <span
+                                        key={pv}
+                                        aria-label={pl.label}
+                                        title={pl.label}
+                                        className="h-3.5 w-3.5 rounded-[4px] flex items-center justify-center text-white shrink-0"
+                                        style={{ backgroundColor: pl.color }}
+                                      >
+                                        <Icon className="h-2.5 w-2.5" />
+                                      </span>
+                                    );
+                                  })}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Ações rápidas — hover */}
+                        <div className="absolute top-1 right-1 flex items-center gap-0.5 opacity-0 group-hover/card:opacity-100 transition-opacity duration-150 bg-card/95 backdrop-blur-sm rounded-md border border-border/60 shadow-sm">
+                          <button
+                            type="button"
+                            title={p.completed ? "Reabrir" : "Concluir"}
+                            aria-label={p.completed ? "Reabrir" : "Concluir"}
+                            onClick={(e) => { e.stopPropagation(); handleToggleComplete(p); }}
+                            className="h-6 w-6 flex items-center justify-center rounded-md hover:bg-success/15 hover:text-success text-muted-foreground transition-colors"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Editar"
+                            aria-label="Editar"
+                            onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
+                            className="h-6 w-6 flex items-center justify-center rounded-md hover:bg-primary/15 hover:text-primary text-muted-foreground transition-colors"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Duplicar"
+                            aria-label="Duplicar"
+                            onClick={(e) => { e.stopPropagation(); handleDuplicate(p); }}
+                            className="h-6 w-6 flex items-center justify-center rounded-md hover:bg-primary/15 hover:text-primary text-muted-foreground transition-colors"
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            title={isCardOpen ? "Recolher" : "Mais detalhes"}
+                            aria-label={isCardOpen ? "Recolher" : "Mais detalhes"}
+                            aria-expanded={isCardOpen}
+                            onClick={(e) => { e.stopPropagation(); toggleCard(p.id); }}
+                            className="h-6 w-6 flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground transition-colors"
+                          >
+                            {isCardOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <MoreHorizontal className="h-3.5 w-3.5" />}
+                          </button>
+                        </div>
+
+                        {/* Detalhes expandidos */}
+                        {isCardOpen && (
+                          <div className="pt-1.5 border-t border-border/40 space-y-1 animate-fade-in">
+                            {p.owner && (
+                              <div className="text-[10px] text-muted-foreground flex items-center gap-1.5">
+                                <span
+                                  className="inline-flex items-center justify-center h-4 w-4 rounded-full bg-primary/15 text-primary text-[9px] font-bold uppercase leading-none"
+                                >
+                                  {p.owner.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").slice(0, 2)}
+                                </span>
+                                <span className="truncate">{p.owner}</span>
+                              </div>
+                            )}
+                            {driveLinks.length > 0 && (
+                              <div className="flex items-center gap-1 flex-wrap">
+                                {driveLinks.slice(0, 4).map((link, idx) => (
+                                  <DriveLinkPreview
+                                    key={idx}
+                                    url={link.url}
+                                    label={link.label}
+                                    className="px-1.5 py-0.5 bg-muted/70 text-foreground/80 hover:bg-muted rounded text-[10px]"
+                                    iconClassName="hidden"
+                                    onClick={(e) => e.stopPropagation()}
+                                  />
+                                ))}
+                              </div>
+                            )}
+                            {p.podcast_id && (
+                              <div
+                                className="flex items-center gap-0.5"
+                                aria-label="Progresso do podcast"
+                                title={`Podcast · ${(podcastProgress.get(p.podcast_id)?.size ?? 0)}/3 etapa(s) concluída(s)`}
+                              >
+                                {STAGE_ORDER.map((stage) => {
+                                  const done = podcastProgress.get(p.podcast_id!)?.has(stage);
+                                  const isCurrent = p.podcast_stage === stage;
+                                  return (
+                                    <span
+                                      key={stage}
+                                      className={`h-1.5 rounded-full transition-all ${
+                                        done ? "bg-primary w-4" : isCurrent ? "bg-primary/60 w-3" : "bg-muted w-2.5"
+                                      }`}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>
-                    )}
-                  </div>
+                    </div>
                   );
                 })}
                 {dayPosts.length > cardsBefore && (
@@ -457,7 +524,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     onClick={(e) => { e.stopPropagation(); toggleExpanded(cell.date); }}
                     aria-label={expanded.has(cell.date) ? "Recolher postagens" : `Ver todas as ${dayPosts.length} postagens`}
                     aria-expanded={expanded.has(cell.date)}
-                    className="w-full flex items-center justify-center gap-1 text-[10px] text-primary hover:bg-primary/10 rounded px-1 py-0.5 font-medium transition-colors"
+                    className="w-full flex items-center justify-center gap-1 text-[10px] text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-md px-1 py-1 font-medium transition-colors"
                   >
                     {expanded.has(cell.date) ? (
                       <><ChevronUp className="h-3 w-3" /> recolher</>
@@ -470,12 +537,12 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                   <button
                     key={`ev-${ev.id}`}
                     onClick={(e) => { e.stopPropagation(); onSelectEvent?.(ev); }}
-                    className="w-full text-left text-[11px] leading-tight rounded px-2 py-1 border border-warning/60 bg-warning/15 text-warning-foreground hover:bg-warning/25 transition-colors flex items-center gap-1.5"
+                    className="w-full text-left rounded-[10px] px-2 py-1.5 bg-warning/10 border border-warning/30 hover:bg-warning/20 transition-colors flex items-center gap-1.5"
                     title={`Evento: ${ev.title}${ev.time ? " • " + ev.time.slice(0,5) : ""}`}
                   >
-                    <CalendarClock className="h-3 w-3 shrink-0" aria-hidden />
-                    {ev.time && <span className="font-semibold tabular-nums">{ev.time.slice(0,5)}</span>}
-                    <span className="truncate flex-1">{ev.title}</span>
+                    <CalendarClock className="h-3 w-3 shrink-0 text-warning" aria-hidden />
+                    {ev.time && <span className="text-[10px] font-semibold tabular-nums text-warning">{ev.time.slice(0,5)}</span>}
+                    <span className="truncate flex-1 text-[11px] font-medium">{ev.title}</span>
                   </button>
                 ))}
                 {dayDaily.map((it) => {
@@ -485,11 +552,11 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                     <button
                       key={`d-${it.id}`}
                       onClick={(e) => { e.stopPropagation(); onSelectDaily?.(it); }}
-                      className={`w-full text-left text-[11px] leading-tight rounded px-2 py-1 border border-border ${meta.tint} hover:brightness-95 transition flex items-center gap-1.5`}
+                      className={`w-full text-left rounded-[10px] px-2 py-1.5 border border-border/50 ${meta.tint} hover:brightness-110 transition flex items-center gap-1.5`}
                       title={`${meta.label}: ${it.title} · ${it.progress}%`}
                     >
                       <Icon className={`h-3 w-3 shrink-0 ${meta.accent}`} aria-hidden />
-                      <span className={`font-medium truncate flex-1 ${it.progress >= 100 ? "line-through opacity-70" : ""}`}>{it.title}</span>
+                      <span className={`text-[11px] font-medium truncate flex-1 ${it.progress >= 100 ? "line-through opacity-70" : ""}`}>{it.title}</span>
                       <span className="tabular-nums text-[10px] text-muted-foreground shrink-0">{it.progress}%</span>
                     </button>
                   );
@@ -505,6 +572,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
     </>
   );
 }
+
 
 /* ------------------------------------------------------------------ */
 /* Barra de filtros por tipo/categoria                                 */
