@@ -308,8 +308,26 @@ const Index = () => {
 
   const openNewPodcast = useCallback(() => {
     setEditingPodcastId(null);
+    setDefaultDate(undefined);
     setPodcastDialogOpen(true);
   }, []);
+
+  const handlePostDialogChange = useCallback((o: boolean) => {
+    setDialogOpen(o);
+    if (!o) {
+      setEditingPost(null);
+      setDefaultDate(undefined);
+    }
+  }, []);
+
+  const handlePodcastDialogChange = useCallback((o: boolean) => {
+    setPodcastDialogOpen(o);
+    if (!o) {
+      setEditingPodcastId(null);
+      setDefaultDate(undefined);
+    }
+  }, []);
+
 
   const openEvent = useCallback((ev: EventItem) => {
     setEditingEvent(ev);
