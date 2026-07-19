@@ -123,18 +123,14 @@ export function PersonalTasksPanel() {
         <div className="text-sm text-muted-foreground py-8 text-center">Carregando…</div>
       ) : filtered.length === 0 ? (
         <EmptyState
-          icon={<Lock className="h-6 w-6" />}
+          icon={Lock}
           title="Nada por aqui"
-          description={
+          hints={[
             filter === "pending"
               ? "Você não tem pendências pessoais. Que tal criar sua primeira tarefa privada?"
-              : "Ajuste os filtros ou crie uma nova tarefa."
-          }
-          action={
-            <Button onClick={openNew} size="sm">
-              <Plus className="h-4 w-4 mr-1.5" /> Nova tarefa
-            </Button>
-          }
+              : "Ajuste os filtros ou crie uma nova tarefa.",
+          ]}
+          action={{ label: "Nova tarefa", onClick: openNew, icon: Plus }}
         />
       ) : (
         <div className="space-y-2">
