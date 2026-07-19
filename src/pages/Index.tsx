@@ -787,6 +787,14 @@ const Index = () => {
             defaultUserName={userName}
           />
         )}
+        {previewPost && (
+          <PostPreviewDialog
+            open={!!previewPost}
+            onOpenChange={handlePreviewOpenChange}
+            post={previewPost}
+            onEdit={handlePreviewEdit}
+          />
+        )}
         {podcastDialogOpen && (
           <PodcastDialog
             open={podcastDialogOpen}
