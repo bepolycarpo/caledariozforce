@@ -55,7 +55,9 @@ export default function MySpace() {
             </h1>
           </div>
         </div>
-        <XpBadge />
+        <div className="w-full max-w-[260px]">
+          <UserXpWidget progress={progress} loading={progressLoading} />
+        </div>
       </header>
 
       <div className="grid gap-3 md:grid-cols-3">
