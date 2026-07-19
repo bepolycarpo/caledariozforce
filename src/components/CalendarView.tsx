@@ -471,7 +471,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                             type="button"
                             title="Editar"
                             aria-label="Editar"
-                            onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
+                            onClick={(e) => { e.stopPropagation(); openEdit(p); }}
                             className="h-6 w-6 flex items-center justify-center rounded-md hover:bg-primary/15 hover:text-primary text-muted-foreground transition-colors"
                           >
                             <Pencil className="h-3.5 w-3.5" />
