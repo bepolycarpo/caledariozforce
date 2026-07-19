@@ -23,6 +23,7 @@ type Filter = "all" | "mine" | GuildTaskStatus;
 export default function GuildTasks() {
   const { user, isMaster } = useAuth();
   const { tasks, loading, canManage, setMyStatus, updateTask, cancelTask, deleteTask } = useGuildTasks();
+  const { progress, loading: progressLoading } = useUserProgress();
   const { profiles } = useApprovedProfiles();
   const [filter, setFilter] = useState<Filter>("mine");
   const [dialogOpen, setDialogOpen] = useState(false);
