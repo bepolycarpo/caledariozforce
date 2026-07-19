@@ -113,7 +113,7 @@ export default function MySpace() {
         </div>
       </div>
 
-      <Tabs defaultValue="tasks">
+      <Tabs value={tab} onValueChange={(v) => setSearchParams({ tab: v })}>
         <TabsList>
           <TabsTrigger value="tasks">
             <Lock className="h-3.5 w-3.5 mr-1.5" /> Minhas tarefas
