@@ -176,6 +176,10 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
       </Button>
 
       <Button asChild variant="ghost" className="w-full justify-start" size="sm">
+        <Link to="/meu-espaco"><Lock className="h-4 w-4 mr-2" /> Meu Espaço</Link>
+      </Button>
+
+      <Button asChild variant="ghost" className="w-full justify-start" size="sm">
         <Link to="/operacoes"><Target className="h-4 w-4 mr-2" /> Missões estratégicas</Link>
       </Button>
 
