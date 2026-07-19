@@ -138,7 +138,7 @@ export default function GuildTasks() {
                 : "Missões que o Mestre da Guilda atribuiu a você."}
             </p>
           </div>
-          <XpBadge />
+          <UserXpWidget progress={progress} loading={progressLoading} compact />
           <HelpButton topicId="tarefas-da-guilda" />
           {canManage && (
             <Button
