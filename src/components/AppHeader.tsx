@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { NotificationBell } from "@/components/NotificationBell";
 import { EnableNotificationsButton } from "@/components/EnableNotificationsButton";
 import { CombatHUD } from "@/components/CombatHUD";
-import { XpBadge } from "@/components/XpBadge";
+import { UserXpWidget } from "@/components/gamification/UserXpWidget";
+import { useUserProgress } from "@/hooks/use-user-progress";
 import { HelpButton } from "@/components/help";
 import type { Post } from "@/lib/posts";
 import type { useNotifications } from "@/hooks/use-notifications";
@@ -18,6 +19,7 @@ interface Props {
 }
 
 export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, notifications, helpTopicId }: Props) {
+  const { progress, loading } = useUserProgress();
   return (
     <div className="no-print mb-5 space-y-3">
       <CombatHUD />
@@ -60,7 +62,7 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, n
         </Link>
 
         <EnableNotificationsButton compact />
-        <XpBadge />
+        <UserXpWidget progress={progress} loading={loading} compact />
         <NotificationBell onOpenPost={onOpenPost} shared={notifications} />
         {helpTopicId && <HelpButton topicId={helpTopicId} />}
       </div>

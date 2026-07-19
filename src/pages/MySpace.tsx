@@ -1,15 +1,17 @@
-import { Link } from "react-router-dom";
+import { useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { BackHomeButtons } from "@/components/BackHomeButtons";
-import { ArrowLeft, Lock, Sparkles, Swords, Trophy, History } from "lucide-react";
+import { Lock, Sparkles, Swords, Trophy, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProfileBadge } from "@/components/ProfileBadge";
-import { XpBadge } from "@/components/XpBadge";
+import { UserXpWidget } from "@/components/gamification/UserXpWidget";
 import { PersonalTasksPanel } from "@/components/personal-tasks";
 import { QuestsPanel } from "@/components/quests";
 import { RecentXpHistory } from "@/components/gamification/RecentXpHistory";
 import { usePersonalTasks } from "@/hooks/use-personal-tasks";
 import { useUserXp } from "@/hooks/use-user-xp";
+import { useUserProgress } from "@/hooks/use-user-progress";
 import { useAuth } from "@/hooks/use-auth";
 import { useGuildTasks } from "@/hooks/use-guild-tasks";
 import { useRecentXpEvents } from "@/hooks/use-recent-xp-events";
@@ -19,8 +21,14 @@ export default function MySpace() {
   const { user } = useAuth();
   const { summary } = usePersonalTasks();
   const { xp } = useUserXp();
+  const { progress, loading: progressLoading } = useUserProgress();
   const { tasks: guildTasks } = useGuildTasks();
   const { events: xpEvents, loading: xpLoading } = useRecentXpEvents(20);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = useMemo(() => {
+    const t = searchParams.get("tab");
+    return t === "quests" || t === "xp" ? t : "tasks";
+  }, [searchParams]);
 
   const myGuildOpen = guildTasks.filter(
     (t) => t.assigned_to === user?.id && (t.status === "pending" || t.status === "in_progress"),
@@ -47,7 +55,9 @@ export default function MySpace() {
             </h1>
           </div>
         </div>
-        <XpBadge />
+        <div className="w-full max-w-[260px]">
+          <UserXpWidget progress={progress} loading={progressLoading} />
+        </div>
       </header>
 
       <div className="grid gap-3 md:grid-cols-3">
@@ -103,7 +113,7 @@ export default function MySpace() {
         </div>
       </div>
 
-      <Tabs defaultValue="tasks">
+      <Tabs value={tab} onValueChange={(v) => setSearchParams({ tab: v })}>
         <TabsList>
           <TabsTrigger value="tasks">
             <Lock className="h-3.5 w-3.5 mr-1.5" /> Minhas tarefas
