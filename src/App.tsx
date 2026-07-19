@@ -64,6 +64,8 @@ const App = () => (
                 <Route path="/painel" element={<ProtectedRoute><OperationsPanel /></ProtectedRoute>} />
                 <Route path="/pendencias" element={<ProtectedRoute><PendingItems /></ProtectedRoute>} />
                 <Route path="/tarefas-da-guilda" element={<ProtectedRoute><GuildTasks /></ProtectedRoute>} />
+                <Route path="/meu-espaco" element={<ProtectedRoute><MySpace /></ProtectedRoute>} />
+                <Route path="/minhas-tarefas" element={<ProtectedRoute><MySpace /></ProtectedRoute>} />
                 <Route path="/ajuda" element={<ProtectedRoute><Help /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
