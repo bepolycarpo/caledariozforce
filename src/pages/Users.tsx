@@ -146,9 +146,7 @@ export default function Users() {
     <main className="min-h-dvh bg-background p-4 sm:p-8">
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex items-center justify-between gap-3">
-          <Link to="/" className="inline-flex items-center text-sm text-primary hover:underline">
-            <ArrowLeft className="h-4 w-4 mr-1.5" /> Voltar ao calendário
-          </Link>
+          <BackHomeButtons backLabel="Voltar ao calendário" />
         </div>
 
         <header className="space-y-1">
