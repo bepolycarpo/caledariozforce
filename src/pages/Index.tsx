@@ -358,6 +358,42 @@ const Index = () => {
   }, [openNew, openNewPodcast, openNewEvent]);
 
   // ==========================================================
+  // Any dialog / overlay open? (used by Suspense + N shortcut)
+  // ==========================================================
+  const anyDialogOpen =
+    dialogOpen ||
+    podcastDialogOpen ||
+    eventDialogOpen ||
+    dailyDialogOpen ||
+    contactDialogOpen ||
+    linkDialogOpen ||
+    installDialogOpen ||
+    instagramDialogOpen ||
+    chatOpen ||
+    cmdOpen ||
+    mobileNavOpen;
+
+  const anyDialogOpenRef = useRef(anyDialogOpen);
+  useEffect(() => { anyDialogOpenRef.current = anyDialogOpen; }, [anyDialogOpen]);
+  const isDesktopRef = useRef(isDesktop);
+  useEffect(() => { isDesktopRef.current = isDesktop; }, [isDesktop]);
+
+  const focusMobileSearch = useCallback(() => {
+    const tryFocus = (attempt = 0) => {
+      if (mobileSearchRef.current) {
+        mobileSearchRef.current.focus();
+        return;
+      }
+      if (attempt < 6) {
+        requestAnimationFrame(() => tryFocus(attempt + 1));
+      } else {
+        setTimeout(() => mobileSearchRef.current?.focus(), 200);
+      }
+    };
+    requestAnimationFrame(() => tryFocus());
+  }, []);
+
+  // ==========================================================
   // Keyboard shortcuts: "n" new post · "/" focus search · Ctrl/Cmd+K palette
   // ==========================================================
   useEffect(() => {
@@ -367,35 +403,34 @@ const Index = () => {
         setCmdOpen((v) => !v);
         return;
       }
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        target?.isContentEditable
+      ) return;
       if (e.key === "n" || e.key === "N") {
+        if (anyDialogOpenRef.current) return;
+        if (target?.closest('[role="dialog"]')) return;
+        if (typeof document !== "undefined" && document.querySelector('[role="dialog"][data-state="open"]')) return;
         e.preventDefault();
         openNew();
       } else if (e.key === "/") {
         e.preventDefault();
-        if (window.matchMedia("(max-width: 767px)").matches) {
-          setMobileNavOpen(true);
-          const tryFocus = (attempt = 0) => {
-            if (mobileSearchRef.current) {
-              mobileSearchRef.current.focus();
-              return;
-            }
-            if (attempt < 4) {
-              requestAnimationFrame(() => tryFocus(attempt + 1));
-            } else {
-              setTimeout(() => mobileSearchRef.current?.focus(), 200);
-            }
-          };
-          requestAnimationFrame(() => tryFocus());
-        } else {
+        if (isDesktopRef.current) {
           desktopSearchRef.current?.focus();
+        } else {
+          setMobileNavOpen(true);
+          focusMobileSearch();
         }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [openNew]);
+  }, [openNew, focusMobileSearch]);
+
 
   // ==========================================================
   // Derived UI helpers
