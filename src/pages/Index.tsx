@@ -319,6 +319,26 @@ const Index = () => {
     setDialogOpen(true);
   }, []);
 
+  const openPreview = useCallback((p: Post) => {
+    if (p.podcast_id) {
+      setEditingPodcastId(p.podcast_id);
+      setPodcastDialogOpen(true);
+      return;
+    }
+    setPreviewPost(p);
+  }, []);
+
+  const handlePreviewOpenChange = useCallback((o: boolean) => {
+    if (!o) setPreviewPost(null);
+  }, []);
+
+  const handlePreviewEdit = useCallback((p: Post) => {
+    setPreviewPost(null);
+    setEditingPost(p);
+    setDefaultDate(undefined);
+    setDialogOpen(true);
+  }, []);
+
   const openNewPodcast = useCallback(() => {
     setEditingPodcastId(null);
     setDefaultDate(undefined);
