@@ -522,19 +522,54 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                   );
                 })}
                 {dayPosts.length > cardsBefore && (
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); toggleExpanded(cell.date); }}
-                    aria-label={expanded.has(cell.date) ? "Recolher postagens" : `Ver todas as ${dayPosts.length} postagens`}
-                    aria-expanded={expanded.has(cell.date)}
-                    className="w-full flex items-center justify-center gap-1 text-[10px] text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-md px-1 py-1 font-medium transition-colors"
-                  >
-                    {expanded.has(cell.date) ? (
-                      <><ChevronUp className="h-3 w-3" /> recolher</>
-                    ) : (
-                      <><ChevronDown className="h-3 w-3" /> +{dayPosts.length - cardsBefore} mais</>
-                    )}
-                  </button>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={(e) => e.stopPropagation()}
+                        aria-label={`Ver mais ${dayPosts.length - cardsBefore} postagens`}
+                        className="w-full flex items-center justify-center gap-1 text-[10px] text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-md px-1 py-1 font-medium transition-colors"
+                      >
+                        <ChevronDown className="h-3 w-3" /> +{dayPosts.length - cardsBefore} mais
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent
+                      align="start"
+                      className="w-72 p-2 max-h-80 overflow-y-auto"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="px-1.5 pb-1.5 mb-1 border-b border-border/40 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        {new Date(cell.date + "T00:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })} · {dayPosts.length} postagens
+                      </div>
+                      <ul className="space-y-0.5">
+                        {dayPosts.slice(cardsBefore).map((p) => {
+                          const accent = colorFor(p, colorBy);
+                          const stColor = statusColor(p.status);
+                          return (
+                            <li key={p.id}>
+                              <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
+                                className={`w-full text-left flex items-center gap-2 rounded-md px-1.5 py-1.5 hover:bg-muted/60 transition-colors ${p.completed ? "opacity-60" : ""}`}
+                              >
+                                <span aria-hidden className="h-6 w-1 rounded-full shrink-0" style={{ backgroundColor: accent }} />
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-1.5">
+                                    {p.time && <span className="text-[10px] tabular-nums text-muted-foreground/70 shrink-0">{p.time.slice(0,5)}</span>}
+                                    <span className={`text-[12px] font-medium truncate ${p.completed ? "line-through" : ""}`}>{p.title}</span>
+                                  </div>
+                                  <div className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground">
+                                    <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: stColor }} />
+                                    <span className="truncate">{p.type} · {statusLabel(p.status)}</span>
+                                  </div>
+                                </div>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </PopoverContent>
+                  </Popover>
                 )}
                 {dayEvents.map((ev) => (
                   <button
