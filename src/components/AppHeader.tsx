@@ -62,7 +62,7 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, n
         </Link>
 
         <EnableNotificationsButton compact />
-        <XpBadge />
+        <UserXpWidget progress={progress} loading={loading} compact />
         <NotificationBell onOpenPost={onOpenPost} shared={notifications} />
         {helpTopicId && <HelpButton topicId={helpTopicId} />}
       </div>
