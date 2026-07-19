@@ -570,6 +570,8 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
         })}
       </div>
       </div>
+      </div>
+    </div>
     </div>
     </>
   );
