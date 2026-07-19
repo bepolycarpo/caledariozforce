@@ -9,6 +9,7 @@ import { UserXpWidget } from "@/components/gamification/UserXpWidget";
 import { PersonalTasksPanel } from "@/components/personal-tasks";
 import { QuestsPanel } from "@/components/quests";
 import { RecentXpHistory } from "@/components/gamification/RecentXpHistory";
+import { AdminXpPanel } from "@/components/gamification/AdminXpPanel";
 import { usePersonalTasks } from "@/hooks/use-personal-tasks";
 import { useUserXp } from "@/hooks/use-user-xp";
 import { useUserProgress } from "@/hooks/use-user-progress";
@@ -18,7 +19,7 @@ import { useRecentXpEvents } from "@/hooks/use-recent-xp-events";
 import { xpForLevel } from "@/lib/user-xp";
 
 export default function MySpace() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { summary } = usePersonalTasks();
   const { xp } = useUserXp();
   const { progress, loading: progressLoading } = useUserProgress();
@@ -131,7 +132,8 @@ export default function MySpace() {
         <TabsContent value="quests" className="mt-4">
           <QuestsPanel />
         </TabsContent>
-        <TabsContent value="xp" className="mt-4">
+        <TabsContent value="xp" className="mt-4 space-y-4">
+          {isAdmin && <AdminXpPanel />}
           <RecentXpHistory events={xpEvents} loading={xpLoading} />
         </TabsContent>
       </Tabs>

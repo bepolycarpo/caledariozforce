@@ -2625,6 +2625,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_adjust_user_xp: {
+        Args: { _delta: number; _reason?: string; _user_id: string }
+        Returns: Json
+      }
       admin_get_user_contact: {
         Args: { _user_id: string }
         Returns: {
