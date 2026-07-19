@@ -21,8 +21,14 @@ export default function MySpace() {
   const { user } = useAuth();
   const { summary } = usePersonalTasks();
   const { xp } = useUserXp();
+  const { progress, loading: progressLoading } = useUserProgress();
   const { tasks: guildTasks } = useGuildTasks();
   const { events: xpEvents, loading: xpLoading } = useRecentXpEvents(20);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = useMemo(() => {
+    const t = searchParams.get("tab");
+    return t === "quests" || t === "xp" ? t : "tasks";
+  }, [searchParams]);
 
   const myGuildOpen = guildTasks.filter(
     (t) => t.assigned_to === user?.id && (t.status === "pending" || t.status === "in_progress"),
