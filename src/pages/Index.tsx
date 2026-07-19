@@ -28,6 +28,8 @@ import { usePostFiltering } from "@/hooks/use-post-filtering";
 import { useCalendarNavigation } from "@/hooks/use-calendar-navigation";
 import { useNotifications } from "@/hooks/use-notifications";
 import { useChat } from "@/hooks/use-chat";
+import { useMediaQuery } from "@/hooks/use-media-query";
+
 
 import { AppHeader } from "@/components/AppHeader";
 import { FilterChips } from "@/components/FilterChips";
@@ -213,6 +215,8 @@ const Index = () => {
 
   // View + calendar navigation
   const [view, setView] = useState<ViewMode>("calendar");
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+
   const nav = useCalendarNavigation(view === "week" ? "week" : "month");
   const {
     currentMonth, weekStart, setCurrentMonth,
@@ -304,8 +308,26 @@ const Index = () => {
 
   const openNewPodcast = useCallback(() => {
     setEditingPodcastId(null);
+    setDefaultDate(undefined);
     setPodcastDialogOpen(true);
   }, []);
+
+  const handlePostDialogChange = useCallback((o: boolean) => {
+    setDialogOpen(o);
+    if (!o) {
+      setEditingPost(null);
+      setDefaultDate(undefined);
+    }
+  }, []);
+
+  const handlePodcastDialogChange = useCallback((o: boolean) => {
+    setPodcastDialogOpen(o);
+    if (!o) {
+      setEditingPodcastId(null);
+      setDefaultDate(undefined);
+    }
+  }, []);
+
 
   const openEvent = useCallback((ev: EventItem) => {
     setEditingEvent(ev);
@@ -336,6 +358,42 @@ const Index = () => {
   }, [openNew, openNewPodcast, openNewEvent]);
 
   // ==========================================================
+  // Any dialog / overlay open? (used by Suspense + N shortcut)
+  // ==========================================================
+  const anyDialogOpen =
+    dialogOpen ||
+    podcastDialogOpen ||
+    eventDialogOpen ||
+    dailyDialogOpen ||
+    contactDialogOpen ||
+    linkDialogOpen ||
+    installDialogOpen ||
+    instagramDialogOpen ||
+    chatOpen ||
+    cmdOpen ||
+    mobileNavOpen;
+
+  const anyDialogOpenRef = useRef(anyDialogOpen);
+  useEffect(() => { anyDialogOpenRef.current = anyDialogOpen; }, [anyDialogOpen]);
+  const isDesktopRef = useRef(isDesktop);
+  useEffect(() => { isDesktopRef.current = isDesktop; }, [isDesktop]);
+
+  const focusMobileSearch = useCallback(() => {
+    const tryFocus = (attempt = 0) => {
+      if (mobileSearchRef.current) {
+        mobileSearchRef.current.focus();
+        return;
+      }
+      if (attempt < 6) {
+        requestAnimationFrame(() => tryFocus(attempt + 1));
+      } else {
+        setTimeout(() => mobileSearchRef.current?.focus(), 200);
+      }
+    };
+    requestAnimationFrame(() => tryFocus());
+  }, []);
+
+  // ==========================================================
   // Keyboard shortcuts: "n" new post · "/" focus search · Ctrl/Cmd+K palette
   // ==========================================================
   useEffect(() => {
@@ -345,35 +403,34 @@ const Index = () => {
         setCmdOpen((v) => !v);
         return;
       }
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        target?.isContentEditable
+      ) return;
       if (e.key === "n" || e.key === "N") {
+        if (anyDialogOpenRef.current) return;
+        if (target?.closest('[role="dialog"]')) return;
+        if (typeof document !== "undefined" && document.querySelector('[role="dialog"][data-state="open"]')) return;
         e.preventDefault();
         openNew();
       } else if (e.key === "/") {
         e.preventDefault();
-        if (window.matchMedia("(max-width: 767px)").matches) {
-          setMobileNavOpen(true);
-          const tryFocus = (attempt = 0) => {
-            if (mobileSearchRef.current) {
-              mobileSearchRef.current.focus();
-              return;
-            }
-            if (attempt < 4) {
-              requestAnimationFrame(() => tryFocus(attempt + 1));
-            } else {
-              setTimeout(() => mobileSearchRef.current?.focus(), 200);
-            }
-          };
-          requestAnimationFrame(() => tryFocus());
-        } else {
+        if (isDesktopRef.current) {
           desktopSearchRef.current?.focus();
+        } else {
+          setMobileNavOpen(true);
+          focusMobileSearch();
         }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [openNew]);
+  }, [openNew, focusMobileSearch]);
+
 
   // ==========================================================
   // Derived UI helpers
@@ -438,54 +495,59 @@ const Index = () => {
       <Suspense fallback={null}><MissionAlertDialog /></Suspense>
       <div className="min-h-dvh bg-background flex flex-col md:flex-row">
         {/* ================= Mobile top bar ================= */}
-        <header
-          className="md:hidden sticky top-0 z-30 bg-card border-b px-3 py-2 flex items-center gap-2 no-print"
-          style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top, 0px))" }}
-        >
-          <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Abrir menu lateral">
-                <Menu className="h-5 w-5" />
+        {!isDesktop && (
+          <header
+            className="md:hidden sticky top-0 z-30 bg-card border-b px-3 py-2 flex items-center gap-2 no-print"
+            style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top, 0px))" }}
+          >
+            <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Abrir menu lateral">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-[88vw] max-w-sm p-0 overflow-y-auto">
+                <div className="p-5 space-y-5">{renderSidebar(mobileSearchRef)}</div>
+              </SheetContent>
+            </Sheet>
+            <img src={zforceWordmark.url} alt="ZForce" className="h-8 w-auto" />
+            <div className="ml-auto flex items-center gap-0.5">
+              <Link
+                to="/"
+                onClick={() => dispatchAppEvent(APP_EVENTS.goHome)}
+                className="inline-flex items-center justify-center h-9 w-9 rounded-md hover:bg-accent/50"
+                aria-label="Ir para a página inicial (calendário do mês)"
+                title="Página inicial"
+              >
+                <Home className="h-5 w-5" />
+              </Link>
+              <EnableNotificationsButton compact />
+              <NotificationBell onOpenPost={openEdit} shared={notifications} />
+              <Button variant="ghost" size="icon" onClick={() => setChatOpen(true)} aria-label="Abrir mensagens" className="relative">
+                <MessageCircle className="h-5 w-5" />
+                {chatUnread > 0 && (
+                  <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full text-[9px] pointer-events-none">
+                    {chatUnread > 9 ? "9+" : chatUnread}
+                  </Badge>
+                )}
               </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-[88vw] max-w-sm p-0 overflow-y-auto">
-              <div className="p-5 space-y-5">{renderSidebar(mobileSearchRef)}</div>
-            </SheetContent>
-          </Sheet>
-          <img src={zforceWordmark.url} alt="ZForce" className="h-8 w-auto" />
-          <div className="ml-auto flex items-center gap-0.5">
-            <Link
-              to="/"
-              onClick={() => dispatchAppEvent(APP_EVENTS.goHome)}
-              className="inline-flex items-center justify-center h-9 w-9 rounded-md hover:bg-accent/50"
-              aria-label="Ir para a página inicial (calendário do mês)"
-              title="Página inicial"
-            >
-              <Home className="h-5 w-5" />
-            </Link>
-            <EnableNotificationsButton compact />
-            <NotificationBell onOpenPost={openEdit} shared={notifications} />
-            <Button variant="ghost" size="icon" onClick={() => setChatOpen(true)} aria-label="Abrir mensagens" className="relative">
-              <MessageCircle className="h-5 w-5" />
-              {chatUnread > 0 && (
-                <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full text-[9px] pointer-events-none">
-                  {chatUnread > 9 ? "9+" : chatUnread}
-                </Badge>
-              )}
-            </Button>
-            <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
-              <Search className="h-5 w-5" />
-            </Button>
-            <Button size="icon" onClick={() => openNew()} aria-label="Nova postagem" className="rounded-full h-9 w-9 ml-1">
-              <Plus className="h-4 w-4" />
-            </Button>
-          </div>
-        </header>
+              <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
+                <Search className="h-5 w-5" />
+              </Button>
+              <Button size="icon" onClick={() => openNew()} aria-label="Nova postagem" className="rounded-full h-9 w-9 ml-1">
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+          </header>
+        )}
 
         {/* ================= Desktop sidebar ================= */}
-        <aside className="hidden md:flex flex-col w-72 lg:w-[19rem] border-r border-border/70 bg-sidebar/80 backdrop-blur-xl p-5 lg:p-6 space-y-6 shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh shadow-[inset_-1px_0_0_0_hsl(var(--border)/0.4)]">
-          {renderSidebar(desktopSearchRef)}
-        </aside>
+        {isDesktop && (
+          <aside className="hidden md:flex flex-col w-72 lg:w-[19rem] border-r border-border/70 bg-sidebar/80 backdrop-blur-xl p-5 lg:p-6 space-y-6 shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh shadow-[inset_-1px_0_0_0_hsl(var(--border)/0.4)]">
+            {renderSidebar(desktopSearchRef)}
+          </aside>
+        )}
+
 
         {/* ================= Main content ================= */}
         <main
@@ -642,75 +704,93 @@ const Index = () => {
         onCreateNew={handleCreateNew}
       />
 
-      {/* ================= Dialogs & overlays ================= */}
-      {/* ================= Dialogs & overlays (carregados sob demanda) ================= */}
-      <Suspense fallback={null}>
-        <PostDialog
-          open={dialogOpen}
-          onOpenChange={setDialogOpen}
-          post={editingPost}
-          defaultDate={defaultDate}
-          defaultUserName={userName}
-        />
-        <PodcastDialog
-          open={podcastDialogOpen}
-          onOpenChange={(o) => { setPodcastDialogOpen(o); if (!o) setEditingPodcastId(null); }}
-          podcastId={editingPodcastId}
-          defaultDate={defaultDate}
-          defaultUserName={userName}
-        />
-        <EventDialog
-          open={eventDialogOpen}
-          onOpenChange={setEventDialogOpen}
-          event={editingEvent}
-          defaultUserName={userName}
-        />
-        <DailyItemDialog
-          open={dailyDialogOpen}
-          onOpenChange={setDailyDialogOpen}
-          item={editingDaily}
-          defaultKind={dailyDefaultKind}
-          defaultUserName={userName}
-        />
-        <ContactDialog
-          open={contactDialogOpen}
-          onOpenChange={setContactDialogOpen}
-          contact={null}
-        />
-        <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
-        <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
-        <LinkDialog
-          open={linkDialogOpen}
-          onOpenChange={setLinkDialogOpen}
-          editing={null}
-          onSaved={() => setLinkDialogOpen(false)}
-        />
-
-        <ChatPanel
-          open={chatOpen}
-          onOpenChange={(o) => { setChatOpen(o); if (!o) setChatInitialName(null); }}
-          presence={presence}
-          initialUserName={chatInitialName}
-          onInitialConsumed={() => setChatInitialName(null)}
-        />
-
-        <CommandPalette
-          open={cmdOpen}
-          onOpenChange={setCmdOpen}
-          posts={posts}
-          events={events}
-          isAdmin={isAdmin}
-          onNewPost={() => openNew()}
-          onNewEvent={openNewEvent}
-          onOpenPost={openEdit}
-          onOpenEvent={openEvent}
-          onChangeView={(v) => setView(v)}
-          onGoToday={goToday}
-          onExportCsv={handleExportCsv}
-          onPrint={handlePrint}
-          onSignOut={signOut}
-        />
+      {/* ================= Dialogs & overlays (carregados sob demanda e montados apenas quando abertos) ================= */}
+      <Suspense fallback={anyDialogOpen ? <div className="fixed inset-0 z-40 pointer-events-none" aria-hidden /> : null}>
+        {dialogOpen && (
+          <PostDialog
+            open={dialogOpen}
+            onOpenChange={handlePostDialogChange}
+            post={editingPost}
+            defaultDate={defaultDate}
+            defaultUserName={userName}
+          />
+        )}
+        {podcastDialogOpen && (
+          <PodcastDialog
+            open={podcastDialogOpen}
+            onOpenChange={handlePodcastDialogChange}
+            podcastId={editingPodcastId}
+            defaultDate={editingPodcastId ? defaultDate : undefined}
+            defaultUserName={userName}
+          />
+        )}
+        {eventDialogOpen && (
+          <EventDialog
+            open={eventDialogOpen}
+            onOpenChange={setEventDialogOpen}
+            event={editingEvent}
+            defaultUserName={userName}
+          />
+        )}
+        {dailyDialogOpen && (
+          <DailyItemDialog
+            open={dailyDialogOpen}
+            onOpenChange={setDailyDialogOpen}
+            item={editingDaily}
+            defaultKind={dailyDefaultKind}
+            defaultUserName={userName}
+          />
+        )}
+        {contactDialogOpen && (
+          <ContactDialog
+            open={contactDialogOpen}
+            onOpenChange={setContactDialogOpen}
+            contact={null}
+          />
+        )}
+        {instagramDialogOpen && (
+          <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
+        )}
+        {installDialogOpen && (
+          <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
+        )}
+        {linkDialogOpen && (
+          <LinkDialog
+            open={linkDialogOpen}
+            onOpenChange={setLinkDialogOpen}
+            editing={null}
+            onSaved={() => setLinkDialogOpen(false)}
+          />
+        )}
+        {chatOpen && (
+          <ChatPanel
+            open={chatOpen}
+            onOpenChange={(o) => { setChatOpen(o); if (!o) setChatInitialName(null); }}
+            presence={presence}
+            initialUserName={chatInitialName}
+            onInitialConsumed={() => setChatInitialName(null)}
+          />
+        )}
+        {cmdOpen && (
+          <CommandPalette
+            open={cmdOpen}
+            onOpenChange={setCmdOpen}
+            posts={posts}
+            events={events}
+            isAdmin={isAdmin}
+            onNewPost={() => openNew()}
+            onNewEvent={openNewEvent}
+            onOpenPost={openEdit}
+            onOpenEvent={openEvent}
+            onChangeView={(v) => setView(v)}
+            onGoToday={goToday}
+            onExportCsv={handleExportCsv}
+            onPrint={handlePrint}
+            onSignOut={signOut}
+          />
+        )}
       </Suspense>
+
     </>
   );
 };
