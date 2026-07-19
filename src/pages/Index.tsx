@@ -353,9 +353,20 @@ const Index = () => {
         e.preventDefault();
         if (window.matchMedia("(max-width: 767px)").matches) {
           setMobileNavOpen(true);
-          setTimeout(() => searchInputRef.current?.focus(), 150);
+          const tryFocus = (attempt = 0) => {
+            if (mobileSearchRef.current) {
+              mobileSearchRef.current.focus();
+              return;
+            }
+            if (attempt < 4) {
+              requestAnimationFrame(() => tryFocus(attempt + 1));
+            } else {
+              setTimeout(() => mobileSearchRef.current?.focus(), 200);
+            }
+          };
+          requestAnimationFrame(() => tryFocus());
         } else {
-          searchInputRef.current?.focus();
+          desktopSearchRef.current?.focus();
         }
       }
     };
