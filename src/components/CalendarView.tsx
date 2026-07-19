@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarClock, Plus, ChevronDown, ChevronUp, Filter, X, Check, FileText } from "lucide-react";
+import { CalendarClock, Plus, ChevronDown, ChevronUp, Filter, X, Check, FileText, Pencil, Copy, CheckCircle2, MoreHorizontal } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { MobileAgenda } from "@/components/MobileAgenda";
 import { Button } from "@/components/ui/button";
