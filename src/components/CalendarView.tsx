@@ -367,12 +367,12 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                             <img src={p.cover_url} alt="" loading="lazy" className="h-8 w-8 rounded-md object-cover shrink-0 ring-1 ring-border/60" />
                           )}
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-baseline gap-1.5">
-                              <h4 className={`text-[13px] font-semibold leading-snug flex-1 truncate ${p.completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                            <div className="flex items-start gap-1.5">
+                              <h4 className={`text-[13px] font-semibold leading-snug min-w-0 flex-1 whitespace-normal break-words ${p.completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
                                 {p.title}
                               </h4>
                               {p.time && (
-                                <span className="text-[10px] tabular-nums text-muted-foreground shrink-0">
+                                <span className="text-[9px] tabular-nums text-muted-foreground/70 shrink-0 mt-0.5">
                                   {p.time.slice(0, 5)}
                                 </span>
                               )}
