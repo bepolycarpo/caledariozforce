@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CalendarClock,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   Film,
   ListChecks,
@@ -12,6 +13,9 @@ import {
 import type { Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
 import type { DailyItem } from "@/lib/daily";
+import { safeStorage } from "@/lib/safe-storage";
+
+const COLLAPSE_KEY = "zforce:today-command-collapsed";
 
 type Tone = "primary" | "destructive" | "editando" | "review" | "warning" | "success";
 
