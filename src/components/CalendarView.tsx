@@ -344,6 +344,34 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                   const accent = colorFor(p, colorBy);
                   const stColor = statusColor(p.status);
                   const stLabel = statusLabel(p.status);
+                  if (density === "compact") {
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        draggable
+                        onDragStart={() => setDragId(p.id)}
+                        onDragEnd={() => { setDragId(null); setHoverDate(null); }}
+                        onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
+                        title={`${p.type} • ${stLabel} • ${p.title}${p.completed ? " (concluído)" : ""}`}
+                        className={`group/card flex min-h-[22px] w-full items-center gap-1.5 rounded-[4px] px-1.5 py-1 text-left hover:bg-muted/60 transition-colors ${p.completed ? "opacity-60" : ""}`}
+                      >
+                        <span
+                          aria-hidden
+                          className="h-2.5 w-[3px] rounded-full shrink-0"
+                          style={{ backgroundColor: accent }}
+                        />
+                        <span className={`min-w-0 flex-1 truncate text-[10px] font-medium leading-none ${p.completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                          {p.title}
+                        </span>
+                        {p.time && (
+                          <time className="shrink-0 text-[8px] leading-none text-muted-foreground/70 tabular-nums">
+                            {p.time.slice(0, 5)}
+                          </time>
+                        )}
+                      </button>
+                    );
+                  }
                   return (
                     <div
                       key={p.id}
