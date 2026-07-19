@@ -50,7 +50,8 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
     try { localStorage.setItem(DENSITY_KEY, density); } catch { /* noop */ }
   }, [density]);
   const cellMinHeight = density === "compact" ? "min-h-[110px] sm:min-h-[140px]" : "min-h-[150px] sm:min-h-[190px]";
-  const cardsBefore = density === "compact" ? 3 : 4;
+  // Máximo de cards visíveis por dia — o restante vai para um dropdown "+N mais"
+  const cardsBefore = 3;
 
 
   // ---------- FILTROS POR TIPO ----------
