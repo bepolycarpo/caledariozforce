@@ -6,6 +6,7 @@ import {
   ChevronDown,
   FilterX,
   HelpCircle,
+  Lock,
   Instagram,
   LogOut,
   MessageCircle,
