@@ -63,7 +63,7 @@ export function useUserXp() {
     load().finally(() => setLoading(false));
 
     const ch = supabase
-      .channel(`user_xp_${user.id}`)
+      .channel(`user_xp_${user.id}_${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "user_xp", filter: `user_id=eq.${user.id}` },
