@@ -275,6 +275,8 @@ const Index = () => {
   const [podcastDialogOpen, setPodcastDialogOpen] = useState(false);
   const [editingPodcastId, setEditingPodcastId] = useState<string | null>(null);
 
+  const [previewPost, setPreviewPost] = useState<Post | null>(null);
+
   // Chat state
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialName, setChatInitialName] = useState<string | null>(null);
