@@ -98,7 +98,20 @@ export function usePersonalTasks() {
 
   const updateTask = useCallback(
     async (id: string, input: UpdatePersonalTaskInput): Promise<PersonalTask> => {
-      const patch: Record<string, unknown> = {};
+      type PersonalTaskPatch = {
+        title?: string;
+        description?: string | null;
+        status?: PersonalTask["status"];
+        completed_at?: string | null;
+        priority?: PersonalTask["priority"];
+        due_date?: string | null;
+        due_time?: string | null;
+        location?: string | null;
+        contact_name?: string | null;
+        contact_phone?: string | null;
+        reminder_at?: string | null;
+      };
+      const patch: PersonalTaskPatch = {};
       if (input.title !== undefined) patch.title = input.title.trim();
       if (input.description !== undefined)
         patch.description = input.description?.trim() || null;
