@@ -8,6 +8,7 @@ import { useUserProgress } from "@/hooks/use-user-progress";
 import { HelpButton } from "@/components/help";
 import type { Post } from "@/lib/posts";
 import type { useNotifications } from "@/hooks/use-notifications";
+import { APP_EVENTS, dispatchAppEvent } from "@/lib/app-keys";
 
 interface Props {
   title: string;
