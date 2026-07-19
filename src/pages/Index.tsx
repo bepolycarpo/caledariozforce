@@ -757,7 +757,7 @@ const Index = () => {
               colorBy,
               userName,
               onNavigateMonth: setCurrentMonth,
-              onSelectPost: openEdit,
+              onSelectPost: openPreview,
               onSelectEvent: openEvent,
               onSelectDaily: openDaily,
               onCreatePostAt: openNew,
