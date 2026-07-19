@@ -404,7 +404,8 @@ const Index = () => {
     instagramDialogOpen ||
     chatOpen ||
     cmdOpen ||
-    mobileNavOpen;
+    mobileNavOpen ||
+    !!previewPost;
 
   const anyDialogOpenRef = useRef(anyDialogOpen);
   useEffect(() => { anyDialogOpenRef.current = anyDialogOpen; }, [anyDialogOpen]);
