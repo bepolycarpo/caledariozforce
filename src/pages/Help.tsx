@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { BackHomeButtons } from "@/components/BackHomeButtons";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Search, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { BackHomeButtons } from "@/components/BackHomeButtons";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";

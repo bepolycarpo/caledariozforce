@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { BackHomeButtons } from "@/components/BackHomeButtons";
 import { ArrowLeft, Lock, Sparkles, Swords, Trophy, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
