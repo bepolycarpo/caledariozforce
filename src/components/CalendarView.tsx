@@ -36,8 +36,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
   const [dragId, setDragId] = useState<string | null>(null);
   const [dragCopy, setDragCopy] = useState(false);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const toggleExpanded = (d: string) => setExpanded((s) => { const n = new Set(s); n.has(d) ? n.delete(d) : n.add(d); return n; });
+  const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
   const toggleCard = (id: string) => setExpandedCards((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
