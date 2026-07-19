@@ -57,7 +57,7 @@ export function useGuildTasks() {
     load().finally(() => setLoading(false));
 
     const channel = supabase
-      .channel(`guild_tasks_${user.id}`)
+      .channel(`guild_tasks_${user.id}_${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "guild_tasks" },
