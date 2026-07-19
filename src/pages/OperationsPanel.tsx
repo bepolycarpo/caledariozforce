@@ -30,6 +30,7 @@ import {
 import { comparePending, isUrgentPriority } from "@/lib/operational-priority";
 import type { OperationItem } from "@/components/operations-panel";
 import type { CreateNewKind } from "@/components/CreateNewMenu";
+import { BackHomeButtons } from "@/components/BackHomeButtons";
 
 type PendingFilter = "all" | "urgent" | "blocked" | "overdue";
 const PENDING_FILTERS: { id: PendingFilter; label: string }[] = [
