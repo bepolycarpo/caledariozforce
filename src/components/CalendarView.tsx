@@ -349,32 +349,46 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                   const stLabel = statusLabel(p.status);
                   if (density === "compact") {
                     return (
-                      <button
+                      <div
                         key={p.id}
-                        type="button"
+                        className="relative group/card"
                         draggable
                         onDragStart={() => setDragId(p.id)}
                         onDragEnd={() => { setDragId(null); setHoverDate(null); }}
-                        onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
-                        title={`${p.type} • ${stLabel} • ${p.title}${p.completed ? " (concluído)" : ""}`}
-                        className={`group/card flex min-h-[22px] w-full items-center gap-1.5 rounded-[4px] px-1.5 py-1 text-left hover:bg-muted/60 transition-colors ${p.completed ? "opacity-60" : ""}`}
                       >
-                        <span
-                          aria-hidden
-                          className="h-2.5 w-[3px] rounded-full shrink-0"
-                          style={{ backgroundColor: accent }}
-                        />
-                        <span className={`min-w-0 flex-1 truncate text-[10px] font-medium leading-none ${p.completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
-                          {p.title}
-                        </span>
-                        {p.time && (
-                          <time className="shrink-0 text-[8px] leading-none text-muted-foreground/70 tabular-nums">
-                            {p.time.slice(0, 5)}
-                          </time>
-                        )}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); onSelectPost(p); }}
+                          title={`${p.type} • ${stLabel} • ${p.title}${p.completed ? " (concluído)" : ""}`}
+                          className={`flex min-h-[22px] w-full items-center gap-1.5 rounded-[4px] px-1.5 py-1 pr-6 text-left hover:bg-muted/60 transition-colors ${p.completed ? "opacity-60" : ""}`}
+                        >
+                          <span
+                            aria-hidden
+                            className="h-2.5 w-[3px] rounded-full shrink-0"
+                            style={{ backgroundColor: accent }}
+                          />
+                          <span className={`min-w-0 flex-1 truncate text-[10px] font-medium leading-none ${p.completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                            {p.title}
+                          </span>
+                          {p.time && (
+                            <time className="shrink-0 text-[8px] leading-none text-muted-foreground/70 tabular-nums">
+                              {p.time.slice(0, 5)}
+                            </time>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          title="Editar postagem"
+                          aria-label={`Editar ${p.title}`}
+                          onClick={(e) => { e.stopPropagation(); openEdit(p); }}
+                          className="absolute right-0.5 top-1/2 -translate-y-1/2 h-4 w-4 flex items-center justify-center rounded-sm text-muted-foreground opacity-0 group-hover/card:opacity-100 focus:opacity-100 hover:bg-primary/15 hover:text-primary transition-opacity"
+                        >
+                          <Pencil className="h-2.5 w-2.5" />
+                        </button>
+                      </div>
                     );
                   }
+
                   return (
                     <div
                       key={p.id}
