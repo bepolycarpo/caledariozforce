@@ -161,6 +161,7 @@ function renderMainView(p: MainViewProps) {
           currentMonth={p.currentMonth}
           colorBy={p.colorBy}
           onSelectPost={p.onSelectPost}
+          onEditPost={p.onEditPost}
           onSelectEvent={p.onSelectEvent}
           onSelectDaily={p.onSelectDaily}
           onCreateAt={p.onCreatePostAt}
