@@ -111,6 +111,7 @@ export default function OperationsPanel() {
       <OperationsHeader today={todayLabel} onCreateNew={handleCreate} />
 
       <main className="max-w-6xl mx-auto px-4 py-5 space-y-5">
+        <BackHomeButtons />
         {/* KPIs */}
         <section aria-label="Resumo do dia" className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
           <OperationsKpiCard
