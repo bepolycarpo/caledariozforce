@@ -37,6 +37,8 @@ import { FilterChips } from "@/components/FilterChips";
 import { NotificationBell } from "@/components/NotificationBell";
 import { EnableNotificationsButton } from "@/components/EnableNotificationsButton";
 import { LayoutSidebar as Sidebar, type ColorBy } from "@/components/LayoutSidebar";
+import { SidebarRail } from "@/components/SidebarRail";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { OnboardingTip } from "@/components/OnboardingTip";
 import { MissionsHomeBanner } from "@/components/rpg/MissionsHomeBanner";
