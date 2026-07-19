@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.trg_quest_progress_on_xp_event() FROM PUBLIC, anon, authenticated;
