@@ -112,12 +112,18 @@ export default function MySpace() {
           <TabsTrigger value="quests">
             <Trophy className="h-3.5 w-3.5 mr-1.5" /> Quests
           </TabsTrigger>
+          <TabsTrigger value="xp">
+            <History className="h-3.5 w-3.5 mr-1.5" /> XP e Níveis
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="tasks" className="mt-4">
           <PersonalTasksPanel />
         </TabsContent>
         <TabsContent value="quests" className="mt-4">
           <QuestsPanel />
+        </TabsContent>
+        <TabsContent value="xp" className="mt-4">
+          <RecentXpHistory events={xpEvents} loading={xpLoading} />
         </TabsContent>
       </Tabs>
     </div>
