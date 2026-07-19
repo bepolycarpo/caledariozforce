@@ -15,13 +15,15 @@ import {
   GuildTaskDialog,
 } from "@/components/guild-tasks";
 import { isActionable, xpForCompletion, type GuildTask, type GuildTaskStatus } from "@/lib/guild-tasks";
-import { XpBadge } from "@/components/XpBadge";
+import { UserXpWidget } from "@/components/gamification/UserXpWidget";
+import { useUserProgress } from "@/hooks/use-user-progress";
 
 type Filter = "all" | "mine" | GuildTaskStatus;
 
 export default function GuildTasks() {
   const { user, isMaster } = useAuth();
   const { tasks, loading, canManage, setMyStatus, updateTask, cancelTask, deleteTask } = useGuildTasks();
+  const { progress, loading: progressLoading } = useUserProgress();
   const { profiles } = useApprovedProfiles();
   const [filter, setFilter] = useState<Filter>("mine");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -136,7 +138,7 @@ export default function GuildTasks() {
                 : "Missões que o Mestre da Guilda atribuiu a você."}
             </p>
           </div>
-          <XpBadge />
+          <UserXpWidget progress={progress} loading={progressLoading} compact />
           <HelpButton topicId="tarefas-da-guilda" />
           {canManage && (
             <Button
