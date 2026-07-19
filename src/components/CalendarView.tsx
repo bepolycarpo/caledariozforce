@@ -340,7 +340,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
 
               {/* Cards do dia */}
               <div className="space-y-1.5">
-                {(expanded.has(cell.date) ? dayPosts : dayPosts.slice(0, cardsBefore)).map((p) => {
+                {dayPosts.slice(0, cardsBefore).map((p) => {
                   const isCardOpen = expandedCards.has(p.id);
                   const driveLinks = getDriveLinks(p);
                   const accent = colorFor(p, colorBy);
