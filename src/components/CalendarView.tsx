@@ -169,6 +169,32 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
     }
   };
 
+  const handleToggleComplete = async (post: Post) => {
+    const next = !post.completed;
+    const { error } = await supabase
+      .from("posts")
+      .update({
+        completed: next,
+        completed_at: next ? new Date().toISOString() : null,
+      })
+      .eq("id", post.id);
+    if (error) { toast.error("Não foi possível atualizar"); return; }
+    toast.success(next ? "Marcada como concluída" : "Reaberta");
+  };
+
+  const handleDuplicate = async (post: Post) => {
+    const { id, created_at, updated_at, google_event_id, completed, completed_at, completed_by, ...rest } = post as any;
+    const { data, error } = await supabase
+      .from("posts")
+      .insert({ ...rest, completed: false, completed_at: null, completed_by: null })
+      .select()
+      .single();
+    if (error) { toast.error("Não foi possível duplicar"); return; }
+    toast.success("Postagem duplicada");
+    if (data) supabase.functions.invoke("sync-google-calendar", { body: { action: "upsert", post: data } }).catch((e) => log.warn("gcal upsert failed", e));
+  };
+
+
   const filterBar = (
     <FilterBar
       postTypes={postTypes} setPostTypes={setPostTypes}
