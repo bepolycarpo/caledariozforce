@@ -403,7 +403,9 @@ const Index = () => {
         setCmdOpen((v) => !v);
         return;
       }
-      const target = e.target as HTMLElement | null;
+      const rawTarget = e.target;
+      const target =
+        rawTarget instanceof HTMLElement ? rawTarget : null;
       const tag = target?.tagName;
       if (
         tag === "INPUT" ||
