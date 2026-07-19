@@ -448,7 +448,7 @@ const Index = () => {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-[88vw] max-w-sm p-0 overflow-y-auto">
-              <div className="p-5 space-y-5">{sidebar}</div>
+              <div className="p-5 space-y-5">{renderSidebar(mobileSearchRef)}</div>
             </SheetContent>
           </Sheet>
           <img src={zforceWordmark.url} alt="ZForce" className="h-8 w-auto" />
@@ -483,7 +483,7 @@ const Index = () => {
 
         {/* ================= Desktop sidebar ================= */}
         <aside className="hidden md:flex flex-col w-72 lg:w-[19rem] border-r border-border/70 bg-sidebar/80 backdrop-blur-xl p-5 lg:p-6 space-y-6 shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh shadow-[inset_-1px_0_0_0_hsl(var(--border)/0.4)]">
-          {sidebar}
+          {renderSidebar(mobileSearchRef)}
         </aside>
 
         {/* ================= Main content ================= */}
