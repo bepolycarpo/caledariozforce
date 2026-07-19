@@ -23,6 +23,7 @@ interface Props {
   currentMonth: Date;
   colorBy: "type" | "status";
   onSelectPost: (p: Post) => void;
+  onEditPost?: (p: Post) => void;
   onSelectEvent?: (e: EventItem) => void;
   onSelectDaily?: (d: DailyItem) => void;
   onCreateAt: (date: string) => void;
@@ -31,7 +32,9 @@ interface Props {
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-export function CalendarView({ posts, events = [], dailyItems = [], currentMonth, colorBy, onSelectPost, onSelectEvent, onSelectDaily, onCreateAt, onNavigateMonth }: Props) {
+export function CalendarView({ posts, events = [], dailyItems = [], currentMonth, colorBy, onSelectPost, onEditPost, onSelectEvent, onSelectDaily, onCreateAt, onNavigateMonth }: Props) {
+  const openEdit = onEditPost ?? onSelectPost;
+
 
   const [dragId, setDragId] = useState<string | null>(null);
   const [dragCopy, setDragCopy] = useState(false);
