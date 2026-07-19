@@ -32,6 +32,8 @@ export const STORAGE_KEYS = {
   dailyHideDone: "zforce:daily:hideDone",
   /** Silenciamento do banner de missões da guilda. */
   missionSilenced: "zforce:mission:silenced",
+  /** Sidebar do desktop recolhida (rail com ícones). */
+  sidebarCollapsed: "zforce:sidebar:collapsed",
 } as const;
 
 /**

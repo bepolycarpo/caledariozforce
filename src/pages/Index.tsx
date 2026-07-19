@@ -7,6 +7,7 @@ import {
   Menu,
   MessageCircle,
   MoreVertical,
+  PanelLeftClose,
   Plus,
   Printer,
   Search,
@@ -36,6 +37,8 @@ import { FilterChips } from "@/components/FilterChips";
 import { NotificationBell } from "@/components/NotificationBell";
 import { EnableNotificationsButton } from "@/components/EnableNotificationsButton";
 import { LayoutSidebar as Sidebar, type ColorBy } from "@/components/LayoutSidebar";
+import { SidebarRail } from "@/components/SidebarRail";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { OnboardingTip } from "@/components/OnboardingTip";
 import { MissionsHomeBanner } from "@/components/rpg/MissionsHomeBanner";
@@ -216,6 +219,13 @@ const Index = () => {
   // View + calendar navigation
   const [view, setView] = useState<ViewMode>("calendar");
   const isDesktop = useMediaQuery("(min-width: 768px)");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    return safeStorage.get(STORAGE_KEYS.sidebarCollapsed) === "1";
+  });
+  useEffect(() => {
+    safeStorage.set(STORAGE_KEYS.sidebarCollapsed, sidebarCollapsed ? "1" : "0");
+  }, [sidebarCollapsed]);
+
 
   const nav = useCalendarNavigation(view === "week" ? "week" : "month");
   const {
@@ -545,17 +555,54 @@ const Index = () => {
 
         {/* ================= Desktop sidebar ================= */}
         {isDesktop && (
-          <aside className="hidden md:flex flex-col w-72 lg:w-[19rem] border-r border-border/70 bg-sidebar/80 backdrop-blur-xl p-5 lg:p-6 space-y-6 shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh shadow-[inset_-1px_0_0_0_hsl(var(--border)/0.4)]">
-            {renderSidebar(desktopSearchRef)}
+          <aside
+            className={`hidden md:flex flex-col border-r border-border/70 bg-sidebar/80 backdrop-blur-xl shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh shadow-[inset_-1px_0_0_0_hsl(var(--border)/0.4)] transition-[width] duration-200 ease-out ${
+              sidebarCollapsed ? "w-16" : "w-72 lg:w-[19rem] p-5 lg:p-6 space-y-6"
+            }`}
+          >
+            {sidebarCollapsed ? (
+              <SidebarRail
+                isAdmin={isAdmin}
+                onExpand={() => setSidebarCollapsed(false)}
+                onSignOut={signOut}
+                onCreateNew={() => openNew()}
+                onOpenChat={() => { setChatInitialName(null); setChatOpen(true); }}
+                onOpenInstagram={() => setInstagramDialogOpen(true)}
+                onOpenCommandPalette={() => setCmdOpen(true)}
+                chatUnread={chatUnread}
+              />
+            ) : (
+              <>
+                <div className="flex justify-end -mb-2">
+                  <TooltipProvider delayDuration={200}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button
+                          type="button"
+                          onClick={() => setSidebarCollapsed(true)}
+                          aria-label="Recolher menu lateral"
+                          className="h-8 w-8 rounded-md flex items-center justify-center hover:bg-accent/60 transition-colors focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          <PanelLeftClose className="h-4 w-4" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="right">Recolher menu</TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
+                {renderSidebar(desktopSearchRef)}
+              </>
+            )}
           </aside>
         )}
 
 
         {/* ================= Main content ================= */}
         <main
-          className="flex-1 p-4 sm:p-6 md:p-8 lg:p-10 pb-28 md:pb-8 min-w-0 max-w-[1600px] mx-auto w-full"
+          className="flex-1 p-4 sm:p-6 md:p-8 lg:p-10 pb-28 md:pb-8 min-w-0 w-full"
           id="print-area"
         >
+
           <h1 className="sr-only">Agenda ZFORCE — Calendário editorial colaborativo</h1>
 
           <AppHeader
