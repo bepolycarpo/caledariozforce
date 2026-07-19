@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { toast } from "@/hooks/use-toast";
 import { useQuests } from "@/hooks/use-quests";
 import { questTypeLabel, type QuestWithProgress } from "@/lib/quests";
+import { playQuestComplete } from "@/lib/dragon-roar";
 
 export function QuestsPanel() {
   const { quests, loading, claim } = useQuests();
@@ -17,6 +18,7 @@ export function QuestsPanel() {
     try {
       const result = await claim(item.quest.id);
       if (result.claimed) {
+        try { playQuestComplete(); } catch { /* noop */ }
         toast({
           title: `Quest concluída! +${result.xp_awarded ?? item.quest.xp_reward} XP`,
           description: `Nível ${result.level ?? "—"} · ${result.total_xp ?? "—"} XP total`,

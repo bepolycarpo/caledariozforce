@@ -1,7 +1,10 @@
-// Sons do chat sintetizados via WebAudio (sem API, sem asset).
-// - playDragonRoar: sopro/rugido de dragão para mensagens RECEBIDAS.
-// - playSoftSend: "swoosh" curto e discreto para mensagens ENVIADAS.
-
+// Sons do chat/gamificação sintetizados via WebAudio (sem asset).
+// Paleta amável, discreta e não-agressiva.
+// - playSoftSend: mensagem ENVIADA — "tap" suave e claro.
+// - playDragonRoar: mensagem RECEBIDA — sininho curto de duas notas ascendentes.
+//   (nome mantido por compatibilidade de import; o som já não é mais de dragão)
+// - playQuestComplete: quest resgatada — arpejo curto e alegre.
+// - playXpSparkle: micro brilho pontual para eventos leves de XP.
 
 let ctx: AudioContext | null = null;
 
@@ -19,122 +22,63 @@ function getCtx(): AudioContext | null {
   }
 }
 
-export function playDragonRoar(volume = 0.5) {
-  const ac = getCtx();
-  if (!ac) return;
-  const now = ac.currentTime;
-  const dur = 1.1;
-
-  // Master
-  const master = ac.createGain();
-  master.gain.value = 0;
-  master.gain.setValueAtTime(0, now);
-  master.gain.linearRampToValueAtTime(volume, now + 0.06);
-  master.gain.linearRampToValueAtTime(volume * 0.9, now + dur * 0.6);
-  master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-  master.connect(ac.destination);
-
-  // Distorção (curva soft-clip) pra dar "growl"
-  const shaper = ac.createWaveShaper();
-  const curve = new Float32Array(1024);
-  for (let i = 0; i < 1024; i++) {
-    const x = (i / 1024) * 2 - 1;
-    curve[i] = ((3 + 8) * x) / (Math.PI + 8 * Math.abs(x));
-  }
-  shaper.curve = curve;
-  shaper.oversample = "4x";
-  shaper.connect(master);
-
-  // LFO grave pra vibrato do rugido
-  const lfo = ac.createOscillator();
-  lfo.frequency.value = 22;
-  const lfoGain = ac.createGain();
-  lfoGain.gain.value = 18;
-  lfo.connect(lfoGain);
-  lfo.start(now);
-  lfo.stop(now + dur);
-
-  // Osciladores graves — sweep descendente
-  const freqs = [70, 105, 52];
-  const types: OscillatorType[] = ["sawtooth", "square", "triangle"];
-  freqs.forEach((f, i) => {
-    const osc = ac.createOscillator();
-    osc.type = types[i];
-    osc.frequency.setValueAtTime(f * 1.4, now);
-    osc.frequency.exponentialRampToValueAtTime(f * 0.55, now + dur * 0.9);
-    lfoGain.connect(osc.frequency);
-    const g = ac.createGain();
-    g.gain.value = 0.35 / (i + 1);
-    osc.connect(g).connect(shaper);
-    osc.start(now);
-    osc.stop(now + dur);
-  });
-
-  // Ruído (fôlego rasgado)
-  const noiseBuf = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate);
-  const data = noiseBuf.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.6;
-  const noise = ac.createBufferSource();
-  noise.buffer = noiseBuf;
-  const bp = ac.createBiquadFilter();
-  bp.type = "bandpass";
-  bp.frequency.setValueAtTime(1200, now);
-  bp.frequency.exponentialRampToValueAtTime(400, now + dur);
-  bp.Q.value = 0.8;
-  const ng = ac.createGain();
-  ng.gain.setValueAtTime(0, now);
-  ng.gain.linearRampToValueAtTime(0.25, now + 0.08);
-  ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-  noise.connect(bp).connect(ng).connect(master);
-  noise.start(now);
-  noise.stop(now + dur);
-
-  // Lowpass no master pra soar mais "peitoral"
-  const lp = ac.createBiquadFilter();
-  lp.type = "lowpass";
-  lp.frequency.value = 1800;
-  master.disconnect();
-  master.connect(lp).connect(ac.destination);
+// Nota sinoidal com envelope suave (ADSR curto). Base de todos os sons amáveis.
+function tone(
+  ac: AudioContext,
+  freq: number,
+  startOffset: number,
+  duration: number,
+  gain = 0.18,
+  type: OscillatorType = "sine",
+) {
+  const t0 = ac.currentTime + startOffset;
+  const osc = ac.createOscillator();
+  const g = ac.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(gain, t0 + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+  osc.connect(g).connect(ac.destination);
+  osc.start(t0);
+  osc.stop(t0 + duration + 0.05);
 }
 
-// "Swoosh" suave para mensagem enviada — curto, agudo-para-médio, discreto.
-export function playSoftSend(volume = 0.18) {
+// ENVIO — clique-sino curto, agudo médio, chama atenção sem incomodar.
+export function playSoftSend(volume = 0.16) {
   const ac = getCtx();
   if (!ac) return;
-  const now = ac.currentTime;
-  const dur = 0.22;
+  // Nota única + harmônico leve pra dar corpo. Curto (~180ms).
+  tone(ac, 1180, 0, 0.14, volume, "sine");
+  tone(ac, 1770, 0.005, 0.10, volume * 0.35, "sine");
+}
 
-  const master = ac.createGain();
-  master.gain.setValueAtTime(0, now);
-  master.gain.linearRampToValueAtTime(volume, now + 0.02);
-  master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-  master.connect(ac.destination);
+// RECEBIDO — dois sininhos ascendentes, distintos do envio, amigáveis.
+// Nome mantido para não quebrar imports existentes.
+export function playDragonRoar(volume = 0.22) {
+  const ac = getCtx();
+  if (!ac) return;
+  // C6 → E6 (mi maior alegre), com harmônico suave.
+  tone(ac, 1046.5, 0.00, 0.22, volume, "sine");
+  tone(ac, 2093.0, 0.005, 0.18, volume * 0.28, "sine");
+  tone(ac, 1318.5, 0.12, 0.28, volume, "sine");
+  tone(ac, 2637.0, 0.125, 0.20, volume * 0.25, "sine");
+}
 
-  // Ruído filtrado (swoosh)
-  const buf = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.5;
-  const src = ac.createBufferSource();
-  src.buffer = buf;
-  const bp = ac.createBiquadFilter();
-  bp.type = "bandpass";
-  bp.Q.value = 6;
-  bp.frequency.setValueAtTime(2600, now);
-  bp.frequency.exponentialRampToValueAtTime(900, now + dur);
-  src.connect(bp).connect(master);
-  src.start(now);
-  src.stop(now + dur);
+// QUEST — arpejo curto (C-E-G-C) ascendente, celebração discreta.
+export function playQuestComplete(volume = 0.18) {
+  const ac = getCtx();
+  if (!ac) return;
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((f, i) => tone(ac, f, i * 0.07, 0.28, volume, "sine"));
+  // Brilho harmônico no final
+  tone(ac, 2093.0, 0.28, 0.35, volume * 0.3, "sine");
+}
 
-  // Bip senoidal quase inaudível pra dar corpo
-  const osc = ac.createOscillator();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(880, now);
-  osc.frequency.exponentialRampToValueAtTime(520, now + dur);
-  const og = ac.createGain();
-  og.gain.setValueAtTime(0, now);
-  og.gain.linearRampToValueAtTime(volume * 0.35, now + 0.02);
-  og.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-  osc.connect(og).connect(ac.destination);
-  osc.start(now);
-  osc.stop(now + dur);
+// XP — micro-sparkle: duas notinhas rápidas, praticamente subliminares.
+export function playXpSparkle(volume = 0.12) {
+  const ac = getCtx();
+  if (!ac) return;
+  tone(ac, 1568.0, 0, 0.09, volume, "sine");
+  tone(ac, 2093.0, 0.05, 0.09, volume * 0.7, "sine");
 }
