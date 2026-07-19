@@ -495,54 +495,59 @@ const Index = () => {
       <Suspense fallback={null}><MissionAlertDialog /></Suspense>
       <div className="min-h-dvh bg-background flex flex-col md:flex-row">
         {/* ================= Mobile top bar ================= */}
-        <header
-          className="md:hidden sticky top-0 z-30 bg-card border-b px-3 py-2 flex items-center gap-2 no-print"
-          style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top, 0px))" }}
-        >
-          <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Abrir menu lateral">
-                <Menu className="h-5 w-5" />
+        {!isDesktop && (
+          <header
+            className="md:hidden sticky top-0 z-30 bg-card border-b px-3 py-2 flex items-center gap-2 no-print"
+            style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top, 0px))" }}
+          >
+            <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Abrir menu lateral">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-[88vw] max-w-sm p-0 overflow-y-auto">
+                <div className="p-5 space-y-5">{renderSidebar(mobileSearchRef)}</div>
+              </SheetContent>
+            </Sheet>
+            <img src={zforceWordmark.url} alt="ZForce" className="h-8 w-auto" />
+            <div className="ml-auto flex items-center gap-0.5">
+              <Link
+                to="/"
+                onClick={() => dispatchAppEvent(APP_EVENTS.goHome)}
+                className="inline-flex items-center justify-center h-9 w-9 rounded-md hover:bg-accent/50"
+                aria-label="Ir para a página inicial (calendário do mês)"
+                title="Página inicial"
+              >
+                <Home className="h-5 w-5" />
+              </Link>
+              <EnableNotificationsButton compact />
+              <NotificationBell onOpenPost={openEdit} shared={notifications} />
+              <Button variant="ghost" size="icon" onClick={() => setChatOpen(true)} aria-label="Abrir mensagens" className="relative">
+                <MessageCircle className="h-5 w-5" />
+                {chatUnread > 0 && (
+                  <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full text-[9px] pointer-events-none">
+                    {chatUnread > 9 ? "9+" : chatUnread}
+                  </Badge>
+                )}
               </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-[88vw] max-w-sm p-0 overflow-y-auto">
-              <div className="p-5 space-y-5">{renderSidebar(mobileSearchRef)}</div>
-            </SheetContent>
-          </Sheet>
-          <img src={zforceWordmark.url} alt="ZForce" className="h-8 w-auto" />
-          <div className="ml-auto flex items-center gap-0.5">
-            <Link
-              to="/"
-              onClick={() => dispatchAppEvent(APP_EVENTS.goHome)}
-              className="inline-flex items-center justify-center h-9 w-9 rounded-md hover:bg-accent/50"
-              aria-label="Ir para a página inicial (calendário do mês)"
-              title="Página inicial"
-            >
-              <Home className="h-5 w-5" />
-            </Link>
-            <EnableNotificationsButton compact />
-            <NotificationBell onOpenPost={openEdit} shared={notifications} />
-            <Button variant="ghost" size="icon" onClick={() => setChatOpen(true)} aria-label="Abrir mensagens" className="relative">
-              <MessageCircle className="h-5 w-5" />
-              {chatUnread > 0 && (
-                <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full text-[9px] pointer-events-none">
-                  {chatUnread > 9 ? "9+" : chatUnread}
-                </Badge>
-              )}
-            </Button>
-            <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
-              <Search className="h-5 w-5" />
-            </Button>
-            <Button size="icon" onClick={() => openNew()} aria-label="Nova postagem" className="rounded-full h-9 w-9 ml-1">
-              <Plus className="h-4 w-4" />
-            </Button>
-          </div>
-        </header>
+              <Button variant="ghost" size="icon" onClick={() => setCmdOpen(true)} aria-label="Abrir busca rápida">
+                <Search className="h-5 w-5" />
+              </Button>
+              <Button size="icon" onClick={() => openNew()} aria-label="Nova postagem" className="rounded-full h-9 w-9 ml-1">
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+          </header>
+        )}
 
         {/* ================= Desktop sidebar ================= */}
-        <aside className="hidden md:flex flex-col w-72 lg:w-[19rem] border-r border-border/70 bg-sidebar/80 backdrop-blur-xl p-5 lg:p-6 space-y-6 shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh shadow-[inset_-1px_0_0_0_hsl(var(--border)/0.4)]">
-          {renderSidebar(desktopSearchRef)}
-        </aside>
+        {isDesktop && (
+          <aside className="hidden md:flex flex-col w-72 lg:w-[19rem] border-r border-border/70 bg-sidebar/80 backdrop-blur-xl p-5 lg:p-6 space-y-6 shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh shadow-[inset_-1px_0_0_0_hsl(var(--border)/0.4)]">
+            {renderSidebar(desktopSearchRef)}
+          </aside>
+        )}
+
 
         {/* ================= Main content ================= */}
         <main
