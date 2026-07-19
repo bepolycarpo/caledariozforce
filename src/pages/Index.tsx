@@ -704,75 +704,93 @@ const Index = () => {
         onCreateNew={handleCreateNew}
       />
 
-      {/* ================= Dialogs & overlays ================= */}
-      {/* ================= Dialogs & overlays (carregados sob demanda) ================= */}
-      <Suspense fallback={null}>
-        <PostDialog
-          open={dialogOpen}
-          onOpenChange={setDialogOpen}
-          post={editingPost}
-          defaultDate={defaultDate}
-          defaultUserName={userName}
-        />
-        <PodcastDialog
-          open={podcastDialogOpen}
-          onOpenChange={(o) => { setPodcastDialogOpen(o); if (!o) setEditingPodcastId(null); }}
-          podcastId={editingPodcastId}
-          defaultDate={defaultDate}
-          defaultUserName={userName}
-        />
-        <EventDialog
-          open={eventDialogOpen}
-          onOpenChange={setEventDialogOpen}
-          event={editingEvent}
-          defaultUserName={userName}
-        />
-        <DailyItemDialog
-          open={dailyDialogOpen}
-          onOpenChange={setDailyDialogOpen}
-          item={editingDaily}
-          defaultKind={dailyDefaultKind}
-          defaultUserName={userName}
-        />
-        <ContactDialog
-          open={contactDialogOpen}
-          onOpenChange={setContactDialogOpen}
-          contact={null}
-        />
-        <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
-        <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
-        <LinkDialog
-          open={linkDialogOpen}
-          onOpenChange={setLinkDialogOpen}
-          editing={null}
-          onSaved={() => setLinkDialogOpen(false)}
-        />
-
-        <ChatPanel
-          open={chatOpen}
-          onOpenChange={(o) => { setChatOpen(o); if (!o) setChatInitialName(null); }}
-          presence={presence}
-          initialUserName={chatInitialName}
-          onInitialConsumed={() => setChatInitialName(null)}
-        />
-
-        <CommandPalette
-          open={cmdOpen}
-          onOpenChange={setCmdOpen}
-          posts={posts}
-          events={events}
-          isAdmin={isAdmin}
-          onNewPost={() => openNew()}
-          onNewEvent={openNewEvent}
-          onOpenPost={openEdit}
-          onOpenEvent={openEvent}
-          onChangeView={(v) => setView(v)}
-          onGoToday={goToday}
-          onExportCsv={handleExportCsv}
-          onPrint={handlePrint}
-          onSignOut={signOut}
-        />
+      {/* ================= Dialogs & overlays (carregados sob demanda e montados apenas quando abertos) ================= */}
+      <Suspense fallback={anyDialogOpen ? <div className="fixed inset-0 z-40 pointer-events-none" aria-hidden /> : null}>
+        {dialogOpen && (
+          <PostDialog
+            open={dialogOpen}
+            onOpenChange={handlePostDialogChange}
+            post={editingPost}
+            defaultDate={defaultDate}
+            defaultUserName={userName}
+          />
+        )}
+        {podcastDialogOpen && (
+          <PodcastDialog
+            open={podcastDialogOpen}
+            onOpenChange={handlePodcastDialogChange}
+            podcastId={editingPodcastId}
+            defaultDate={editingPodcastId ? defaultDate : undefined}
+            defaultUserName={userName}
+          />
+        )}
+        {eventDialogOpen && (
+          <EventDialog
+            open={eventDialogOpen}
+            onOpenChange={setEventDialogOpen}
+            event={editingEvent}
+            defaultUserName={userName}
+          />
+        )}
+        {dailyDialogOpen && (
+          <DailyItemDialog
+            open={dailyDialogOpen}
+            onOpenChange={setDailyDialogOpen}
+            item={editingDaily}
+            defaultKind={dailyDefaultKind}
+            defaultUserName={userName}
+          />
+        )}
+        {contactDialogOpen && (
+          <ContactDialog
+            open={contactDialogOpen}
+            onOpenChange={setContactDialogOpen}
+            contact={null}
+          />
+        )}
+        {instagramDialogOpen && (
+          <InstagramDialog open={instagramDialogOpen} onOpenChange={setInstagramDialogOpen} />
+        )}
+        {installDialogOpen && (
+          <InstallDialog open={installDialogOpen} onOpenChange={setInstallDialogOpen} />
+        )}
+        {linkDialogOpen && (
+          <LinkDialog
+            open={linkDialogOpen}
+            onOpenChange={setLinkDialogOpen}
+            editing={null}
+            onSaved={() => setLinkDialogOpen(false)}
+          />
+        )}
+        {chatOpen && (
+          <ChatPanel
+            open={chatOpen}
+            onOpenChange={(o) => { setChatOpen(o); if (!o) setChatInitialName(null); }}
+            presence={presence}
+            initialUserName={chatInitialName}
+            onInitialConsumed={() => setChatInitialName(null)}
+          />
+        )}
+        {cmdOpen && (
+          <CommandPalette
+            open={cmdOpen}
+            onOpenChange={setCmdOpen}
+            posts={posts}
+            events={events}
+            isAdmin={isAdmin}
+            onNewPost={() => openNew()}
+            onNewEvent={openNewEvent}
+            onOpenPost={openEdit}
+            onOpenEvent={openEvent}
+            onChangeView={(v) => setView(v)}
+            onGoToday={goToday}
+            onExportCsv={handleExportCsv}
+            onPrint={handlePrint}
+            onSignOut={signOut}
+          />
+        )}
       </Suspense>
+
     </>
   );
 };
