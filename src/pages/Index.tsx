@@ -74,6 +74,7 @@ const LinkDialog = lazy(() => import("@/components/LinkDialog").then(m => ({ def
 const ChatPanel = lazy(() => import("@/components/ChatPanel").then(m => ({ default: m.ChatPanel })));
 const CommandPalette = lazy(() => import("@/components/CommandPalette").then(m => ({ default: m.CommandPalette })));
 const MissionAlertDialog = lazy(() => import("@/components/rpg/MissionAlertDialog").then(m => ({ default: m.MissionAlertDialog })));
+const PostPreviewDialog = lazy(() => import("@/components/PostPreviewDialog").then(m => ({ default: m.PostPreviewDialog })));
 
 import type { CreateNewKind } from "@/components/CreateNewMenu";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
@@ -136,6 +137,7 @@ type MainViewProps = {
   userName: string;
   onNavigateMonth: (d: Date) => void;
   onSelectPost: (p: Post) => void;
+  onEditPost: (p: Post) => void;
   onSelectEvent: (ev: EventItem) => void;
   onSelectDaily: (it: DailyItem) => void;
   onCreatePostAt: (date?: string) => void;
@@ -159,6 +161,7 @@ function renderMainView(p: MainViewProps) {
           currentMonth={p.currentMonth}
           colorBy={p.colorBy}
           onSelectPost={p.onSelectPost}
+          onEditPost={p.onEditPost}
           onSelectEvent={p.onSelectEvent}
           onSelectDaily={p.onSelectDaily}
           onCreateAt={p.onCreatePostAt}
@@ -274,6 +277,8 @@ const Index = () => {
   const [podcastDialogOpen, setPodcastDialogOpen] = useState(false);
   const [editingPodcastId, setEditingPodcastId] = useState<string | null>(null);
 
+  const [previewPost, setPreviewPost] = useState<Post | null>(null);
+
   // Chat state
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialName, setChatInitialName] = useState<string | null>(null);
@@ -311,6 +316,26 @@ const Index = () => {
       setPodcastDialogOpen(true);
       return;
     }
+    setEditingPost(p);
+    setDefaultDate(undefined);
+    setDialogOpen(true);
+  }, []);
+
+  const openPreview = useCallback((p: Post) => {
+    if (p.podcast_id) {
+      setEditingPodcastId(p.podcast_id);
+      setPodcastDialogOpen(true);
+      return;
+    }
+    setPreviewPost(p);
+  }, []);
+
+  const handlePreviewOpenChange = useCallback((o: boolean) => {
+    if (!o) setPreviewPost(null);
+  }, []);
+
+  const handlePreviewEdit = useCallback((p: Post) => {
+    setPreviewPost(null);
     setEditingPost(p);
     setDefaultDate(undefined);
     setDialogOpen(true);
@@ -381,7 +406,8 @@ const Index = () => {
     instagramDialogOpen ||
     chatOpen ||
     cmdOpen ||
-    mobileNavOpen;
+    mobileNavOpen ||
+    !!previewPost;
 
   const anyDialogOpenRef = useRef(anyDialogOpen);
   useEffect(() => { anyDialogOpenRef.current = anyDialogOpen; }, [anyDialogOpen]);
@@ -734,7 +760,8 @@ const Index = () => {
               colorBy,
               userName,
               onNavigateMonth: setCurrentMonth,
-              onSelectPost: openEdit,
+              onSelectPost: openPreview,
+              onEditPost: openEdit,
               onSelectEvent: openEvent,
               onSelectDaily: openDaily,
               onCreatePostAt: openNew,
@@ -762,6 +789,14 @@ const Index = () => {
             post={editingPost}
             defaultDate={defaultDate}
             defaultUserName={userName}
+          />
+        )}
+        {previewPost && (
+          <PostPreviewDialog
+            open={!!previewPost}
+            onOpenChange={handlePreviewOpenChange}
+            post={previewPost}
+            onEdit={handlePreviewEdit}
           />
         )}
         {podcastDialogOpen && (
