@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, useState } from "react";
-import { Search, Inbox, Library, Filter as FilterIcon } from "lucide-react";
+import { Search, Inbox, Library, Filter as FilterIcon, LayoutGrid, List as ListIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,11 +13,13 @@ import { IdeaQuickCapture } from "./IdeaQuickCapture";
 import { IdeaCard } from "./IdeaCard";
 import { IdeaPreviewDialog } from "./IdeaPreviewDialog";
 import { IdeaDialog } from "./IdeaDialog";
+import { IdeasBoardView } from "./IdeasBoardView";
 import type { ContentIdeaRow, IdeaStatus } from "@/lib/content-ideas";
 import { IDEA_STATUS_LABELS, IDEA_STATUS_ORDER } from "@/lib/content-ideas";
 import type { Post } from "@/lib/posts";
 
 type Mode = "inbox" | "library";
+type Layout = "board" | "list";
 
 interface Props {
   /** Chamado após conversão bem-sucedida — Index abre o PostDialog para refinar. */
@@ -32,6 +34,7 @@ export function IdeasView({ onOpenPost }: Props = {}) {
   const lineById = useMemo(() => new Map(lines.map((l) => [l.id, l] as const)), [lines]);
   const subById = useMemo(() => new Map(subcategories.map((s) => [s.id, s] as const)), [subcategories]);
 
+  const [layout, setLayout] = useState<Layout>("board");
   const [mode, setMode] = useState<Mode>("inbox");
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
@@ -78,6 +81,22 @@ export function IdeasView({ onOpenPost }: Props = {}) {
 
   return (
     <div className="space-y-4">
+      <div className="flex items-center justify-end">
+        <div className="inline-flex rounded-full border border-border/60 bg-muted/40 p-0.5">
+          <Button size="sm" variant={layout === "board" ? "default" : "ghost"} className="h-7 rounded-full text-xs" onClick={() => setLayout("board")}>
+            <LayoutGrid className="h-3.5 w-3.5 mr-1" /> Quadro
+          </Button>
+          <Button size="sm" variant={layout === "list" ? "default" : "ghost"} className="h-7 rounded-full text-xs" onClick={() => setLayout("list")}>
+            <ListIcon className="h-3.5 w-3.5 mr-1" /> Lista
+          </Button>
+        </div>
+      </div>
+
+      {layout === "board" ? (
+        <IdeasBoardView onOpenPost={onOpenPost} />
+      ) : (
+        <>
+
       <div className="grid gap-3 md:grid-cols-[1fr_auto]">
         <IdeaQuickCapture onCreate={(title) => createIdea({ title })} />
         <div className="hidden md:flex items-center gap-2 rounded-xl border border-border/60 bg-card/50 px-3">
@@ -181,6 +200,8 @@ export function IdeasView({ onOpenPost }: Props = {}) {
         onOpenChange={(o) => { if (!o) setEditing(null); }}
         onSave={(id, patch) => updateIdea(id, patch)}
       />
+        </>
+      )}
     </div>
   );
 }

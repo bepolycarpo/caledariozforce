@@ -150,5 +150,26 @@ export function useContentIdeas() {
     return { postId: result.post_id, alreadyConverted: !!result.already_converted };
   };
 
-  return { ideas, loading, createIdea, updateIdea, archiveIdea, discardIdea, togglePin, setStatus, convertToPost };
+  /**
+   * Move (ou reordena) uma ideia no quadro. Atualização otimista com rollback
+   * em caso de falha. A RPC valida permissões no banco.
+   */
+  const moveOnBoard = async (ideaId: string, stage: string, position: number) => {
+    const prev = ideas;
+    setIdeas((cur) => cur.map((i) => (i.id === ideaId ? { ...i, board_stage: stage, board_position: position } : i)));
+    const { error } = await supabase.rpc("move_idea_on_board", {
+      _idea_id: ideaId,
+      _stage: stage,
+      _position: position,
+    });
+    if (error) {
+      log.error("move failed", error);
+      toast.error(error.message ?? "Não foi possível mover a ideia.");
+      setIdeas(prev);
+      return false;
+    }
+    return true;
+  };
+
+  return { ideas, loading, createIdea, updateIdea, archiveIdea, discardIdea, togglePin, setStatus, convertToPost, moveOnBoard };
 }

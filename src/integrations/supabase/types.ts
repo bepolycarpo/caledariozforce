@@ -432,6 +432,8 @@ export type Database = {
           archived_at: string | null
           assigned_to: string | null
           audience: string | null
+          board_position: number
+          board_stage: string
           body: string | null
           content_line_id: string | null
           converted_at: string | null
@@ -460,6 +462,8 @@ export type Database = {
           archived_at?: string | null
           assigned_to?: string | null
           audience?: string | null
+          board_position?: number
+          board_stage?: string
           body?: string | null
           content_line_id?: string | null
           converted_at?: string | null
@@ -488,6 +492,8 @@ export type Database = {
           archived_at?: string | null
           assigned_to?: string | null
           audience?: string | null
+          board_position?: number
+          board_stage?: string
           body?: string | null
           content_line_id?: string | null
           converted_at?: string | null
@@ -2993,6 +2999,45 @@ export type Database = {
           _post_id: string
         }
         Returns: undefined
+      }
+      move_idea_on_board: {
+        Args: { _idea_id: string; _position: number; _stage: string }
+        Returns: {
+          approach: string | null
+          archived_at: string | null
+          assigned_to: string | null
+          audience: string | null
+          board_position: number
+          board_stage: string
+          body: string | null
+          content_line_id: string | null
+          converted_at: string | null
+          converted_post_id: string | null
+          created_at: string
+          created_by: string
+          discarded_at: string | null
+          hook: string | null
+          id: string
+          is_pinned: boolean
+          priority: string
+          reference_notes: string | null
+          source_url: string | null
+          status: string
+          subcategory_id: string | null
+          suggested_date: string | null
+          suggested_format: string | null
+          suggested_platforms: string[] | null
+          tags: string[]
+          title: string
+          updated_at: string
+          visibility: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "content_ideas"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       move_operations_mission: {
         Args: {
