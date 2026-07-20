@@ -61,6 +61,7 @@ const RecipientsView = lazy(() => import("@/components/RecipientsView").then(m =
 const ContactsView = lazy(() => import("@/components/ContactsView").then(m => ({ default: m.ContactsView })));
 const LinksView = lazy(() => import("@/components/LinksView").then(m => ({ default: m.LinksView })));
 const DailyView = lazy(() => import("@/components/DailyView").then(m => ({ default: m.DailyView })));
+const IdeasView = lazy(() => import("@/components/ideas/IdeasView").then(m => ({ default: m.IdeasView })));
 
 // Diálogos pesados também entram por chunks separados — só carregam quando abertos.
 const PostDialog = lazy(() => import("@/components/PostDialog").then(m => ({ default: m.PostDialog })));
@@ -112,6 +113,7 @@ function getViewHeader(view: ViewMode, monthLabel: string, weekLabel: string): V
     case "contacts":        return { title: "Contatos ZForce",           subtitle: "Contatos"     };
     case "links":           return { title: "Links importantes",         subtitle: "Links"        };
     case "daily":           return { title: "Dia a Dia ZForce",          subtitle: "Dia a dia"    };
+    case "ideas":           return { title: "Central de Ideias",         subtitle: "Ideias"       };
     default:                return { title: "",                          subtitle: "Painel"       };
   }
 }
@@ -204,6 +206,8 @@ function renderMainView(p: MainViewProps) {
       return <ContactsView defaultUserName={p.userName} />;
     case "links":
       return <LinksView />;
+    case "ideas":
+      return <IdeasView />;
     default:
       return null;
   }
