@@ -207,7 +207,7 @@ function renderMainView(p: MainViewProps) {
     case "links":
       return <LinksView />;
     case "ideas":
-      return <IdeasView />;
+      return <IdeasView onOpenPost={p.onEditPost} />;
     default:
       return null;
   }

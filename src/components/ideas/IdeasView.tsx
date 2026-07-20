@@ -5,6 +5,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/EmptyState";
+import { supabase } from "@/integrations/supabase/client";
 import { useContentIdeas } from "@/hooks/use-content-ideas";
 import { useIdeaTaxonomy } from "@/hooks/use-idea-taxonomy";
 import { useApprovedProfiles } from "@/hooks/use-profiles";
@@ -14,11 +15,17 @@ import { IdeaPreviewDialog } from "./IdeaPreviewDialog";
 import { IdeaDialog } from "./IdeaDialog";
 import type { ContentIdeaRow, IdeaStatus } from "@/lib/content-ideas";
 import { IDEA_STATUS_LABELS, IDEA_STATUS_ORDER } from "@/lib/content-ideas";
+import type { Post } from "@/lib/posts";
 
 type Mode = "inbox" | "library";
 
-export function IdeasView() {
-  const { ideas, loading, createIdea, updateIdea, archiveIdea, discardIdea, togglePin } = useContentIdeas();
+interface Props {
+  /** Chamado após conversão bem-sucedida — Index abre o PostDialog para refinar. */
+  onOpenPost?: (post: Post) => void;
+}
+
+export function IdeasView({ onOpenPost }: Props = {}) {
+  const { ideas, loading, createIdea, updateIdea, archiveIdea, discardIdea, togglePin, convertToPost } = useContentIdeas();
   const { lines, subcategories } = useIdeaTaxonomy();
   const { profiles } = useApprovedProfiles();
   const profileById = useMemo(() => new Map(profiles.map((p) => [p.id, p] as const)), [profiles]);
@@ -32,6 +39,21 @@ export function IdeasView() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [preview, setPreview] = useState<ContentIdeaRow | null>(null);
   const [editing, setEditing] = useState<ContentIdeaRow | null>(null);
+  const [converting, setConverting] = useState<string | null>(null);
+
+  const handleConvert = async (idea: ContentIdeaRow) => {
+    if (converting) return;
+    setConverting(idea.id);
+    const result = await convertToPost(idea.id);
+    setConverting(null);
+    if (!result) return;
+    setPreview(null);
+    if (onOpenPost) {
+      // Busca o post recém-criado e delega ao Index para abrir o PostDialog em modo edição.
+      const { data: post } = await supabase.from("posts").select("*").eq("id", result.postId).maybeSingle();
+      if (post) onOpenPost(post as Post);
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = deferredSearch.trim().toLowerCase();
@@ -146,6 +168,7 @@ export function IdeasView() {
         assignedName={preview?.assigned_to ? profileById.get(preview.assigned_to)?.display_name ?? undefined : undefined}
         onOpenChange={(o) => { if (!o) setPreview(null); }}
         onEdit={(i) => { setPreview(null); setEditing(i); }}
+        onConvert={handleConvert}
         onTogglePin={togglePin}
         onArchive={(i) => { archiveIdea(i.id); setPreview(null); }}
         onDiscard={(i) => { discardIdea(i.id); setPreview(null); }}
