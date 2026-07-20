@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, useState } from "react";
-import { Search, Inbox, Library, Filter as FilterIcon } from "lucide-react";
+import { Search, Inbox, Library, Filter as FilterIcon, LayoutGrid, List as ListIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,11 +13,13 @@ import { IdeaQuickCapture } from "./IdeaQuickCapture";
 import { IdeaCard } from "./IdeaCard";
 import { IdeaPreviewDialog } from "./IdeaPreviewDialog";
 import { IdeaDialog } from "./IdeaDialog";
+import { IdeasBoardView } from "./IdeasBoardView";
 import type { ContentIdeaRow, IdeaStatus } from "@/lib/content-ideas";
 import { IDEA_STATUS_LABELS, IDEA_STATUS_ORDER } from "@/lib/content-ideas";
 import type { Post } from "@/lib/posts";
 
 type Mode = "inbox" | "library";
+type Layout = "board" | "list";
 
 interface Props {
   /** Chamado após conversão bem-sucedida — Index abre o PostDialog para refinar. */
