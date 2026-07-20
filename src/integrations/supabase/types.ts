@@ -426,6 +426,154 @@ export type Database = {
         }
         Relationships: []
       }
+      content_ideas: {
+        Row: {
+          approach: string | null
+          archived_at: string | null
+          assigned_to: string | null
+          audience: string | null
+          body: string | null
+          content_line_id: string | null
+          converted_at: string | null
+          converted_post_id: string | null
+          created_at: string
+          created_by: string
+          discarded_at: string | null
+          hook: string | null
+          id: string
+          is_pinned: boolean
+          priority: string
+          reference_notes: string | null
+          source_url: string | null
+          status: string
+          subcategory_id: string | null
+          suggested_date: string | null
+          suggested_format: string | null
+          suggested_platforms: string[] | null
+          tags: string[]
+          title: string
+          updated_at: string
+          visibility: string
+        }
+        Insert: {
+          approach?: string | null
+          archived_at?: string | null
+          assigned_to?: string | null
+          audience?: string | null
+          body?: string | null
+          content_line_id?: string | null
+          converted_at?: string | null
+          converted_post_id?: string | null
+          created_at?: string
+          created_by: string
+          discarded_at?: string | null
+          hook?: string | null
+          id?: string
+          is_pinned?: boolean
+          priority?: string
+          reference_notes?: string | null
+          source_url?: string | null
+          status?: string
+          subcategory_id?: string | null
+          suggested_date?: string | null
+          suggested_format?: string | null
+          suggested_platforms?: string[] | null
+          tags?: string[]
+          title: string
+          updated_at?: string
+          visibility?: string
+        }
+        Update: {
+          approach?: string | null
+          archived_at?: string | null
+          assigned_to?: string | null
+          audience?: string | null
+          body?: string | null
+          content_line_id?: string | null
+          converted_at?: string | null
+          converted_post_id?: string | null
+          created_at?: string
+          created_by?: string
+          discarded_at?: string | null
+          hook?: string | null
+          id?: string
+          is_pinned?: boolean
+          priority?: string
+          reference_notes?: string | null
+          source_url?: string | null
+          status?: string
+          subcategory_id?: string | null
+          suggested_date?: string | null
+          suggested_format?: string | null
+          suggested_platforms?: string[] | null
+          tags?: string[]
+          title?: string
+          updated_at?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_ideas_content_line_id_fkey"
+            columns: ["content_line_id"]
+            isOneToOne: false
+            referencedRelation: "content_lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_ideas_converted_post_id_fkey"
+            columns: ["converted_post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_ideas_subcategory_id_fkey"
+            columns: ["subcategory_id"]
+            isOneToOne: false
+            referencedRelation: "idea_subcategories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_lines: {
+        Row: {
+          color: string | null
+          created_at: string
+          description: string | null
+          icon: string | null
+          id: string
+          is_active: boolean
+          name: string
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       conversation_participants: {
         Row: {
           conversation_id: string
@@ -957,6 +1105,50 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      idea_subcategories: {
+        Row: {
+          content_line_id: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          content_line_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          content_line_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "idea_subcategories_content_line_id_fkey"
+            columns: ["content_line_id"]
+            isOneToOne: false
+            referencedRelation: "content_lines"
             referencedColumns: ["id"]
           },
         ]
@@ -2756,6 +2948,10 @@ export type Database = {
         }
       }
       complete_post: { Args: { _post_id: string }; Returns: Json }
+      convert_idea_to_post: {
+        Args: { _idea_id: string; _post_payload: Json }
+        Returns: Json
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
