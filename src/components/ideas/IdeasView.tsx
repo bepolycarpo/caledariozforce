@@ -34,6 +34,7 @@ export function IdeasView({ onOpenPost }: Props = {}) {
   const lineById = useMemo(() => new Map(lines.map((l) => [l.id, l] as const)), [lines]);
   const subById = useMemo(() => new Map(subcategories.map((s) => [s.id, s] as const)), [subcategories]);
 
+  const [layout, setLayout] = useState<Layout>("board");
   const [mode, setMode] = useState<Mode>("inbox");
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
