@@ -130,7 +130,7 @@ export function useContentIdeas() {
     }
     const { data, error } = await supabase.rpc("convert_idea_to_post", {
       _idea_id: ideaId,
-      _post_payload: payload,
+      _post_payload: payload as never,
     });
     if (error) {
       log.error("convert failed", error);
