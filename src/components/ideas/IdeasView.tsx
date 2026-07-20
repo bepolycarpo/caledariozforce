@@ -5,6 +5,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/EmptyState";
+import { supabase } from "@/integrations/supabase/client";
 import { useContentIdeas } from "@/hooks/use-content-ideas";
 import { useIdeaTaxonomy } from "@/hooks/use-idea-taxonomy";
 import { useApprovedProfiles } from "@/hooks/use-profiles";
@@ -14,10 +15,16 @@ import { IdeaPreviewDialog } from "./IdeaPreviewDialog";
 import { IdeaDialog } from "./IdeaDialog";
 import type { ContentIdeaRow, IdeaStatus } from "@/lib/content-ideas";
 import { IDEA_STATUS_LABELS, IDEA_STATUS_ORDER } from "@/lib/content-ideas";
+import type { Post } from "@/lib/posts";
 
 type Mode = "inbox" | "library";
 
-export function IdeasView() {
+interface Props {
+  /** Chamado após conversão bem-sucedida — Index abre o PostDialog para refinar. */
+  onOpenPost?: (post: Post) => void;
+}
+
+export function IdeasView({ onOpenPost }: Props = {}) {
   const { ideas, loading, createIdea, updateIdea, archiveIdea, discardIdea, togglePin } = useContentIdeas();
   const { lines, subcategories } = useIdeaTaxonomy();
   const { profiles } = useApprovedProfiles();

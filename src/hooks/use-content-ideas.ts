@@ -98,5 +98,57 @@ export function useContentIdeas() {
   const togglePin = (idea: ContentIdeaRow) => updateIdea(idea.id, { is_pinned: !idea.is_pinned });
   const setStatus = (id: string, status: ContentIdeaRow["status"]) => updateIdea(id, { status });
 
-  return { ideas, loading, createIdea, updateIdea, archiveIdea, discardIdea, togglePin, setStatus };
+  /**
+   * Converte uma ideia em postagem via RPC transacional.
+   * O banco cria o post, marca `converted_post_id`/`converted_at` e move a
+   * ideia para status `planned`. Retorna o id do post recém-criado (ou o
+   * existente, se já convertida) para que o chamador abra o PostDialog.
+   */
+  const convertToPost = async (
+    ideaId: string,
+    overrides?: {
+      title?: string;
+      date?: string;
+      time?: string | null;
+      type?: string;
+      status?: string;
+      owner?: string | null;
+      caption?: string | null;
+      notes?: string | null;
+      platforms?: string[];
+    },
+  ): Promise<{ postId: string; alreadyConverted: boolean } | null> => {
+    if (!user) {
+      toast.error("Faça login para converter ideias.");
+      return null;
+    }
+    const payload: Record<string, unknown> = {};
+    if (overrides) {
+      for (const [k, v] of Object.entries(overrides)) {
+        if (v !== undefined && v !== null && v !== "") payload[k] = v;
+      }
+    }
+    const { data, error } = await supabase.rpc("convert_idea_to_post", {
+      _idea_id: ideaId,
+      _post_payload: payload,
+    });
+    if (error) {
+      log.error("convert failed", error);
+      toast.error(error.message ?? "Não foi possível converter a ideia.");
+      return null;
+    }
+    const result = (data ?? {}) as { post_id?: string; already_converted?: boolean; converted?: boolean };
+    if (!result.post_id) {
+      toast.error("Conversão não retornou um post válido.");
+      return null;
+    }
+    if (result.already_converted) {
+      toast.info("Esta ideia já estava vinculada a uma postagem. Abrindo a existente.");
+    } else {
+      toast.success("Ideia convertida em postagem. Refine os detalhes e salve.");
+    }
+    return { postId: result.post_id, alreadyConverted: !!result.already_converted };
+  };
+
+  return { ideas, loading, createIdea, updateIdea, archiveIdea, discardIdea, togglePin, setStatus, convertToPost };
 }
