@@ -25,7 +25,7 @@ interface Props {
 }
 
 export function IdeasView({ onOpenPost }: Props = {}) {
-  const { ideas, loading, createIdea, updateIdea, archiveIdea, discardIdea, togglePin } = useContentIdeas();
+  const { ideas, loading, createIdea, updateIdea, archiveIdea, discardIdea, togglePin, convertToPost } = useContentIdeas();
   const { lines, subcategories } = useIdeaTaxonomy();
   const { profiles } = useApprovedProfiles();
   const profileById = useMemo(() => new Map(profiles.map((p) => [p.id, p] as const)), [profiles]);
@@ -39,6 +39,21 @@ export function IdeasView({ onOpenPost }: Props = {}) {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [preview, setPreview] = useState<ContentIdeaRow | null>(null);
   const [editing, setEditing] = useState<ContentIdeaRow | null>(null);
+  const [converting, setConverting] = useState<string | null>(null);
+
+  const handleConvert = async (idea: ContentIdeaRow) => {
+    if (converting) return;
+    setConverting(idea.id);
+    const result = await convertToPost(idea.id);
+    setConverting(null);
+    if (!result) return;
+    setPreview(null);
+    if (onOpenPost) {
+      // Busca o post recém-criado e delega ao Index para abrir o PostDialog em modo edição.
+      const { data: post } = await supabase.from("posts").select("*").eq("id", result.postId).maybeSingle();
+      if (post) onOpenPost(post as Post);
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = deferredSearch.trim().toLowerCase();
@@ -153,6 +168,7 @@ export function IdeasView({ onOpenPost }: Props = {}) {
         assignedName={preview?.assigned_to ? profileById.get(preview.assigned_to)?.display_name ?? undefined : undefined}
         onOpenChange={(o) => { if (!o) setPreview(null); }}
         onEdit={(i) => { setPreview(null); setEditing(i); }}
+        onConvert={handleConvert}
         onTogglePin={togglePin}
         onArchive={(i) => { archiveIdea(i.id); setPreview(null); }}
         onDiscard={(i) => { discardIdea(i.id); setPreview(null); }}
