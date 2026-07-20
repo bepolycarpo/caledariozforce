@@ -81,6 +81,22 @@ export function IdeasView({ onOpenPost }: Props = {}) {
 
   return (
     <div className="space-y-4">
+      <div className="flex items-center justify-end">
+        <div className="inline-flex rounded-full border border-border/60 bg-muted/40 p-0.5">
+          <Button size="sm" variant={layout === "board" ? "default" : "ghost"} className="h-7 rounded-full text-xs" onClick={() => setLayout("board")}>
+            <LayoutGrid className="h-3.5 w-3.5 mr-1" /> Quadro
+          </Button>
+          <Button size="sm" variant={layout === "list" ? "default" : "ghost"} className="h-7 rounded-full text-xs" onClick={() => setLayout("list")}>
+            <ListIcon className="h-3.5 w-3.5 mr-1" /> Lista
+          </Button>
+        </div>
+      </div>
+
+      {layout === "board" ? (
+        <IdeasBoardView onOpenPost={onOpenPost} />
+      ) : (
+        <>
+
       <div className="grid gap-3 md:grid-cols-[1fr_auto]">
         <IdeaQuickCapture onCreate={(title) => createIdea({ title })} />
         <div className="hidden md:flex items-center gap-2 rounded-xl border border-border/60 bg-card/50 px-3">
