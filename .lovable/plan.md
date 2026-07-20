@@ -1,85 +1,66 @@
-# Onda 7.1 — Sistema completo de gamificação
+# Onda — Central de Ideias Editoriais
 
-Esta é uma onda grande. Vou dividir em **fases entregáveis** para evitar um único PR gigantesco e para você conseguir validar cada camada. Antes de começar, quero alinhar escopo/decisões-chave para não retrabalhar depois.
+A spec é grande (38 seções). Para não travar tudo num único PR gigante nem quebrar Index/Realtime/PostDialog, proponho **4 fases entregáveis** — cada uma passa build e testes antes da próxima.
 
-## Auditoria prévia (o que já existe no projeto)
+Antes de começar preciso de 3 confirmações rápidas — os defaults abaixo são o que vou assumir se você só responder "pode ir".
 
-- `user_xp` (total_xp, level, streak, last_daily_reward_date) — **reutilizável como `user_progress`**, só faltam contadores.
-- `user_xp_events` — **reutilizável como ledger** `gamification_events`, precisa de `guild_xp`, `idempotency_key` único global, `recipient_user_id`.
-- `claim_daily_xp()` RPC — já existe, já é idempotente por dia (SP timezone). Só precisa passar de +10 → **+5 XP** e devolver `level_progress`.
-- `quests` + `user_quest_progress` + `claim_quest_reward()` — **reutilizável**, precisa de `scope` (individual/guild), `personal_xp_reward`/`guild_xp_reward`, e progresso coletivo.
-- `guild_tasks` + trigger `trg_xp_on_guild_task_completed` — já concede XP idempotente. Ajustar valor para **+15 pessoal** e somar **+10 coletivo**.
-- `posts` — **não** tem `created_by`/`completed_by`/`is_system_generated`. Precisa migration.
-- `rpg_character_sheets` tem outro XP paralelo — **não vou mexer** (é do RPG, sistema separado).
-- Não existe `guild_progress` — criar (single-guild, sem tabela `guilds`).
+## Decisões (defaults propostos)
 
-## Decisões que preciso confirmar antes de codar
+1. **Escopo do MVP (Fase 1+2)** entrega o essencial: captura rápida, Caixa de entrada, Biblioteca, filtros/busca, preview, edição, conversão em postagem, vínculo bidirecional, realtime, help. **Fase 3+4** entregam pipeline, admin de taxonomia, sync automático de status, detecção de duplicidade e cobertura completa de testes.
+2. **Tags v1**: `text[]` na própria tabela `content_ideas` (spec seção 4). Sem tabela de tags reutilizável.
+3. **Ideias privadas**: `visibility='private'` só o autor lê/edita. `visibility='team'` todos os aprovados leem; edita autor + atribuído + admin.
 
-1. **Timezone oficial**: uso `America/Sao_Paulo` (já é o que `claim_daily_xp` usa). OK?
-2. **XP legado**: `user_xp` hoje tem valores acumulados (login +10, guild tasks +10/20/30/50). Mantenho o histórico atual e mudo só daqui pra frente, ou zero tudo e recomeço? **Recomendo manter** (respeita o que os usuários já ganharam).
-3. **Guilda única**: crio `guild_progress` com uma única linha (`id='singleton'`), sem tabela `guilds`. OK?
-4. **XP do RPG (`rpg_character_sheets`)**: fica intocado, é sistema paralelo. OK?
+## Arquitetura (resumo técnico)
 
-## Fases de entrega
+**Nova view**: `IdeasView` em `src/components/ideas/`, lazy-loaded no `Index.tsx`, adicionada ao `ViewSelector` como `"ideas"`. Não mexe em Mês/Semana/Lista/Agenda, só entra no switch de `renderMainView`.
 
-### Fase 1 — Backend (migration única)
-- Migration idempotente que:
-  - Adiciona a `user_xp`: `posts_created_count`, `posts_completed_count`, `guild_tasks_completed_count`, `quests_completed_count`.
-  - Adiciona a `user_xp_events`: `guild_xp int default 0`, `recipient_user_id uuid`, `idempotency_key text` (backfill + unique).
-  - Cria `guild_progress` (singleton) com XP, level, contadores + RLS (SELECT approved, sem INSERT/UPDATE/DELETE do cliente).
-  - Adiciona a `posts`: `created_by`, `completed_by`, `completed_at`, `is_system_generated`, `xp_creation_awarded_at`, `xp_completion_awarded_at`. Backfill `created_by` via `updated_by` quando possível.
-  - Adiciona a `quests`: `scope` (individual/guild), `personal_xp_reward`, `guild_xp_reward`, mantendo `xp_reward` como legado.
-  - Função central `award_gamification_event(event_type, recipient, personal_xp, guild_xp, ref_type, ref_id, idem_key, metadata)` — SECURITY DEFINER, NÃO exposta a `authenticated` (só a outras funções). Faz insert idempotente no ledger e agrega em `user_xp`/`guild_progress`.
-  - Ajusta `claim_daily_xp`: valor **5** (era 10), adiciona `level_progress` no retorno, mantém streak.
-  - Nova RPC `award_post_creation_xp(post_id)` — chamada pelo cliente após criar post, valida ownership, respeita cap diário 100 XP, marca `xp_creation_awarded_at`.
-  - Nova RPC `complete_post(post_id)` — muda status + concede +20 pessoal / +10 guilda idempotente.
-  - Trigger `trg_xp_on_guild_task_completed` atualizado: +15 pessoal, +10 guilda.
-  - `claim_quest_reward` atualizado: usa `personal_xp_reward`/`guild_xp_reward` conforme `scope`.
-  - REVOKE EXECUTE de `award_gamification_event` para authenticated/anon.
-  - GRANTs corretos, RLS revisada.
+**3 tabelas novas** (`public`):
+- `content_lines` — linhas editoriais (Bom Dia, ZNEWS, CDD, ZFace, EXP N, Podcast, Institucional, Outros).
+- `idea_subcategories` — recortes por linha (unique `content_line_id + slug`).
+- `content_ideas` — ideia livre (título, body, linha, subcategoria, status, priority, visibility, tags[], hook, approach, audience, suggested_format, suggested_platforms[], suggested_date, source_url, reference_notes, is_pinned, converted_post_id, converted_at, archived_at, discarded_at).
 
-### Fase 2 — Tipos + libs puras + testes
-- `src/lib/gamification.ts`: tipos, `xpRequiredForUserLevel` (100·N·(N-1)/2), `calculateUserLevel`, `calculateUserLevelProgress`, `xpRequiredForGuildLevel` (500·N·(N-1)/2), `calculateGuildLevel`, `calculateGuildLevelProgress`, normalizers, labels.
-- Testes unitários (Vitest): níveis, progresso, edge cases (0 XP, limite exato, XP acima do teto), labels.
+Todas com trigger `updated_at`, índices nos campos de filtro, RLS + GRANTs conforme regras do projeto.
 
-### Fase 3 — Hooks
-- `src/hooks/use-user-progress.ts` — carrega + realtime + `claimDailyXp`.
-- `src/hooks/use-guild-progress.ts` — carrega + realtime da singleton.
-- `src/hooks/use-recent-xp-events.ts` — últimos 20 eventos do usuário.
-- Todos com nome de canal único (padrão já adotado).
+**RPCs SECURITY DEFINER**:
+- `create_content_idea(...)` — força `created_by = auth.uid()`, valida aprovado, opcionalmente linha/subcategoria.
+- `convert_idea_to_post(idea_id, post_payload jsonb)` — transacional: cria post, vincula, seta status `planned`, registra atividade. Bloqueia reconversão.
+- `sync_idea_from_post()` — trigger em `posts`: quando post vinculado finaliza → ideia vira `produced`; quando deletado → volta a `ready` e limpa vínculo.
+- Validações de status (planned/produced só com `converted_post_id`) via CHECK/trigger.
 
-### Fase 4 — Concessão de XP no fluxo
-- Integrar `award_post_creation_xp` no `usePosts.createPost` (após persistência).
-- Integrar `complete_post` RPC quando status muda para `finalizado` (substitui o trigger textual atual, que é frágil por `display_name`).
-- Toast de feedback com o valor real retornado pela RPC.
+**Hooks**:
+- `useContentIdeas` — lista com filtros/busca, realtime filtrado por visibility, CRUD.
+- `useIdeaTaxonomy` — linhas e subcategorias ativas, com hooks admin condicionais.
 
-### Fase 5 — UI (widgets, páginas, sidebar)
-- `UserXpWidget` (compacto, header/sidebar) — evolui do `XpBadge` existente.
-- `GuildProgressWidget`.
-- `RecentXpHistory` (agrupado por data).
-- Nova aba **"XP e Níveis"** em `/meu-espaco` + aba **"Quests"**.
-- Nova página `/guilda` com progresso coletivo.
-- Link "Progresso da Guilda" na sidebar.
-- Claim diário automático no layout (uma vez por sessão, idempotência real está no banco).
+**Componentes**:
+- `IdeasView` (shell + 3 modos: Inbox, Biblioteca, Pipeline).
+- `IdeaCard`, `IdeaQuickCapture`, `IdeaFilters`, `IdeaPreviewDialog`, `IdeaDialog`, `IdeaConvertHandler` (integra com `PostDialog`).
+- Card no estilo Notion (fundo neutro, borda discreta, sem gradiente).
 
-### Fase 6 — Acessibilidade, logger, testes finais
-- `aria-live` no toast de XP, `aria-label` nas barras de progresso, respeitar `prefers-reduced-motion`.
-- Loggers `gamification` / `user-progress` / `guild-progress` / `quests`.
-- Rodar `tsgo` + `vitest` e reportar total.
+**Integração PostDialog**: passo pelo Index um novo estado `convertingIdea` que abre o `PostDialog` já pré-preenchido; ao salvar, chama a RPC de conversão em vez do insert normal. Sem refactor grande do dialog.
 
-## Escopo explicitamente fora
-Ranking público, leaderboard, loja, moedas, XP negativo, XP por tarefa pessoal, refactor do `Index.tsx`, React Query, mexer no XP do RPG (`rpg_character_sheets`).
+**Help**: novo tópico `central-de-ideias` em `help-content.ts`, tutorial curto, empty states.
 
-## Riscos conhecidos
-- Backfill de `posts.created_by` fica **NULL** para posts antigos onde `updated_by` não bate com nenhum profile — esses posts simplesmente não geram XP retroativo (correto).
-- Mudar o valor do login diário de 10→5 é uma mudança de regra visível.
-- A RPC `complete_post` substitui a lógica atual baseada em texto — vou manter o trigger antigo desativado (não removido) para não perder dado histórico.
+## Fases
+
+### Fase 1 — Backend (uma migration)
+Tabelas + índices + RLS + GRANTs + seeds das 8 linhas + RPC `create_content_idea` + RPC `convert_idea_to_post` + trigger de sync + trigger `updated_at`. Após aprovação da migration, os types são regenerados.
+
+### Fase 2 — MVP frontend
+`useContentIdeas`, `useIdeaTaxonomy`, `IdeasView` com modos **Caixa de entrada** e **Biblioteca**, `IdeaQuickCapture`, `IdeaCard`, `IdeaPreviewDialog`, `IdeaDialog`, filtros por linha/status/prioridade, busca deferida, ideias fixadas, realtime, adicionar `"ideas"` ao `ViewSelector`/`Index`, help básico.
+
+### Fase 3 — Conversão + calendário + pipeline
+Fluxo "Converter em postagem" (abre PostDialog pré-preenchido → RPC transacional → vincula), badge "Planejada para X" no preview, ações "Ver postagem" / "Ver no calendário" (navega e abre preview do post), modo **Pipeline** por status, admin da taxonomia (CRUD de linhas/subcategorias visível só a admins).
+
+### Fase 4 — Polimento
+Detecção de duplicidade textual simples, contadores reais clicáveis, agrupamento/ordenação avançados, mobile (Sheet para filtros, Drawer para preview), testes unitários (validação de status, normalização de tags, filtros puros) + testes de integração (captura rápida, clique abre preview não edita, cancelar conversão não altera ideia), tutorial completo.
+
+## Fora de escopo (spec seção 35)
+Sem IA, sem XP/quests por ideia, sem votação/ranking, sem rich text, sem drag-and-drop novo, sem refactor do Index, sem calendário próprio de ideias, sem comentários (fica como evolução se `operational_comments` não puder ser reusado com segurança).
+
+## Riscos
+- `posts.created_by` já existe (Onda 7.1), mas o vínculo reverso `converted_post_id → posts` obriga cuidado com DELETE de post: uso `ON DELETE SET NULL` + trigger que devolve ideia a `ready`.
+- Realtime de ideias privadas: filtro por `user_id=eq.{uid}` no canal `private` + canal separado `team` só pra `visibility=team`. RLS garante que mesmo se vazar payload, o SELECT falha.
 
 ---
 
-**Confirma:**
-1. Timezone `America/Sao_Paulo`? ✅/❌
-2. Manter XP legado dos usuários (não zerar)? ✅/❌
-3. Guilda única singleton (sem tabela `guilds`)? ✅/❌
-4. Reduzir login diário de 10 para 5 XP conforme especificação? ✅/❌
-5. Posso começar pela **Fase 1 (migration)** já nesta próxima mensagem, ou prefere que eu entregue as 6 fases em mensagens separadas para você validar uma a uma?
+**Confirma para eu começar pela Fase 1 (migration)?** Se quiser mudar algo (ex.: já entregar Pipeline no MVP, ou pular admin de taxonomia agora), me diz antes.
