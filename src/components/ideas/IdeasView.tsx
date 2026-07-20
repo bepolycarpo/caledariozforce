@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/EmptyState";
 import { useContentIdeas } from "@/hooks/use-content-ideas";
 import { useIdeaTaxonomy } from "@/hooks/use-idea-taxonomy";
-import { useProfiles } from "@/hooks/use-profiles";
+import { useApprovedProfiles } from "@/hooks/use-profiles";
 import { IdeaQuickCapture } from "./IdeaQuickCapture";
 import { IdeaCard } from "./IdeaCard";
 import { IdeaPreviewDialog } from "./IdeaPreviewDialog";
@@ -20,10 +20,10 @@ type Mode = "inbox" | "library";
 export function IdeasView() {
   const { ideas, loading, createIdea, updateIdea, archiveIdea, discardIdea, togglePin } = useContentIdeas();
   const { lines, subcategories } = useIdeaTaxonomy();
-  const { profiles } = useProfiles();
-  const profileById = useMemo(() => new Map(profiles.map((p) => [p.id, p])), [profiles]);
-  const lineById = useMemo(() => new Map(lines.map((l) => [l.id, l])), [lines]);
-  const subById = useMemo(() => new Map(subcategories.map((s) => [s.id, s])), [subcategories]);
+  const { profiles } = useApprovedProfiles();
+  const profileById = useMemo(() => new Map(profiles.map((p) => [p.id, p] as const)), [profiles]);
+  const lineById = useMemo(() => new Map(lines.map((l) => [l.id, l] as const)), [lines]);
+  const subById = useMemo(() => new Map(subcategories.map((s) => [s.id, s] as const)), [subcategories]);
 
   const [mode, setMode] = useState<Mode>("inbox");
   const [search, setSearch] = useState("");
@@ -121,7 +121,7 @@ export function IdeasView() {
       ) : filtered.length === 0 ? (
         <EmptyState
           title={mode === "inbox" ? "Nenhuma ideia esperando organização." : "Nenhuma ideia encontrada."}
-          description="Registre temas, referências e conceitos aqui. Quando estiverem prontos, transforme-os em uma postagem da agenda."
+          hints={["Registre temas, referências e conceitos aqui. Quando estiverem prontos, transforme-os em uma postagem da agenda."]}
         />
       ) : (
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
