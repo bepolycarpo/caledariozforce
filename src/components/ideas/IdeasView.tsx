@@ -200,6 +200,8 @@ export function IdeasView({ onOpenPost }: Props = {}) {
         onOpenChange={(o) => { if (!o) setEditing(null); }}
         onSave={(id, patch) => updateIdea(id, patch)}
       />
+        </>
+      )}
     </div>
   );
 }
