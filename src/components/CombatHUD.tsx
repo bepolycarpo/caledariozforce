@@ -2,28 +2,26 @@ import { useEffect, useState } from "react";
 import { Heart, Zap, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useUserXp } from "@/hooks/use-user-xp";
+import { xpForLevel } from "@/lib/user-xp";
 
-interface Stats {
+interface SheetStats {
   hp_current: number;
   hp_max: number;
   energy: number;
   energy_max: number;
-  xp: number;
-  xp_to_next_level: number;
-  level: number;
   character_name: string;
 }
 
-const DEFAULTS: Stats = {
+const DEFAULTS: SheetStats = {
   hp_current: 100, hp_max: 100, energy: 100, energy_max: 100,
-  xp: 0, xp_to_next_level: 100, level: 1, character_name: "Agente",
+  character_name: "Agente",
 };
-
-function xpForNextLevel(level: number) { return Math.pow(level, 2) * 100; }
 
 export function CombatHUD() {
   const { user } = useAuth();
-  const [stats, setStats] = useState<Stats>(DEFAULTS);
+  const { xp } = useUserXp();
+  const [sheet, setSheet] = useState<SheetStats>(DEFAULTS);
 
   useEffect(() => {
     if (!user) return;
@@ -31,20 +29,17 @@ export function CombatHUD() {
     async function load() {
       const { data } = await supabase
         .from("rpg_character_sheets")
-        .select("hp_current,hp_max,energy,energy_max,xp,xp_to_next_level,level,character_name")
+        .select("hp_current,hp_max,energy,energy_max,character_name")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: true })
         .limit(1)
         .maybeSingle();
       if (cancelled || !data) return;
-      setStats({
+      setSheet({
         hp_current: data.hp_current ?? 100,
         hp_max: Math.max(1, data.hp_max ?? 100),
         energy: data.energy ?? 100,
         energy_max: Math.max(1, data.energy_max ?? 100),
-        xp: data.xp ?? 0,
-        xp_to_next_level: data.xp_to_next_level ?? xpForNextLevel(data.level ?? 1),
-        level: data.level ?? 1,
         character_name: data.character_name ?? "Agente",
       });
     }
@@ -56,12 +51,16 @@ export function CombatHUD() {
     return () => { cancelled = true; supabase.removeChannel(ch); };
   }, [user]);
 
-  const hpPct = Math.min(100, Math.round((stats.hp_current / stats.hp_max) * 100));
-  const energyPct = Math.min(100, Math.round((stats.energy / stats.energy_max) * 100));
-  const xpNextThreshold = xpForNextLevel(stats.level);
-  const xpPrevThreshold = xpForNextLevel(stats.level - 1);
-  const xpInLevel = Math.max(0, stats.xp - xpPrevThreshold);
-  const xpNeeded = Math.max(1, xpNextThreshold - xpPrevThreshold);
+  const hpPct = Math.min(100, Math.round((sheet.hp_current / sheet.hp_max) * 100));
+  const energyPct = Math.min(100, Math.round((sheet.energy / sheet.energy_max) * 100));
+
+  // Nível/XP unificados com o sistema de gamificação (user_xp)
+  const level = xp?.level ?? 1;
+  const totalXp = xp?.total_xp ?? 0;
+  const currentBase = xpForLevel(level);
+  const nextBase = xpForLevel(level + 1);
+  const xpInLevel = Math.max(0, totalXp - currentBase);
+  const xpNeeded = Math.max(1, nextBase - currentBase);
   const xpPct = Math.min(100, Math.round((xpInLevel / xpNeeded) * 100));
 
   if (!user) return null;
@@ -71,21 +70,21 @@ export function CombatHUD() {
       <div className="flex items-center gap-3 flex-wrap">
         <div className="flex items-center gap-2 shrink-0">
           <div className="relative h-9 w-9 rounded-full grid place-items-center border-2 border-primary/70 bg-primary/10 shadow-glow">
-            <span className="font-mono font-bold text-sm text-primary">{stats.level}</span>
+            <span className="font-mono font-bold text-sm text-primary">{level}</span>
             <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 text-[8px] font-bold bg-primary text-primary-foreground rounded-full px-1.5 leading-none py-0.5">LVL</span>
           </div>
           <div className="hidden sm:block leading-tight">
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Agente</div>
-            <div className="text-xs font-semibold truncate max-w-[120px]">{stats.character_name}</div>
+            <div className="text-xs font-semibold truncate max-w-[120px]">{sheet.character_name}</div>
           </div>
         </div>
 
-        <HudBar icon={Heart} label="HP" value={stats.hp_current} max={stats.hp_max} pct={hpPct} colorVar="--hud-hp" />
-        <HudBar icon={Zap} label="Energia" value={stats.energy} max={stats.energy_max} pct={energyPct} colorVar="--hud-energy" />
+        <HudBar icon={Heart} label="HP" value={sheet.hp_current} max={sheet.hp_max} pct={hpPct} colorVar="--hud-hp" />
+        <HudBar icon={Zap} label="Energia" value={sheet.energy} max={sheet.energy_max} pct={energyPct} colorVar="--hud-energy" />
         <HudBar icon={Sparkles} label="XP" value={xpInLevel} max={xpNeeded} pct={xpPct} colorVar="--hud-xp" mono />
 
         <div className="hidden lg:flex items-center gap-3 ml-auto text-[10px] uppercase tracking-wider text-muted-foreground">
-          <span className="font-mono text-primary font-bold">{stats.xp} XP</span>
+          <span className="font-mono text-primary font-bold">{totalXp} XP</span>
         </div>
       </div>
     </div>
