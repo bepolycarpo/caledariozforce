@@ -16,6 +16,7 @@ import { ptBR } from "date-fns/locale";
 import {
   AlertTriangle,
   ArrowRight,
+  CalendarClock,
   CheckCircle2,
   Filter as FilterIcon,
   Search as SearchIcon,
