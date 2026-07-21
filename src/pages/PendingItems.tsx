@@ -110,6 +110,13 @@ export default function PendingItems() {
     }
   }, [items, deferredSearch, filters, sort, today]);
 
+  // ATRASADAS ficam SEMPRE em uma seção exclusiva no topo e são removidas
+  // das outras listagens para não se perderem no meio do resto.
+  const overdueItems = useMemo(() => filtered.filter((i) => i.overdue), [filtered]);
+  const otherItems = useMemo(() => filtered.filter((i) => !i.overdue), [filtered]);
+
+  const [checkinTarget, setCheckinTarget] = useState<OperationItem | null>(null);
+
   const activeCount = countActiveFilters({ ...filters, search: deferredSearch });
 
   const setSituation = useCallback((situation: PendingSituationFilter) => {
@@ -130,6 +137,10 @@ export default function PendingItems() {
       log.warn("origem desconhecida ao abrir pendência", item.source);
     }
   }, [navigate]);
+
+  const openCheckin = useCallback((item: OperationItem) => {
+    setCheckinTarget(item);
+  }, []);
 
   const todayLabel = useMemo(
     () => format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR }),
