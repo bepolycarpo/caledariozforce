@@ -14,12 +14,14 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
-  ArrowLeft,
+  AlertTriangle,
   ArrowRight,
+  CheckCircle2,
   Filter as FilterIcon,
   Search as SearchIcon,
   X,
 } from "lucide-react";
+import { OverdueCheckInDialog } from "@/components/pendencias/OverdueCheckInDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
