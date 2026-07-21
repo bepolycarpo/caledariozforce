@@ -284,21 +284,62 @@ export default function PendingItems() {
           )}
         </section>
 
-        {/* Lista */}
+        {/* SEÇÃO EXCLUSIVA — ATRASADAS (isolada do resto, com check-in) */}
+        {overdueItems.length > 0 && (
+          <section
+            aria-label="Pendências atrasadas"
+            className="rounded-lg border border-destructive/40 bg-destructive/[0.04] p-3 space-y-2"
+          >
+            <header className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-destructive" aria-hidden />
+              <h2 className="text-sm font-semibold text-destructive">
+                Atrasadas — precisam de check-in
+              </h2>
+              <span className="ml-auto text-xs text-muted-foreground tabular-nums">
+                {overdueItems.length}
+              </span>
+            </header>
+            <p className="text-[11px] text-muted-foreground">
+              Clique em <strong>Check-in</strong> para confirmar a conclusão. Você vai digitar sua senha e todos os usuários da guilda serão avisados por e-mail.
+            </p>
+            <ul className="space-y-1.5">
+              {overdueItems.map((it) => (
+                <OverduePendingRow
+                  key={it.id}
+                  item={it}
+                  today={today}
+                  onOpen={openItem}
+                  onCheckin={openCheckin}
+                />
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Lista principal (sem atrasadas) */}
         <section aria-label="Lista de pendências" data-help-id="pending-list">
           {loading.any && items.length === 0 ? (
             <OperationsSkeleton rows={6} />
           ) : filtered.length === 0 ? (
             <EmptyState hasFilters={activeCount > 0} onClear={clearFilters} />
+          ) : otherItems.length === 0 && overdueItems.length > 0 ? (
+            <div className="rounded-lg border bg-card px-6 py-6 text-center text-sm text-muted-foreground">
+              Todas as pendências restantes estão na seção "Atrasadas" acima.
+            </div>
           ) : (
             <ul className="space-y-1.5" data-help-id="pending-item-actions">
-              {filtered.map((it) => (
+              {otherItems.map((it) => (
                 <PendingRow key={it.id} item={it} today={today} onOpen={openItem} />
               ))}
             </ul>
           )}
         </section>
       </main>
+
+      <OverdueCheckInDialog
+        item={checkinTarget}
+        onClose={() => setCheckinTarget(null)}
+      />
     </div>
   );
 }
