@@ -347,6 +347,10 @@ export default function PendingItems() {
         item={checkinTarget}
         onClose={() => setCheckinTarget(null)}
       />
+      <RescheduleDialog
+        item={rescheduleTarget}
+        onClose={() => setRescheduleTarget(null)}
+      />
     </div>
   );
 }
