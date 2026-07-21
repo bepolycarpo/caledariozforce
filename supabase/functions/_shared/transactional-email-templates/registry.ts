@@ -5,6 +5,7 @@ import { template as welcome } from './welcome.tsx'
 import { template as scriptActorInvite } from './script-actor-invite.tsx'
 import { template as dailySummary } from './daily-summary.tsx'
 import { template as approvalPending } from './approval-pending.tsx'
+import { template as overdueCheckinNotice } from './overdue-checkin-notice.tsx'
 
 export interface TemplateEntry {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -25,4 +26,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'script-actor-invite': scriptActorInvite,
   'daily-summary': dailySummary,
   'approval-pending': approvalPending,
+  'overdue-checkin-notice': overdueCheckinNotice,
 }
