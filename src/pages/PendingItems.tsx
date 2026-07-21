@@ -117,6 +117,7 @@ export default function PendingItems() {
   const otherItems = useMemo(() => filtered.filter((i) => !i.overdue), [filtered]);
 
   const [checkinTarget, setCheckinTarget] = useState<OperationItem | null>(null);
+  const [rescheduleTarget, setRescheduleTarget] = useState<OperationItem | null>(null);
 
   const activeCount = countActiveFilters({ ...filters, search: deferredSearch });
 
