@@ -440,6 +440,52 @@ const PendingRow = memo(function PendingRow({ item, today, onOpen }: PendingRowP
   );
 });
 
+interface OverduePendingRowProps extends PendingRowProps {
+  onCheckin: (i: OperationItem) => void;
+}
+
+const OverduePendingRow = memo(function OverduePendingRow({
+  item, today, onOpen, onCheckin,
+}: OverduePendingRowProps) {
+  const daysLate = item.date ? daysBetween(item.date, today) : 0;
+  return (
+    <li className="flex items-start gap-2 rounded-md border border-destructive/40 bg-card px-3 py-2.5">
+      <button
+        type="button"
+        onClick={() => onOpen(item)}
+        className="flex-1 min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive rounded"
+        aria-label={`Abrir ${item.title}`}
+      >
+        <span className="flex items-center gap-1.5 flex-wrap">
+          <span className="font-medium truncate">{item.title}</span>
+          <PriorityBadge priority={item.priority} />
+        </span>
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+          <span className="uppercase tracking-wide">{item.sourceLabel}</span>
+          {item.date && <span>{item.date}</span>}
+          {item.responsible && <span className="truncate max-w-[10rem]">{item.responsible}</span>}
+          <span className="text-destructive font-semibold">
+            atrasado há {daysLate} dia{daysLate === 1 ? "" : "s"}
+          </span>
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onCheckin(item)}
+        className={cn(
+          "shrink-0 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive",
+        )}
+        aria-label={`Fazer check-in em ${item.title}`}
+      >
+        <CheckCircle2 className="h-3.5 w-3.5" />
+        Check-in
+      </button>
+    </li>
+  );
+});
+
 function EmptyState({ hasFilters, onClear }: { hasFilters: boolean; onClear: () => void }) {
   return (
     <div className="rounded-lg border bg-card px-6 py-10 text-center">
