@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { OverdueCheckInDialog } from "@/components/pendencias/OverdueCheckInDialog";
+import { RescheduleDialog } from "@/components/pendencias/RescheduleDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
