@@ -316,6 +316,7 @@ export default function PendingItems() {
                   today={today}
                   onOpen={openItem}
                   onCheckin={openCheckin}
+                  onReschedule={openReschedule}
                 />
               ))}
             </ul>
