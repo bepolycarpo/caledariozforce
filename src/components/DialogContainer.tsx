@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react";
-import type { ActiveModal } from "@/hooks/use-active-modal";
+import type { ActiveModal, ActiveModalType } from "@/hooks/use-active-modal";
 import type { Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
-import type { DailyItem, DailyKind } from "@/lib/daily";
 import type { usePresence } from "@/hooks/use-presence";
+import type { ViewMode } from "@/components/ViewSelector";
 
 const PostDialog = lazy(() => import("@/components/PostDialog").then(m => ({ default: m.PostDialog })));
 const PodcastDialog = lazy(() => import("@/components/PodcastDialog").then(m => ({ default: m.PodcastDialog })));
@@ -21,7 +21,7 @@ type Presence = ReturnType<typeof usePresence>;
 
 export interface DialogContainerProps {
   modal: ActiveModal;
-  onOpenChangeFor: (type: NonNullable<ActiveModal>["type"]) => (open: boolean) => void;
+  onOpenChangeFor: (type: ActiveModalType) => (open: boolean) => void;
   close: () => void;
 
   // Contexto compartilhado
@@ -31,16 +31,16 @@ export interface DialogContainerProps {
   isAdmin: boolean;
   presence: Presence;
 
-  // Ações vindas do palette / preview
+  // Ações usadas pelo Command Palette / Preview
   onNewPost: () => void;
   onNewEvent: () => void;
   onOpenPost: (p: Post) => void;
   onOpenEvent: (ev: EventItem) => void;
-  onChangeView: (v: Parameters<typeof import("@/components/ViewSelector").ViewSelector>[0]["view"] extends infer V ? V : never) => void;
+  onChangeView: (v: ViewMode) => void;
   onGoToday: () => void;
   onExportCsv: () => void;
   onPrint: () => void;
-  onSignOut: () => Promise<void> | void;
+  onSignOut: () => void;
   onPreviewEdit: (p: Post) => void;
   onChatInitialConsumed: () => void;
 }
