@@ -101,7 +101,7 @@ export function DialogContainer(props: DialogContainerProps) {
           open
           onOpenChange={onOpenChangeFor("daily")}
           item={modal.item}
-          defaultKind={modal.defaultKind as DailyKind}
+          defaultKind={modal.defaultKind}
           defaultUserName={userName}
         />
       )}
