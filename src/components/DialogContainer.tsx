@@ -155,11 +155,6 @@ export function DialogContainer(props: DialogContainerProps) {
           onSignOut={props.onSignOut as () => void}
         />
       )}
-
-      {/* Silencia lint quando nenhum modal está aberto */}
-      {modal ? null : null}
-      {/* referencia DailyItem/EventItem para evitar imports não usados no d.ts do consumidor */}
-      {false && (null as unknown as DailyItem | EventItem | null)}
     </Suspense>
   );
 }
