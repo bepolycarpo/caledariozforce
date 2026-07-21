@@ -2954,6 +2954,10 @@ export type Database = {
         }
       }
       complete_post: { Args: { _post_id: string }; Returns: Json }
+      confirm_overdue_checkin: {
+        Args: { p_id: string; p_note?: string; p_source: string }
+        Returns: Json
+      }
       convert_idea_to_post: {
         Args: { _idea_id: string; _post_payload: Json }
         Returns: Json

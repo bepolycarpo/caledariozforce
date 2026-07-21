@@ -14,12 +14,14 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
-  ArrowLeft,
+  AlertTriangle,
   ArrowRight,
+  CheckCircle2,
   Filter as FilterIcon,
   Search as SearchIcon,
   X,
 } from "lucide-react";
+import { OverdueCheckInDialog } from "@/components/pendencias/OverdueCheckInDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -108,6 +110,13 @@ export default function PendingItems() {
     }
   }, [items, deferredSearch, filters, sort, today]);
 
+  // ATRASADAS ficam SEMPRE em uma seção exclusiva no topo e são removidas
+  // das outras listagens para não se perderem no meio do resto.
+  const overdueItems = useMemo(() => filtered.filter((i) => i.overdue), [filtered]);
+  const otherItems = useMemo(() => filtered.filter((i) => !i.overdue), [filtered]);
+
+  const [checkinTarget, setCheckinTarget] = useState<OperationItem | null>(null);
+
   const activeCount = countActiveFilters({ ...filters, search: deferredSearch });
 
   const setSituation = useCallback((situation: PendingSituationFilter) => {
@@ -128,6 +137,10 @@ export default function PendingItems() {
       log.warn("origem desconhecida ao abrir pendência", item.source);
     }
   }, [navigate]);
+
+  const openCheckin = useCallback((item: OperationItem) => {
+    setCheckinTarget(item);
+  }, []);
 
   const todayLabel = useMemo(
     () => format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR }),
@@ -271,21 +284,62 @@ export default function PendingItems() {
           )}
         </section>
 
-        {/* Lista */}
+        {/* SEÇÃO EXCLUSIVA — ATRASADAS (isolada do resto, com check-in) */}
+        {overdueItems.length > 0 && (
+          <section
+            aria-label="Pendências atrasadas"
+            className="rounded-lg border border-destructive/40 bg-destructive/[0.04] p-3 space-y-2"
+          >
+            <header className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-destructive" aria-hidden />
+              <h2 className="text-sm font-semibold text-destructive">
+                Atrasadas — precisam de check-in
+              </h2>
+              <span className="ml-auto text-xs text-muted-foreground tabular-nums">
+                {overdueItems.length}
+              </span>
+            </header>
+            <p className="text-[11px] text-muted-foreground">
+              Clique em <strong>Check-in</strong> para confirmar a conclusão. Você vai digitar sua senha e todos os usuários da guilda serão avisados por e-mail.
+            </p>
+            <ul className="space-y-1.5">
+              {overdueItems.map((it) => (
+                <OverduePendingRow
+                  key={it.id}
+                  item={it}
+                  today={today}
+                  onOpen={openItem}
+                  onCheckin={openCheckin}
+                />
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Lista principal (sem atrasadas) */}
         <section aria-label="Lista de pendências" data-help-id="pending-list">
           {loading.any && items.length === 0 ? (
             <OperationsSkeleton rows={6} />
           ) : filtered.length === 0 ? (
             <EmptyState hasFilters={activeCount > 0} onClear={clearFilters} />
+          ) : otherItems.length === 0 && overdueItems.length > 0 ? (
+            <div className="rounded-lg border bg-card px-6 py-6 text-center text-sm text-muted-foreground">
+              Todas as pendências restantes estão na seção "Atrasadas" acima.
+            </div>
           ) : (
             <ul className="space-y-1.5" data-help-id="pending-item-actions">
-              {filtered.map((it) => (
+              {otherItems.map((it) => (
                 <PendingRow key={it.id} item={it} today={today} onOpen={openItem} />
               ))}
             </ul>
           )}
         </section>
       </main>
+
+      <OverdueCheckInDialog
+        item={checkinTarget}
+        onClose={() => setCheckinTarget(null)}
+      />
     </div>
   );
 }
@@ -381,6 +435,52 @@ const PendingRow = memo(function PendingRow({ item, today, onOpen }: PendingRowP
           )}
         </span>
         <ArrowRight aria-hidden className="mt-1 h-4 w-4 shrink-0 text-muted-foreground/60" />
+      </button>
+    </li>
+  );
+});
+
+interface OverduePendingRowProps extends PendingRowProps {
+  onCheckin: (i: OperationItem) => void;
+}
+
+const OverduePendingRow = memo(function OverduePendingRow({
+  item, today, onOpen, onCheckin,
+}: OverduePendingRowProps) {
+  const daysLate = item.date ? daysBetween(item.date, today) : 0;
+  return (
+    <li className="flex items-start gap-2 rounded-md border border-destructive/40 bg-card px-3 py-2.5">
+      <button
+        type="button"
+        onClick={() => onOpen(item)}
+        className="flex-1 min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive rounded"
+        aria-label={`Abrir ${item.title}`}
+      >
+        <span className="flex items-center gap-1.5 flex-wrap">
+          <span className="font-medium truncate">{item.title}</span>
+          <PriorityBadge priority={item.priority} />
+        </span>
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+          <span className="uppercase tracking-wide">{item.sourceLabel}</span>
+          {item.date && <span>{item.date}</span>}
+          {item.responsible && <span className="truncate max-w-[10rem]">{item.responsible}</span>}
+          <span className="text-destructive font-semibold">
+            atrasado há {daysLate} dia{daysLate === 1 ? "" : "s"}
+          </span>
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onCheckin(item)}
+        className={cn(
+          "shrink-0 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive",
+        )}
+        aria-label={`Fazer check-in em ${item.title}`}
+      >
+        <CheckCircle2 className="h-3.5 w-3.5" />
+        Check-in
       </button>
     </li>
   );
