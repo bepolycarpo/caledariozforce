@@ -144,6 +144,10 @@ export default function PendingItems() {
     setCheckinTarget(item);
   }, []);
 
+  const openReschedule = useCallback((item: OperationItem) => {
+    setRescheduleTarget(item);
+  }, []);
+
   const todayLabel = useMemo(
     () => format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR }),
     [],
