@@ -453,10 +453,11 @@ const PendingRow = memo(function PendingRow({ item, today, onOpen }: PendingRowP
 
 interface OverduePendingRowProps extends PendingRowProps {
   onCheckin: (i: OperationItem) => void;
+  onReschedule: (i: OperationItem) => void;
 }
 
 const OverduePendingRow = memo(function OverduePendingRow({
-  item, today, onOpen, onCheckin,
+  item, today, onOpen, onCheckin, onReschedule,
 }: OverduePendingRowProps) {
   const daysLate = item.date ? daysBetween(item.date, today) : 0;
   return (
@@ -480,19 +481,34 @@ const OverduePendingRow = memo(function OverduePendingRow({
           </span>
         </span>
       </button>
-      <button
-        type="button"
-        onClick={() => onCheckin(item)}
-        className={cn(
-          "shrink-0 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium",
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive",
-        )}
-        aria-label={`Fazer check-in em ${item.title}`}
-      >
-        <CheckCircle2 className="h-3.5 w-3.5" />
-        Check-in
-      </button>
+      <div className="flex flex-col sm:flex-row gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={() => onReschedule(item)}
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium",
+            "border border-input bg-background hover:bg-accent transition-colors",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+          )}
+          aria-label={`Mudar data de ${item.title}`}
+        >
+          <CalendarClock className="h-3.5 w-3.5" />
+          Mudar data
+        </button>
+        <button
+          type="button"
+          onClick={() => onCheckin(item)}
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium",
+            "bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive",
+          )}
+          aria-label={`Fazer check-in em ${item.title}`}
+        >
+          <CheckCircle2 className="h-3.5 w-3.5" />
+          Check-in
+        </button>
+      </div>
     </li>
   );
 });
