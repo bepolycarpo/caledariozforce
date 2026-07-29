@@ -106,22 +106,20 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
 
   useEffect(() => {
     const container = scrollRef.current;
-    console.log("[scroll effect] container", container);
     if (!container) return;
     const isVisibleToday = cells.some((c) => c.date === todayStr && !c.outside);
-    console.log("[scroll effect] isVisibleToday", isVisibleToday, "todayStr", todayStr);
     if (!isVisibleToday) return;
 
     let raf: number;
     const scrollToToday = () => {
       const todayCell = container.querySelector<HTMLElement>('[data-today="true"]');
-      console.log("[scroll effect] todayCell", todayCell, "all today", container.querySelectorAll('[data-today="true"]').length);
       if (!todayCell) return;
       const cellWidth = todayCell.offsetWidth;
       const containerWidth = container.clientWidth;
       const target = todayCell.offsetLeft - containerWidth / 2 + cellWidth / 2;
-      console.log("[scroll effect] scroll to", target, "cellWidth", cellWidth, "containerWidth", containerWidth, "offsetLeft", todayCell.offsetLeft, "data-date", todayCell.getAttribute("data-date"));
+      console.log("[scroll effect] before scroll", container.scrollLeft);
       container.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+      console.log("[scroll effect] after scroll", container.scrollLeft);
     };
 
     const schedule = () => {
