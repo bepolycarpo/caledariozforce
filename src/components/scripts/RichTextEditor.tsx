@@ -214,14 +214,18 @@ function Toolbar({ editor }: { editor: Editor }) {
 export function RichTextEditor({ value, onChange, editable = true, placeholder }: Props) {
   const editor = useEditor({
     extensions: [
-      StarterKit,
-      Underline,
+      StarterKit.configure({
+        link: {
+          openOnClick: false,
+          autolink: true,
+          HTMLAttributes: { class: "text-primary underline" },
+        },
+      }),
       TextStyle,
       Color,
       FontFamily,
       Highlight,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      Link.configure({ openOnClick: false, autolink: true, HTMLAttributes: { class: "text-primary underline" } }),
     ],
     content: value || "",
     editable,
