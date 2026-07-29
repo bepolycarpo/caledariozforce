@@ -42,6 +42,7 @@ export function ScriptDialog({ open, onOpenChange, script, onSave, onDelete }: P
   const [title, setTitle] = useState("");
   const [driveUrl, setDriveUrl] = useState("");
   const [content, setContent] = useState("");
+  const [contentHtml, setContentHtml] = useState("");
   const [tagsInput, setTagsInput] = useState("");
   const [importing, setImporting] = useState(false);
   const [saving, setSaving] = useState(false);
