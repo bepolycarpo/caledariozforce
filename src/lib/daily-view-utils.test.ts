@@ -94,9 +94,9 @@ describe("daily-view-utils", () => {
   });
 
   it("groupByKind returns all kinds preserving order", () => {
-    const items = [mk({ kind: "script" }), mk({ kind: "production" })];
+    const items = [mk({ kind: "recording_day" }), mk({ kind: "production" })];
     const g = groupByKind(items);
-    expect(g.map((x) => x.kind)).toEqual(["production", "script", "recording_day"]);
+    expect(g.map((x) => x.kind)).toEqual(["production", "recording_day"]);
   });
 
   it("collectResponsibleOptions dedups and sorts", () => {

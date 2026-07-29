@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarClock, Plus, ChevronDown, ChevronUp, Filter, X, Check, FileText, Pencil, Copy, CheckCircle2, MoreHorizontal } from "lucide-react";
 import { DriveLinkPreview } from "@/components/DriveLinkPreview";
 import { MobileAgenda } from "@/components/MobileAgenda";
@@ -101,6 +101,38 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
     const outside = dayNum < 1 || dayNum > daysInMonth;
     cells.push({ date: d.toISOString().slice(0, 10), day: d.getDate(), outside });
   }
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = scrollRef.current;
+    console.log("[scroll effect] container", container);
+    if (!container) return;
+    const isVisibleToday = cells.some((c) => c.date === todayStr && !c.outside);
+    console.log("[scroll effect] isVisibleToday", isVisibleToday, "todayStr", todayStr);
+    if (!isVisibleToday) return;
+
+    let raf: number;
+    const scrollToToday = () => {
+      const todayCell = container.querySelector<HTMLElement>('[data-today="true"]');
+      console.log("[scroll effect] todayCell", todayCell, "all today", container.querySelectorAll('[data-today="true"]').length);
+      if (!todayCell) return;
+      const cellWidth = todayCell.offsetWidth;
+      const containerWidth = container.clientWidth;
+      const target = todayCell.offsetLeft - containerWidth / 2 + cellWidth / 2;
+      console.log("[scroll effect] scroll to", target, "cellWidth", cellWidth, "containerWidth", containerWidth, "offsetLeft", todayCell.offsetLeft, "data-date", todayCell.getAttribute("data-date"));
+      container.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+    };
+
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        raf = requestAnimationFrame(scrollToToday);
+      });
+    };
+    schedule();
+    return () => cancelAnimationFrame(raf);
+  }, [cells, todayStr]);
 
   const postsByDate = filteredPosts.reduce<Record<string, Post[]>>((acc, p) => {
     (acc[p.date] ||= []).push(p);
@@ -267,7 +299,7 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
         </button>
       </div>
       <div className="rounded-2xl border border-border/40 bg-[hsl(var(--card))] overflow-hidden shadow-premium">
-      <div className="overflow-x-auto">
+      <div ref={scrollRef} className="overflow-x-auto">
       <div className="min-w-[1120px]">
       <div className="grid grid-cols-7 border-b border-border/40">
         {WEEKDAYS.map((d) => (
@@ -294,6 +326,8 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
           return (
             <div
               key={i}
+              data-date={cell.date}
+              data-today={isToday ? "true" : undefined}
               onDragOver={(e) => { e.preventDefault(); if (e.altKey && !dragCopy) setDragCopy(true); if (!e.altKey && dragCopy) setDragCopy(false); setHoverDate(cell.date); }}
               onDragLeave={() => { if (hoverDate === cell.date) setHoverDate(null); }}
               onDrop={(e) => handleDrop(cell.date, e.altKey || dragCopy)}
