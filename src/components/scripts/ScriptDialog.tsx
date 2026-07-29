@@ -3,16 +3,31 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, RefreshCw, Download, ExternalLink, Trash2, AlertTriangle, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { extractDocId, importGoogleDoc, type Script } from "@/lib/scripts";
 import { ScriptViewer } from "./ScriptViewer";
+import { RichTextEditor } from "./RichTextEditor";
 import { useAuth } from "@/hooks/use-auth";
 import { createLogger } from "@/lib/logger";
 
 const logger = createLogger("script-dialog");
+
+function plainTextToHtml(text: string): string {
+  if (!text) return "";
+  return text
+    .split(/\r?\n/)
+    .map((line) => `<p>${line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") || "<br>"}</p>`)
+    .join("");
+}
+
+function stripHtml(html: string): string {
+  if (!html) return "";
+  const tmp = document.createElement("div");
+  tmp.innerHTML = html;
+  return (tmp.textContent || tmp.innerText || "").trim();
+}
 
 interface Props {
   open: boolean;
