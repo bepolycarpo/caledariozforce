@@ -25,8 +25,25 @@ interface Props {
   placeholder?: string;
 }
 
+const TextStyleWithFontSize = TextStyle.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      fontSize: {
+        default: null,
+        parseHTML: (el: HTMLElement) => el.style.fontSize || null,
+        renderHTML: (attrs: { fontSize?: string | null }) =>
+          attrs.fontSize ? { style: `font-size: ${attrs.fontSize}` } : {},
+      },
+    };
+  },
+});
+
+const DEFAULT_FONT = "__default__";
+const DEFAULT_SIZE = "__default__";
+
 const FONT_FAMILIES = [
-  { label: "Padrão", value: "" },
+  { label: "Padrão", value: DEFAULT_FONT },
   { label: "Sans", value: "ui-sans-serif, system-ui, sans-serif" },
   { label: "Serif", value: "ui-serif, Georgia, serif" },
   { label: "Mono", value: "ui-monospace, SFMono-Regular, monospace" },
@@ -34,6 +51,19 @@ const FONT_FAMILIES = [
   { label: "Times New Roman", value: '"Times New Roman", Times, serif' },
   { label: "Georgia", value: "Georgia, serif" },
   { label: "Courier", value: '"Courier New", Courier, monospace' },
+];
+
+const FONT_SIZES = [
+  { label: "Padrão", value: DEFAULT_SIZE },
+  { label: "12", value: "12px" },
+  { label: "14", value: "14px" },
+  { label: "16", value: "16px" },
+  { label: "18", value: "18px" },
+  { label: "20", value: "20px" },
+  { label: "24", value: "24px" },
+  { label: "30", value: "30px" },
+  { label: "36", value: "36px" },
+  { label: "48", value: "48px" },
 ];
 
 const COLORS = [
@@ -73,7 +103,8 @@ function Toolbar({ editor }: { editor: Editor }) {
     editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
   };
 
-  const currentFont = (editor.getAttributes("textStyle").fontFamily as string) ?? "";
+  const currentFont = (editor.getAttributes("textStyle").fontFamily as string) || DEFAULT_FONT;
+  const currentSize = (editor.getAttributes("textStyle").fontSize as string) || DEFAULT_SIZE;
   const currentBlock = editor.isActive("heading", { level: 1 })
     ? "h1"
     : editor.isActive("heading", { level: 2 })
@@ -103,13 +134,29 @@ function Toolbar({ editor }: { editor: Editor }) {
       <Select
         value={currentFont}
         onValueChange={(v) => {
-          if (!v) editor.chain().focus().unsetFontFamily().run();
+          if (v === DEFAULT_FONT) editor.chain().focus().unsetFontFamily().run();
           else editor.chain().focus().setFontFamily(v).run();
         }}
       >
         <SelectTrigger className="h-8 w-[130px]"><SelectValue placeholder="Fonte" /></SelectTrigger>
         <SelectContent>
           {FONT_FAMILIES.map((f) => (
+            <SelectItem key={f.label} value={f.value}>{f.label}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Select
+        value={currentSize}
+        onValueChange={(v) => {
+          const chain = editor.chain().focus();
+          if (v === DEFAULT_SIZE) chain.setMark("textStyle", { fontSize: null }).run();
+          else chain.setMark("textStyle", { fontSize: v }).run();
+        }}
+      >
+        <SelectTrigger className="h-8 w-[90px]"><SelectValue placeholder="Tamanho" /></SelectTrigger>
+        <SelectContent>
+          {FONT_SIZES.map((f) => (
             <SelectItem key={f.label} value={f.value}>{f.label}</SelectItem>
           ))}
         </SelectContent>
@@ -221,7 +268,7 @@ export function RichTextEditor({ value, onChange, editable = true, placeholder }
           HTMLAttributes: { class: "text-primary underline" },
         },
       }),
-      TextStyle,
+      TextStyleWithFontSize,
       Color,
       FontFamily,
       Highlight,
