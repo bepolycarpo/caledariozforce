@@ -71,6 +71,7 @@ export function ScriptDialog({ open, onOpenChange, script, onSave, onDelete }: P
     try {
       const result = await importGoogleDoc(driveUrl);
       setContent(result.content);
+      setContentHtml(plainTextToHtml(result.content));
       if (!title.trim() && result.title) setTitle(result.title);
       toast.success("Roteiro importado do Google Docs");
     } catch (e) {
