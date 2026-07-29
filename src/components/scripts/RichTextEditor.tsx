@@ -25,8 +25,11 @@ interface Props {
   placeholder?: string;
 }
 
+const DEFAULT_FONT = "__default__";
+const DEFAULT_SIZE = "__default__";
+
 const FONT_FAMILIES = [
-  { label: "Padrão", value: "" },
+  { label: "Padrão", value: DEFAULT_FONT },
   { label: "Sans", value: "ui-sans-serif, system-ui, sans-serif" },
   { label: "Serif", value: "ui-serif, Georgia, serif" },
   { label: "Mono", value: "ui-monospace, SFMono-Regular, monospace" },
@@ -34,6 +37,19 @@ const FONT_FAMILIES = [
   { label: "Times New Roman", value: '"Times New Roman", Times, serif' },
   { label: "Georgia", value: "Georgia, serif" },
   { label: "Courier", value: '"Courier New", Courier, monospace' },
+];
+
+const FONT_SIZES = [
+  { label: "Padrão", value: DEFAULT_SIZE },
+  { label: "12", value: "12px" },
+  { label: "14", value: "14px" },
+  { label: "16", value: "16px" },
+  { label: "18", value: "18px" },
+  { label: "20", value: "20px" },
+  { label: "24", value: "24px" },
+  { label: "30", value: "30px" },
+  { label: "36", value: "36px" },
+  { label: "48", value: "48px" },
 ];
 
 const COLORS = [
