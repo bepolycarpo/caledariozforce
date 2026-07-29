@@ -57,7 +57,7 @@ export default function OAuthConsent() {
 
   if (error) {
     return (
-      <main className="min-h-screen flex items-center justify-center p-6">
+      <main className="min-h-dvh flex items-center justify-center p-6">
         <Card className="max-w-md w-full">
           <CardHeader><CardTitle>Não foi possível carregar</CardTitle></CardHeader>
           <CardContent><p className="text-sm text-muted-foreground">{error}</p></CardContent>
@@ -68,7 +68,7 @@ export default function OAuthConsent() {
 
   if (!details) {
     return (
-      <main className="min-h-screen flex items-center justify-center">
+      <main className="min-h-dvh flex items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </main>
     );
@@ -77,7 +77,7 @@ export default function OAuthConsent() {
   const clientName = details.client?.name ?? "esta aplicação";
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
+    <main className="min-h-dvh flex items-center justify-center p-6">
       <Card className="max-w-md w-full">
         <CardHeader>
           <CardTitle>Conectar {clientName}</CardTitle>
