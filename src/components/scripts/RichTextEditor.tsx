@@ -25,6 +25,20 @@ interface Props {
   placeholder?: string;
 }
 
+const TextStyleWithFontSize = TextStyle.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      fontSize: {
+        default: null,
+        parseHTML: (el: HTMLElement) => el.style.fontSize || null,
+        renderHTML: (attrs: { fontSize?: string | null }) =>
+          attrs.fontSize ? { style: `font-size: ${attrs.fontSize}` } : {},
+      },
+    };
+  },
+});
+
 const DEFAULT_FONT = "__default__";
 const DEFAULT_SIZE = "__default__";
 
