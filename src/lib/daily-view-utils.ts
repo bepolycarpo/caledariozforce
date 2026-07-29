@@ -93,7 +93,11 @@ export function filterAndSortItems(items: DailyItem[], opts: FilterOptions): Dai
 export function groupByKind(items: DailyItem[]): Array<{ kind: DailyKind; items: DailyItem[] }> {
   const map = new Map<DailyKind, DailyItem[]>();
   for (const k of DAILY_KINDS) map.set(k, []);
-  for (const it of items) map.get(it.kind)!.push(it);
+  for (const it of items) {
+    const bucket = map.get(it.kind);
+    if (bucket) bucket.push(it);
+  }
+
   return DAILY_KINDS.map((k) => ({ kind: k, items: map.get(k)! }));
 }
 
