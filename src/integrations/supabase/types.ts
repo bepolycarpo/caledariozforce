@@ -2437,6 +2437,54 @@ export type Database = {
         }
         Relationships: []
       }
+      scripts: {
+        Row: {
+          content: string
+          content_html: string | null
+          created_at: string
+          created_by: string | null
+          doc_id: string | null
+          drive_url: string | null
+          id: string
+          import_error: string | null
+          import_status: string
+          imported_at: string | null
+          tags: string[]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content?: string
+          content_html?: string | null
+          created_at?: string
+          created_by?: string | null
+          doc_id?: string | null
+          drive_url?: string | null
+          id?: string
+          import_error?: string | null
+          import_status?: string
+          imported_at?: string | null
+          tags?: string[]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          content_html?: string | null
+          created_at?: string
+          created_by?: string | null
+          doc_id?: string | null
+          drive_url?: string | null
+          id?: string
+          import_error?: string | null
+          import_status?: string
+          imported_at?: string | null
+          tags?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       social_accounts: {
         Row: {
           account_name: string | null

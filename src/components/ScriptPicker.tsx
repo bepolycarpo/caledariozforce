@@ -6,8 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { FileText, Search, X, Copy, ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import type { DailyItem, ScriptData } from "@/lib/daily";
-import { Link as RouterLink } from "react-router-dom";
+import type { Script } from "@/lib/scripts";
 
 interface Props {
   scriptId: string | null;
@@ -16,7 +15,7 @@ interface Props {
 }
 
 export function ScriptPicker({ scriptId, onChange, onCopyToCaption }: Props) {
-  const [scripts, setScripts] = useState<DailyItem[]>([]);
+  const [scripts, setScripts] = useState<Script[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);
@@ -25,13 +24,12 @@ export function ScriptPicker({ scriptId, onChange, onCopyToCaption }: Props) {
     let mounted = true;
     (async () => {
       const { data } = await supabase
-        .from("daily_items" as any)
+        .from("scripts" as any)
         .select("*")
-        .eq("kind", "script")
-        .order("date", { ascending: false })
+        .order("updated_at", { ascending: false })
         .limit(200);
       if (!mounted) return;
-      if (data) setScripts(data as unknown as DailyItem[]);
+      if (data) setScripts(data as unknown as Script[]);
       setLoading(false);
     })();
     return () => { mounted = false; };
@@ -44,13 +42,12 @@ export function ScriptPicker({ scriptId, onChange, onCopyToCaption }: Props) {
 
   const q = query.trim().toLowerCase();
   const filtered = q
-    ? scripts.filter((s) => `${s.title} ${s.responsible ?? ""}`.toLowerCase().includes(q))
+    ? scripts.filter((s) => `${s.title} ${s.tags.join(" ")}`.toLowerCase().includes(q))
     : scripts.slice(0, 12);
 
   const copyScriptText = () => {
     if (!selected) return;
-    const d = selected.data as unknown as ScriptData;
-    const text = (d?.script_text ?? "").trim();
+    const text = (selected.content ?? "").trim();
     if (!text) { toast.error("Este roteiro está sem texto"); return; }
     onCopyToCaption?.(text);
     toast.success("Roteiro copiado para a legenda");
@@ -65,7 +62,7 @@ export function ScriptPicker({ scriptId, onChange, onCopyToCaption }: Props) {
         <div className="flex-1 min-w-0">
           <Label className="text-sm font-semibold">Roteiro vinculado</Label>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Puxe um roteiro salvo em Dia a dia para deixar produção e gravação alinhadas.
+            Puxe um roteiro da aba Roteiros para deixar produção e legenda alinhadas.
           </p>
         </div>
       </div>
@@ -77,9 +74,8 @@ export function ScriptPicker({ scriptId, onChange, onCopyToCaption }: Props) {
               <div className="font-medium text-sm truncate">{selected.title}</div>
               <div className="text-[11px] text-muted-foreground flex items-center gap-2 mt-0.5 flex-wrap">
                 <Badge variant="secondary" className="h-4 text-[10px]">Roteiro</Badge>
-                <span>{new Date(selected.date + "T00:00:00").toLocaleDateString("pt-BR")}</span>
-                {selected.responsible && <span>· {selected.responsible}</span>}
-                <span>· {selected.progress}%</span>
+                <span>{new Date(selected.updated_at).toLocaleDateString("pt-BR")}</span>
+                <span>· {selected.content.length.toLocaleString("pt-BR")} chars</span>
               </div>
             </div>
             <Button
@@ -99,11 +95,13 @@ export function ScriptPicker({ scriptId, onChange, onCopyToCaption }: Props) {
                 <Copy className="h-3 w-3 mr-1.5" /> Copiar texto para legenda
               </Button>
             )}
-            <Button asChild type="button" size="sm" variant="outline" className="h-7 text-xs">
-              <RouterLink to="/dia-a-dia" target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="h-3 w-3 mr-1.5" /> Abrir roteiro
-              </RouterLink>
-            </Button>
+            {selected.drive_url && (
+              <Button asChild type="button" size="sm" variant="outline" className="h-7 text-xs">
+                <a href={selected.drive_url} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="h-3 w-3 mr-1.5" /> Abrir Docs
+                </a>
+              </Button>
+            )}
           </div>
         </div>
       ) : (
@@ -126,7 +124,7 @@ export function ScriptPicker({ scriptId, onChange, onCopyToCaption }: Props) {
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Buscar por título ou responsável…"
+                  placeholder="Buscar por título ou tag…"
                   className="h-8 pl-7 text-sm"
                 />
               </div>
@@ -137,7 +135,7 @@ export function ScriptPicker({ scriptId, onChange, onCopyToCaption }: Props) {
                   </div>
                 ) : filtered.length === 0 ? (
                   <p className="text-xs text-muted-foreground text-center py-4">
-                    {scripts.length === 0 ? "Nenhum roteiro salvo em Dia a dia ainda." : "Nenhum resultado."}
+                    {scripts.length === 0 ? "Nenhum roteiro salvo ainda. Crie um na aba Roteiros." : "Nenhum resultado."}
                   </p>
                 ) : (
                   filtered.map((s) => (
@@ -150,8 +148,8 @@ export function ScriptPicker({ scriptId, onChange, onCopyToCaption }: Props) {
                       <span className="min-w-0 flex-1">
                         <span className="font-medium block truncate">{s.title}</span>
                         <span className="text-[10px] text-muted-foreground">
-                          {new Date(s.date + "T00:00:00").toLocaleDateString("pt-BR")}
-                          {s.responsible ? ` · ${s.responsible}` : ""} · {s.progress}%
+                          {new Date(s.updated_at).toLocaleDateString("pt-BR")}
+                          {s.tags.length > 0 ? ` · ${s.tags.slice(0, 3).join(", ")}` : ""}
                         </span>
                       </span>
                     </button>
