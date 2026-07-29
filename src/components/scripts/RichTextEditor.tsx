@@ -120,13 +120,29 @@ function Toolbar({ editor }: { editor: Editor }) {
       <Select
         value={currentFont}
         onValueChange={(v) => {
-          if (!v) editor.chain().focus().unsetFontFamily().run();
+          if (v === DEFAULT_FONT) editor.chain().focus().unsetFontFamily().run();
           else editor.chain().focus().setFontFamily(v).run();
         }}
       >
         <SelectTrigger className="h-8 w-[130px]"><SelectValue placeholder="Fonte" /></SelectTrigger>
         <SelectContent>
           {FONT_FAMILIES.map((f) => (
+            <SelectItem key={f.label} value={f.value}>{f.label}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Select
+        value={currentSize}
+        onValueChange={(v) => {
+          const chain = editor.chain().focus();
+          if (v === DEFAULT_SIZE) chain.setMark("textStyle", { fontSize: null }).run();
+          else chain.setMark("textStyle", { fontSize: v }).run();
+        }}
+      >
+        <SelectTrigger className="h-8 w-[90px]"><SelectValue placeholder="Tamanho" /></SelectTrigger>
+        <SelectContent>
+          {FONT_SIZES.map((f) => (
             <SelectItem key={f.label} value={f.value}>{f.label}</SelectItem>
           ))}
         </SelectContent>
