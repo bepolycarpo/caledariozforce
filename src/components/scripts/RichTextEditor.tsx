@@ -254,7 +254,7 @@ export function RichTextEditor({ value, onChange, editable = true, placeholder }
           HTMLAttributes: { class: "text-primary underline" },
         },
       }),
-      TextStyle,
+      TextStyleWithFontSize,
       Color,
       FontFamily,
       Highlight,
