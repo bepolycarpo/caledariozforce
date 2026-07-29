@@ -3,16 +3,31 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, RefreshCw, Download, ExternalLink, Trash2, AlertTriangle, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { extractDocId, importGoogleDoc, type Script } from "@/lib/scripts";
 import { ScriptViewer } from "./ScriptViewer";
+import { RichTextEditor } from "./RichTextEditor";
 import { useAuth } from "@/hooks/use-auth";
 import { createLogger } from "@/lib/logger";
 
 const logger = createLogger("script-dialog");
+
+function plainTextToHtml(text: string): string {
+  if (!text) return "";
+  return text
+    .split(/\r?\n/)
+    .map((line) => `<p>${line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") || "<br>"}</p>`)
+    .join("");
+}
+
+function stripHtml(html: string): string {
+  if (!html) return "";
+  const tmp = document.createElement("div");
+  tmp.innerHTML = html;
+  return (tmp.textContent || tmp.innerText || "").trim();
+}
 
 interface Props {
   open: boolean;
@@ -27,6 +42,7 @@ export function ScriptDialog({ open, onOpenChange, script, onSave, onDelete }: P
   const [title, setTitle] = useState("");
   const [driveUrl, setDriveUrl] = useState("");
   const [content, setContent] = useState("");
+  const [contentHtml, setContentHtml] = useState("");
   const [tagsInput, setTagsInput] = useState("");
   const [importing, setImporting] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -37,6 +53,7 @@ export function ScriptDialog({ open, onOpenChange, script, onSave, onDelete }: P
     setTitle(script?.title ?? "");
     setDriveUrl(script?.drive_url ?? "");
     setContent(script?.content ?? "");
+    setContentHtml(script?.content_html ?? (script?.content ? plainTextToHtml(script.content) : ""));
     setTagsInput((script?.tags ?? []).join(", "));
     setError(null);
   }, [open, script]);
@@ -54,6 +71,7 @@ export function ScriptDialog({ open, onOpenChange, script, onSave, onDelete }: P
     try {
       const result = await importGoogleDoc(driveUrl);
       setContent(result.content);
+      setContentHtml(plainTextToHtml(result.content));
       if (!title.trim() && result.title) setTitle(result.title);
       toast.success("Roteiro importado do Google Docs");
     } catch (e) {
@@ -77,14 +95,16 @@ export function ScriptDialog({ open, onOpenChange, script, onSave, onDelete }: P
         .split(",")
         .map((t) => t.trim())
         .filter(Boolean);
+      const plain = stripHtml(contentHtml) || content;
       await onSave({
         title: title.trim(),
         drive_url: driveUrl.trim() || null,
         doc_id: docId,
-        content,
+        content: plain,
+        content_html: contentHtml || null,
         tags,
-        import_status: content.trim() ? "ok" : "empty",
-        imported_at: content.trim() ? new Date().toISOString() : null,
+        import_status: plain.trim() ? "ok" : "empty",
+        imported_at: plain.trim() ? new Date().toISOString() : null,
         import_error: null,
       });
       toast.success(script ? "Roteiro atualizado" : "Roteiro criado");
@@ -197,20 +217,21 @@ export function ScriptDialog({ open, onOpenChange, script, onSave, onDelete }: P
           <div className="grid gap-1.5">
             <Label>Conteúdo</Label>
             {canEdit ? (
-              <Textarea
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                rows={16}
-                placeholder="O texto importado do Docs aparecerá aqui. Você pode editar livremente."
-                className="font-mono text-xs leading-relaxed"
+              <RichTextEditor
+                value={contentHtml}
+                onChange={(html, text) => {
+                  setContentHtml(html);
+                  setContent(text);
+                }}
+                placeholder="Escreva ou importe o roteiro. Use a barra de ferramentas para formatar como no Google Docs."
               />
             ) : (
               <div className="rounded-md border bg-muted/30 p-3 max-h-[50vh] overflow-y-auto">
-                <ScriptViewer content={content} />
+                <ScriptViewer content={content} contentHtml={contentHtml} />
               </div>
             )}
             <p className="text-[11px] text-muted-foreground">
-              {content.length.toLocaleString("pt-BR")} caracteres
+              {(stripHtml(contentHtml) || content).length.toLocaleString("pt-BR")} caracteres
             </p>
           </div>
         </div>
