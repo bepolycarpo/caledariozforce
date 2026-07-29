@@ -8,11 +8,26 @@
     <link rel="icon" type="image/png" href="/icon-512.png" />
     <link rel="apple-touch-icon" href="/icon-512.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#3b1c6b" />
+    <meta name="theme-color" content="#3b1c6b" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0616" media="(prefers-color-scheme: dark)" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ZForces" />
+    <script>
+      // Aplica o tema ANTES do primeiro paint pra evitar flash/intermitência no mobile.
+      (function () {
+        try {
+          var k = 'zforces:theme';
+          var stored = localStorage.getItem(k);
+          var isDark = stored ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var root = document.documentElement;
+          if (isDark) root.classList.add('dark');
+          root.style.colorScheme = isDark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
     <meta name="google-site-verification" content="WUT8Owi46OvatNnzPJ6uY8fXy8vZWmzTfsf_qvnnJiU" />
     <title>Calendários e ZForces — Calendário editorial colaborativo</title>
     <meta name="description" content="Calendário editorial compartilhado para equipes de social media organizarem Reels, Stories, YouTube e mais em tempo real." />

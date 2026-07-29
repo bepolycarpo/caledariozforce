@@ -6,7 +6,7 @@ export default function PrivacyPolicy() {
   const updated = "8 de julho de 2026";
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <div className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
         <Button variant="ghost" size="sm" asChild className="mb-6 -ml-2">
           <Link to="/">

@@ -37,7 +37,7 @@ export default function Unsubscribe() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-6 bg-background">
+    <main className="min-h-dvh flex items-center justify-center p-6 bg-background">
       <div className="max-w-md w-full rounded-lg border bg-card p-6 shadow-sm">
         <h1 className="text-xl font-semibold mb-2">Cancelar inscrição</h1>
         {state === "loading" && <p className="text-muted-foreground">Validando…</p>}

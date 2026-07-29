@@ -215,14 +215,14 @@ export default function Profile() {
 
   if (loading || !profile) {
     return (
-      <main className="min-h-screen grid place-items-center bg-background">
+      <main className="min-h-dvh grid place-items-center bg-background">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-dvh bg-background">
       <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
