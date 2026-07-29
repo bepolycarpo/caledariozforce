@@ -181,15 +181,15 @@
     font-feature-settings: 'cv11', 'ss01', 'ss03';
     letter-spacing: -0.005em;
     background-image:
-      radial-gradient(ellipse 70% 55% at 12% -5%, hsl(var(--primary) / 0.07) 0, transparent 60%),
-      radial-gradient(ellipse 55% 55% at 90% 105%, hsl(var(--primary-glow) / 0.06) 0, transparent 60%);
+      radial-gradient(ellipse 60% 45% at 15% -5%, hsl(var(--primary) / 0.05) 0, transparent 60%),
+      radial-gradient(ellipse 50% 45% at 88% 105%, hsl(var(--primary-glow) / 0.04) 0, transparent 60%);
     background-attachment: fixed;
   }
   .dark body {
     background-image:
-      radial-gradient(ellipse 55% 45% at 12% 0%, hsl(275 80% 50% / 0.16) 0, transparent 60%),
-      radial-gradient(ellipse 45% 45% at 88% 100%, hsl(288 90% 60% / 0.12) 0, transparent 60%),
-      radial-gradient(ellipse 80% 60% at 50% 50%, hsl(268 40% 8% / 0.6) 0, transparent 70%);
+      radial-gradient(ellipse 50% 40% at 12% 0%, hsl(258 80% 40% / 0.14) 0, transparent 60%),
+      radial-gradient(ellipse 45% 40% at 88% 100%, hsl(275 85% 55% / 0.10) 0, transparent 60%),
+      radial-gradient(ellipse 90% 70% at 50% 50%, hsl(240 10% 2% / 0.7) 0, transparent 75%);
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Sora', 'Manrope', ui-sans-serif, system-ui, sans-serif;
