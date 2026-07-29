@@ -2,9 +2,6 @@ import { Home, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { NotificationBell } from "@/components/NotificationBell";
 import { EnableNotificationsButton } from "@/components/EnableNotificationsButton";
-import { CombatHUD } from "@/components/CombatHUD";
-import { UserXpWidget } from "@/components/gamification/UserXpWidget";
-import { useUserProgress } from "@/hooks/use-user-progress";
 import { HelpButton } from "@/components/help";
 import type { Post } from "@/lib/posts";
 import type { useNotifications } from "@/hooks/use-notifications";
@@ -20,10 +17,8 @@ interface Props {
 }
 
 export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, notifications, helpTopicId }: Props) {
-  const { progress, loading } = useUserProgress();
   return (
     <div className="no-print mb-5 space-y-3">
-      <CombatHUD />
       <div className="hidden md:flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">
@@ -63,7 +58,6 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, n
         </Link>
 
         <EnableNotificationsButton compact />
-        <UserXpWidget progress={progress} loading={loading} compact />
         <NotificationBell onOpenPost={onOpenPost} shared={notifications} />
         {helpTopicId && <HelpButton topicId={helpTopicId} />}
       </div>

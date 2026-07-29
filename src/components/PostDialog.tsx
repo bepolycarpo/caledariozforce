@@ -425,14 +425,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       if (error) toast.error("Erro ao salvar");
       else {
         toast.success("Postagem atualizada");
-        // Onda 7.1: XP de conclusão via RPC idempotente (independente de trigger).
-        if (isCompletionTransition && data) {
-          const { data: xpRes } = await supabase.rpc("complete_post" as never, { _post_id: (data as Post).id } as never);
-          const r = xpRes as { awarded?: boolean; personal_xp?: number; guild_xp?: number } | null;
-          if (r?.awarded) {
-            toast.success(`+${r.personal_xp ?? 20} XP pessoal · +${r.guild_xp ?? 10} XP para a Guilda`);
-          }
-        }
+        void isCompletionTransition;
         // calendário
         if (data && syncToGoogle) {
           await syncPostWithGoogleCalendar("upsert", data as Post);
