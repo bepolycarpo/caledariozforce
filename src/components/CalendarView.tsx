@@ -117,9 +117,9 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
       const cellWidth = todayCell.offsetWidth;
       const containerWidth = container.clientWidth;
       const target = todayCell.offsetLeft - containerWidth / 2 + cellWidth / 2;
-      console.log("[scroll effect] before scroll", container.scrollLeft);
-      container.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
-      console.log("[scroll effect] after scroll", container.scrollLeft);
+      console.log("[scroll effect] instant", target, container.scrollLeft);
+      container.scrollTo({ left: Math.max(0, target), behavior: "instant" as ScrollBehavior });
+      console.log("[scroll effect] after instant", container.scrollLeft);
     };
 
     const schedule = () => {
