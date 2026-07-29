@@ -108,11 +108,12 @@ function NavButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold transition-colors ${
+      aria-label={label}
+      className={`flex flex-col items-center justify-center gap-0.5 py-2 min-h-11 text-[10px] font-semibold transition-colors ${
         active ? "text-primary" : "text-muted-foreground hover:text-foreground"
       }`}
     >
-      <Icon className={`h-5 w-5 ${active ? "drop-shadow-[0_0_6px_hsl(var(--primary)/0.55)]" : ""}`} />
+      <Icon className={`h-5 w-5 ${active ? "drop-shadow-[0_0_6px_hsl(var(--primary)/0.55)]" : ""}`} aria-hidden="true" />
       <span className="leading-none">{label}</span>
     </button>
   );
