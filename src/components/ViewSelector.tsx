@@ -1,4 +1,4 @@
-import { BookUser, Calendar, CalendarDays, ClipboardList, KeyRound, Lightbulb, List, Mail, Package, PartyPopper, Users2 } from "lucide-react";
+import { BookUser, Calendar, CalendarDays, ClipboardList, FileText, KeyRound, Lightbulb, List, Mail, Package, PartyPopper, Users2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -13,7 +13,8 @@ export type ViewMode =
   | "daily"
   | "contacts"
   | "links"
-  | "ideas";
+  | "ideas"
+  | "scripts";
 
 interface Props {
   view: ViewMode;
@@ -25,6 +26,7 @@ const TABS: Array<{ value: ViewMode; label: string; shortLabel: string; icon: ty
   { value: "links", label: "Links importantes", shortLabel: "Links", icon: KeyRound, ariaLabel: "Links importantes para a ZForce" },
   { value: "daily", label: "Dia a Dia ZForce", shortLabel: "Dia a Dia", icon: ClipboardList, ariaLabel: "Dia a Dia ZForce" },
   { value: "ideas", label: "Ideias Editoriais", shortLabel: "Ideias", icon: Lightbulb, ariaLabel: "Central de Ideias Editoriais" },
+  { value: "scripts", label: "Roteiros", shortLabel: "Roteiros", icon: FileText, ariaLabel: "Roteiros importados do Google Docs" },
   { value: "recipients", label: "E-mails", shortLabel: "E-mails", icon: Mail, ariaLabel: "E-mails de notificação" },
   { value: "event-equipment", label: "Equip. Eventos", shortLabel: "Equip. Ev.", icon: Users2, ariaLabel: "Equipamentos ZForce por evento" },
   { value: "equipment", label: "Equipamentos ZForce", shortLabel: "Equip.", icon: Package, ariaLabel: "Equipamentos ZForce" },

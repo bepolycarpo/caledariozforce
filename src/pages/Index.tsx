@@ -64,6 +64,7 @@ const ContactsView = lazy(() => import("@/components/ContactsView").then(m => ({
 const LinksView = lazy(() => import("@/components/LinksView").then(m => ({ default: m.LinksView })));
 const DailyView = lazy(() => import("@/components/DailyView").then(m => ({ default: m.DailyView })));
 const IdeasView = lazy(() => import("@/components/ideas/IdeasView").then(m => ({ default: m.IdeasView })));
+const ScriptsView = lazy(() => import("@/components/scripts/ScriptsView").then(m => ({ default: m.ScriptsView })));
 
 const MissionAlertDialog = lazy(() => import("@/components/rpg/MissionAlertDialog").then(m => ({ default: m.MissionAlertDialog })));
 
@@ -104,6 +105,7 @@ function getViewHeader(view: ViewMode, monthLabel: string, weekLabel: string): V
     case "links":           return { title: "Links importantes",         subtitle: "Links"        };
     case "daily":           return { title: "Dia a Dia ZForce",          subtitle: "Dia a dia"    };
     case "ideas":           return { title: "Central de Ideias",         subtitle: "Ideias"       };
+    case "scripts":         return { title: "Roteiros",                  subtitle: "Roteiros"     };
     default:                return { title: "",                          subtitle: "Painel"       };
   }
 }
@@ -199,6 +201,7 @@ function renderMainView({ view, loading, data, handlers }: MainViewProps) {
     case "contacts":        return <ContactsView defaultUserName={data.userName} />;
     case "links":           return <LinksView />;
     case "ideas":           return <IdeasView onOpenPost={handlers.onEditPost} />;
+    case "scripts":         return <ScriptsView />;
     default:                return null;
   }
 }

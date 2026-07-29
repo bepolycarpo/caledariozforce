@@ -179,7 +179,9 @@ export const KIND_META: Record<DailyKind, { label: string; short: string; icon: 
   },
 };
 
-export const DAILY_KINDS: DailyKind[] = ["production", "script", "recording_day"];
+// "script" foi removido da UI (agora vive na aba Roteiros).
+// Mantemos o tipo em DailyKind para não quebrar dados legados.
+export const DAILY_KINDS: DailyKind[] = ["production", "recording_day"];
 
 // ---------- PROGRESSO ----------
 

@@ -1,66 +1,56 @@
-# Onda — Central de Ideias Editoriais
+## O que muda
 
-A spec é grande (38 seções). Para não travar tudo num único PR gigante nem quebrar Index/Realtime/PostDialog, proponho **4 fases entregáveis** — cada uma passa build e testes antes da próxima.
+Hoje "roteiro" é um subtipo dentro de **Dia a Dia** (`daily_items` com `kind='script'`) e é escolhido no PostDialog via `ScriptPicker`. Vou substituir isso por uma **categoria própria "Roteiros"**, com página dedicada, cabeçalho igual às outras visões (Mês, Semana, Contatos, etc.) e um fluxo novo: **cole o link do Google Docs → o texto do documento é lido e salvo/exibido dentro do site**.
 
-Antes de começar preciso de 3 confirmações rápidas — os defaults abaixo são o que vou assumir se você só responder "pode ir".
+## 1. Backend (Lovable Cloud)
 
-## Decisões (defaults propostos)
+Nova tabela `public.scripts`:
+- `id`, `title`, `drive_url` (link colado), `doc_id` (extraído da URL), `content` (texto importado), `content_html` (opcional), `imported_at`, `import_status` ('pending'|'ok'|'error'), `import_error`, `tags text[]`, `created_by`, `created_at`, `updated_at`.
+- RLS: qualquer usuário aprovado pode ler; criador (ou admin) edita/apaga.
+- GRANTs para `authenticated` e `service_role`.
+- Trigger `update_updated_at_column`.
 
-1. **Escopo do MVP (Fase 1+2)** entrega o essencial: captura rápida, Caixa de entrada, Biblioteca, filtros/busca, preview, edição, conversão em postagem, vínculo bidirecional, realtime, help. **Fase 3+4** entregam pipeline, admin de taxonomia, sync automático de status, detecção de duplicidade e cobertura completa de testes.
-2. **Tags v1**: `text[]` na própria tabela `content_ideas` (spec seção 4). Sem tabela de tags reutilizável.
-3. **Ideias privadas**: `visibility='private'` só o autor lê/edita. `visibility='team'` todos os aprovados leem; edita autor + atribuído + admin.
+Edge Function `import-google-doc`:
+- Recebe `{ url }`, extrai o ID do Docs, faz `GET https://docs.google.com/document/d/<id>/export?format=txt` (e `?format=html` para preview formatado).
+- Só funciona com Docs **públicos ou com link "qualquer pessoa com link"** — o retorno explica isso ao usuário quando o Google responde 401/403.
+- Retorna `{ title?, content, content_html }`. O front chama isso ao colar o link e ao clicar em "Re-importar".
 
-## Arquitetura (resumo técnico)
+Remoção do modelo antigo (feito em migração separada, sem perder dados):
+- `posts.script_id` deixa de referenciar `daily_items`; mantenho a coluna renomeada como `script_id` apontando para `scripts.id` (FK nova, `ON DELETE SET NULL`).
+- `daily_items` deixa de aceitar `kind='script'` na UI; registros existentes ficam intocados (não removo dados), mas o dropdown de "novo item" no Dia a Dia perde a opção "Roteiro".
 
-**Nova view**: `IdeasView` em `src/components/ideas/`, lazy-loaded no `Index.tsx`, adicionada ao `ViewSelector` como `"ideas"`. Não mexe em Mês/Semana/Lista/Agenda, só entra no switch de `renderMainView`.
+## 2. Frontend
 
-**3 tabelas novas** (`public`):
-- `content_lines` — linhas editoriais (Bom Dia, ZNEWS, CDD, ZFace, EXP N, Podcast, Institucional, Outros).
-- `idea_subcategories` — recortes por linha (unique `content_line_id + slug`).
-- `content_ideas` — ideia livre (título, body, linha, subcategoria, status, priority, visibility, tags[], hook, approach, audience, suggested_format, suggested_platforms[], suggested_date, source_url, reference_notes, is_pinned, converted_post_id, converted_at, archived_at, discarded_at).
+Nova rota **`/roteiros`** e nova opção no `ViewSelector` ("Roteiros", ícone `FileText`) já ordenada alfabeticamente com as demais. Também entra na sidebar/mobile nav no mesmo nível de Mês/Semana.
 
-Todas com trigger `updated_at`, índices nos campos de filtro, RLS + GRANTs conforme regras do projeto.
+Novos arquivos:
+- `src/lib/scripts.ts` — tipos, helpers `extractDocId(url)`, chamada da edge function.
+- `src/hooks/use-scripts.ts` — CRUD + Realtime (mesma cara de `use-daily-items`).
+- `src/pages/Scripts.tsx` — lista + busca + botão "Novo roteiro".
+- `src/components/scripts/ScriptDialog.tsx` — formulário: título, campo de link do Docs (com botão "Importar"), preview do conteúdo importado, botão "Re-importar", tags.
+- `src/components/scripts/ScriptCard.tsx` e `ScriptViewer.tsx` — visualização do texto importado (render do HTML sanitizado; fallback pro `content` em texto).
 
-**RPCs SECURITY DEFINER**:
-- `create_content_idea(...)` — força `created_by = auth.uid()`, valida aprovado, opcionalmente linha/subcategoria.
-- `convert_idea_to_post(idea_id, post_payload jsonb)` — transacional: cria post, vincula, seta status `planned`, registra atividade. Bloqueia reconversão.
-- `sync_idea_from_post()` — trigger em `posts`: quando post vinculado finaliza → ideia vira `produced`; quando deletado → volta a `ready` e limpa vínculo.
-- Validações de status (planned/produced só com `converted_post_id`) via CHECK/trigger.
+PostDialog:
+- `ScriptPicker` passa a consultar `scripts` (não mais `daily_items`), mostra título + trecho, e "Copiar para legenda" usa `scripts.content`.
 
-**Hooks**:
-- `useContentIdeas` — lista com filtros/busca, realtime filtrado por visibility, CRUD.
-- `useIdeaTaxonomy` — linhas e subcategorias ativas, com hooks admin condicionais.
+Dia a Dia:
+- Remover `kind='script'` do menu de criação, do filtro e das telas de edição (`DailyItemDialog`, `daily-print`, `daily-calendar-sync`, `daily-view-utils`). Registros antigos com esse kind deixam de aparecer nas abas de Dia a Dia.
 
-**Componentes**:
-- `IdeasView` (shell + 3 modos: Inbox, Biblioteca, Pipeline).
-- `IdeaCard`, `IdeaQuickCapture`, `IdeaFilters`, `IdeaPreviewDialog`, `IdeaDialog`, `IdeaConvertHandler` (integra com `PostDialog`).
-- Card no estilo Notion (fundo neutro, borda discreta, sem gradiente).
+## 3. Fluxo do usuário
 
-**Integração PostDialog**: passo pelo Index um novo estado `convertingIdea` que abre o `PostDialog` já pré-preenchido; ao salvar, chama a RPC de conversão em vez do insert normal. Sem refactor grande do dialog.
+1. Vai na aba **Roteiros** → "Novo roteiro".
+2. Cola o link do Docs → clica **Importar** → edge function baixa o texto → preview aparece na hora.
+3. Salva. O roteiro fica disponível para todos e pode ser vinculado a uma postagem no PostDialog como antes.
+4. Botão **Re-importar** atualiza o conteúdo caso o Docs seja editado.
 
-**Help**: novo tópico `central-de-ideias` em `help-content.ts`, tutorial curto, empty states.
+## Limitações que vou avisar na UI
 
-## Fases
+- O Docs precisa estar com **compartilhamento "qualquer pessoa com o link"** — senão o Google bloqueia a leitura pública e o import falha com mensagem clara.
+- Imagens embutidas no Docs não são copiadas; só o texto (e formatação básica no HTML).
 
-### Fase 1 — Backend (uma migration)
-Tabelas + índices + RLS + GRANTs + seeds das 8 linhas + RPC `create_content_idea` + RPC `convert_idea_to_post` + trigger de sync + trigger `updated_at`. Após aprovação da migration, os types são regenerados.
+## Detalhes técnicos
 
-### Fase 2 — MVP frontend
-`useContentIdeas`, `useIdeaTaxonomy`, `IdeasView` com modos **Caixa de entrada** e **Biblioteca**, `IdeaQuickCapture`, `IdeaCard`, `IdeaPreviewDialog`, `IdeaDialog`, filtros por linha/status/prioridade, busca deferida, ideias fixadas, realtime, adicionar `"ideas"` ao `ViewSelector`/`Index`, help básico.
-
-### Fase 3 — Conversão + calendário + pipeline
-Fluxo "Converter em postagem" (abre PostDialog pré-preenchido → RPC transacional → vincula), badge "Planejada para X" no preview, ações "Ver postagem" / "Ver no calendário" (navega e abre preview do post), modo **Pipeline** por status, admin da taxonomia (CRUD de linhas/subcategorias visível só a admins).
-
-### Fase 4 — Polimento
-Detecção de duplicidade textual simples, contadores reais clicáveis, agrupamento/ordenação avançados, mobile (Sheet para filtros, Drawer para preview), testes unitários (validação de status, normalização de tags, filtros puros) + testes de integração (captura rápida, clique abre preview não edita, cancelar conversão não altera ideia), tutorial completo.
-
-## Fora de escopo (spec seção 35)
-Sem IA, sem XP/quests por ideia, sem votação/ranking, sem rich text, sem drag-and-drop novo, sem refactor do Index, sem calendário próprio de ideias, sem comentários (fica como evolução se `operational_comments` não puder ser reusado com segurança).
-
-## Riscos
-- `posts.created_by` já existe (Onda 7.1), mas o vínculo reverso `converted_post_id → posts` obriga cuidado com DELETE de post: uso `ON DELETE SET NULL` + trigger que devolve ideia a `ready`.
-- Realtime de ideias privadas: filtro por `user_id=eq.{uid}` no canal `private` + canal separado `team` só pra `visibility=team`. RLS garante que mesmo se vazar payload, o SELECT falha.
-
----
-
-**Confirma para eu começar pela Fase 1 (migration)?** Se quiser mudar algo (ex.: já entregar Pipeline no MVP, ou pular admin de taxonomia agora), me diz antes.
+- `extractDocId`: regex sobre `/document/d/<id>` cobrindo variações (`/edit`, `/view`, `?usp=…`).
+- Sanitização do HTML importado com `DOMPurify` no cliente antes de renderizar.
+- Migração feita via `supabase--migration` (aprovação do usuário) em duas etapas: criar `scripts` + FK nova; depois deploy da edge function.
+- Testes: unit em `extractDocId` e integração leve no fluxo de importar/salvar mockando a edge function.
