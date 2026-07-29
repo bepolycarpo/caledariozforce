@@ -89,7 +89,8 @@ function Toolbar({ editor }: { editor: Editor }) {
     editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
   };
 
-  const currentFont = (editor.getAttributes("textStyle").fontFamily as string) ?? "";
+  const currentFont = (editor.getAttributes("textStyle").fontFamily as string) || DEFAULT_FONT;
+  const currentSize = (editor.getAttributes("textStyle").fontSize as string) || DEFAULT_SIZE;
   const currentBlock = editor.isActive("heading", { level: 1 })
     ? "h1"
     : editor.isActive("heading", { level: 2 })
