@@ -217,20 +217,21 @@ export function ScriptDialog({ open, onOpenChange, script, onSave, onDelete }: P
           <div className="grid gap-1.5">
             <Label>Conteúdo</Label>
             {canEdit ? (
-              <Textarea
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                rows={16}
-                placeholder="O texto importado do Docs aparecerá aqui. Você pode editar livremente."
-                className="font-mono text-xs leading-relaxed"
+              <RichTextEditor
+                value={contentHtml}
+                onChange={(html, text) => {
+                  setContentHtml(html);
+                  setContent(text);
+                }}
+                placeholder="Escreva ou importe o roteiro. Use a barra de ferramentas para formatar como no Google Docs."
               />
             ) : (
               <div className="rounded-md border bg-muted/30 p-3 max-h-[50vh] overflow-y-auto">
-                <ScriptViewer content={content} />
+                <ScriptViewer content={content} contentHtml={contentHtml} />
               </div>
             )}
             <p className="text-[11px] text-muted-foreground">
-              {content.length.toLocaleString("pt-BR")} caracteres
+              {(stripHtml(contentHtml) || content).length.toLocaleString("pt-BR")} caracteres
             </p>
           </div>
         </div>
