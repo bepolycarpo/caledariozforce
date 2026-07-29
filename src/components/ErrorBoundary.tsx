@@ -45,11 +45,12 @@ export class ErrorBoundary extends Component<Props, State> {
               novamente ou recarregar o aplicativo.
             </p>
           </div>
-          {import.meta.env.DEV && (
-            <pre className="text-[11px] bg-muted rounded p-3 overflow-auto max-h-40 whitespace-pre-wrap break-words">
-              {this.state.error.message}
-            </pre>
-          )}
+          <pre className="text-[11px] bg-muted rounded p-3 overflow-auto max-h-64 whitespace-pre-wrap break-words">
+            {this.state.error.message}
+            {"\n\n"}
+            {this.state.error.stack}
+          </pre>
+
           <div className="flex gap-2">
             <Button variant="outline" onClick={this.handleReset} className="flex-1">
               Tentar novamente
