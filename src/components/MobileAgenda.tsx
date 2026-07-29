@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarClock, ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { colorFor, statusColor, statusLabel, sortByTime, PODCAST_STAGE_LABEL, PODCAST_STAGE_ICON, type Post } from "@/lib/posts";
@@ -27,7 +27,19 @@ const MONTH_LONG = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set
  */
 export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth, colorBy, onSelectPost, onSelectEvent, onSelectDaily, onCreateAt }: Props) {
 
+  const listRef = useRef<HTMLUListElement>(null);
   const [collapsedPast, setCollapsedPast] = useState(true);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const todayEl = list.querySelector<HTMLElement>('[data-today="true"]');
+    if (!todayEl) return;
+    const raf = requestAnimationFrame(() => {
+      todayEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [currentMonth]);
 
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
@@ -76,7 +88,7 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
     const weekday = WEEKDAY_LONG[dateObj.getDay()];
     const monthTag = MONTH_LONG[month];
     return (
-      <li key={d.date} className={`rounded-lg border ${d.isToday ? "border-primary/60 bg-primary/5" : "bg-card"} overflow-hidden`}>
+      <li key={d.date} data-today={d.isToday ? true : undefined} className={`rounded-lg border ${d.isToday ? "border-primary/60 bg-primary/5" : "bg-card"} overflow-hidden`}>
         <div className="flex items-center gap-3 px-3 py-2 border-b bg-muted/30">
           <div className={`flex flex-col items-center justify-center w-11 h-11 rounded-md shrink-0 ${d.isToday ? "bg-primary text-primary-foreground" : "bg-background border"}`}>
             <span className="text-[10px] uppercase leading-none opacity-80">{monthTag}</span>
@@ -259,7 +271,7 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
           {collapsedPast ? `Mostrar dias anteriores do mês (${past.length})` : "Ocultar dias anteriores"}
         </button>
       )}
-      <ul className="space-y-3">
+      <ul ref={listRef} className="space-y-3">
         {!collapsedPast && past.map(renderDay)}
         {upcoming.map(renderDay)}
       </ul>
