@@ -53,6 +53,7 @@ export function ScriptDialog({ open, onOpenChange, script, onSave, onDelete }: P
     setTitle(script?.title ?? "");
     setDriveUrl(script?.drive_url ?? "");
     setContent(script?.content ?? "");
+    setContentHtml(script?.content_html ?? (script?.content ? plainTextToHtml(script.content) : ""));
     setTagsInput((script?.tags ?? []).join(", "));
     setError(null);
   }, [open, script]);
