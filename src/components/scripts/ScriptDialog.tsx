@@ -95,14 +95,16 @@ export function ScriptDialog({ open, onOpenChange, script, onSave, onDelete }: P
         .split(",")
         .map((t) => t.trim())
         .filter(Boolean);
+      const plain = stripHtml(contentHtml) || content;
       await onSave({
         title: title.trim(),
         drive_url: driveUrl.trim() || null,
         doc_id: docId,
-        content,
+        content: plain,
+        content_html: contentHtml || null,
         tags,
-        import_status: content.trim() ? "ok" : "empty",
-        imported_at: content.trim() ? new Date().toISOString() : null,
+        import_status: plain.trim() ? "ok" : "empty",
+        imported_at: plain.trim() ? new Date().toISOString() : null,
         import_error: null,
       });
       toast.success(script ? "Roteiro atualizado" : "Roteiro criado");
