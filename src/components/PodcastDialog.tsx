@@ -210,6 +210,7 @@ export function PodcastDialog({ open, onOpenChange, podcastId, defaultDate, defa
     };
 
     let podcastRowId = podcastId ?? null;
+    if (podcastRowId) {
       console.log("PodcastDialog: Updating podcast", podcastRowId, payload);
       const { error } = await supabase.from("podcasts" as never).update(payload as never).eq("id", podcastRowId);
       if (error) { 
