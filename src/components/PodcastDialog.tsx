@@ -210,14 +210,26 @@ export function PodcastDialog({ open, onOpenChange, podcastId, defaultDate, defa
     };
 
     let podcastRowId = podcastId ?? null;
-    if (podcastRowId) {
+      console.log("PodcastDialog: Updating podcast", podcastRowId, payload);
       const { error } = await supabase.from("podcasts" as never).update(payload as never).eq("id", podcastRowId);
-      if (error) { setSaving(false); toast.error("Erro ao salvar podcast"); return; }
+      if (error) { 
+        console.error("PodcastDialog: Error updating podcast", error);
+        setSaving(false); 
+        toast.error("Erro ao salvar podcast: " + error.message); 
+        return; 
+      }
     } else {
+      console.log("PodcastDialog: Inserting podcast", payload);
       const { data, error } = await supabase.from("podcasts" as never).insert(payload as never).select().single();
-      if (error || !data) { setSaving(false); toast.error("Erro ao criar podcast"); return; }
+      if (error || !data) { 
+        console.error("PodcastDialog: Error inserting podcast", error);
+        setSaving(false); 
+        toast.error("Erro ao criar podcast: " + (error?.message || "Sem dados retornados")); 
+        return; 
+      }
       podcastRowId = (data as { id: string }).id;
     }
+    console.log("PodcastDialog: Podcast row ID", podcastRowId);
 
     // Delete previous linked posts and re-create — simplest way to keep stages in sync
     await supabase.from("posts").delete().eq("podcast_id", podcastRowId);
