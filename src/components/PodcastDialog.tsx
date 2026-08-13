@@ -161,7 +161,7 @@ export function PodcastDialog({ open, onOpenChange, podcastId, defaultDate, defa
       campaign: null,
       caption: form.description || null,
       notes: form.guest ? `Convidado(a): ${form.guest}` : null,
-      updated_by: form.updated_by.trim(),
+      updated_by: form.updated_by.trim().length > 36 ? "System" : form.updated_by.trim(),
       cover_url: form.cover_url || null,
       drive_url: cleanLinks[0]?.url ?? null,
       drive_links: cleanLinks,
@@ -191,7 +191,7 @@ export function PodcastDialog({ open, onOpenChange, podcastId, defaultDate, defa
       .map((l) => ({ label: (l.label || "").trim() || "Link", url: (l.url || "").trim() }))
       .filter((l) => l.url.length > 0);
 
-    const payload = {
+    const payload: any = {
       title: form.title.trim(),
       guest: form.guest || null,
       description: form.description || null,
@@ -206,8 +206,13 @@ export function PodcastDialog({ open, onOpenChange, podcastId, defaultDate, defa
       publish_time: form.publish_time || null,
       platforms: form.platforms,
       status: form.status,
-      updated_by: form.updated_by.trim(),
     };
+
+    // If updated_by looks like a UUID (which is what the DB expects), use it.
+    // Otherwise, it's a legacy display name, so we let the DB default or handled by triggers.
+    if (form.updated_by.trim() && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(form.updated_by.trim())) {
+      payload.updated_by = form.updated_by.trim();
+    }
 
     let podcastRowId = podcastId ?? null;
     if (podcastRowId) {
