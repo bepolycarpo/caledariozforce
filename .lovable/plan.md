@@ -1,56 +1,24 @@
-## O que muda
+# Plano: Sistema de Etiquetas para Equipamentos (ZForce Ops)
 
-Hoje "roteiro" é um subtipo dentro de **Dia a Dia** (`daily_items` com `kind='script'`) e é escolhido no PostDialog via `ScriptPicker`. Vou substituir isso por uma **categoria própria "Roteiros"**, com página dedicada, cabeçalho igual às outras visões (Mês, Semana, Contatos, etc.) e um fluxo novo: **cole o link do Google Docs → o texto do documento é lido e salvo/exibido dentro do site**.
+Implementar um sistema de geração e impressão de etiquetas para equipamentos, permitindo identificação física imediata via QR Code e dados essenciais.
 
-## 1. Backend (Lovable Cloud)
+## O que será construído
 
-Nova tabela `public.scripts`:
-- `id`, `title`, `drive_url` (link colado), `doc_id` (extraído da URL), `content` (texto importado), `content_html` (opcional), `imported_at`, `import_status` ('pending'|'ok'|'error'), `import_error`, `tags text[]`, `created_by`, `created_at`, `updated_at`.
-- RLS: qualquer usuário aprovado pode ler; criador (ou admin) edita/apaga.
-- GRANTs para `authenticated` e `service_role`.
-- Trigger `update_updated_at_column`.
+1.  **Motor de Impressão (`src/lib/equipment-print.ts`)**:
+    *   Um utilitário que gera uma janela de impressão sob demanda.
+    *   Inclusão de um QR Code (via API externa segura) codificando o número do equipamento.
+    *   Layout otimizado para etiquetas de 80mm x 40mm (padrão de impressoras térmicas/etiquetas).
+    *   Estética alinhada ao design premium (Tipografia JetBrains Mono para números, acentos em Ametista).
 
-Edge Function `import-google-doc`:
-- Recebe `{ url }`, extrai o ID do Docs, faz `GET https://docs.google.com/document/d/<id>/export?format=txt` (e `?format=html` para preview formatado).
-- Só funciona com Docs **públicos ou com link "qualquer pessoa com link"** — o retorno explica isso ao usuário quando o Google responde 401/403.
-- Retorna `{ title?, content, content_html }`. O front chama isso ao colar o link e ao clicar em "Re-importar".
+2.  **Integração no Diálogo de Edição (`src/components/EquipmentDialog.tsx`)**:
+    *   Botão "Etiqueta" para impressão rápida de itens existentes.
+    *   Fluxo de automação: após cadastrar um novo equipamento, o sistema oferecerá proativamente a impressão da etiqueta via Toast.
 
-Remoção do modelo antigo (feito em migração separada, sem perder dados):
-- `posts.script_id` deixa de referenciar `daily_items`; mantenho a coluna renomeada como `script_id` apontando para `scripts.id` (FK nova, `ON DELETE SET NULL`).
-- `daily_items` deixa de aceitar `kind='script'` na UI; registros existentes ficam intocados (não removo dados), mas o dropdown de "novo item" no Dia a Dia perde a opção "Roteiro".
+3.  **Acesso Rápido na Listagem (`src/components/EquipmentView.tsx`)**:
+    *   Adição da opção "Imprimir Etiqueta" no menu de ações rápidas (`DropdownMenu`) de cada card de equipamento.
 
-## 2. Frontend
+## Detalhes Técnicos
 
-Nova rota **`/roteiros`** e nova opção no `ViewSelector` ("Roteiros", ícone `FileText`) já ordenada alfabeticamente com as demais. Também entra na sidebar/mobile nav no mesmo nível de Mês/Semana.
-
-Novos arquivos:
-- `src/lib/scripts.ts` — tipos, helpers `extractDocId(url)`, chamada da edge function.
-- `src/hooks/use-scripts.ts` — CRUD + Realtime (mesma cara de `use-daily-items`).
-- `src/pages/Scripts.tsx` — lista + busca + botão "Novo roteiro".
-- `src/components/scripts/ScriptDialog.tsx` — formulário: título, campo de link do Docs (com botão "Importar"), preview do conteúdo importado, botão "Re-importar", tags.
-- `src/components/scripts/ScriptCard.tsx` e `ScriptViewer.tsx` — visualização do texto importado (render do HTML sanitizado; fallback pro `content` em texto).
-
-PostDialog:
-- `ScriptPicker` passa a consultar `scripts` (não mais `daily_items`), mostra título + trecho, e "Copiar para legenda" usa `scripts.content`.
-
-Dia a Dia:
-- Remover `kind='script'` do menu de criação, do filtro e das telas de edição (`DailyItemDialog`, `daily-print`, `daily-calendar-sync`, `daily-view-utils`). Registros antigos com esse kind deixam de aparecer nas abas de Dia a Dia.
-
-## 3. Fluxo do usuário
-
-1. Vai na aba **Roteiros** → "Novo roteiro".
-2. Cola o link do Docs → clica **Importar** → edge function baixa o texto → preview aparece na hora.
-3. Salva. O roteiro fica disponível para todos e pode ser vinculado a uma postagem no PostDialog como antes.
-4. Botão **Re-importar** atualiza o conteúdo caso o Docs seja editado.
-
-## Limitações que vou avisar na UI
-
-- O Docs precisa estar com **compartilhamento "qualquer pessoa com o link"** — senão o Google bloqueia a leitura pública e o import falha com mensagem clara.
-- Imagens embutidas no Docs não são copiadas; só o texto (e formatação básica no HTML).
-
-## Detalhes técnicos
-
-- `extractDocId`: regex sobre `/document/d/<id>` cobrindo variações (`/edit`, `/view`, `?usp=…`).
-- Sanitização do HTML importado com `DOMPurify` no cliente antes de renderizar.
-- Migração feita via `supabase--migration` (aprovação do usuário) em duas etapas: criar `scripts` + FK nova; depois deploy da edge function.
-- Testes: unit em `extractDocId` e integração leve no fluxo de importar/salvar mockando a edge function.
+*   **QR Code**: Utilização da API `qrserver.com` (gratuita e sem necessidade de chave) para gerar códigos QR legíveis.
+*   **CSS Print**: Estilos específicos `@media print` para garantir que apenas o conteúdo da etiqueta seja impresso, sem margens indesejadas do navegador.
+*   **UX**: Feedback visual via `sonner` para confirmar o sucesso e sugerir o próximo passo lógico (etiquetagem).

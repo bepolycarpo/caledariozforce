@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import {
   Plus, Search, Package, Hash, Download, Pencil, Trash2, ArrowUpDown,
   LayoutGrid, List as ListIcon, Rows3, ChevronsUpDown, ChevronsDownUp, Check,
-  MoreHorizontal, X, PackageOpen, Users2,
+  MoreHorizontal, X, PackageOpen, Users2, Printer,
 } from "lucide-react";
+import { printEquipmentLabel } from "@/lib/equipment-print";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -213,6 +214,9 @@ export function EquipmentView() {
               <DropdownMenuContent align="end" onClick={(ev) => ev.stopPropagation()}>
                 <DropdownMenuItem onClick={() => { setEditing(e); setOpen(true); }}>
                   <Pencil className="h-3.5 w-3.5 mr-2" /> Editar
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => printEquipmentLabel(e)}>
+                  <Printer className="h-3.5 w-3.5 mr-2" /> Imprimir Etiqueta
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => handleDelete(e)}>
