@@ -382,36 +382,62 @@ export function EquipmentView() {
             const Icon = meta.icon;
             return (
               <AccordionItem key={g.type} value={g.type} className="border rounded-xl bg-card overflow-hidden">
-                <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-accent/40 [&[data-state=open]]:bg-accent/30">
-                  <div className="flex-1 flex items-center gap-3 min-w-0">
-                    <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${meta.hint}`}>
-                      <Icon className={`h-5 w-5 ${meta.color}`} />
-                    </div>
-                    <div className="flex-1 min-w-0 text-left">
-                      <div className="font-semibold flex items-center gap-2">
-                        {g.type}
-                        <span className="text-xs font-normal text-muted-foreground">
-                          {g.counts.total} {g.counts.total === 1 ? "item" : "itens"}
-                        </span>
+                <div className="relative">
+                  <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-accent/40 [&[data-state=open]]:bg-accent/30">
+                    <div className="flex-1 flex items-center gap-3 min-w-0 pr-8">
+                      <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${meta.hint}`}>
+                        <Icon className={`h-5 w-5 ${meta.color}`} />
                       </div>
-                      <div className="flex gap-2.5 mt-1 text-[11px] text-muted-foreground flex-wrap">
-                        {g.counts.disponivel > 0 && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-success" />{g.counts.disponivel} disp.</span>}
-                        {g.counts.em_uso > 0 && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-warning" />{g.counts.em_uso} em uso</span>}
-                        {g.counts.manutencao > 0 && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-orange-500" />{g.counts.manutencao} manut.</span>}
-                        {g.counts.baixado > 0 && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/50" />{g.counts.baixado} baix.</span>}
+                      <div className="flex-1 min-w-0 text-left">
+                        <div className="font-semibold flex items-center gap-2">
+                          {g.type}
+                          <span className="text-xs font-normal text-muted-foreground">
+                            {g.counts.total} {g.counts.total === 1 ? "item" : "itens"}
+                          </span>
+                        </div>
+                        <div className="flex gap-2.5 mt-1 text-[11px] text-muted-foreground flex-wrap">
+                          {g.counts.disponivel > 0 && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-success" />{g.counts.disponivel} disp.</span>}
+                          {g.counts.em_uso > 0 && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-warning" />{g.counts.em_uso} em uso</span>}
+                          {g.counts.manutencao > 0 && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-orange-500" />{g.counts.manutencao} manut.</span>}
+                          {g.counts.baixado > 0 && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/50" />{g.counts.baixado} baix.</span>}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </AccordionTrigger>
+                  </AccordionTrigger>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="absolute right-12 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-primary z-10"
+                    title={`Imprimir todas as etiquetas de ${g.type}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      printEquipmentLabelsGroup(g.items);
+                    }}
+                  >
+                    <Printer className="h-4 w-4" />
+                  </Button>
+                </div>
                 <AccordionContent className="px-4 pb-4 pt-0">
                   <div className="space-y-4">
                     {g.subs.map(([subName, items]) => (
                       <div key={subName}>
-                        {g.subs.length > 1 && (
-                          <h4 className="text-[11px] uppercase tracking-wide text-muted-foreground font-semibold mb-2 mt-1">
-                            {subName} <span className="text-muted-foreground/60 font-normal normal-case">· {items.length}</span>
-                          </h4>
-                        )}
+                        <div className="flex items-center justify-between mb-2 mt-1">
+                          {g.subs.length > 1 && (
+                            <h4 className="text-[11px] uppercase tracking-wide text-muted-foreground font-semibold">
+                              {subName} <span className="text-muted-foreground/60 font-normal normal-case">· {items.length}</span>
+                            </h4>
+                          )}
+                          {g.subs.length > 1 && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-6 px-2 text-[10px] text-muted-foreground hover:text-primary"
+                              onClick={() => printEquipmentLabelsGroup(items)}
+                            >
+                              <Printer className="h-3 w-3 mr-1" /> Imprimir Subgrupo
+                            </Button>
+                          )}
+                        </div>
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                           {items.map((e) => <Card key={e.id} e={e} />)}
                         </div>
