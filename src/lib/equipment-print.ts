@@ -50,32 +50,30 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
             margin: 0;
             padding: 10mm;
             background: #f5f5f5;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4mm;
+            justify-content: center;
+            align-content: start;
           }
           
           .label-container {
-            width: 80mm;
+            width: 63mm;
             height: 40mm;
-            padding: 5mm;
+            padding: 4mm;
             display: flex;
-            gap: 6mm;
+            gap: 4mm;
             align-items: center;
             background: white;
             box-sizing: border-box;
-            border: 0.2mm solid #e5e7eb;
-            border-bottom: 0.2mm dashed #d1d5db;
-          }
-
-          .label-container:last-child {
-            border-bottom: 0.2mm solid #e5e7eb;
+            border: 0.3mm solid #d1d5db;
+            border-radius: 1mm;
+            justify-self: center;
           }
           
           .qr-code {
-            width: 28mm;
-            height: 28mm;
+            width: 26mm;
+            height: 26mm;
           }
           
           .info {
@@ -96,7 +94,7 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
           }
           
           .name {
-            font-size: 14pt;
+            font-size: 11pt;
             font-weight: 700;
             line-height: 1.1;
             color: #000;
@@ -117,7 +115,8 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
           @media print {
             body { 
               background: white;
-              padding: 0;
+              padding: 8mm;
+              gap: 3mm;
             }
             .label-container { 
               page-break-inside: avoid;
