@@ -4,7 +4,7 @@ import {
   LayoutGrid, List as ListIcon, Rows3, ChevronsUpDown, ChevronsDownUp, Check,
   MoreHorizontal, X, PackageOpen, Users2, Printer,
 } from "lucide-react";
-import { printEquipmentLabel } from "@/lib/equipment-print";
+import { printEquipmentLabel, printEquipmentLabelsGroup } from "@/lib/equipment-print";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
