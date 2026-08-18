@@ -94,7 +94,7 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
           }
           
           .name {
-            font-size: 14pt;
+            font-size: 11pt;
             font-weight: 700;
             line-height: 1.1;
             color: #000;
