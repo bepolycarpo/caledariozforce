@@ -10,6 +10,7 @@ import {
   Instagram,
   LogOut,
   MessageCircle,
+  Package,
   Plus,
   Search,
   Shield,
@@ -171,6 +172,9 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
         <Link to="/pendencias"><AlertCircle className="h-4 w-4 mr-2" /> Pendências</Link>
       </Button>
 
+      <Button asChild variant="ghost" className="w-full justify-start" size="sm">
+        <Link to="/inventario"><Package className="h-4 w-4 mr-2" /> Inventário</Link>
+      </Button>
 
       <Button asChild variant="ghost" className="w-full justify-start" size="sm">
         <Link to="/operacoes"><Target className="h-4 w-4 mr-2" /> Missões estratégicas</Link>
