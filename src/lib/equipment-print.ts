@@ -34,7 +34,6 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
           <div class="number">ID: #${equipment.number}</div>
         </div>
       </div>
-      ${index < items.length - 1 ? '<div class="page-break"></div>' : ""}
     `;
   }).join("");
 
@@ -49,22 +48,15 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
           body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             margin: 0;
-            padding: 0;
+            padding: 10mm;
             background: #f5f5f5;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4mm;
+            justify-content: center;
           }
           
           .label-container {
-            width: 80mm;
-            height: 40mm;
-            padding: 5mm;
-            display: flex;
-            gap: 6mm;
-            align-items: center;
-            background: white;
-            box-sizing: border-box;
-            margin: 10px auto;
-            border: 1px dashed #ccc;
-          }
           
           .qr-code {
             width: 28mm;
@@ -107,8 +99,16 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
             margin-top: 2mm;
           }
           
-          .page-break {
-            display: none;
+          .label-container {
+            width: 80mm;
+            height: 40mm;
+            padding: 5mm;
+            display: flex;
+            gap: 6mm;
+            align-items: center;
+            background: white;
+            box-sizing: border-box;
+            border: 1px dashed #ccc;
           }
 
           @media print {
@@ -116,13 +116,8 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
               background: white;
             }
             .label-container { 
-              margin: 0;
-              border: none;
-              page-break-after: always;
-            }
-            .page-break {
-              display: block;
-              page-break-after: always;
+              border: 1px solid #eee;
+              page-break-inside: avoid;
             }
           }
         </style>
