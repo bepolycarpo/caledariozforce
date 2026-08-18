@@ -56,7 +56,19 @@ export function EquipmentDialog({ open, onOpenChange, equipment }: Props) {
       const payload = { number: number.trim(), name: name.trim(), type, subtype: subtype || null, status, notes: notes.trim() || null };
       if (equipment) await updateEquipment(equipment.id, payload);
       else await createEquipment(payload);
+      const savedEquipment = equipment || { ...payload, id: 'new' }; // Fallback for print if new
       toast.success(equipment ? "Equipamento atualizado." : "Equipamento cadastrado.");
+      
+      // Oferecer impressão imediata se for novo ou se o usuário quiser
+      if (!equipment) {
+        toast("Deseja imprimir a etiqueta agora?", {
+          action: {
+            label: "Imprimir",
+            onClick: () => printEquipmentLabel(savedEquipment as Equipment)
+          },
+        });
+      }
+      
       onOpenChange(false);
     } catch (e: any) {
       toast.error(e?.message?.includes("equipment_number_unique") ? "Já existe equipamento com esse número." : (e?.message ?? "Erro ao salvar."));
@@ -118,9 +130,14 @@ export function EquipmentDialog({ open, onOpenChange, equipment }: Props) {
         </div>
         <DialogFooter className="gap-2 sm:gap-2">
           {equipment && (
-            <Button variant="ghost" onClick={handleDelete} className="mr-auto text-destructive hover:text-destructive">
-              <Trash2 className="h-4 w-4 mr-1.5" /> Excluir
-            </Button>
+            <div className="flex gap-2 mr-auto">
+              <Button variant="ghost" onClick={handleDelete} className="text-destructive hover:text-destructive">
+                <Trash2 className="h-4 w-4 mr-1.5" /> Excluir
+              </Button>
+              <Button variant="ghost" onClick={() => printEquipmentLabel(equipment)}>
+                <Printer className="h-4 w-4 mr-1.5" /> Etiqueta
+              </Button>
+            </div>
           )}
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
           <Button onClick={handleSave} disabled={saving}>{saving ? "Salvando..." : "Salvar"}</Button>
