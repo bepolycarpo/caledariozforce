@@ -51,9 +51,9 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
             padding: 10mm;
             background: #f5f5f5;
             display: flex;
-            flex-wrap: wrap;
-            gap: 4mm;
-            justify-content: center;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
           }
           
           .label-container {
