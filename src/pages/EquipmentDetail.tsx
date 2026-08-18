@@ -34,22 +34,23 @@ export default function EquipmentDetail() {
         if (error) throw error;
         
         if (mounted && data) {
-          setEquipment(data as unknown as Equipment);
+          const item = data as any;
+          setEquipment(item);
           
           // Buscar atribuição atual se o status for 'em_uso'
-          if (data.status === 'em_uso') {
+          if (item.status === 'em_uso') {
             const { data: assignmentData } = await supabase
               .from("event_team_equipment" as any)
               .select("team_id, event_teams(team_name, event_name)")
-              .eq("equipment_id", data.id)
+              .eq("equipment_id", item.id)
               .eq("returned", false)
               .maybeSingle();
             
-            if (assignmentData?.event_teams) {
-              const team = assignmentData.event_teams as any;
+            const result = assignmentData as any;
+            if (result?.event_teams) {
               setActiveAssignment({
-                team_name: team.team_name,
-                event_name: team.event_name
+                team_name: result.event_teams.team_name,
+                event_name: result.event_teams.event_name
               });
             }
           } else {
