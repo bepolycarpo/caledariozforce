@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EquipmentDialog } from "@/components/EquipmentDialog";
 import { printEquipmentLabel } from "@/lib/equipment-print";
 import { statusLabel, type Equipment } from "@/lib/equipment";
-import { Printer, Pencil, Hash, PackageSearch } from "lucide-react";
+import { Printer, Pencil, Hash, PackageSearch, Users } from "lucide-react";
 import { createLogger } from "@/lib/logger";
 
 const log = createLogger("EquipmentDetail");
@@ -20,6 +20,7 @@ export default function EquipmentDetail() {
   const [equipment, setEquipment] = useState<Equipment | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [activeAssignment, setActiveAssignment] = useState<{ team_name: string; event_name?: string } | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -31,7 +32,30 @@ export default function EquipmentDetail() {
         query = isLookup ? query.eq("number", numberParam ?? "") : query.eq("id", id);
         const { data, error } = await query.maybeSingle();
         if (error) throw error;
-        if (mounted) setEquipment((data as unknown as Equipment) ?? null);
+        
+        if (mounted && data) {
+          setEquipment(data as unknown as Equipment);
+          
+          // Buscar atribuição atual se o status for 'em_uso'
+          if (data.status === 'em_uso') {
+            const { data: assignmentData } = await supabase
+              .from("event_team_equipment" as any)
+              .select("team_id, event_teams(team_name, event_name)")
+              .eq("equipment_id", data.id)
+              .eq("returned", false)
+              .maybeSingle();
+            
+            if (assignmentData?.event_teams) {
+              const team = assignmentData.event_teams as any;
+              setActiveAssignment({
+                team_name: team.team_name,
+                event_name: team.event_name
+              });
+            }
+          } else {
+            setActiveAssignment(null);
+          }
+        }
       } catch (e) {
         log.error("Falha ao carregar equipamento", e);
         if (mounted) setEquipment(null);
@@ -74,7 +98,22 @@ export default function EquipmentDetail() {
                 <Badge>{statusLabel(equipment.status)}</Badge>
               </div>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6">
+              {activeAssignment && (
+                <div className="p-3 bg-primary/5 border border-primary/10 rounded-lg flex items-start gap-3">
+                  <div className="mt-0.5 p-1.5 bg-primary/10 rounded-md">
+                    <Users className="h-4 w-4 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-primary/70">Atribuído no momento</p>
+                    <p className="text-sm font-medium">Equipe: {activeAssignment.team_name}</p>
+                    {activeAssignment.event_name && (
+                      <p className="text-xs text-muted-foreground">Evento: {activeAssignment.event_name}</p>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {equipment.notes && (
                 <div>
                   <p className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Observações</p>
