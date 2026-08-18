@@ -1,24 +1,22 @@
-# Plano: Sistema de Etiquetas para Equipamentos (ZForce Ops)
+# Plano de Implementação - Impressão de Etiquetas por Grupo
 
-Implementar um sistema de geração e impressão de etiquetas para equipamentos, permitindo identificação física imediata via QR Code e dados essenciais.
+Implementar a funcionalidade de imprimir etiquetas para todos os equipamentos de uma categoria ou subcategoria específica diretamente na visão agrupada de inventário.
 
-## O que será construído
+## Alterações Propostas
 
-1.  **Motor de Impressão (`src/lib/equipment-print.ts`)**:
-    *   Um utilitário que gera uma janela de impressão sob demanda.
-    *   Inclusão de um QR Code (via API externa segura) codificando o número do equipamento.
-    *   Layout otimizado para etiquetas de 80mm x 40mm (padrão de impressoras térmicas/etiquetas).
-    *   Estética alinhada ao design premium (Tipografia JetBrains Mono para números, acentos em Ametista).
+### Lógica de Impressão (`src/lib/equipment-print.ts`)
+- Criar a função `printEquipmentLabelsGroup` que aceita um array de equipamentos.
+- Gerar um único documento HTML contendo todas as etiquetas, otimizado para quebras de página na impressão.
 
-2.  **Integração no Diálogo de Edição (`src/components/EquipmentDialog.tsx`)**:
-    *   Botão "Etiqueta" para impressão rápida de itens existentes.
-    *   Fluxo de automação: após cadastrar um novo equipamento, o sistema oferecerá proativamente a impressão da etiqueta via Toast.
+### Interface do Usuário (`src/components/EquipmentView.tsx`)
+- Adicionar um botão "Imprimir Todas" (ícone de impressora) nos cabeçalhos das categorias no modo de exibição agrupado.
+- Adicionar a mesma funcionalidade nos cabeçalhos das subcategorias (dentro do acordeão).
+- Integrar a nova função de impressão em lote.
 
-3.  **Acesso Rápido na Listagem (`src/components/EquipmentView.tsx`)**:
-    *   Adição da opção "Imprimir Etiqueta" no menu de ações rápidas (`DropdownMenu`) de cada card de equipamento.
+### Design e UX
+- Manter o visual limpo e minimalista das etiquetas (Nome + QR Code + ID).
+- Garantir que a impressão em lote seja eficiente (uma etiqueta por página ou fluxo contínuo dependendo da impressora térmica).
 
 ## Detalhes Técnicos
-
-*   **QR Code**: Utilização da API `qrserver.com` (gratuita e sem necessidade de chave) para gerar códigos QR legíveis.
-*   **CSS Print**: Estilos específicos `@media print` para garantir que apenas o conteúdo da etiqueta seja impresso, sem margens indesejadas do navegador.
-*   **UX**: Feedback visual via `sonner` para confirmar o sucesso e sugerir o próximo passo lógico (etiquetagem).
+- Utilizar `CSS page-break-after: always` para separar as etiquetas no documento de impressão.
+- Mapear o array de equipamentos para gerar os blocos de HTML correspondentes.
