@@ -43,11 +43,11 @@ export function MobileBottomNav({
 
   const trailing = [
     {
-      key: "events",
-      label: "Eventos",
+      key: "inventory",
+      label: "Inventário",
       icon: Ticket,
-      active: view === "events",
-      onClick: () => onChangeView("events"),
+      active: view === "equipment",
+      onClick: () => onChangeView("equipment"),
     },
     {
       key: "menu",
