@@ -32,49 +32,46 @@ export function printEquipmentLabel(equipment: Equipment) {
             border: 1px dashed #ccc;
             padding: 5mm;
             display: flex;
-            gap: 5mm;
+            gap: 6mm;
             align-items: center;
             background: white;
             box-sizing: border-box;
           }
           .qr-code {
-            width: 30mm;
-            height: 30mm;
+            width: 28mm;
+            height: 28mm;
           }
           .info {
             flex: 1;
             display: flex;
             flex-direction: column;
             justify-content: center;
+            min-width: 0;
           }
           .brand {
-            font-size: 8pt;
+            font-size: 7pt;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.15em;
             color: #8B5CF6;
             margin-bottom: 2mm;
           }
-          .number {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 14pt;
-            font-weight: bold;
-            margin-bottom: 1mm;
-          }
           .name {
-            font-size: 10pt;
-            font-weight: 600;
-            line-height: 1.2;
-            color: #111;
-            margin-bottom: 1mm;
+            font-size: 14pt;
+            font-weight: 700;
+            line-height: 1.1;
+            color: #000;
+            word-wrap: break-word;
             display: -webkit-box;
-            -webkit-line-clamp: 2;
+            -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
             overflow: hidden;
           }
-          .type {
-            font-size: 8pt;
+          .number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9pt;
             color: #666;
+            margin-top: 2mm;
           }
           @media print {
             body { height: auto; }
