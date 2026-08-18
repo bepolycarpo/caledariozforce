@@ -84,9 +84,8 @@ export function printEquipmentLabel(equipment: Equipment) {
           <img src="${qrUrl}" class="qr-code" alt="QR Code" />
           <div class="info">
             <div class="brand">ZFORCE OPS</div>
-            <div class="number">#${equipment.number}</div>
             <div class="name">${equipment.name}</div>
-            <div class="type">${equipment.type}${equipment.subtype ? ` · ${equipment.subtype}` : ''}</div>
+            <div class="number">ID: #${equipment.number}</div>
           </div>
         </div>
         <script>
