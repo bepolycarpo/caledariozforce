@@ -19,7 +19,7 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
-  const labelsHtml = items.map((equipment, index) => {
+  const labelsHtml = items.map((equipment) => {
     const qrValue = equipment.id && equipment.id !== "new"
       ? `${origin}/equipamento/${equipment.id}`
       : `${origin}/equipamento/buscar?n=${encodeURIComponent(equipment.number)}`;
@@ -51,12 +51,27 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
             padding: 10mm;
             background: #f5f5f5;
             display: flex;
-            flex-wrap: wrap;
-            gap: 4mm;
-            justify-content: center;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
           }
           
           .label-container {
+            width: 80mm;
+            height: 40mm;
+            padding: 5mm;
+            display: flex;
+            gap: 6mm;
+            align-items: center;
+            background: white;
+            box-sizing: border-box;
+            border: 0.2mm solid #e5e7eb;
+            border-bottom: 0.2mm dashed #d1d5db;
+          }
+
+          .label-container:last-child {
+            border-bottom: 0.2mm solid #e5e7eb;
+          }
           
           .qr-code {
             width: 28mm;
@@ -98,25 +113,13 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
             color: #666;
             margin-top: 2mm;
           }
-          
-          .label-container {
-            width: 80mm;
-            height: 40mm;
-            padding: 5mm;
-            display: flex;
-            gap: 6mm;
-            align-items: center;
-            background: white;
-            box-sizing: border-box;
-            border: 1px dashed #ccc;
-          }
 
           @media print {
             body { 
               background: white;
+              padding: 0;
             }
             .label-container { 
-              border: 1px solid #eee;
               page-break-inside: avoid;
             }
           }
