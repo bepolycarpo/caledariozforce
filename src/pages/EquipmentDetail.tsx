@@ -25,7 +25,8 @@ export default function EquipmentDetail() {
       setLoading(true);
       try {
         let query = supabase.from("equipment" as any).select("*");
-        query = id && id !== "novo" ? query.eq("id", id) : query.eq("number", numberParam ?? "");
+        const isLookup = !id || id === "buscar" || id === "novo";
+        query = isLookup ? query.eq("number", numberParam ?? "") : query.eq("id", id);
         const { data, error } = await query.maybeSingle();
         if (error) throw error;
         if (mounted) setEquipment((data as unknown as Equipment) ?? null);
