@@ -29,6 +29,7 @@ const Operations = lazy(() => import("./pages/Operations.tsx"));
 const OperationsPanel = lazy(() => import("./pages/OperationsPanel.tsx"));
 const Help = lazy(() => import("./pages/Help.tsx"));
 const PendingItems = lazy(() => import("./pages/PendingItems.tsx"));
+const EquipmentDetail = lazy(() => import("./pages/EquipmentDetail.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -62,6 +63,7 @@ const App = () => (
                 <Route path="/painel" element={<ProtectedRoute><OperationsPanel /></ProtectedRoute>} />
                 <Route path="/pendencias" element={<ProtectedRoute><PendingItems /></ProtectedRoute>} />
                 <Route path="/ajuda" element={<ProtectedRoute><Help /></ProtectedRoute>} />
+                <Route path="/equipamento/:id" element={<ProtectedRoute><EquipmentDetail /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

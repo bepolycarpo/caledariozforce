@@ -39,8 +39,9 @@ export function useEquipment() {
   }, []);
 
   async function createEquipment(input: Omit<Equipment, "id" | "created_at" | "updated_at">) {
-    const { error } = await supabase.from("equipment" as any).insert(input as any);
+    const { data, error } = await supabase.from("equipment" as any).insert(input as any).select().single();
     if (error) throw error;
+    return data as unknown as Equipment;
   }
   async function updateEquipment(id: string, patch: Partial<Equipment>) {
     const { error } = await supabase.from("equipment" as any).update(patch as any).eq("id", id);
