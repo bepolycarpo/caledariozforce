@@ -8,7 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { EQUIPMENT_TYPES, EQUIPMENT_STATUSES, subtypesFor, type Equipment } from "@/lib/equipment";
 import { useEquipment } from "@/hooks/use-equipment";
 import { toast } from "sonner";
-import { Trash2 } from "lucide-react";
+import { Trash2, Printer } from "lucide-react";
+import { printEquipmentLabel } from "@/lib/equipment-print";
 
 interface Props {
   open: boolean;
