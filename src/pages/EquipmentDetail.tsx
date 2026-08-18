@@ -9,7 +9,9 @@ import { EquipmentDialog } from "@/components/EquipmentDialog";
 import { printEquipmentLabel } from "@/lib/equipment-print";
 import { statusLabel, type Equipment } from "@/lib/equipment";
 import { Printer, Pencil, Hash, PackageSearch } from "lucide-react";
-import { logError } from "@/lib/logger";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("EquipmentDetail");
 
 export default function EquipmentDetail() {
   const { id } = useParams<{ id: string }>();
@@ -31,7 +33,7 @@ export default function EquipmentDetail() {
         if (error) throw error;
         if (mounted) setEquipment((data as unknown as Equipment) ?? null);
       } catch (e) {
-        logError("EquipmentDetail.fetch", e);
+        log.error("Falha ao carregar equipamento", e);
         if (mounted) setEquipment(null);
       } finally {
         if (mounted) setLoading(false);
