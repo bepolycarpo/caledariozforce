@@ -8,7 +8,12 @@ export function printEquipmentLabel(equipment: Equipment) {
   const printWindow = window.open("", "_blank");
   if (!printWindow) return;
 
-  const qrValue = `zforce:eq:${equipment.number}`;
+  // O QR aponta para a ficha do equipamento no app: ao escanear,
+  // o celular abre direto todas as informações cadastradas.
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const qrValue = equipment.id && equipment.id !== "new"
+    ? `${origin}/equipamento/${equipment.id}`
+    : `${origin}/equipamento/buscar?n=${encodeURIComponent(equipment.number)}`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrValue)}`;
 
   const html = `

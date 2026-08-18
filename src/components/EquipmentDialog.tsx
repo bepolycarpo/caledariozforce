@@ -54,9 +54,13 @@ export function EquipmentDialog({ open, onOpenChange, equipment }: Props) {
     setSaving(true);
     try {
       const payload = { number: number.trim(), name: name.trim(), type, subtype: subtype || null, status, notes: notes.trim() || null };
-      if (equipment) await updateEquipment(equipment.id, payload);
-      else await createEquipment(payload);
-      const savedEquipment = equipment || { ...payload, id: 'new' }; // Fallback for print if new
+      let savedEquipment: Equipment;
+      if (equipment) {
+        await updateEquipment(equipment.id, payload);
+        savedEquipment = { ...equipment, ...payload } as Equipment;
+      } else {
+        savedEquipment = await createEquipment(payload);
+      }
       toast.success(equipment ? "Equipamento atualizado." : "Equipamento cadastrado.");
       
       // Oferecer impressão imediata se for novo ou se o usuário quiser
@@ -64,7 +68,7 @@ export function EquipmentDialog({ open, onOpenChange, equipment }: Props) {
         toast("Deseja imprimir a etiqueta agora?", {
           action: {
             label: "Imprimir",
-            onClick: () => printEquipmentLabel(savedEquipment as Equipment)
+            onClick: () => printEquipmentLabel(savedEquipment)
           },
         });
       }
