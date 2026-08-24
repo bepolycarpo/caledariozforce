@@ -1,81 +1,148 @@
 import { type Equipment } from "./equipment";
+import { getLabelSettings, profileFor, type LabelSettings } from "./equipment-label-settings";
 
 /**
  * Utilitário para impressão de etiquetas de equipamento.
- * Gera uma janela de impressão com QR Code e informações essenciais.
+ * Suporta folha A4 (grade) e impressoras térmicas de rolo (Bluetooth),
+ * onde cada etiqueta ocupa exatamente uma "página" do tamanho do rolo.
  */
-export function printEquipmentLabel(equipment: Equipment) {
-  printEquipmentLabelsGroup([equipment]);
+export function printEquipmentLabel(equipment: Equipment, settings?: LabelSettings) {
+  printEquipmentLabelsGroup([equipment], settings);
 }
 
-/**
- * Imprime um grupo de etiquetas de equipamentos.
- */
-export function printEquipmentLabelsGroup(items: Equipment[]) {
+export function printEquipmentLabelsGroup(items: Equipment[], settings?: LabelSettings) {
   if (items.length === 0) return;
 
+  const profile = profileFor(settings ?? getLabelSettings());
   const printWindow = window.open("", "_blank");
   if (!printWindow) return;
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
-  const labelsHtml = items.map((equipment) => {
-    const qrValue = equipment.id && equipment.id !== "new"
-      ? `${origin}/equipamento/${equipment.id}`
-      : `${origin}/equipamento/buscar?n=${encodeURIComponent(equipment.number)}`;
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrValue)}`;
+  // Em térmica o QR ocupa ~ a altura útil; em A4 mantemos 26mm.
+  const qrMm = profile.continuous
+    ? Math.max(14, Math.min(profile.heightMm - 6, profile.widthMm * 0.42)) * profile.scale
+    : 26;
+  const qrPx = Math.round(qrMm * 8); // resolução generosa para térmica
+  const nameSize = (profile.continuous ? Math.max(7, profile.heightMm * 0.36) : 11) * profile.scale;
+  const numberSize = (profile.continuous ? Math.max(6, profile.heightMm * 0.26) : 9) * profile.scale;
+  const brandSize = (profile.continuous ? Math.max(4.5, profile.heightMm * 0.16) : 7) * profile.scale;
+  const pad = profile.continuous ? Math.max(1, profile.heightMm * 0.06) : 4;
 
-    return `
+  const labelsHtml = items
+    .map((equipment) => {
+      const qrValue = equipment.id && equipment.id !== "new"
+        ? `${origin}/equipamento/${equipment.id}`
+        : `${origin}/equipamento/buscar?n=${encodeURIComponent(equipment.number)}`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${qrPx}x${qrPx}&margin=0&data=${encodeURIComponent(qrValue)}`;
+
+      return `
       <div class="label-container">
         <img src="${qrUrl}" class="qr-code" alt="QR Code" />
         <div class="info">
-          <div class="brand">ZFORCE OPS</div>
+          ${profile.continuous && profile.heightMm < 30 ? "" : `<div class="brand">ZFORCE OPS</div>`}
           <div class="name">${equipment.name}</div>
-          <div class="number">ID: #${equipment.number}</div>
+          <div class="number">#${equipment.number}</div>
         </div>
       </div>
     `;
-  }).join("");
+    })
+    .join("");
+
+  const layoutCss = profile.continuous
+    ? `
+        @page {
+          size: ${profile.widthMm}mm ${profile.heightMm}mm;
+          margin: 0;
+        }
+        body {
+          background: #fff;
+          margin: 0;
+          padding: 0;
+        }
+        .label-container {
+          width: ${profile.widthMm}mm;
+          height: ${profile.heightMm}mm;
+          padding: ${pad}mm;
+          display: flex;
+          gap: ${pad}mm;
+          align-items: center;
+          box-sizing: border-box;
+          page-break-after: always;
+          break-after: page;
+          overflow: hidden;
+        }
+        .label-container:last-child {
+          page-break-after: auto;
+          break-after: auto;
+        }
+        @media screen {
+          body {
+            background: #f5f5f5;
+            padding: 6mm;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3mm;
+          }
+          .label-container {
+            background: #fff;
+            border: 0.3mm dashed #9ca3af;
+          }
+        }
+      `
+    : `
+        @page { size: A4; margin: 8mm; }
+        body {
+          margin: 0;
+          padding: 10mm;
+          background: #f5f5f5;
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 4mm;
+          align-content: start;
+        }
+        .label-container {
+          width: ${profile.widthMm}mm;
+          height: ${profile.heightMm}mm;
+          padding: ${pad}mm;
+          display: flex;
+          gap: 4mm;
+          align-items: center;
+          background: white;
+          box-sizing: border-box;
+          border: 0.3mm solid #d1d5db;
+          border-radius: 1mm;
+          justify-self: center;
+        }
+        @media print {
+          body { background: white; padding: 0; gap: 3mm; }
+          .label-container { page-break-inside: avoid; }
+        }
+      `;
 
   const html = `
     <!DOCTYPE html>
     <html>
       <head>
-        <title>Etiquetas ZFORCE - ${items.length} itens</title>
+        <meta charset="utf-8" />
+        <title>Etiquetas ZFORCE - ${items.length} ${items.length === 1 ? "item" : "itens"}</title>
         <style>
           @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=JetBrains+Mono&display=swap');
-          
-          body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            margin: 0;
-            padding: 10mm;
-            background: #f5f5f5;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 4mm;
-            justify-content: center;
-            align-content: start;
-          }
-          
-          .label-container {
-            width: 63mm;
-            height: 40mm;
-            padding: 4mm;
-            display: flex;
-            gap: 4mm;
-            align-items: center;
-            background: white;
-            box-sizing: border-box;
-            border: 0.3mm solid #d1d5db;
-            border-radius: 1mm;
-            justify-self: center;
-          }
-          
+
+          * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+          body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+          ${layoutCss}
+
           .qr-code {
-            width: 26mm;
-            height: 26mm;
+            width: ${qrMm}mm;
+            height: ${qrMm}mm;
+            flex: 0 0 auto;
+            image-rendering: pixelated;
           }
-          
+
           .info {
             flex: 1;
             display: flex;
@@ -83,20 +150,20 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
             justify-content: center;
             min-width: 0;
           }
-          
+
           .brand {
-            font-size: 7pt;
+            font-size: ${brandSize}pt;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.15em;
-            color: #8B5CF6;
-            margin-bottom: 2mm;
+            letter-spacing: 0.12em;
+            color: #000;
+            margin-bottom: 0.8mm;
           }
-          
+
           .name {
-            font-size: 11pt;
+            font-size: ${nameSize}pt;
             font-weight: 700;
-            line-height: 1.1;
+            line-height: 1.05;
             color: #000;
             word-wrap: break-word;
             display: -webkit-box;
@@ -104,23 +171,13 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
             -webkit-box-orient: vertical;
             overflow: hidden;
           }
-          
+
           .number {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 9pt;
-            color: #666;
-            margin-top: 2mm;
-          }
-
-          @media print {
-            body { 
-              background: white;
-              padding: 8mm;
-              gap: 3mm;
-            }
-            .label-container { 
-              page-break-inside: avoid;
-            }
+            font-size: ${numberSize}pt;
+            font-weight: 700;
+            color: #000;
+            margin-top: 0.8mm;
           }
         </style>
       </head>
@@ -131,7 +188,7 @@ export function printEquipmentLabelsGroup(items: Equipment[]) {
             setTimeout(() => {
               window.print();
               window.close();
-            }, 500);
+            }, 700);
           };
         </script>
       </body>
