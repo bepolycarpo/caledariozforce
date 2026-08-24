@@ -141,6 +141,32 @@ export function EquipmentDialog({ open, onOpenChange, equipment }: Props) {
               <Button variant="ghost" onClick={() => printEquipmentLabel(equipment)}>
                 <Printer className="h-4 w-4 mr-1.5" /> Etiqueta
               </Button>
+              <Button
+                variant="ghost"
+                onClick={async () => {
+                  try {
+                    await exportEquipmentLabelsPdf([equipment]);
+                    toast.success("PDF da etiqueta gerado.");
+                  } catch {
+                    toast.error("Não foi possível gerar o PDF.");
+                  }
+                }}
+              >
+                <FileText className="h-4 w-4 mr-1.5" /> PDF
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={async () => {
+                  try {
+                    await exportEquipmentLabelJpeg(equipment);
+                    toast.success("Imagem da etiqueta gerada.");
+                  } catch {
+                    toast.error("Não foi possível gerar a imagem.");
+                  }
+                }}
+              >
+                <ImageIcon className="h-4 w-4 mr-1.5" /> JPEG
+              </Button>
             </div>
           )}
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
