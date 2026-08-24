@@ -2,9 +2,10 @@ import { useMemo, useState } from "react";
 import {
   Plus, Search, Package, Hash, Download, Pencil, Trash2, ArrowUpDown,
   LayoutGrid, List as ListIcon, Rows3, ChevronsUpDown, ChevronsDownUp, Check,
-  MoreHorizontal, X, PackageOpen, Users2, Printer, Settings2,
+  MoreHorizontal, X, PackageOpen, Users2, Printer, Settings2, FileText, Image as ImageIcon,
 } from "lucide-react";
 import { printEquipmentLabel, printEquipmentLabelsGroup } from "@/lib/equipment-print";
+import { exportEquipmentLabelJpeg, exportEquipmentLabelsPdf } from "@/lib/equipment-export";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
