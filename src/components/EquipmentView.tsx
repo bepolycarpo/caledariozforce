@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import {
   Plus, Search, Package, Hash, Download, Pencil, Trash2, ArrowUpDown,
   LayoutGrid, List as ListIcon, Rows3, ChevronsUpDown, ChevronsDownUp, Check,
-  MoreHorizontal, X, PackageOpen, Users2, Printer,
+  MoreHorizontal, X, PackageOpen, Users2, Printer, Settings2,
 } from "lucide-react";
 import { printEquipmentLabel, printEquipmentLabelsGroup } from "@/lib/equipment-print";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import {
   type Equipment,
 } from "@/lib/equipment";
 import { EquipmentDialog } from "@/components/EquipmentDialog";
+import { LabelPrintSettingsDialog } from "@/components/LabelPrintSettingsDialog";
 import { exportEquipmentCsv } from "@/lib/export";
 import { CardsSkeleton } from "@/components/LoadingSkeletons";
 import { toast } from "sonner";
@@ -255,6 +256,9 @@ export function EquipmentView() {
           </p>
         </div>
         <div className="flex gap-2">
+          <Button onClick={() => setLabelSettingsOpen(true)} variant="outline" size="sm">
+            <Settings2 className="h-4 w-4 mr-1.5" /> Etiquetas
+          </Button>
           <Button onClick={() => exportEquipmentCsv(filtered)} variant="outline" size="sm" disabled={filtered.length === 0}>
             <Download className="h-4 w-4 mr-1.5" /> CSV
           </Button>
