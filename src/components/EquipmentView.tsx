@@ -426,18 +426,35 @@ export function EquipmentView() {
                       </div>
                     </div>
                   </AccordionTrigger>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="absolute right-12 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-primary z-10"
-                    title={`Imprimir todas as etiquetas de ${g.type}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      printEquipmentLabelsGroup(g.items);
-                    }}
-                  >
-                    <Printer className="h-4 w-4" />
-                  </Button>
+                  <div className="absolute right-12 top-1/2 -translate-y-1/2 z-10 flex items-center gap-1">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-muted-foreground hover:text-primary"
+                      title={`Imprimir todas as etiquetas de ${g.type}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        printEquipmentLabelsGroup(g.items);
+                      }}
+                    >
+                      <Printer className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-muted-foreground hover:text-primary"
+                      title={`Baixar PDF com as etiquetas de ${g.type}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        runLabelExport(
+                          () => exportEquipmentLabelsPdf(g.items, undefined, `etiquetas-${g.type}.pdf`),
+                          "PDF das etiquetas gerado.",
+                        );
+                      }}
+                    >
+                      <FileText className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
                 <AccordionContent className="px-4 pb-4 pt-0">
                   <div className="space-y-4">
