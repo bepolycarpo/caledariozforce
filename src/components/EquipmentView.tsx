@@ -467,14 +467,29 @@ export function EquipmentView() {
                             </h4>
                           )}
                           {g.subs.length > 1 && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-6 px-2 text-[10px] text-muted-foreground hover:text-primary"
-                              onClick={() => printEquipmentLabelsGroup(items)}
-                            >
-                              <Printer className="h-3 w-3 mr-1" /> Imprimir Subgrupo
-                            </Button>
+                            <div className="flex items-center gap-1">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 px-2 text-[10px] text-muted-foreground hover:text-primary"
+                                onClick={() => printEquipmentLabelsGroup(items)}
+                              >
+                                <Printer className="h-3 w-3 mr-1" /> Imprimir Subgrupo
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 px-2 text-[10px] text-muted-foreground hover:text-primary"
+                                onClick={() =>
+                                  runLabelExport(
+                                    () => exportEquipmentLabelsPdf(items, undefined, `etiquetas-${subName}.pdf`),
+                                    "PDF das etiquetas gerado.",
+                                  )
+                                }
+                              >
+                                <FileText className="h-3 w-3 mr-1" /> PDF
+                              </Button>
+                            </div>
                           )}
                         </div>
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
