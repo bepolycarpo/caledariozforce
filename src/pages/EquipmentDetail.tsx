@@ -130,6 +130,32 @@ export default function EquipmentDetail() {
                 <Button variant="outline" onClick={() => printEquipmentLabel(equipment)}>
                   <Printer className="h-4 w-4 mr-1.5" /> Imprimir etiqueta
                 </Button>
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      await exportEquipmentLabelsPdf([equipment]);
+                      toast.success("PDF da etiqueta gerado.");
+                    } catch {
+                      toast.error("Não foi possível gerar o PDF.");
+                    }
+                  }}
+                >
+                  <FileText className="h-4 w-4 mr-1.5" /> Baixar PDF
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      await exportEquipmentLabelJpeg(equipment);
+                      toast.success("Imagem da etiqueta gerada.");
+                    } catch {
+                      toast.error("Não foi possível gerar a imagem.");
+                    }
+                  }}
+                >
+                  <ImageIcon className="h-4 w-4 mr-1.5" /> Baixar JPEG
+                </Button>
               </div>
             </CardContent>
           </Card>
