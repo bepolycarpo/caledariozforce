@@ -231,6 +231,12 @@ export function EquipmentView() {
                 <DropdownMenuItem onClick={() => printEquipmentLabel(e)}>
                   <Printer className="h-3.5 w-3.5 mr-2" /> Imprimir Etiqueta
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => runLabelExport(() => exportEquipmentLabelsPdf([e]), "PDF da etiqueta gerado.")}>
+                  <FileText className="h-3.5 w-3.5 mr-2" /> Baixar PDF da Etiqueta
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => runLabelExport(() => exportEquipmentLabelJpeg(e), "Imagem da etiqueta gerada.")}>
+                  <ImageIcon className="h-3.5 w-3.5 mr-2" /> Baixar JPEG da Etiqueta
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => handleDelete(e)}>
                   <Trash2 className="h-3.5 w-3.5 mr-2" /> Excluir
