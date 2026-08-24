@@ -135,9 +135,9 @@ export async function exportEquipmentLabelJpeg(equipment: Equipment, settings?: 
 }
 
 /**
- * Gera um PDF com as etiquetas.
- * Perfil térmico: uma etiqueta por página, no tamanho exato do rolo.
- * Perfil A4: grade de 3 colunas.
+ * Gera um PDF onde CADA PÁGINA tem exatamente o tamanho da etiqueta.
+ * Nada de A4 com a etiqueta minúscula no canto: a etiqueta ocupa 100% da página,
+ * tanto para uma única etiqueta quanto para lotes (uma por página).
  */
 export async function exportEquipmentLabelsPdf(
   items: Equipment[],
@@ -150,43 +150,19 @@ export async function exportEquipmentLabelsPdf(
 
   const rendered = await Promise.all(items.map((e) => renderLabelCanvas(e, resolved)));
 
-  let pdf: jsPDF;
-  if (profile.continuous) {
-    pdf = new jsPDF({
-      unit: "mm",
-      format: [profile.widthMm, profile.heightMm],
-      orientation: profile.widthMm >= profile.heightMm ? "landscape" : "portrait",
-    });
-    rendered.forEach(({ canvas }, i) => {
-      if (i > 0) pdf.addPage([profile.widthMm, profile.heightMm]);
-      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, profile.widthMm, profile.heightMm);
-    });
-  } else {
-    pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-    const pageW = 210;
-    const pageH = 297;
-    const margin = 8;
-    const gap = 3;
-    const cols = 3;
-    const cellW = (pageW - margin * 2 - gap * (cols - 1)) / cols;
-    const scaleFactor = cellW / profile.widthMm;
-    const cellH = profile.heightMm * scaleFactor;
-    const rows = Math.max(1, Math.floor((pageH - margin * 2 + gap) / (cellH + gap)));
-    const perPage = cols * rows;
+  const w = profile.widthMm;
+  const h = profile.heightMm;
 
-    rendered.forEach(({ canvas }, i) => {
-      const indexInPage = i % perPage;
-      if (i > 0 && indexInPage === 0) pdf.addPage();
-      const col = indexInPage % cols;
-      const row = Math.floor(indexInPage / cols);
-      const x = margin + col * (cellW + gap);
-      const y = margin + row * (cellH + gap);
-      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", x, y, cellW, cellH);
-      pdf.setDrawColor(200);
-      pdf.setLineWidth(0.2);
-      pdf.rect(x, y, cellW, cellH);
-    });
-  }
+  const pdf = new jsPDF({
+    unit: "mm",
+    format: [w, h],
+    orientation: w >= h ? "landscape" : "portrait",
+  });
+
+  rendered.forEach(({ canvas }, i) => {
+    if (i > 0) pdf.addPage([w, h], w >= h ? "landscape" : "portrait");
+    pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, w, h);
+  });
 
   const name =
     filename ??
@@ -195,3 +171,4 @@ export async function exportEquipmentLabelsPdf(
       : `etiquetas-${items.length}-itens.pdf`);
   pdf.save(name);
 }
+
