@@ -42,6 +42,7 @@ export function EquipmentView() {
   const { equipment, loading, deleteEquipment, updateEquipment } = useEquipment();
   const { teams, assignments } = useEventTeams();
   const [open, setOpen] = useState(false);
+  const [labelSettingsOpen, setLabelSettingsOpen] = useState(false);
   const [editing, setEditing] = useState<Equipment | null>(null);
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
@@ -456,6 +457,7 @@ export function EquipmentView() {
       )}
 
       <EquipmentDialog open={open} onOpenChange={setOpen} equipment={editing} />
+      <LabelPrintSettingsDialog open={labelSettingsOpen} onOpenChange={setLabelSettingsOpen} sample={filtered[0] ?? null} />
     </div>
   );
 }
