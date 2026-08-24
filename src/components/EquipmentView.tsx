@@ -29,6 +29,16 @@ const STATUS_CLASS: Record<string, string> = {
   baixado: "bg-muted text-muted-foreground line-through",
 };
 
+async function runLabelExport(action: () => Promise<void>, successMsg: string) {
+  try {
+    await action();
+    toast.success(successMsg);
+  } catch {
+    toast.error("Não foi possível gerar o arquivo da etiqueta.");
+  }
+}
+
+
 const STATUS_DOT: Record<string, string> = {
   disponivel: "bg-success",
   em_uso: "bg-warning",
