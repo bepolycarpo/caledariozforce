@@ -7,8 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EquipmentDialog } from "@/components/EquipmentDialog";
 import { printEquipmentLabel } from "@/lib/equipment-print";
+import { exportEquipmentLabelJpeg, exportEquipmentLabelsPdf } from "@/lib/equipment-export";
 import { statusLabel, type Equipment } from "@/lib/equipment";
-import { Printer, Pencil, Hash, PackageSearch, Users } from "lucide-react";
+import { Printer, Pencil, Hash, PackageSearch, Users, FileText, Image as ImageIcon } from "lucide-react";
+import { toast } from "sonner";
 import { createLogger } from "@/lib/logger";
 
 const log = createLogger("EquipmentDetail");
@@ -127,6 +129,32 @@ export default function EquipmentDetail() {
                 </Button>
                 <Button variant="outline" onClick={() => printEquipmentLabel(equipment)}>
                   <Printer className="h-4 w-4 mr-1.5" /> Imprimir etiqueta
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      await exportEquipmentLabelsPdf([equipment]);
+                      toast.success("PDF da etiqueta gerado.");
+                    } catch {
+                      toast.error("Não foi possível gerar o PDF.");
+                    }
+                  }}
+                >
+                  <FileText className="h-4 w-4 mr-1.5" /> Baixar PDF
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      await exportEquipmentLabelJpeg(equipment);
+                      toast.success("Imagem da etiqueta gerada.");
+                    } catch {
+                      toast.error("Não foi possível gerar a imagem.");
+                    }
+                  }}
+                >
+                  <ImageIcon className="h-4 w-4 mr-1.5" /> Baixar JPEG
                 </Button>
               </div>
             </CardContent>

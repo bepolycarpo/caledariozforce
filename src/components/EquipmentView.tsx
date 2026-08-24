@@ -2,9 +2,10 @@ import { useMemo, useState } from "react";
 import {
   Plus, Search, Package, Hash, Download, Pencil, Trash2, ArrowUpDown,
   LayoutGrid, List as ListIcon, Rows3, ChevronsUpDown, ChevronsDownUp, Check,
-  MoreHorizontal, X, PackageOpen, Users2, Printer, Settings2,
+  MoreHorizontal, X, PackageOpen, Users2, Printer, Settings2, FileText, Image as ImageIcon,
 } from "lucide-react";
 import { printEquipmentLabel, printEquipmentLabelsGroup } from "@/lib/equipment-print";
+import { exportEquipmentLabelJpeg, exportEquipmentLabelsPdf } from "@/lib/equipment-export";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -27,6 +28,16 @@ const STATUS_CLASS: Record<string, string> = {
   manutencao: "bg-orange-500/10 text-orange-700 dark:text-orange-300",
   baixado: "bg-muted text-muted-foreground line-through",
 };
+
+async function runLabelExport(action: () => Promise<void>, successMsg: string) {
+  try {
+    await action();
+    toast.success(successMsg);
+  } catch {
+    toast.error("Não foi possível gerar o arquivo da etiqueta.");
+  }
+}
+
 
 const STATUS_DOT: Record<string, string> = {
   disponivel: "bg-success",
@@ -220,6 +231,12 @@ export function EquipmentView() {
                 <DropdownMenuItem onClick={() => printEquipmentLabel(e)}>
                   <Printer className="h-3.5 w-3.5 mr-2" /> Imprimir Etiqueta
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => runLabelExport(() => exportEquipmentLabelsPdf([e]), "PDF da etiqueta gerado.")}>
+                  <FileText className="h-3.5 w-3.5 mr-2" /> Baixar PDF da Etiqueta
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => runLabelExport(() => exportEquipmentLabelJpeg(e), "Imagem da etiqueta gerada.")}>
+                  <ImageIcon className="h-3.5 w-3.5 mr-2" /> Baixar JPEG da Etiqueta
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => handleDelete(e)}>
                   <Trash2 className="h-3.5 w-3.5 mr-2" /> Excluir
@@ -409,18 +426,35 @@ export function EquipmentView() {
                       </div>
                     </div>
                   </AccordionTrigger>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="absolute right-12 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-primary z-10"
-                    title={`Imprimir todas as etiquetas de ${g.type}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      printEquipmentLabelsGroup(g.items);
-                    }}
-                  >
-                    <Printer className="h-4 w-4" />
-                  </Button>
+                  <div className="absolute right-12 top-1/2 -translate-y-1/2 z-10 flex items-center gap-1">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-muted-foreground hover:text-primary"
+                      title={`Imprimir todas as etiquetas de ${g.type}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        printEquipmentLabelsGroup(g.items);
+                      }}
+                    >
+                      <Printer className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-muted-foreground hover:text-primary"
+                      title={`Baixar PDF com as etiquetas de ${g.type}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        runLabelExport(
+                          () => exportEquipmentLabelsPdf(g.items, undefined, `etiquetas-${g.type}.pdf`),
+                          "PDF das etiquetas gerado.",
+                        );
+                      }}
+                    >
+                      <FileText className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
                 <AccordionContent className="px-4 pb-4 pt-0">
                   <div className="space-y-4">
@@ -433,14 +467,29 @@ export function EquipmentView() {
                             </h4>
                           )}
                           {g.subs.length > 1 && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-6 px-2 text-[10px] text-muted-foreground hover:text-primary"
-                              onClick={() => printEquipmentLabelsGroup(items)}
-                            >
-                              <Printer className="h-3 w-3 mr-1" /> Imprimir Subgrupo
-                            </Button>
+                            <div className="flex items-center gap-1">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 px-2 text-[10px] text-muted-foreground hover:text-primary"
+                                onClick={() => printEquipmentLabelsGroup(items)}
+                              >
+                                <Printer className="h-3 w-3 mr-1" /> Imprimir Subgrupo
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 px-2 text-[10px] text-muted-foreground hover:text-primary"
+                                onClick={() =>
+                                  runLabelExport(
+                                    () => exportEquipmentLabelsPdf(items, undefined, `etiquetas-${subName}.pdf`),
+                                    "PDF das etiquetas gerado.",
+                                  )
+                                }
+                              >
+                                <FileText className="h-3 w-3 mr-1" /> PDF
+                              </Button>
+                            </div>
                           )}
                         </div>
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">

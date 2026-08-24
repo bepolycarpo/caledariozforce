@@ -8,8 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { EQUIPMENT_TYPES, EQUIPMENT_STATUSES, subtypesFor, type Equipment } from "@/lib/equipment";
 import { useEquipment } from "@/hooks/use-equipment";
 import { toast } from "sonner";
-import { Trash2, Printer } from "lucide-react";
+import { Trash2, Printer, FileText, Image as ImageIcon } from "lucide-react";
 import { printEquipmentLabel } from "@/lib/equipment-print";
+import { exportEquipmentLabelJpeg, exportEquipmentLabelsPdf } from "@/lib/equipment-export";
 
 interface Props {
   open: boolean;
@@ -140,6 +141,32 @@ export function EquipmentDialog({ open, onOpenChange, equipment }: Props) {
               </Button>
               <Button variant="ghost" onClick={() => printEquipmentLabel(equipment)}>
                 <Printer className="h-4 w-4 mr-1.5" /> Etiqueta
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={async () => {
+                  try {
+                    await exportEquipmentLabelsPdf([equipment]);
+                    toast.success("PDF da etiqueta gerado.");
+                  } catch {
+                    toast.error("Não foi possível gerar o PDF.");
+                  }
+                }}
+              >
+                <FileText className="h-4 w-4 mr-1.5" /> PDF
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={async () => {
+                  try {
+                    await exportEquipmentLabelJpeg(equipment);
+                    toast.success("Imagem da etiqueta gerada.");
+                  } catch {
+                    toast.error("Não foi possível gerar a imagem.");
+                  }
+                }}
+              >
+                <ImageIcon className="h-4 w-4 mr-1.5" /> JPEG
               </Button>
             </div>
           )}
