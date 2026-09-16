@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.record_checklist_task_deletion() FROM PUBLIC, anon, authenticated;
