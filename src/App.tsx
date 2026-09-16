@@ -19,7 +19,6 @@ import Auth from "./pages/Auth.tsx";
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword.tsx"));
 const Users = lazy(() => import("./pages/Users.tsx"));
-const Unsubscribe = lazy(() => import("./pages/Unsubscribe.tsx"));
 const Profile = lazy(() => import("./pages/Profile.tsx"));
 const Alerts = lazy(() => import("./pages/Alerts.tsx"));
 const EmailsDashboard = lazy(() => import("./pages/EmailsDashboard.tsx"));
@@ -58,7 +57,6 @@ const App = () => (
                 <Route path="/perfil" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                 <Route path="/alertas" element={<ProtectedRoute requireAdmin><Alerts /></ProtectedRoute>} />
                 <Route path="/emails" element={<ProtectedRoute requireAdmin><EmailsDashboard /></ProtectedRoute>} />
-                <Route path="/unsubscribe" element={<Unsubscribe />} />
                 <Route path="/privacidade" element={<PrivacyPolicy />} />
                 <Route path="/operacoes" element={<ProtectedRoute><Operations /></ProtectedRoute>} />
                 <Route path="/painel" element={<ProtectedRoute><OperationsPanel /></ProtectedRoute>} />

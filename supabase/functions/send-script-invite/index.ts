@@ -32,6 +32,15 @@ Deno.serve(async (req) => {
     return json({ error: 'invalid_body' }, 400)
   }
 
+  const { data: actor } = await client
+    .from('profiles')
+    .select('id,email')
+    .eq('id', body.actorId)
+    .eq('email', body.recipientEmail)
+    .eq('approved', true)
+    .maybeSingle()
+  if (!actor) return json({ error: 'recipient_not_allowed' }, 403)
+
   const result = await sendTemplateEmail('script-actor-invite', body.recipientEmail, {
     idempotencyKey: body.idempotencyKey,
     templateData: body.templateData ?? {},

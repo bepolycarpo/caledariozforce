@@ -12,18 +12,28 @@ async function recordEvent(event: any, kind: EventKind) {
   const recipient = String(event.data.recipient ?? '').toLowerCase()
   if (!recipient) throw new Error('Email event recipient is missing')
 
-  const { error: suppressError } = await supabase.from('suppressed_emails').upsert(
-    { email: recipient, reason: kind },
-    { onConflict: 'email' },
-  )
-  if (suppressError) {
-    console.error('Failed to record email event', {
-      code: suppressError.code,
-      message: suppressError.message,
+  const { data: prior, error: priorError } = await supabase
+    .from('email_send_log')
+    .select('id')
+    .contains('metadata', { event_id: event.event_id })
+    .maybeSingle()
+  if (priorError) {
+    console.error('Failed to check email event', {
+      code: priorError.code,
+      message: priorError.message,
       event_id: event.event_id,
     })
-    throw suppressError
+    throw priorError
   }
+  if (prior) return
+
+  // Delivery failures and opt-outs disable optional app notifications locally.
+  // Lovable independently enforces the sender-wide suppression.
+  const { error: recipientError } = await supabase
+    .from('notification_recipients')
+    .update({ active: false })
+    .eq('email', recipient)
+  if (recipientError) throw recipientError
 
   const status = kind === 'bounce' ? 'bounced' : kind === 'complaint' ? 'complained' : 'suppressed'
   const errorMessage = kind === 'bounce'
@@ -37,6 +47,7 @@ async function recordEvent(event: any, kind: EventKind) {
     recipient_email: recipient,
     status,
     error_message: errorMessage,
+    metadata: { event_id: event.event_id, event_type: event.type },
   })
   if (logError) {
     console.error('Failed to log email event', {
