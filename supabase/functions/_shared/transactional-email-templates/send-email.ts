@@ -1,6 +1,7 @@
 import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { EmailAPIError, sendLovableEmail } from 'npm:@lovable.dev/email-js@0.1.0'
+import { createClient } from 'npm:@supabase/supabase-js@2'
 import { TEMPLATES } from './registry.ts'
 
 // Server-only: reads LOVABLE_API_KEY. Import from edge functions only — never
@@ -24,6 +25,34 @@ export interface SendTemplateEmailOptions {
   /** Dedupes retries of the same logical send; defaults to a random UUID (no dedupe). */
   idempotencyKey?: string
   replyTo?: string
+}
+
+async function recordSend(
+  templateName: string,
+  recipient: string,
+  status: 'sent' | 'suppressed' | 'failed',
+  errorMessage?: string,
+) {
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  if (!supabaseUrl || !serviceKey) return
+
+  const { error } = await createClient(supabaseUrl, serviceKey)
+    .from('email_send_log')
+    .insert({
+      template_name: templateName,
+      recipient_email: recipient,
+      status,
+      error_message: errorMessage ?? null,
+    })
+
+  if (error) {
+    console.error('Failed to record email send', {
+      code: error.code,
+      message: error.message,
+      templateName,
+    })
+  }
 }
 
 /**
@@ -84,10 +113,18 @@ export async function sendTemplateEmail(
     )
   } catch (error) {
     if (error instanceof EmailAPIError && error.code === 'recipient_suppressed') {
+      await recordSend(templateName, recipient, 'suppressed')
       return { sent: false, reason: 'recipient_suppressed' }
     }
+    await recordSend(
+      templateName,
+      recipient,
+      'failed',
+      error instanceof Error ? error.message : 'Unknown email send error',
+    )
     throw error
   }
 
+  await recordSend(templateName, recipient, 'sent')
   return { sent: true }
 }
