@@ -16,7 +16,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
 import { useTeamChecklists } from "@/hooks/use-team-checklists";
-import { checklistProgress, checklistSummary, filterChecklistTasks, isChecklistTaskOverdue, localDateISO, sortChecklistTasks, type ChecklistFilter, type ChecklistTask, type TaskInput } from "@/lib/team-checklists";
+import { checklistProgress, checklistSummary, filterByRecurrence, filterChecklistTasks, isChecklistTaskOverdue, localDateISO, RECURRENCE_GROUPS, sortChecklistTasks, type ChecklistFilter, type ChecklistTask, type RecurrenceGroup, type TaskInput } from "@/lib/team-checklists";
 
 const FILTERS: { value: ChecklistFilter; label: string }[] = [
   { value: "all", label: "Todas" }, { value: "mine", label: "Minhas tarefas" }, { value: "pending", label: "Pendentes" },
@@ -26,7 +26,7 @@ const FILTERS: { value: ChecklistFilter; label: string }[] = [
 export default function TeamChecklists() {
   const { areaId } = useParams(); const location = useLocation(); const navigate = useNavigate(); const { user, isAdmin } = useAuth(); const api = useTeamChecklists();
   const mode = areaId ? "area" : location.pathname.endsWith("/meu") ? "mine" : "today";
-  const [filter, setFilter] = useState<ChecklistFilter>(mode === "mine" ? "mine" : "all"); const [taskOpen, setTaskOpen] = useState(false); const [structureOpen, setStructureOpen] = useState(false);
+  const [filter, setFilter] = useState<ChecklistFilter>(mode === "mine" ? "mine" : "all"); const [recurrence, setRecurrence] = useState<RecurrenceGroup>("all"); const [taskOpen, setTaskOpen] = useState(false); const [structureOpen, setStructureOpen] = useState(false);
   const [editing, setEditing] = useState<ChecklistTask | null>(null); const [blocking, setBlocking] = useState<ChecklistTask | null>(null); const [transferring, setTransferring] = useState<ChecklistTask | null>(null); const [history, setHistory] = useState<ChecklistTask | null>(null); const [deleting, setDeleting] = useState<ChecklistTask | null>(null);
   const today = localDateISO(); const area = api.areas.find((a) => a.id === areaId);
   const scopedTasks = useMemo(() => {
@@ -34,8 +34,8 @@ export default function TeamChecklists() {
     if (mode === "today") tasks = active.filter((t) => t.scheduled_date === today || isChecklistTaskOverdue(t));
     if (mode === "mine") tasks = active.filter((t) => t.responsible_id === user?.id);
     if (mode === "area") { const categoryIds = api.categories.filter((c) => c.area_id === areaId).map((c) => c.id); const checklistIds = api.checklists.filter((c) => categoryIds.includes(c.category_id)).map((c) => c.id); tasks = active.filter((t) => checklistIds.includes(t.checklist_id)); }
-    return sortChecklistTasks(filterChecklistTasks(tasks, mode === "mine" ? "all" : filter, user?.id));
-  }, [api.tasks, api.categories, api.checklists, mode, today, user?.id, areaId, filter]);
+    return sortChecklistTasks(filterByRecurrence(filterChecklistTasks(tasks, mode === "mine" ? "all" : filter, user?.id), recurrence));
+  }, [api.tasks, api.categories, api.checklists, mode, today, user?.id, areaId, filter, recurrence]);
   const todayTasks = useMemo(() => scopedTasks.filter((t) => t.scheduled_date === today || isChecklistTaskOverdue(t)), [scopedTasks, today]);
   const summary = checklistSummary(todayTasks); const pageTitle = mode === "today" ? "Hoje" : mode === "mine" ? "Meu Checklist" : area?.name || "Área";
 
@@ -52,6 +52,7 @@ export default function TeamChecklists() {
         <ChecklistProgress areas={api.areas} categories={api.categories} checklists={api.checklists} tasks={todayTasks} onArea={(id) => navigate(`/checklists/area/${id}`)} />
         <section className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7" aria-label="Resumo do dia"><Metric label="Total" value={summary.total} icon={ListChecks} /><Metric label="Concluídas" value={summary.completed} icon={CheckCircle2} tone="success" /><Metric label="Em andamento" value={summary.inProgress} icon={Clock3} /><Metric label="Aguardando" value={summary.waiting} icon={Clock3} /><Metric label="Bloqueadas" value={summary.blocked} icon={Blocks} tone="danger" /><Metric label="Atrasadas" value={summary.overdue} icon={AlertTriangle} tone="danger" /><Metric label="Delegadas" value={summary.delegated} icon={UserRound} /></section>
         <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Filtrar tarefas">{FILTERS.map((item) => <Button key={item.value} size="sm" variant={filter === item.value ? "default" : "outline"} className="shrink-0" onClick={() => setFilter(item.value)}>{item.label}</Button>)}</div>
+        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Separar por repetição"><span className="mr-1 text-[11px] font-medium text-muted-foreground">Repetição</span>{RECURRENCE_GROUPS.map((item) => <Button key={item.value} size="sm" variant={recurrence === item.value ? "secondary" : "ghost"} className="h-7 shrink-0 px-2.5 text-xs" onClick={() => setRecurrence(item.value)}>{item.label}</Button>)}</div>
         {groups.length ? <div className="space-y-4">{groups.map((group) => <section key={group.area.id} className="overflow-hidden rounded-xl border bg-card shadow-xs"><div className="flex items-center justify-between gap-2 border-b bg-muted/30 px-3 py-2.5"><Link to={`/checklists/area/${group.area.id}`} className="text-sm font-bold hover:text-primary">{group.area.name}</Link><div className="flex items-center gap-2 text-[11px] text-muted-foreground"><span>{group.categories.flatMap((g) => g.tasks).filter((t) => t.status === "completed").length}/{group.categories.flatMap((g) => g.tasks).length}</span><Badge variant="secondary" className="text-[10px]">{checklistProgress(group.categories.flatMap((g) => g.tasks))}%</Badge></div></div><div className="divide-y">{group.categories.map(({ category, tasks }) => <CategoryGroup key={category.id} name={category.name} tasks={tasks} profiles={api.profiles} canEdit={canEdit} actions={{ edit: (t) => { setEditing(t); setTaskOpen(true); }, block: setBlocking, transfer: setTransferring, history: setHistory, complete: toggleComplete, archive: (t) => void api.archiveTask(t.id).then(() => toast.success("Tarefa arquivada.")), remove: setDeleting }} />)}</div></section>)}</div> : <div className="rounded-lg border border-dashed py-14 text-center"><ListChecks className="mx-auto h-8 w-8 text-muted-foreground" /><h2 className="mt-3 text-sm font-semibold">Nenhuma tarefa por aqui</h2><p className="mt-1 text-xs text-muted-foreground">Crie uma tarefa para começar este checklist.</p><Button className="mt-4" size="sm" onClick={openNew}><Plus className="mr-1 h-4 w-4" />Nova tarefa</Button></div>}
       </>}
     </main>
