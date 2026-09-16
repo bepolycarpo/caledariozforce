@@ -3,6 +3,7 @@
 // or with status "Publicado".
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
 
 // Recipients are loaded dynamically from notification_recipients table.
 // Only recipients with active=true and notify_reminders=true receive reminders.
@@ -109,15 +110,10 @@ Deno.serve(async (req) => {
         }
         await Promise.all(
           RECIPIENTS.map((to) =>
-            supabase.functions
-              .invoke('send-transactional-email', {
-                body: {
-                  templateName: 'post-reminder',
-                  recipientEmail: to,
-                  idempotencyKey: `post-reminder-${p.id}-${c.key}-${to}`,
-                  templateData: payload,
-                },
-              })
+            sendTemplateEmail('post-reminder', to, {
+              idempotencyKey: `post-reminder-${p.id}-${c.key}-${to}`,
+              templateData: payload,
+            })
               .catch((e) => console.warn('send fail', to, e))
           )
         )

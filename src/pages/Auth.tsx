@@ -136,12 +136,10 @@ export default function Auth() {
 
     // E-mail de boas-vindas (não bloqueia o fluxo se falhar)
     try {
-      await supabase.functions.invoke("send-transactional-email", {
+      await supabase.functions.invoke("send-welcome-email", {
         body: {
-          templateName: "welcome",
-          recipientEmail: email,
-          idempotencyKey: `welcome-${userId ?? email}`,
-          templateData: { displayName: name, siteUrl: window.location.origin },
+          displayName: name,
+          siteUrl: window.location.origin,
         },
       });
     } catch { /* silencioso */ }

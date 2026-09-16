@@ -41,7 +41,7 @@ export async function notifyNewPostByEmail(record: Post): Promise<void> {
   await Promise.all(
     recipients.map((to) =>
       supabase.functions
-        .invoke("send-transactional-email", {
+        .invoke("send-post-notification", {
           body: {
             templateName: "new-post-notification",
             recipientEmail: to,
@@ -72,7 +72,7 @@ export async function sendApprovalPendingEmail(record: Post): Promise<void> {
   await Promise.all(
     recipients.map((to) =>
       supabase.functions
-        .invoke("send-transactional-email", {
+        .invoke("send-post-notification", {
           body: {
             templateName: "approval-pending",
             recipientEmail: to,
@@ -111,7 +111,7 @@ export async function sendDeletionReportEmail(record: Post): Promise<void> {
   await Promise.all(
     recipients.map((to) =>
       supabase.functions
-        .invoke("send-transactional-email", {
+        .invoke("send-post-notification", {
           body: {
             templateName: "post-deleted-report",
             recipientEmail: to,
