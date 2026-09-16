@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
 import { z } from 'npm:zod@3.23.8'
 
 const BodySchema = z.object({
@@ -74,13 +75,9 @@ Deno.serve(async (req) => {
 
   const results = await Promise.allSettled(
     emails.map((email) =>
-      admin.functions.invoke('send-transactional-email', {
-        body: {
-          templateName: 'overdue-checkin-notice',
-          recipientEmail: email,
-          idempotencyKey: `overdue-checkin-${body.source}-${body.itemId}-${email}`,
-          templateData,
-        },
+      sendTemplateEmail('overdue-checkin-notice', email, {
+        idempotencyKey: `overdue-checkin-${body.source}-${body.itemId}-${email}`,
+        templateData,
       }),
     ),
   )

@@ -3,6 +3,7 @@
 // then enqueues one email per opted-in recipient via send-transactional-email.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
 
 const TZ_OFFSET_MIN = -180 // America/Sao_Paulo (no DST)
 
@@ -97,13 +98,9 @@ Deno.serve(async (req) => {
   await Promise.all(
     recipients.map(async (r) => {
       try {
-        await supabase.functions.invoke('send-transactional-email', {
-          body: {
-            templateName: 'daily-summary',
-            recipientEmail: r.email,
-            idempotencyKey: `daily-summary-${dayKey}-${r.email}`,
-            templateData: { ...templateData, displayName: r.name ?? r.email.split('@')[0] },
-          },
+        await sendTemplateEmail('daily-summary', r.email, {
+          idempotencyKey: `daily-summary-${dayKey}-${r.email}`,
+          templateData: { ...templateData, displayName: r.name ?? r.email.split('@')[0] },
         })
         sent++
       } catch (e) {
