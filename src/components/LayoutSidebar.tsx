@@ -3,6 +3,7 @@ import { forwardRef } from "react";
 import {
   BellRing,
   CheckCircle2,
+  ClipboardCheck,
   ChevronDown,
   FilterX,
   HelpCircle,
@@ -170,6 +171,10 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
 
       <Button asChild variant="ghost" className="w-full justify-start" size="sm">
         <Link to="/pendencias"><AlertCircle className="h-4 w-4 mr-2" /> Pendências</Link>
+      </Button>
+
+      <Button asChild variant="ghost" className="w-full justify-start" size="sm">
+        <Link to="/checklists"><ClipboardCheck className="h-4 w-4 mr-2" /> Checklists</Link>
       </Button>
 
       <Button asChild variant="ghost" className="w-full justify-start" size="sm">

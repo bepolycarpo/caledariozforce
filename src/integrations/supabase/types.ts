@@ -339,6 +339,337 @@ export type Database = {
         }
         Relationships: []
       }
+      checklist_areas: {
+        Row: {
+          color: string
+          created_at: string
+          created_by: string
+          description: string | null
+          icon: string
+          id: string
+          is_archived: boolean
+          name: string
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          icon?: string
+          id?: string
+          is_archived?: boolean
+          name: string
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          icon?: string
+          id?: string
+          is_archived?: boolean
+          name?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_areas_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checklist_categories: {
+        Row: {
+          area_id: string
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          is_archived: boolean
+          name: string
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          area_id: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          is_archived?: boolean
+          name: string
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          area_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          is_archived?: boolean
+          name?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_categories_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "checklist_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_categories_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checklist_task_history: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: string
+          new_values: Json
+          note: string | null
+          old_values: Json
+          task_id: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          new_values?: Json
+          note?: string | null
+          old_values?: Json
+          task_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          new_values?: Json
+          note?: string | null
+          old_values?: Json
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_task_history_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_task_history_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "checklist_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checklist_task_supporters: {
+        Row: {
+          added_by: string
+          created_at: string
+          task_id: string
+          user_id: string
+        }
+        Insert: {
+          added_by?: string
+          created_at?: string
+          task_id: string
+          user_id: string
+        }
+        Update: {
+          added_by?: string
+          created_at?: string
+          task_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_task_supporters_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_task_supporters_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "checklist_tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_task_supporters_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checklist_tasks: {
+        Row: {
+          block_reason:
+            | Database["public"]["Enums"]["checklist_block_reason"]
+            | null
+          block_reason_other: string | null
+          checklist_id: string
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          created_by: string
+          delegated_reason: string | null
+          description: string | null
+          due_at: string | null
+          help_requested_from: string | null
+          id: string
+          is_archived: boolean
+          is_recurrence_template: boolean
+          needs_help: boolean
+          note: string | null
+          position: number
+          priority: Database["public"]["Enums"]["checklist_priority"]
+          recurrence: Database["public"]["Enums"]["checklist_recurrence"]
+          recurrence_config: Json
+          recurrence_template_id: string | null
+          responsible_id: string
+          scheduled_date: string
+          scheduled_time: string | null
+          status: Database["public"]["Enums"]["checklist_status"]
+          time_slots: string[]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          block_reason?:
+            | Database["public"]["Enums"]["checklist_block_reason"]
+            | null
+          block_reason_other?: string | null
+          checklist_id: string
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string
+          delegated_reason?: string | null
+          description?: string | null
+          due_at?: string | null
+          help_requested_from?: string | null
+          id?: string
+          is_archived?: boolean
+          is_recurrence_template?: boolean
+          needs_help?: boolean
+          note?: string | null
+          position?: number
+          priority?: Database["public"]["Enums"]["checklist_priority"]
+          recurrence?: Database["public"]["Enums"]["checklist_recurrence"]
+          recurrence_config?: Json
+          recurrence_template_id?: string | null
+          responsible_id: string
+          scheduled_date?: string
+          scheduled_time?: string | null
+          status?: Database["public"]["Enums"]["checklist_status"]
+          time_slots?: string[]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          block_reason?:
+            | Database["public"]["Enums"]["checklist_block_reason"]
+            | null
+          block_reason_other?: string | null
+          checklist_id?: string
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string
+          delegated_reason?: string | null
+          description?: string | null
+          due_at?: string | null
+          help_requested_from?: string | null
+          id?: string
+          is_archived?: boolean
+          is_recurrence_template?: boolean
+          needs_help?: boolean
+          note?: string | null
+          position?: number
+          priority?: Database["public"]["Enums"]["checklist_priority"]
+          recurrence?: Database["public"]["Enums"]["checklist_recurrence"]
+          recurrence_config?: Json
+          recurrence_template_id?: string | null
+          responsible_id?: string
+          scheduled_date?: string
+          scheduled_time?: string | null
+          status?: Database["public"]["Enums"]["checklist_status"]
+          time_slots?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_tasks_checklist_id_fkey"
+            columns: ["checklist_id"]
+            isOneToOne: false
+            referencedRelation: "team_checklists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_tasks_completed_by_fkey"
+            columns: ["completed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_tasks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_tasks_help_requested_from_fkey"
+            columns: ["help_requested_from"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_tasks_recurrence_template_id_fkey"
+            columns: ["recurrence_template_id"]
+            isOneToOne: false
+            referencedRelation: "checklist_tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_tasks_responsible_id_fkey"
+            columns: ["responsible_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contacts: {
         Row: {
           address: string | null
@@ -2587,6 +2918,57 @@ export type Database = {
         }
         Relationships: []
       }
+      team_checklists: {
+        Row: {
+          category_id: string
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          is_archived: boolean
+          name: string
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          is_archived?: boolean
+          name: string
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          is_archived?: boolean
+          name?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_checklists_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "checklist_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_checklists_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_quest_progress: {
         Row: {
           claimed_at: string | null
@@ -3019,6 +3401,10 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      generate_checklist_occurrences: {
+        Args: { _through?: string }
+        Returns: number
+      }
       get_my_contact: {
         Args: never
         Returns: {
@@ -3203,6 +3589,55 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      set_checklist_task_status: {
+        Args: {
+          _block_reason?: Database["public"]["Enums"]["checklist_block_reason"]
+          _block_reason_other?: string
+          _help_requested_from?: string
+          _needs_help?: boolean
+          _note?: string
+          _status: Database["public"]["Enums"]["checklist_status"]
+          _task_id: string
+        }
+        Returns: {
+          block_reason:
+            | Database["public"]["Enums"]["checklist_block_reason"]
+            | null
+          block_reason_other: string | null
+          checklist_id: string
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          created_by: string
+          delegated_reason: string | null
+          description: string | null
+          due_at: string | null
+          help_requested_from: string | null
+          id: string
+          is_archived: boolean
+          is_recurrence_template: boolean
+          needs_help: boolean
+          note: string | null
+          position: number
+          priority: Database["public"]["Enums"]["checklist_priority"]
+          recurrence: Database["public"]["Enums"]["checklist_recurrence"]
+          recurrence_config: Json
+          recurrence_template_id: string | null
+          responsible_id: string
+          scheduled_date: string
+          scheduled_time: string | null
+          status: Database["public"]["Enums"]["checklist_status"]
+          time_slots: string[]
+          title: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "checklist_tasks"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       set_my_guild_task_status: {
         Args: { _new_status: string; _task_id: string }
         Returns: {
@@ -3224,6 +3659,52 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "guild_tasks"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      transfer_checklist_task: {
+        Args: {
+          _new_responsible: string
+          _note?: string
+          _reason: string
+          _task_id: string
+        }
+        Returns: {
+          block_reason:
+            | Database["public"]["Enums"]["checklist_block_reason"]
+            | null
+          block_reason_other: string | null
+          checklist_id: string
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          created_by: string
+          delegated_reason: string | null
+          description: string | null
+          due_at: string | null
+          help_requested_from: string | null
+          id: string
+          is_archived: boolean
+          is_recurrence_template: boolean
+          needs_help: boolean
+          note: string | null
+          position: number
+          priority: Database["public"]["Enums"]["checklist_priority"]
+          recurrence: Database["public"]["Enums"]["checklist_recurrence"]
+          recurrence_config: Json
+          recurrence_template_id: string | null
+          responsible_id: string
+          scheduled_date: string
+          scheduled_time: string | null
+          status: Database["public"]["Enums"]["checklist_status"]
+          time_slots: string[]
+          title: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "checklist_tasks"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -3269,6 +3750,29 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "member" | "guild_master" | "master"
+      checklist_block_reason:
+        | "creative_block"
+        | "overload"
+        | "missing_information"
+        | "dependency"
+        | "technical_issue"
+        | "unavailability"
+        | "other"
+      checklist_priority: "low" | "normal" | "high" | "urgent"
+      checklist_recurrence:
+        | "none"
+        | "daily"
+        | "weekdays"
+        | "weekly"
+        | "monthly"
+        | "custom"
+      checklist_status:
+        | "not_started"
+        | "in_progress"
+        | "waiting_response"
+        | "delegated"
+        | "blocked"
+        | "completed"
       contact_category:
         | "loja"
         | "cosplayer"
@@ -3434,6 +3938,32 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "member", "guild_master", "master"],
+      checklist_block_reason: [
+        "creative_block",
+        "overload",
+        "missing_information",
+        "dependency",
+        "technical_issue",
+        "unavailability",
+        "other",
+      ],
+      checklist_priority: ["low", "normal", "high", "urgent"],
+      checklist_recurrence: [
+        "none",
+        "daily",
+        "weekdays",
+        "weekly",
+        "monthly",
+        "custom",
+      ],
+      checklist_status: [
+        "not_started",
+        "in_progress",
+        "waiting_response",
+        "delegated",
+        "blocked",
+        "completed",
+      ],
       contact_category: [
         "loja",
         "cosplayer",

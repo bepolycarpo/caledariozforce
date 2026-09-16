@@ -1,0 +1,10 @@
+import { useEffect, useState } from "react";
+import { History, Loader2 } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { historyLabel, type ChecklistHistory, type ChecklistProfile, type ChecklistTask } from "@/lib/team-checklists";
+
+export function ChecklistHistoryDialog({ task, profiles, onClose, loadHistory }: { task: ChecklistTask | null; profiles: ChecklistProfile[]; onClose: () => void; loadHistory: (id: string) => Promise<ChecklistHistory[]> }) {
+  const [items, setItems] = useState<ChecklistHistory[]>([]); const [loading, setLoading] = useState(false);
+  useEffect(() => { if (!task) return; setLoading(true); loadHistory(task.id).then(setItems).finally(() => setLoading(false)); }, [task, loadHistory]);
+  return <Dialog open={!!task} onOpenChange={(v) => !v && onClose()}><DialogContent className="max-w-xl"><DialogHeader><DialogTitle>Histórico · {task?.title}</DialogTitle></DialogHeader>{loading ? <div className="py-10 flex justify-center"><Loader2 className="h-5 w-5 animate-spin" /></div> : <ol className="max-h-[60vh] overflow-y-auto space-y-3">{items.map((item) => { const actor = profiles.find((p) => p.id === item.actor_id); return <li key={item.id} className="flex gap-3"><span className="mt-0.5 grid h-8 w-8 place-items-center rounded-full bg-muted"><History className="h-4 w-4" /></span><div><p className="text-sm"><strong>{actor?.display_name || actor?.email || "Sistema"}</strong> {historyLabel(item)}</p><time className="text-xs text-muted-foreground">{new Date(item.created_at).toLocaleString("pt-BR")}</time>{item.note && <p className="mt-1 text-xs text-muted-foreground">{item.note}</p>}</div></li>; })}{!items.length && <li className="py-8 text-center text-sm text-muted-foreground">Nenhum registro ainda.</li>}</ol>}</DialogContent></Dialog>;
+}

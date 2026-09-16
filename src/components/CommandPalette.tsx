@@ -9,7 +9,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { Calendar, CalendarDays, ClipboardList, FileSpreadsheet, List, LogOut, Package, PartyPopper, Plus, Printer, Shield, Target, User, Users2 } from "lucide-react";
+import { Calendar, CalendarDays, CheckCircle2, ClipboardList, FileSpreadsheet, List, LogOut, Package, PartyPopper, Plus, Printer, Shield, Target, User, Users2 } from "lucide-react";
 import type { Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
 
@@ -154,6 +154,12 @@ export function CommandPalette({
           </CommandItem>
           <CommandItem onSelect={() => run(() => navigate("/operacoes"))}>
             <Target className="mr-2 h-4 w-4" /> Central de Operações
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => navigate("/checklists"))}>
+            <ClipboardList className="mr-2 h-4 w-4" /> Checklists de hoje
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => navigate("/checklists/meu"))}>
+            <CheckCircle2 className="mr-2 h-4 w-4" /> Meu Checklist
           </CommandItem>
           {isAdmin && (
             <CommandItem onSelect={() => run(() => navigate("/usuarios"))}>
