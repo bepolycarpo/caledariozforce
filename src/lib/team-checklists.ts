@@ -111,3 +111,18 @@ export function historyLabel(item: ChecklistHistory): string {
   };
   return labels[item.action] ?? "atualizou a tarefa";
 }
+export type RecurrenceGroup = "all" | "once" | "daily" | "weekly" | "monthly" | "custom";
+export const RECURRENCE_GROUPS: { value: RecurrenceGroup; label: string }[] = [
+  { value: "all", label: "Todas" }, { value: "once", label: "Sem repetição" }, { value: "daily", label: "Diárias" },
+  { value: "weekly", label: "Semanais" }, { value: "monthly", label: "Mensais" }, { value: "custom", label: "Personalizadas" },
+];
+export function taskRecurrenceGroup(task: ChecklistTask): RecurrenceGroup {
+  if (task.recurrence === "daily" || task.recurrence === "weekdays") return "daily";
+  if (task.recurrence === "weekly") return "weekly";
+  if (task.recurrence === "monthly") return "monthly";
+  if (task.recurrence === "custom") return "custom";
+  return "once";
+}
+export function filterByRecurrence(tasks: ChecklistTask[], group: RecurrenceGroup): ChecklistTask[] {
+  return group === "all" ? tasks : tasks.filter((task) => taskRecurrenceGroup(task) === group);
+}
