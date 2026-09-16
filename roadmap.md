@@ -7,4 +7,4 @@
 - [x] Implementar editor de tarefa, bloqueio/ajuda, transferência e histórico
 - [x] Implementar gestão de áreas, categorias e checklists
 - [x] Integrar rotas, menu e busca rápida
-- [ ] Validar desktop, tablet e celular; corrigir erros
+- [x] Validar desktop, tablet e celular; corrigir erros
