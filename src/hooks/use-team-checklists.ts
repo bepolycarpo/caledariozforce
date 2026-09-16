@@ -13,7 +13,8 @@ export function useTeamChecklists() {
   const load = useCallback(async () => {
     const today = new Date();
     const through = new Date(today); through.setDate(through.getDate() + 30);
-    await supabase.rpc("generate_checklist_occurrences", { _through: through.toISOString().slice(0, 10) });
+    const { error: generationError } = await supabase.rpc("generate_checklist_occurrences", { _through: through.toISOString().slice(0, 10) });
+    if (generationError) log.warn("occurrence generation failed", generationError);
     const [areas, categories, checklists, tasks, supporters, profiles] = await Promise.all([
       supabase.from("checklist_areas").select("*").order("position"),
       supabase.from("checklist_categories").select("*").order("position"),
@@ -54,7 +55,10 @@ export function useTeamChecklists() {
       const { error: supportError } = await supabase.from("checklist_task_supporters").insert(input.supporter_ids.map((user_id) => ({ task_id: task.id, user_id })));
       if (supportError) throw supportError;
     }
-    if (recurring) await supabase.rpc("generate_checklist_occurrences", {});
+    if (recurring) {
+      const { error: generationError } = await supabase.rpc("generate_checklist_occurrences", {});
+      if (generationError) throw generationError;
+    }
     await load(); return task;
   }, [load]);
 
@@ -65,7 +69,8 @@ export function useTeamChecklists() {
       scheduled_time: taskInput.scheduled_time || null, due_at: taskInput.due_at || null, note: taskInput.note?.trim() || null,
     }).eq("id", id);
     if (error) throw error;
-    await supabase.from("checklist_task_supporters").delete().eq("task_id", id);
+    const { error: deleteSupportError } = await supabase.from("checklist_task_supporters").delete().eq("task_id", id);
+    if (deleteSupportError) throw deleteSupportError;
     if (supporter_ids.length) {
       const { error: supportError } = await supabase.from("checklist_task_supporters").insert(supporter_ids.map((user_id) => ({ task_id: id, user_id })));
       if (supportError) throw supportError;
@@ -103,7 +108,7 @@ export function useTeamChecklists() {
   }, [data.checklists, load]);
   const setArchived = useCallback(async (table: "checklist_areas" | "checklist_categories" | "team_checklists", id: string, is_archived: boolean) => { const { error } = await supabase.from(table).update({ is_archived }).eq("id", id); if (error) throw error; await load(); }, [load]);
   const removeStructure = useCallback(async (table: "checklist_areas" | "checklist_categories" | "team_checklists", id: string) => { const { error } = await supabase.from(table).delete().eq("id", id); if (error) throw new Error("Este item possui conteúdo. Mova o conteúdo ou arquive antes de excluir."); await load(); }, [load]);
-  const reorder = useCallback(async (table: "checklist_areas" | "checklist_categories" | "team_checklists", ids: string[]) => { await Promise.all(ids.map((id, index) => supabase.from(table).update({ position: (index + 1) * 10 }).eq("id", id))); await load(); }, [load]);
+  const reorder = useCallback(async (table: "checklist_areas" | "checklist_categories" | "team_checklists", ids: string[]) => { const results = await Promise.all(ids.map((id, index) => supabase.from(table).update({ position: (index + 1) * 10 }).eq("id", id))); const reorderError = results.find((result) => result.error)?.error; if (reorderError) throw reorderError; await load(); }, [load]);
 
   const getHistory = useCallback(async (taskId: string): Promise<ChecklistHistory[]> => { const { data: rows, error: historyError } = await supabase.from("checklist_task_history").select("*").eq("task_id", taskId).order("created_at", { ascending: false }); if (historyError) throw historyError; return rows ?? []; }, []);
 

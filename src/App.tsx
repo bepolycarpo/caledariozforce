@@ -30,6 +30,7 @@ const Help = lazy(() => import("./pages/Help.tsx"));
 const PendingItems = lazy(() => import("./pages/PendingItems.tsx"));
 const EquipmentDetail = lazy(() => import("./pages/EquipmentDetail.tsx"));
 const Inventory = lazy(() => import("./pages/Inventory.tsx"));
+const TeamChecklists = lazy(() => import("./pages/TeamChecklists.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -64,6 +65,9 @@ const App = () => (
                 <Route path="/ajuda" element={<ProtectedRoute><Help /></ProtectedRoute>} />
                 <Route path="/inventario" element={<ProtectedRoute><Inventory /></ProtectedRoute>} />
                 <Route path="/equipamento/:id" element={<ProtectedRoute><EquipmentDetail /></ProtectedRoute>} />
+                <Route path="/checklists" element={<ProtectedRoute><TeamChecklists /></ProtectedRoute>} />
+                <Route path="/checklists/meu" element={<ProtectedRoute><TeamChecklists /></ProtectedRoute>} />
+                <Route path="/checklists/area/:areaId" element={<ProtectedRoute><TeamChecklists /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
