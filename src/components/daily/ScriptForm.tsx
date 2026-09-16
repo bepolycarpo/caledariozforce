@@ -76,9 +76,9 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, scriptId,
     const invitedBy = invitedByName?.trim() || "A equipe ZForce";
     const results = await Promise.allSettled(
       targets.map((p) =>
-        supabase.functions.invoke("send-transactional-email", {
+        supabase.functions.invoke("send-script-invite", {
           body: {
-            templateName: "script-actor-invite",
+            actorId: p.id,
             recipientEmail: p.email,
             idempotencyKey: `script-actor-${p.id}-${scriptTitle ?? ""}-${scriptDate ?? ""}`,
             templateData: {
