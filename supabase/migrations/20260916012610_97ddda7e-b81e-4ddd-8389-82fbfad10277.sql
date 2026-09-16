@@ -38,13 +38,13 @@ BEGIN
         IF cardinality(tmpl.time_slots) > 0 THEN
           FOREACH slot IN ARRAY tmpl.time_slots LOOP
             INSERT INTO public.checklist_tasks(checklist_id,title,description,responsible_id,scheduled_date,scheduled_time,due_at,priority,recurrence,recurrence_config,is_recurrence_template,recurrence_template_id,status,note,position,created_by)
-            VALUES (tmpl.checklist_id,tmpl.title,tmpl.description,tmpl.responsible_id,d,slot,(d + slot)::timestamptz,tmpl.priority,'none','{}',false,tmpl.id,'not_started',tmpl.note,tmpl.position,auth.uid())
+            VALUES (tmpl.checklist_id,tmpl.title,tmpl.description,tmpl.responsible_id,d,slot,(d + slot)::timestamptz,tmpl.priority,tmpl.recurrence,tmpl.recurrence_config,false,tmpl.id,'not_started',tmpl.note,tmpl.position,auth.uid())
             ON CONFLICT ON CONSTRAINT checklist_task_occurrence_unique DO NOTHING;
             IF FOUND THEN created_count := created_count + 1; END IF;
           END LOOP;
         ELSE
           INSERT INTO public.checklist_tasks(checklist_id,title,description,responsible_id,scheduled_date,scheduled_time,due_at,priority,recurrence,recurrence_config,is_recurrence_template,recurrence_template_id,status,note,position,created_by)
-          VALUES (tmpl.checklist_id,tmpl.title,tmpl.description,tmpl.responsible_id,d,tmpl.scheduled_time,CASE WHEN tmpl.scheduled_time IS NULL THEN NULL ELSE (d + tmpl.scheduled_time)::timestamptz END,tmpl.priority,'none','{}',false,tmpl.id,'not_started',tmpl.note,tmpl.position,auth.uid())
+          VALUES (tmpl.checklist_id,tmpl.title,tmpl.description,tmpl.responsible_id,d,tmpl.scheduled_time,CASE WHEN tmpl.scheduled_time IS NULL THEN NULL ELSE (d + tmpl.scheduled_time)::timestamptz END,tmpl.priority,tmpl.recurrence,tmpl.recurrence_config,false,tmpl.id,'not_started',tmpl.note,tmpl.position,auth.uid())
           ON CONFLICT ON CONSTRAINT checklist_task_occurrence_unique DO NOTHING;
           IF FOUND THEN created_count := created_count + 1; END IF;
         END IF;
