@@ -10,7 +10,7 @@ interface Props { task: ChecklistTask; profiles: ChecklistProfile[]; canEdit: bo
 const statusClass: Record<ChecklistTask["status"], string> = { not_started: "bg-muted text-muted-foreground", in_progress: "bg-sky-500/15 text-sky-700 dark:text-sky-300", waiting_response: "bg-warning/15 text-warning-foreground dark:text-warning", delegated: "bg-primary/15 text-primary", blocked: "bg-destructive/15 text-destructive", completed: "bg-success/15 text-success" };
 const priorityClass: Record<ChecklistTask["priority"], string> = { low: "text-muted-foreground", normal: "text-sky-700 dark:text-sky-300", high: "text-warning", urgent: "text-destructive" };
 
-export function ChecklistTaskCard({ task, profiles, canEdit, onComplete, onEdit, onBlock, onTransfer, onHistory, onArchive, onDelete }: Props) {
+export function ChecklistTaskCard({ task, profiles, canEdit, canDelete = false, onComplete, onEdit, onBlock, onTransfer, onHistory, onArchive, onDelete }: Props) {
   const owner = profiles.find((p) => p.id === task.responsible_id); const helper = profiles.find((p) => p.id === task.help_requested_from); const overdue = isChecklistTaskOverdue(task); const done = task.status === "completed";
   return <article className={cn("group rounded-lg border bg-card px-3 py-3 shadow-xs transition-smooth", overdue && "border-destructive/40 bg-destructive/[0.025]", done && "opacity-70")}>
     <div className="flex items-start gap-3"><Checkbox checked={done} disabled={!canEdit} onCheckedChange={onComplete} className="mt-1 h-5 w-5" aria-label={done ? "Reabrir tarefa" : "Concluir tarefa"} />
