@@ -437,6 +437,36 @@ export type Database = {
           },
         ]
       }
+      checklist_task_deletions: {
+        Row: {
+          checklist_id: string | null
+          deleted_at: string
+          deleted_by: string
+          id: string
+          responsible_id: string | null
+          task_id: string
+          title: string
+        }
+        Insert: {
+          checklist_id?: string | null
+          deleted_at?: string
+          deleted_by?: string
+          id?: string
+          responsible_id?: string | null
+          task_id: string
+          title: string
+        }
+        Update: {
+          checklist_id?: string | null
+          deleted_at?: string
+          deleted_by?: string
+          id?: string
+          responsible_id?: string | null
+          task_id?: string
+          title?: string
+        }
+        Relationships: []
+      }
       checklist_task_history: {
         Row: {
           action: string
