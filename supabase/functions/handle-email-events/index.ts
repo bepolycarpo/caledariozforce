@@ -32,7 +32,7 @@ async function recordEvent(event: any, kind: EventKind) {
   const { error: recipientError } = await supabase
     .from('notification_recipients')
     .update({ active: false })
-    .eq('email', recipient)
+    .ilike('email', recipient)
   if (recipientError) throw recipientError
 
   const status = kind === 'bounce' ? 'bounced' : kind === 'complaint' ? 'complained' : 'suppressed'

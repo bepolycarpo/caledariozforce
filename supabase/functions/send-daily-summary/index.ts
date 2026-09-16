@@ -1,6 +1,6 @@
 // Sends the daily ZFORCE summary email at 07:00 America/Sao_Paulo (10:00 UTC).
 // Aggregates today's posts, active recordings/productions and items awaiting review,
-// then enqueues one email per opted-in recipient via send-transactional-email.
+// then sends one email per opted-in recipient through Lovable's email service.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
