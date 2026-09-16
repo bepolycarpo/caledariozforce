@@ -19,15 +19,18 @@ export function printEquipmentLabelsGroup(items: Equipment[], settings?: LabelSe
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
-  // Em térmica o QR ocupa ~ a altura útil; em A4 mantemos 26mm.
+  const pad = profile.continuous ? Math.max(1, profile.heightMm * 0.06) : 4;
+  // Em térmica o QR cresce com a escala, mas nunca ultrapassa a área útil da etiqueta.
   const qrMm = profile.continuous
-    ? Math.max(14, Math.min(profile.heightMm - 6, profile.widthMm * 0.42)) * profile.scale
+    ? Math.min(
+        Math.max(14, Math.min(profile.heightMm - 6, profile.widthMm * 0.42)) * profile.scale,
+        profile.heightMm - pad * 2,
+      )
     : 26;
   const qrPx = Math.round(qrMm * 8); // resolução generosa para térmica
   const nameSize = (profile.continuous ? Math.max(7, profile.heightMm * 0.36) : 11) * profile.scale;
   const numberSize = (profile.continuous ? Math.max(6, profile.heightMm * 0.26) : 9) * profile.scale;
   const brandSize = (profile.continuous ? Math.max(4.5, profile.heightMm * 0.16) : 7) * profile.scale;
-  const pad = profile.continuous ? Math.max(1, profile.heightMm * 0.06) : 4;
 
   const labelsHtml = items
     .map((equipment) => {
