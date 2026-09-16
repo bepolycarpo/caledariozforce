@@ -16,7 +16,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
 import { useTeamChecklists } from "@/hooks/use-team-checklists";
-import { checklistProgress, checklistSummary, filterChecklistTasks, isChecklistTaskOverdue, localDateISO, sortChecklistTasks, STATUS_LABELS, type ChecklistFilter, type ChecklistTask, type TaskInput } from "@/lib/team-checklists";
+import { checklistProgress, checklistSummary, filterChecklistTasks, isChecklistTaskOverdue, localDateISO, sortChecklistTasks, type ChecklistFilter, type ChecklistTask, type TaskInput } from "@/lib/team-checklists";
 
 const FILTERS: { value: ChecklistFilter; label: string }[] = [
   { value: "all", label: "Todas" }, { value: "mine", label: "Minhas tarefas" }, { value: "pending", label: "Pendentes" },
@@ -41,7 +41,7 @@ export default function TeamChecklists() {
 
   const categories = api.categories.filter((c) => !c.is_archived && (mode !== "area" || c.area_id === areaId));
   const groups = api.areas.filter((a) => !a.is_archived && (mode !== "area" || a.id === areaId)).map((currentArea) => ({ area: currentArea, categories: categories.filter((c) => c.area_id === currentArea.id).map((category) => { const ids = api.checklists.filter((c) => c.category_id === category.id && !c.is_archived).map((c) => c.id); return { category, tasks: scopedTasks.filter((t) => ids.includes(t.checklist_id)) }; }).filter((g) => g.tasks.length) })).filter((g) => g.categories.length);
-  const canEdit = (task: ChecklistTask) => isAdmin || task.responsible_id === user?.id;
+  const canEdit = (task: ChecklistTask) => isAdmin || task.responsible_id === user?.id || task.created_by === user?.id;
   const openNew = () => { setEditing(null); setTaskOpen(true); };
   const saveTask = async (input: TaskInput, id?: string) => { if (id) await api.updateTask(id, input); else await api.createTask(input); };
   const toggleComplete = async (task: ChecklistTask) => { try { await api.setStatus(task.id, task.status === "completed" ? "not_started" : "completed"); toast.success(task.status === "completed" ? "Tarefa reaberta." : "Tarefa concluída."); } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível atualizar."); } };
