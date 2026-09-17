@@ -160,8 +160,8 @@ export const KIND_META: Record<DailyKind, { label: string; short: string; icon: 
     label: "Produção de Vídeo",
     short: "Produção",
     icon: Video,
-    accent: "text-sky-600 dark:text-sky-400",
-    tint: "bg-sky-500/10",
+    accent: "text-info",
+    tint: "bg-info/10",
   },
   script: {
     label: "Roteiro",
@@ -274,7 +274,7 @@ export interface StatusMeta {
 
 export const STATUS_META: Record<DailyStatus, StatusMeta> = {
   new:         { label: "Novo",          short: "Novo",  cls: "bg-muted text-muted-foreground",            ring: "",                            dot: "bg-muted-foreground/60" },
-  in_progress: { label: "Em andamento",  short: "Ativo", cls: "bg-sky-500/15 text-sky-700 dark:text-sky-300", ring: "",                          dot: "bg-sky-500" },
+  in_progress: { label: "Em andamento",  short: "Ativo", cls: "bg-info/15 text-info", ring: "",                          dot: "bg-info" },
   done:        { label: "Concluído",     short: "OK",    cls: "bg-success/15 text-success", ring: "",              dot: "bg-success" },
   overdue:     { label: "Atrasado",      short: "Atrasado", cls: "bg-destructive/15 text-destructive",     ring: "ring-1 ring-destructive/60",  dot: "bg-destructive" },
 };

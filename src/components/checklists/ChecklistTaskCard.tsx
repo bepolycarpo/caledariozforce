@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 import { BLOCK_LABELS, isChecklistTaskOverdue, PRIORITY_LABELS, RECURRENCE_LABELS, STATUS_LABELS, type ChecklistProfile, type ChecklistTask } from "@/lib/team-checklists";
 
 interface Props { task: ChecklistTask; profiles: ChecklistProfile[]; canEdit: boolean; canDelete?: boolean; onComplete: () => void; onEdit: () => void; onBlock: () => void; onTransfer: () => void; onHistory: () => void; onArchive: () => void; onDelete: () => void }
-const statusClass: Record<ChecklistTask["status"], string> = { not_started: "bg-muted text-muted-foreground", in_progress: "bg-sky-500/15 text-sky-700 dark:text-sky-300", waiting_response: "bg-warning/15 text-warning-foreground dark:text-warning", delegated: "bg-primary/15 text-primary", blocked: "bg-destructive/15 text-destructive", completed: "bg-success/15 text-success" };
-const priorityClass: Record<ChecklistTask["priority"], string> = { low: "text-muted-foreground", normal: "text-sky-700 dark:text-sky-300", high: "text-warning", urgent: "text-destructive" };
+const statusClass: Record<ChecklistTask["status"], string> = { not_started: "bg-muted text-muted-foreground", in_progress: "bg-info/15 text-info", waiting_response: "bg-warning/15 text-warning-foreground dark:text-warning", delegated: "bg-primary/15 text-primary", blocked: "bg-destructive/15 text-destructive", completed: "bg-success/15 text-success" };
+const priorityClass: Record<ChecklistTask["priority"], string> = { low: "text-muted-foreground", normal: "text-info", high: "text-warning", urgent: "text-destructive" };
 
 export function ChecklistTaskCard({ task, profiles, canEdit, canDelete = false, onComplete, onEdit, onBlock, onTransfer, onHistory, onArchive, onDelete }: Props) {
   const owner = profiles.find((p) => p.id === task.responsible_id); const helper = profiles.find((p) => p.id === task.help_requested_from); const overdue = isChecklistTaskOverdue(task); const done = task.status === "completed";

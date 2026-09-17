@@ -519,9 +519,9 @@ function StatusChip({
 }) {
   const toneCls = {
     neutral: active ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:bg-accent",
-    success: active ? "bg-success text-white border-success" : "bg-success/10 text-success hover:bg-success/15",
+    success: active ? "bg-success text-success-foreground border-success" : "bg-success/10 text-success hover:bg-success/15",
     warning: active ? "bg-warning text-warning-foreground border-warning" : "bg-warning/10 text-warning-foreground dark:text-warning hover:bg-warning/15",
-    orange:  active ? "bg-warning text-white border-warning" : "bg-warning/10 text-warning hover:bg-warning/15",
+    orange:  active ? "bg-warning text-warning-foreground border-warning" : "bg-warning/10 text-warning hover:bg-warning/15",
     muted:   active ? "bg-muted-foreground text-background border-muted-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80",
   }[tone];
   return (

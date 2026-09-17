@@ -37,6 +37,8 @@
     --success-foreground: 0 0% 100%;
     --warning: 38 92% 50%;
     --warning-foreground: 30 40% 12%;
+    --info: 205 85% 45%;
+    --info-foreground: 0 0% 100%;
 
     /* Hairlines mais finas e neutras */
     --border: 240 6% 90%;
@@ -138,6 +140,8 @@
     --success-foreground: 150 30% 10%;
     --warning: 38 92% 62%;
     --warning-foreground: 30 40% 10%;
+    --info: 205 90% 62%;
+    --info-foreground: 205 40% 10%;
 
     --border: 240 6% 14%;
     --input: 240 6% 14%;

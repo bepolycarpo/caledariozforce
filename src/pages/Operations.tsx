@@ -33,14 +33,14 @@ const HORIZON_HINT: Record<OpsHorizon, string> = {
 
 const PRIORITY_CLS: Record<OpsPriority, string> = {
   low: "bg-muted text-muted-foreground",
-  normal: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
+  normal: "bg-info/15 text-info",
   high: "bg-warning/15 text-warning",
   urgent: "bg-destructive/15 text-destructive",
 };
 
 const STATUS_DOT: Record<OpsStatus, string> = {
   todo: "bg-muted-foreground/60",
-  in_progress: "bg-sky-500",
+  in_progress: "bg-info",
   waiting: "bg-warning",
   blocked: "bg-destructive",
   done: "bg-success",
@@ -261,7 +261,7 @@ function Counter({ label, value, tone, onClick }: { label: string; value: number
   const toneCls = {
     primary: "border-primary/25 bg-primary/5 text-primary",
     destructive: "border-destructive/30 bg-destructive/5 text-destructive",
-    sky: "border-sky-500/25 bg-sky-500/5 text-sky-700 dark:text-sky-300",
+    sky: "border-info/25 bg-info/5 text-info",
     emerald: "border-success/25 bg-success/5 text-success",
   }[tone];
   return (
