@@ -100,9 +100,7 @@ export function clearBlockedFields(): BlockedState {
 
 /** Truncamento seguro para exibição do motivo em UI compacta. */
 export function formatBlockedReason(reason: string | null | undefined, max = 80): string {
-  const s = (reason ?? "").trim();
-  if (s.length <= max) return s;
-  return `${s.slice(0, max - 1)}…`;
+  return truncateText(reason, max);
 }
 
 /* ------------------------------- Ordenação ------------------------------ */
