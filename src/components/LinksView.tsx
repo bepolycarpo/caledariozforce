@@ -147,7 +147,7 @@ export function LinksView() {
                               </a>
                             )}
                           </div>
-                          <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={() => openEdit(it)} aria-label="Editar">
+                          <Button aria-label="Editar" size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={() => openEdit(it)} aria-label="Editar">
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
                         </div>
@@ -157,7 +157,7 @@ export function LinksView() {
                               <div className="flex items-center gap-2 min-w-0">
                                 <span className="text-muted-foreground shrink-0 w-16">Usuário</span>
                                 <span className="font-mono truncate flex-1">{it.username}</span>
-                                <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => copy("Usuário", it.username)} aria-label="Copiar usuário">
+                                <Button aria-label="Copiar" size="icon" variant="ghost" className="h-6 w-6" onClick={() => copy("Usuário", it.username)} aria-label="Copiar usuário">
                                   <Copy className="h-3 w-3" />
                                 </Button>
                               </div>
@@ -169,7 +169,7 @@ export function LinksView() {
                                 <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => togglePw(it.id)} aria-label={isPwVisible ? "Ocultar senha" : "Ver senha"}>
                                   {isPwVisible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                                 </Button>
-                                <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => copy("Senha", it.password)} aria-label="Copiar senha">
+                                <Button aria-label="Copiar" size="icon" variant="ghost" className="h-6 w-6" onClick={() => copy("Senha", it.password)} aria-label="Copiar senha">
                                   <Copy className="h-3 w-3" />
                                 </Button>
                               </div>

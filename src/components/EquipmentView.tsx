@@ -427,7 +427,7 @@ export function EquipmentView() {
                     </div>
                   </AccordionTrigger>
                   <div className="absolute right-12 top-1/2 -translate-y-1/2 z-10 flex items-center gap-1">
-                    <Button
+                    <Button aria-label="Imprimir etiquetas"
                       size="icon"
                       variant="ghost"
                       className="h-8 w-8 text-muted-foreground hover:text-primary"
@@ -439,7 +439,7 @@ export function EquipmentView() {
                     >
                       <Printer className="h-4 w-4" />
                     </Button>
-                    <Button
+                    <Button aria-label="Abrir documento"
                       size="icon"
                       variant="ghost"
                       className="h-8 w-8 text-muted-foreground hover:text-primary"
@@ -638,10 +638,10 @@ function TableView({
                 </td>
                 <td className="px-3 py-2 text-xs text-warning-foreground dark:text-warning">{teamByEquip.get(e.id) ?? ""}</td>
                 <td className="px-3 py-2 text-right">
-                  <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onEdit(e)} aria-label="Editar">
+                  <Button aria-label="Editar" size="icon" variant="ghost" className="h-7 w-7" onClick={() => onEdit(e)} aria-label="Editar">
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => onDelete(e)} aria-label="Excluir">
+                  <Button aria-label="Excluir" size="icon" variant="ghost" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => onDelete(e)} aria-label="Excluir">
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </td>

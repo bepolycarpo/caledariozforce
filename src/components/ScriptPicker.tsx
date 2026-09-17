@@ -78,7 +78,7 @@ export function ScriptPicker({ scriptId, onChange, onCopyToCaption }: Props) {
                 <span>· {selected.content.length.toLocaleString("pt-BR")} chars</span>
               </div>
             </div>
-            <Button
+            <Button aria-label="Remover"
               type="button"
               variant="ghost"
               size="icon"

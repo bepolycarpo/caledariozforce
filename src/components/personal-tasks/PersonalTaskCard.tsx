@@ -82,7 +82,7 @@ export function PersonalTaskCard({ task, onToggleComplete, onEdit, onDelete, bus
             Editar
           </Button>
           {onDelete && (
-            <Button
+            <Button aria-label="Excluir"
               variant="ghost"
               size="icon"
               onClick={() => void onDelete(task)}

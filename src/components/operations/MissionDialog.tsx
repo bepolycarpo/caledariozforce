@@ -360,7 +360,7 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
                       className="h-8 flex-1"
                       placeholder={`Etapa ${i + 1}`}
                     />
-                    <Button
+                    <Button aria-label="Excluir"
                       size="icon"
                       variant="ghost"
                       className="h-7 w-7"
@@ -524,7 +524,7 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
                     placeholder={`Etapa ${i+1}`}
                     className="h-8 flex-1"
                   />
-                  <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setTopics((arr) => arr.filter((x) => x.id !== t.id))}>
+                  <Button aria-label="Excluir" size="icon" variant="ghost" className="h-7 w-7" onClick={() => setTopics((arr) => arr.filter((x) => x.id !== t.id))}>
                     <Trash2 className="h-3.5 w-3.5 text-destructive" />
                   </Button>
                 </div>

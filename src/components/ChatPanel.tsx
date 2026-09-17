@@ -318,7 +318,7 @@ function ChatConversationView({
           rows={1}
           className="min-h-[40px] max-h-32 resize-none"
         />
-        <Button
+        <Button aria-label="Enviar"
           onClick={handleSend}
           disabled={!text.trim() || sending}
           size="icon"

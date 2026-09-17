@@ -177,7 +177,7 @@ export function RecordingDayForm({ value, onChange }: Props) {
                   placeholder="min"
                   className="w-20 h-8"
                 />
-                <Button
+                <Button aria-label="Excluir"
                   type="button"
                   size="icon"
                   variant="ghost"

@@ -190,10 +190,10 @@ export function OperationalChecklist({ postId, dailyItemId, readOnly = false, cl
                         onBlur={() => void commitEdit()}
                         className="h-8"
                       />
-                      <Button size="icon" variant="ghost" onClick={() => void commitEdit()} aria-label="Salvar">
+                      <Button aria-label="Concluir" size="icon" variant="ghost" onClick={() => void commitEdit()} aria-label="Salvar">
                         <Check className="h-4 w-4" />
                       </Button>
-                      <Button size="icon" variant="ghost" onClick={() => setEditingId(null)} aria-label="Cancelar">
+                      <Button aria-label="Remover" size="icon" variant="ghost" onClick={() => setEditingId(null)} aria-label="Cancelar">
                         <X className="h-4 w-4" />
                       </Button>
                     </div>
@@ -217,7 +217,7 @@ export function OperationalChecklist({ postId, dailyItemId, readOnly = false, cl
                     className="flex items-center gap-0.5 opacity-70 transition-opacity group-hover:opacity-100"
                     data-tutorial-id={idx === 0 ? "checklist-actions" : undefined}
                   >
-                    <Button
+                    <Button aria-label="Recolher"
                       size="icon"
                       variant="ghost"
                       className="h-7 w-7"
@@ -227,7 +227,7 @@ export function OperationalChecklist({ postId, dailyItemId, readOnly = false, cl
                     >
                       <ChevronUp className="h-4 w-4" />
                     </Button>
-                    <Button
+                    <Button aria-label="Expandir"
                       size="icon"
                       variant="ghost"
                       className="h-7 w-7"
@@ -237,7 +237,7 @@ export function OperationalChecklist({ postId, dailyItemId, readOnly = false, cl
                     >
                       <ChevronDown className="h-4 w-4" />
                     </Button>
-                    <Button
+                    <Button aria-label="Editar"
                       size="icon"
                       variant="ghost"
                       className="h-7 w-7"
@@ -246,7 +246,7 @@ export function OperationalChecklist({ postId, dailyItemId, readOnly = false, cl
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
-                    <Button
+                    <Button aria-label="Excluir"
                       size="icon"
                       variant="ghost"
                       className="h-7 w-7 text-muted-foreground hover:text-destructive"

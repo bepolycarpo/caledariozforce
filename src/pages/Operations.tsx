@@ -332,7 +332,7 @@ function MissionCard({ mission, onOpen, onComplete, onMove }: {
         <h4 className="font-medium text-sm leading-tight line-clamp-2 group-hover:text-primary transition">{mission.title}</h4>
         <DropdownMenu>
           <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-            <Button size="icon" variant="ghost" className="h-6 w-6 shrink-0"><MoreHorizontal className="h-3.5 w-3.5" /></Button>
+            <Button aria-label="Mais ações" size="icon" variant="ghost" className="h-6 w-6 shrink-0"><MoreHorizontal className="h-3.5 w-3.5" /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
             <DropdownMenuItem onSelect={() => onOpen(mission)}>Abrir</DropdownMenuItem>

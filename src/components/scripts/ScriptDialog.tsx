@@ -184,7 +184,7 @@ export function ScriptDialog({ open, onOpenChange, script, onSave, onDelete }: P
                 {script?.content ? "Re-importar" : "Importar"}
               </Button>
               {driveUrl && docId && (
-                <Button asChild type="button" variant="outline" size="icon" className="shrink-0">
+                <Button aria-label="Abrir link" asChild type="button" variant="outline" size="icon" className="shrink-0">
                   <a href={driveUrl} target="_blank" rel="noopener noreferrer" aria-label="Abrir Docs">
                     <ExternalLink className="h-4 w-4" />
                   </a>
