@@ -65,7 +65,7 @@ export const CATEGORY_META: Record<string, { icon: LucideIcon; color: string; hi
   "Câmera":            { icon: Camera,       color: "text-sky-600 dark:text-sky-400",       hint: "bg-sky-500/10" },
   "Lente":             { icon: Aperture,     color: "text-indigo-600 dark:text-indigo-400", hint: "bg-indigo-500/10" },
   "Microfone":         { icon: Mic,          color: "text-rose-600 dark:text-rose-400",     hint: "bg-rose-500/10" },
-  "Tripé":             { icon: Video,        color: "text-amber-600 dark:text-amber-400",   hint: "bg-amber-500/10" },
+  "Tripé":             { icon: Video,        color: "text-warning",   hint: "bg-warning/10" },
   "Iluminação":        { icon: Lightbulb,    color: "text-yellow-600 dark:text-yellow-400", hint: "bg-yellow-500/10" },
   "Drone":             { icon: Plane,        color: "text-cyan-600 dark:text-cyan-400",     hint: "bg-cyan-500/10" },
   "Cartão de Memória": { icon: MemoryStick,  color: "text-fuchsia-600 dark:text-fuchsia-400", hint: "bg-fuchsia-500/10" },

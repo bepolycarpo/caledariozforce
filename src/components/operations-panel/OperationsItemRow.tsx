@@ -30,7 +30,7 @@ export const OperationsItemRow = memo(function OperationsItemRow({
     >
       <span aria-hidden className="mt-0.5 shrink-0">
         {item.completed ? (
-          <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+          <CheckCircle2 className="h-4 w-4 text-success" />
         ) : item.overdue ? (
           <AlertTriangle className="h-4 w-4 text-destructive" />
         ) : (

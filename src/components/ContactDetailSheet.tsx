@@ -80,7 +80,7 @@ export function ContactDetailSheet({ open, onOpenChange, contact, onEdit, onTogg
             className="absolute top-3 right-3 h-9 w-9 rounded-full bg-black/20 hover:bg-black/40 flex items-center justify-center text-white"
             aria-label="Favorito"
           >
-            <Star className={`h-4 w-4 ${contact.is_favorite ? "fill-amber-300 text-amber-300" : ""}`} />
+            <Star className={`h-4 w-4 ${contact.is_favorite ? "fill-warning text-warning" : ""}`} />
           </button>
         </div>
 
@@ -93,7 +93,7 @@ export function ContactDetailSheet({ open, onOpenChange, contact, onEdit, onTogg
             </Badge>
             {contact.store_type && <Badge variant="outline">{contact.store_type}</Badge>}
             {contact.rating != null && (
-              <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30">
+              <Badge variant="outline" className="bg-warning/10 text-warning border-warning/30">
                 <Star className="h-3 w-3 mr-1 fill-current" /> {contact.rating}/5
               </Badge>
             )}
@@ -103,7 +103,7 @@ export function ContactDetailSheet({ open, onOpenChange, contact, onEdit, onTogg
 
         {/* Quick action bar */}
         <div className="px-5 mt-4 grid grid-cols-4 gap-2">
-          <QuickAction disabled={!contact.whatsapp} href={whatsappUrl(contact.whatsapp)} label="WhatsApp" icon={MessageCircle} tone="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" />
+          <QuickAction disabled={!contact.whatsapp} href={whatsappUrl(contact.whatsapp)} label="WhatsApp" icon={MessageCircle} tone="bg-success/10 text-success" />
           <QuickAction disabled={!contact.phone} href={telUrl(contact.phone)} label="Ligar" icon={Phone} tone="bg-sky-500/10 text-sky-600 dark:text-sky-400" />
           <QuickAction disabled={!contact.email} href={contact.email ? `mailto:${contact.email}` : undefined} label="E-mail" icon={Mail} tone="bg-primary/10 text-primary" />
           <QuickAction disabled={!contact.instagram} href={instagramUrl(contact.instagram)} label="Instagram" icon={Instagram} tone="bg-pink-500/10 text-pink-600 dark:text-pink-400" />
@@ -114,7 +114,7 @@ export function ContactDetailSheet({ open, onOpenChange, contact, onEdit, onTogg
           {(contact.phone || contact.whatsapp || contact.email) && (
             <Section title="Contato">
               {contact.phone   && <Row icon={Phone}         label="Telefone" value={contact.phone}   href={telUrl(contact.phone)} tone="bg-sky-500/10 text-sky-600" />}
-              {contact.whatsapp&& <Row icon={MessageCircle} label="WhatsApp" value={contact.whatsapp} href={whatsappUrl(contact.whatsapp)} tone="bg-emerald-500/10 text-emerald-600" />}
+              {contact.whatsapp&& <Row icon={MessageCircle} label="WhatsApp" value={contact.whatsapp} href={whatsappUrl(contact.whatsapp)} tone="bg-success/10 text-success" />}
               {contact.email   && <Row icon={Mail}          label="E-mail"   value={contact.email}   href={`mailto:${contact.email}`} tone="bg-primary/10 text-primary" />}
             </Section>
           )}

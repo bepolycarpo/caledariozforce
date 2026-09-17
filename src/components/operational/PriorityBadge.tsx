@@ -20,7 +20,7 @@ const STYLE: Record<OperationalPriority, { cls: string; Icon: typeof Minus }> = 
     Icon: Minus,
   },
   high: {
-    cls: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+    cls: "bg-warning/15 text-warning",
     Icon: ArrowUp,
   },
   urgent: {

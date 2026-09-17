@@ -265,7 +265,7 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
                     iss.level === "error"
                       ? "text-destructive"
                       : iss.level === "warn"
-                        ? "text-amber-600 dark:text-amber-400"
+                        ? "text-warning"
                         : "text-muted-foreground";
                   return (
                     <li key={idx} className={`text-[11px] flex items-start gap-1.5 ${color}`}>
@@ -383,7 +383,7 @@ export function MissionDialog({ open, onOpenChange, mission, onSaved }: Props) {
         )}
 
         {isDone && (
-          <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
+          <div className="rounded-md border border-success/40 bg-success/10 px-3 py-2 text-xs text-success flex items-center justify-between">
             <span className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5" /> Missão concluída{mission?.completed_at ? ` em ${new Date(mission.completed_at).toLocaleString("pt-BR")}` : ""}.</span>
             <Button size="sm" variant="outline" onClick={handleReopen}>
               <RotateCcw className="h-3.5 w-3.5 mr-1.5" /> Reabrir

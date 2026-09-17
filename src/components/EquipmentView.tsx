@@ -25,7 +25,7 @@ import { toast } from "sonner";
 const STATUS_CLASS: Record<string, string> = {
   disponivel: "bg-success/10 text-success",
   em_uso: "bg-warning/10 text-warning-foreground dark:text-warning",
-  manutencao: "bg-orange-500/10 text-orange-700 dark:text-orange-300",
+  manutencao: "bg-warning/10 text-warning",
   baixado: "bg-muted text-muted-foreground line-through",
 };
 
@@ -42,7 +42,7 @@ async function runLabelExport(action: () => Promise<void>, successMsg: string) {
 const STATUS_DOT: Record<string, string> = {
   disponivel: "bg-success",
   em_uso: "bg-warning",
-  manutencao: "bg-orange-500",
+  manutencao: "bg-warning",
   baixado: "bg-muted-foreground/50",
 };
 
@@ -420,7 +420,7 @@ export function EquipmentView() {
                         <div className="flex gap-2.5 mt-1 text-[11px] text-muted-foreground flex-wrap">
                           {g.counts.disponivel > 0 && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-success" />{g.counts.disponivel} disp.</span>}
                           {g.counts.em_uso > 0 && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-warning" />{g.counts.em_uso} em uso</span>}
-                          {g.counts.manutencao > 0 && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-orange-500" />{g.counts.manutencao} manut.</span>}
+                          {g.counts.manutencao > 0 && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-warning" />{g.counts.manutencao} manut.</span>}
                           {g.counts.baixado > 0 && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/50" />{g.counts.baixado} baix.</span>}
                         </div>
                       </div>
@@ -521,7 +521,7 @@ function StatusChip({
     neutral: active ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:bg-accent",
     success: active ? "bg-success text-white border-success" : "bg-success/10 text-success hover:bg-success/15",
     warning: active ? "bg-warning text-warning-foreground border-warning" : "bg-warning/10 text-warning-foreground dark:text-warning hover:bg-warning/15",
-    orange:  active ? "bg-orange-500 text-white border-orange-500" : "bg-orange-500/10 text-orange-600 dark:text-orange-300 hover:bg-orange-500/15",
+    orange:  active ? "bg-warning text-white border-warning" : "bg-warning/10 text-warning hover:bg-warning/15",
     muted:   active ? "bg-muted-foreground text-background border-muted-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80",
   }[tone];
   return (

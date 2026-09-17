@@ -341,10 +341,10 @@ function BoardCard({ idea, lineName, lineColor, subName, authorName, dragging, o
         </div>
       )}
       <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-        {idea.is_pinned && <Pin className="h-3 w-3 text-amber-500 fill-amber-500" />}
+        {idea.is_pinned && <Pin className="h-3 w-3 text-warning fill-warning" />}
         {idea.visibility === "private" && <Lock className="h-3 w-3" />}
         {idea.converted_post_id && (
-          <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-0.5 text-success">
             <Link2 className="h-3 w-3" /> postagem
           </span>
         )}

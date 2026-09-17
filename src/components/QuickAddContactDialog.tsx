@@ -246,7 +246,7 @@ export function QuickAddContactDialog({ open, onOpenChange }: Props) {
                       </div>
                     )}
                     {dups.length > 0 && (
-                      <div className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400 bg-amber-500/10 rounded p-2">
+                      <div className="flex items-start gap-1.5 text-xs text-warning bg-warning/10 rounded p-2">
                         <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                         <span>Parece duplicado com: {dups.slice(0, 3).map((c) => c.name).join(", ")}. Salvar mesmo assim vai criar outro registro.</span>
                       </div>

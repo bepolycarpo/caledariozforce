@@ -19,7 +19,7 @@ export function CalendarLinkBadge({ linked, count = 0, onOpen, className }: Prop
       className={cn(
         "flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-xs",
         linked
-          ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300"
+          ? "border-success/30 bg-success/5 text-success"
           : "border-dashed border-muted-foreground/30 bg-muted/30 text-muted-foreground",
         className,
       )}
@@ -44,7 +44,7 @@ export function CalendarLinkBadge({ linked, count = 0, onOpen, className }: Prop
           size="sm"
           variant="ghost"
           onClick={onOpen}
-          className="h-7 gap-1 text-xs text-emerald-700 hover:text-emerald-800 dark:text-emerald-300"
+          className="h-7 gap-1 text-xs text-success hover:text-success"
         >
           Ver <ExternalLink className="h-3 w-3" />
         </Button>

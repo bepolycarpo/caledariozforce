@@ -86,8 +86,8 @@ export const EVENT_FORMAT_META: Record<EventFormat, { label: string; icon: Lucid
 export const EVENT_STATUS_META: Record<EventStatus, { label: string; className: string; dot: string }> = {
   planejado:    { label: "Planejado",    className: "bg-muted text-muted-foreground",                          dot: "bg-muted-foreground/60" },
   confirmado:   { label: "Confirmado",   className: "bg-sky-500/15 text-sky-700 dark:text-sky-300",            dot: "bg-sky-500" },
-  em_andamento: { label: "Em andamento", className: "bg-amber-500/20 text-amber-800 dark:text-amber-300",      dot: "bg-amber-500" },
-  concluido:    { label: "Concluído",    className: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300", dot: "bg-emerald-500" },
+  em_andamento: { label: "Em andamento", className: "bg-warning/20 text-warning",      dot: "bg-warning" },
+  concluido:    { label: "Concluído",    className: "bg-success/15 text-success", dot: "bg-success" },
   cancelado:    { label: "Cancelado",    className: "bg-destructive/15 text-destructive",                       dot: "bg-destructive" },
 };
 

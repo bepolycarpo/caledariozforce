@@ -84,7 +84,7 @@ export function InstallDialog({ open, onOpenChange }: Props) {
                 </div>
 
                 {p?.isIOS && !p?.isSafari && (
-                  <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-3 text-sm">
+                  <div className="rounded-lg bg-warning/10 border border-warning/30 p-3 text-sm">
                     ⚠️ Você está em outro navegador. Abra este site no <strong>Safari</strong> para instalar
                     (Chrome, Instagram e WhatsApp não instalam PWA no iOS).
                   </div>
