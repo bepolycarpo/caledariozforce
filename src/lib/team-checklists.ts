@@ -54,23 +54,20 @@ export const STATUS_LABELS: Record<ChecklistStatus, string> = {
   not_started: "Não iniciado", in_progress: "Em andamento", waiting_response: "Aguardando resposta",
   delegated: "Delegado", blocked: "Bloqueado", completed: "Concluído",
 };
-export const PRIORITY_LABELS: Record<ChecklistPriority, string> = { low: "Baixa", normal: "Normal", high: "Alta", urgent: "Urgente" };
+export const PRIORITY_LABELS: Record<ChecklistPriority, string> = TASK_PRIORITY_LABEL;
 export const RECURRENCE_LABELS: Record<ChecklistRecurrence, string> = { none: "Não repetir", daily: "Diariamente", weekdays: "Dias úteis", weekly: "Semanalmente", monthly: "Mensalmente", custom: "Personalizado" };
 export const BLOCK_LABELS: Record<ChecklistBlockReason, string> = { creative_block: "Bloqueio criativo", overload: "Sobrecarga", missing_information: "Falta de informação", dependency: "Dependência de outra pessoa", technical_issue: "Problema técnico", unavailability: "Indisponibilidade", other: "Outro" };
 
 export const STATUS_ORDER: ChecklistStatus[] = ["not_started", "in_progress", "waiting_response", "delegated", "blocked", "completed"];
-const PRIORITY_ORDER: Record<ChecklistPriority, number> = { urgent: 0, high: 1, normal: 2, low: 3 };
+const PRIORITY_ORDER: Record<ChecklistPriority, number> = TASK_PRIORITY_ORDER;
 
-export function localDateISO(date = new Date()): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
+export const localDateISO = coreLocalDateISO;
 
 export function isChecklistTaskOverdue(task: ChecklistTask, now = new Date()): boolean {
-  if (task.status === "completed") return false;
   const limit = task.due_at
     ? new Date(task.due_at)
     : new Date(`${task.scheduled_date}T${task.scheduled_time?.slice(0, 5) ?? "23:59"}:00`);
-  return Number.isFinite(limit.getTime()) && limit.getTime() < now.getTime();
+  return isDeadlineOverdue(limit, task.status === "completed", now);
 }
 
 export function filterChecklistTasks(tasks: ChecklistTask[], filter: ChecklistFilter, userId?: string | null): ChecklistTask[] {
