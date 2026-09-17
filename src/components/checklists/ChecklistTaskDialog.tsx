@@ -23,8 +23,12 @@ export function ChecklistTaskDialog({ open, onOpenChange, task, areas, categorie
   const [dueAt, setDueAt] = useState(""); const [priority, setPriority] = useState<ChecklistPriority>("normal"); const [recurrence, setRecurrence] = useState<ChecklistRecurrence>("none");
   const [status, setStatus] = useState<ChecklistStatus>("not_started"); const [note, setNote] = useState(""); const [weekdays, setWeekdays] = useState<number[]>([]); const [saving, setSaving] = useState(false);
 
+  const structureRef = useRef({ areas, categories, checklists, profiles, supporters, defaultAreaId });
+  structureRef.current = { areas, categories, checklists, profiles, supporters, defaultAreaId };
+
   useEffect(() => {
     if (!open) return;
+    const { areas, categories, checklists, profiles, supporters, defaultAreaId } = structureRef.current;
     if (task) {
       const list = checklists.find((c) => c.id === task.checklist_id); const category = categories.find((c) => c.id === list?.category_id);
       setAreaId(category?.area_id ?? ""); setCategoryId(list?.category_id ?? ""); setChecklistId(task.checklist_id); setTitle(task.title); setDescription(task.description ?? ""); setResponsible(task.responsible_id);
