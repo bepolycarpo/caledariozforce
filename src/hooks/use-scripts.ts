@@ -1,40 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { createLogger } from "@/lib/logger";
-
-const logger = createLogger("use-scripts");
+import { useRealtimeCollection } from "@/hooks/use-realtime-collection";
 import type { Script } from "@/lib/scripts";
 
 export function useScripts() {
-  const [scripts, setScripts] = useState<Script[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const load = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("scripts" as any)
-      .select("*")
-      .order("created_at", { ascending: false });
-    if (error) {
-      logger.error("useScripts.load", error);
-      setLoading(false);
-      return;
-    }
-    setScripts((data ?? []) as unknown as Script[]);
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    load();
-    const channel = supabase
-      .channel(`scripts-${crypto.randomUUID()}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "scripts" },
-        () => { load(); },
-      )
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [load]);
+  // Modo "reload": a consulta de roteiros é recarregada a cada evento para
+  // manter a ordenação por criação e eventuais campos derivados.
+  const { rows, loading, reload } = useRealtimeCollection<Script & Record<string, unknown>>({
+    table: "scripts",
+    order: [{ column: "created_at", ascending: false }],
+    mode: "reload",
+  });
 
   const createScript = useCallback(
     async (patch: Partial<Script> & { title: string }) => {
@@ -71,5 +47,12 @@ export function useScripts() {
     if (error) throw error;
   }, []);
 
-  return { scripts, loading, reload: load, createScript, updateScript, deleteScript };
+  return {
+    scripts: rows as Script[],
+    loading,
+    reload,
+    createScript,
+    updateScript,
+    deleteScript,
+  };
 }
