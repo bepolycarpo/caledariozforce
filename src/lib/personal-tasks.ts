@@ -91,19 +91,9 @@ export const PERSONAL_TASK_STATUS_LABEL: Record<PersonalTaskStatus, string> = {
   cancelled: "Cancelada",
 };
 
-export const PERSONAL_TASK_PRIORITY_LABEL: Record<PersonalTaskPriority, string> = {
-  low: "Baixa",
-  normal: "Normal",
-  high: "Alta",
-  urgent: "Urgente",
-};
+export const PERSONAL_TASK_PRIORITY_LABEL = TASK_PRIORITY_LABEL;
 
-const PRIORITY_ORDER: Record<PersonalTaskPriority, number> = {
-  urgent: 0,
-  high: 1,
-  normal: 2,
-  low: 3,
-};
+const PRIORITY_ORDER = TASK_PRIORITY_ORDER;
 
 export function personalTaskStatusLabel(status: PersonalTaskStatus): string {
   return PERSONAL_TASK_STATUS_LABEL[status];
