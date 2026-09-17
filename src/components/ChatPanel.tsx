@@ -94,7 +94,7 @@ export function ChatPanel({ open, onOpenChange, presence, initialUserName, onIni
         <SheetHeader className="p-4 border-b">
           <SheetTitle className="flex items-center gap-2">
             {activeConvId && (
-              <Button
+              <Button aria-label="Voltar"
                 variant="ghost"
                 size="icon"
                 className="h-7 w-7 -ml-1"
