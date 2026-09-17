@@ -13,24 +13,22 @@
  */
 
 import { createLogger } from "@/lib/logger";
+import {
+  TASK_PRIORITIES,
+  TASK_PRIORITY_LABEL,
+  TASK_PRIORITY_WEIGHT,
+  daysOverdueFrom,
+  normalizeTaskPriority,
+  truncateText,
+  type TaskPriority,
+} from "@/lib/task-core";
 
 const log = createLogger("operational-priority");
 
-export type OperationalPriority = "low" | "normal" | "high" | "urgent";
+/** Alias histórico — a fonte da verdade é `TaskPriority` em task-core. */
+export type OperationalPriority = TaskPriority;
 
-export const OPERATIONAL_PRIORITIES: OperationalPriority[] = [
-  "low",
-  "normal",
-  "high",
-  "urgent",
-];
-
-const PRIORITY_LABEL: Record<OperationalPriority, string> = {
-  low: "Baixa",
-  normal: "Normal",
-  high: "Alta",
-  urgent: "Urgente",
-};
+export const OPERATIONAL_PRIORITIES: OperationalPriority[] = TASK_PRIORITIES;
 
 const PRIORITY_DESCRIPTION: Record<OperationalPriority, string> = {
   low: "Pode ser realizada depois de itens mais importantes.",
@@ -39,26 +37,14 @@ const PRIORITY_DESCRIPTION: Record<OperationalPriority, string> = {
   urgent: "Exige ação imediata.",
 };
 
-/** Peso numérico usado para ordenação (maior = mais importante). */
-const PRIORITY_WEIGHT: Record<OperationalPriority, number> = {
-  low: 0,
-  normal: 1,
-  high: 2,
-  urgent: 3,
-};
-
 export function normalizePriority(value: unknown): OperationalPriority {
-  if (typeof value === "string" && (OPERATIONAL_PRIORITIES as string[]).includes(value)) {
-    return value as OperationalPriority;
-  }
-  if (value != null && value !== "") {
-    log.warn("prioridade inválida normalizada para 'normal'", value);
-  }
-  return "normal";
+  return normalizeTaskPriority(value, (invalid) =>
+    log.warn("prioridade inválida normalizada para 'normal'", invalid),
+  );
 }
 
 export function priorityLabel(p: OperationalPriority | string | null | undefined): string {
-  return PRIORITY_LABEL[normalizePriority(p)];
+  return TASK_PRIORITY_LABEL[normalizePriority(p)];
 }
 
 export function priorityDescription(p: OperationalPriority | string | null | undefined): string {
@@ -66,7 +52,7 @@ export function priorityDescription(p: OperationalPriority | string | null | und
 }
 
 export function priorityWeight(p: OperationalPriority | string | null | undefined): number {
-  return PRIORITY_WEIGHT[normalizePriority(p)];
+  return TASK_PRIORITY_WEIGHT[normalizePriority(p)];
 }
 
 export function comparePriority(
@@ -114,9 +100,7 @@ export function clearBlockedFields(): BlockedState {
 
 /** Truncamento seguro para exibição do motivo em UI compacta. */
 export function formatBlockedReason(reason: string | null | undefined, max = 80): string {
-  const s = (reason ?? "").trim();
-  if (s.length <= max) return s;
-  return `${s.slice(0, max - 1)}…`;
+  return truncateText(reason, max);
 }
 
 /* ------------------------------- Ordenação ------------------------------ */
@@ -132,12 +116,7 @@ export interface PendingSortable {
 
 /** Dias de atraso a partir de "YYYY-MM-DD" — 0 se não atrasado ou sem data. */
 export function daysOverdue(date: string | null | undefined, today: string): number {
-  if (!date || date >= today) return 0;
-  // Diferença simples por string funciona para o intervalo típico; conversão só quando precisa.
-  const a = Date.parse(`${date}T00:00:00`);
-  const b = Date.parse(`${today}T00:00:00`);
-  if (Number.isNaN(a) || Number.isNaN(b)) return 0;
-  return Math.max(0, Math.round((b - a) / 86_400_000));
+  return daysOverdueFrom(date, today);
 }
 
 /**

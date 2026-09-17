@@ -3,8 +3,14 @@
  * Onda 6.6.
  */
 
+import {
+  TASK_PRIORITY_LABEL,
+  TASK_PRIORITY_ORDER,
+  type TaskPriority,
+} from "@/lib/task-core";
+
 export type GuildTaskStatus = "pending" | "in_progress" | "completed" | "cancelled";
-export type GuildTaskPriority = "low" | "normal" | "high" | "urgent";
+export type GuildTaskPriority = TaskPriority;
 
 export interface GuildTask {
   id: string;
@@ -36,19 +42,9 @@ export const GUILD_TASK_STATUS_COLOR: Record<GuildTaskStatus, string> = {
   cancelled: "bg-destructive/10 text-destructive/80 border-destructive/30",
 };
 
-export const GUILD_TASK_PRIORITY_LABEL: Record<GuildTaskPriority, string> = {
-  low: "Baixa",
-  normal: "Normal",
-  high: "Alta",
-  urgent: "Urgente",
-};
+export const GUILD_TASK_PRIORITY_LABEL = TASK_PRIORITY_LABEL;
 
-export const GUILD_TASK_PRIORITY_ORDER: Record<GuildTaskPriority, number> = {
-  urgent: 0,
-  high: 1,
-  normal: 2,
-  low: 3,
-};
+export const GUILD_TASK_PRIORITY_ORDER = TASK_PRIORITY_ORDER;
 
 /** Se uma tarefa é acionável pelo membro (pendente ou em andamento). */
 export function isActionable(task: GuildTask): boolean {

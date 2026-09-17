@@ -1,3 +1,5 @@
+import { completionPercent, countBy } from "@/lib/task-core";
+
 export interface OperationalChecklistItem {
   id: string;
   postId: string | null;
@@ -75,14 +77,14 @@ export function sortChecklistItems(items: readonly OperationalChecklistItem[]): 
 
 export function computeChecklistProgress(items: readonly OperationalChecklistItem[]): ChecklistProgress {
   const total = items.length;
-  const completed = items.filter((i) => i.isCompleted).length;
-  const requiredTotal = items.filter((i) => i.isRequired).length;
-  const requiredCompleted = items.filter((i) => i.isRequired && i.isCompleted).length;
+  const completed = countBy(items, (i) => i.isCompleted);
+  const requiredTotal = countBy(items, (i) => i.isRequired);
+  const requiredCompleted = countBy(items, (i) => i.isRequired && i.isCompleted);
   return {
     total,
     completed,
     pending: total - completed,
-    percent: total === 0 ? 0 : Math.round((completed / total) * 100),
+    percent: completionPercent(completed, total),
     requiredTotal,
     requiredCompleted,
     hasRequiredPending: requiredTotal > 0 && requiredCompleted < requiredTotal,
