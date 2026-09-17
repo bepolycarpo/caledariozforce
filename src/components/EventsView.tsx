@@ -171,7 +171,7 @@ export function EventsView({ events, onSelectEvent, onCreate }: Props) {
               <FmtIcon className="h-3 w-3" /> {fmt.label}
             </span>
             {ev.is_free ? (
-              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 font-medium">
+              <span className="inline-flex items-center gap-1 rounded-md bg-success/15 text-success px-1.5 py-0.5 font-medium">
                 Gratuito
               </span>
             ) : ev.price_info ? (

@@ -74,8 +74,8 @@ function DailySummaryBase({ kpis, statusFilter, dateFilter, onToggleStatus, onTo
         value={kpis.done}
         Icon={CircleCheck}
         active={statusFilter === "done"}
-        tint="from-emerald-500/15 to-transparent"
-        accent="text-emerald-600 dark:text-emerald-400"
+        tint="from-success/15 to-transparent"
+        accent="text-success"
         onClick={() => onToggleStatus(statusFilter === "done" ? "all" : "done")}
       />
     </div>

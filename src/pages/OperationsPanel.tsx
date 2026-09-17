@@ -372,8 +372,8 @@ export default function OperationsPanel() {
                   description="A operação está sem alertas que precisam de atenção."
                 />
               ) : (
-                <div className="flex items-center gap-3 rounded-md border bg-amber-500/5 border-amber-500/40 px-3 py-3">
-                  <BellRing className="h-5 w-5 text-amber-600 dark:text-amber-400" aria-hidden />
+                <div className="flex items-center gap-3 rounded-md border bg-warning/5 border-warning/40 px-3 py-3">
+                  <BellRing className="h-5 w-5 text-warning" aria-hidden />
                   <div className="flex-1 min-w-0 text-sm">
                     <p className="font-medium">
                       {alertsCount} novidade{alertsCount === 1 ? "" : "s"} desde a última visita
@@ -406,7 +406,7 @@ export default function OperationsPanel() {
               <div className="space-y-3">
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <IndicatorCell icon={<ClipboardCheck className="h-4 w-4" />} label="Planejados" value={weekly.planned} />
-                  <IndicatorCell icon={<Activity className="h-4 w-4 text-emerald-500" />} label="Concluídos" value={weekly.done} />
+                  <IndicatorCell icon={<Activity className="h-4 w-4 text-success" />} label="Concluídos" value={weekly.done} />
                   <IndicatorCell icon={<Users2 className="h-4 w-4 text-destructive" />} label="Atrasados" value={weekly.overdue} />
                 </div>
                 <div>

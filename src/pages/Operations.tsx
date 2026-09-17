@@ -2,10 +2,11 @@ import { useMemo, useState } from "react";
 import { BackHomeButtons } from "@/components/BackHomeButtons";
 import { Link } from "react-router-dom";
 import {
-  Plus, Filter, X, ArrowLeft, Target, AlertTriangle, User as UserIcon,
+  Plus, Filter, X, ArrowLeft, Target, User as UserIcon,
   Clock, Calendar as CalendarIcon, CheckCircle2, RotateCcw, MoreHorizontal,
   ChevronRight, Trash2, Layers,
 } from "lucide-react";
+import { InlineAlert } from "@/components/ui/inline-alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -33,17 +34,17 @@ const HORIZON_HINT: Record<OpsHorizon, string> = {
 
 const PRIORITY_CLS: Record<OpsPriority, string> = {
   low: "bg-muted text-muted-foreground",
-  normal: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  high: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  normal: "bg-info/15 text-info",
+  high: "bg-warning/15 text-warning",
   urgent: "bg-destructive/15 text-destructive",
 };
 
 const STATUS_DOT: Record<OpsStatus, string> = {
   todo: "bg-muted-foreground/60",
-  in_progress: "bg-sky-500",
-  waiting: "bg-amber-500",
+  in_progress: "bg-info",
+  waiting: "bg-warning",
   blocked: "bg-destructive",
-  done: "bg-emerald-500",
+  done: "bg-success",
   canceled: "bg-muted-foreground/40",
 };
 
@@ -236,10 +237,9 @@ export default function Operations() {
             <AlertDialogDescription>
               A missão será arquivada em <strong>Missões Concluídas</strong>. Você pode reabrir a qualquer momento.
               {pendingTopics > 0 && (
-                <span className="block mt-2 rounded border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 px-2.5 py-1.5 text-xs">
-                  <AlertTriangle className="inline h-3.5 w-3.5 mr-1" />
+                <InlineAlert tone="warning" className="mt-2">
                   Ainda há {pendingTopics} etapa(s) pendente(s) no checklist.
-                </span>
+                </InlineAlert>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -261,8 +261,8 @@ function Counter({ label, value, tone, onClick }: { label: string; value: number
   const toneCls = {
     primary: "border-primary/25 bg-primary/5 text-primary",
     destructive: "border-destructive/30 bg-destructive/5 text-destructive",
-    sky: "border-sky-500/25 bg-sky-500/5 text-sky-700 dark:text-sky-300",
-    emerald: "border-emerald-500/25 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300",
+    sky: "border-info/25 bg-info/5 text-info",
+    emerald: "border-success/25 bg-success/5 text-success",
   }[tone];
   return (
     <button type="button" onClick={onClick} className={`rounded-lg border p-3 text-left ${toneCls} ${onClick ? "hover:shadow-md transition" : "cursor-default"}`}>
@@ -332,7 +332,7 @@ function MissionCard({ mission, onOpen, onComplete, onMove }: {
         <h4 className="font-medium text-sm leading-tight line-clamp-2 group-hover:text-primary transition">{mission.title}</h4>
         <DropdownMenu>
           <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-            <Button size="icon" variant="ghost" className="h-6 w-6 shrink-0"><MoreHorizontal className="h-3.5 w-3.5" /></Button>
+            <Button aria-label="Mais ações" size="icon" variant="ghost" className="h-6 w-6 shrink-0"><MoreHorizontal className="h-3.5 w-3.5" /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
             <DropdownMenuItem onSelect={() => onOpen(mission)}>Abrir</DropdownMenuItem>
@@ -385,7 +385,7 @@ function DoneList({ items, onReopen, onOpen }: { items: OpsMission[]; onReopen: 
         <li key={m.id} className="flex items-center justify-between gap-3 px-3 py-2.5 hover:bg-muted/40 transition">
           <button onClick={() => onOpen(m)} className="min-w-0 text-left flex-1">
             <div className="font-medium text-sm truncate flex items-center gap-2">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+              <CheckCircle2 className="h-3.5 w-3.5 text-success" />
               {m.title}
             </div>
             <div className="text-[11px] text-muted-foreground truncate">

@@ -332,7 +332,7 @@ function YesNoGroup({
               key={it.key}
               className={`flex items-center justify-between gap-3 rounded-md border px-3 py-2 transition ${
                 ans === "yes"
-                  ? "border-emerald-500/40 bg-emerald-500/5"
+                  ? "border-success/40 bg-success/5"
                   : ans === "no"
                   ? "border-destructive/40 bg-destructive/5"
                   : "bg-background/40"
@@ -345,8 +345,8 @@ function YesNoGroup({
                   onClick={() => setAnswer(idx, "yes")}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium transition ${
                     ans === "yes"
-                      ? "bg-emerald-500 text-white"
-                      : "bg-background text-muted-foreground hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300"
+                      ? "bg-success text-white"
+                      : "bg-background text-muted-foreground hover:bg-success/10 hover:text-success dark:hover:text-success"
                   }`}
                   aria-pressed={ans === "yes"}
                 >

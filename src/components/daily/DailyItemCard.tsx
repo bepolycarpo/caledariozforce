@@ -67,13 +67,13 @@ function DailyItemCardBase({
       <div className="absolute top-1.5 right-1.5 flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition" onClick={(e) => e.stopPropagation()}>
         {item.completed ? (
           <Button
-            size="icon" variant="ghost" className="h-7 w-7 text-emerald-600"
+            size="icon" variant="ghost" className="h-7 w-7 text-success"
             aria-label="Desfazer conclusão"
             onClick={(e) => { e.stopPropagation(); onUncomplete(item.id); }}
           ><RotateCcw className="h-3.5 w-3.5" /></Button>
         ) : (
           <Button
-            size="icon" variant="ghost" className="h-7 w-7 text-emerald-700 hover:bg-emerald-500/10"
+            size="icon" variant="ghost" className="h-7 w-7 text-success hover:bg-success/10"
             aria-label="Marcar como concluído"
             onClick={(e) => { e.stopPropagation(); onComplete(item.id); }}
           ><Check className="h-4 w-4" /></Button>
@@ -119,11 +119,11 @@ function DailyItemCardBase({
             {item.is_blocked && <BlockedBadge reason={item.blocked_reason} />}
           </div>
           <h4 className={`font-semibold text-sm leading-tight group-hover:text-primary transition line-clamp-2 ${item.completed ? "line-through text-muted-foreground" : ""}`}>
-            {item.completed && <Check className="inline h-3.5 w-3.5 mr-1 text-emerald-600" />}
+            {item.completed && <Check className="inline h-3.5 w-3.5 mr-1 text-success" />}
             {item.title}
           </h4>
           {item.completed && item.completed_at && (
-            <div className="text-[10px] text-emerald-700 dark:text-emerald-400 mt-0.5">
+            <div className="text-[10px] text-success mt-0.5">
               ✓ Concluído {new Date(item.completed_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
             </div>
           )}
@@ -140,7 +140,7 @@ function DailyItemCardBase({
       </div>
       <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
         <div
-          className={`h-full transition-all ${item.progress >= 100 ? "bg-emerald-500" : status === "overdue" ? "bg-destructive" : "bg-primary"}`}
+          className={`h-full transition-all ${item.progress >= 100 ? "bg-success" : status === "overdue" ? "bg-destructive" : "bg-primary"}`}
           style={{ width: `${item.progress}%` }}
         />
       </div>

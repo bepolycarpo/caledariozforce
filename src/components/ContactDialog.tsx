@@ -163,10 +163,10 @@ export function ContactDialog({ open, onOpenChange, contact, defaultCategory }: 
             <button
               type="button"
               onClick={() => patch("is_favorite", !form.is_favorite)}
-              className="ml-2 text-muted-foreground hover:text-amber-500"
+              className="ml-2 text-muted-foreground hover:text-warning"
               aria-label={form.is_favorite ? "Remover dos favoritos" : "Marcar como favorito"}
             >
-              <Star className={`h-5 w-5 ${form.is_favorite ? "fill-amber-400 text-amber-400" : ""}`} />
+              <Star className={`h-5 w-5 ${form.is_favorite ? "fill-warning text-warning" : ""}`} />
             </button>
           </DialogTitle>
         </DialogHeader>
@@ -351,7 +351,7 @@ export function ContactDialog({ open, onOpenChange, contact, defaultCategory }: 
                       aria-label={`${n} estrela${n > 1 ? "s" : ""}`}
                       className="hover:scale-110 transition"
                     >
-                      <Star className={`h-5 w-5 ${form.rating && n <= form.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`} />
+                      <Star className={`h-5 w-5 ${form.rating && n <= form.rating ? "fill-warning text-warning" : "text-muted-foreground"}`} />
                     </button>
                   ))}
                   {form.rating != null && (

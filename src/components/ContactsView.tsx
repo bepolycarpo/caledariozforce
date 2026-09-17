@@ -139,7 +139,7 @@ export function ContactsView(_: Props) {
           icon={Users2} accent="bg-primary/10 text-primary" />
         <KpiCard active={onlyFavorites} label="Favoritos" value={counts.favorites ?? 0}
           onClick={() => { setOnlyFavorites((v) => !v); }}
-          icon={Star} accent="bg-amber-500/15 text-amber-600 dark:text-amber-400" />
+          icon={Star} accent="bg-warning/15 text-warning" />
         {CATEGORIES.filter((c) => c.value !== "outro").map((c) => (
           <KpiCard
             key={c.value}
@@ -352,7 +352,7 @@ function ContactCard({ contact, onOpen, onEdit, onToggleFavorite, onDelete }: {
   const location = [contact.city, contact.state].filter(Boolean).join(" / ");
 
   const chan: Array<{ href: string; label: string; icon: any; color?: string }> = [];
-  if (contact.whatsapp) chan.push({ href: whatsappUrl(contact.whatsapp), label: "WhatsApp", icon: MessageCircle, color: "text-emerald-600" });
+  if (contact.whatsapp) chan.push({ href: whatsappUrl(contact.whatsapp), label: "WhatsApp", icon: MessageCircle, color: "text-success" });
   if (contact.phone) chan.push({ href: telUrl(contact.phone), label: "Ligar", icon: Phone, color: "text-sky-600" });
   if (contact.email) chan.push({ href: `mailto:${contact.email}`, label: "E-mail", icon: Mail, color: "text-primary" });
   if (contact.instagram) chan.push({ href: instagramUrl(contact.instagram), label: "Instagram", icon: Instagram, color: "text-pink-600" });
@@ -374,14 +374,14 @@ function ContactCard({ contact, onOpen, onEdit, onToggleFavorite, onDelete }: {
           <div className="min-w-0 flex-1">
             <div className="flex items-start gap-1.5">
               <h3 className="font-semibold truncate flex-1">{contact.name}</h3>
-              {contact.is_favorite && <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400 shrink-0 mt-0.5" />}
+              {contact.is_favorite && <Star className="h-3.5 w-3.5 fill-warning text-warning shrink-0 mt-0.5" />}
             </div>
             {contact.nickname && <p className="text-xs text-muted-foreground truncate">{contact.nickname}</p>}
             <div className="mt-1 flex flex-wrap items-center gap-1">
               <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${meta.badge}`}>{meta.label}</Badge>
               {contact.store_type && <span className="text-[11px] text-muted-foreground truncate">· {contact.store_type}</span>}
               {contact.rating != null && (
-                <span className="inline-flex items-center gap-0.5 text-[11px] text-amber-600 dark:text-amber-400">
+                <span className="inline-flex items-center gap-0.5 text-[11px] text-warning">
                   <Star className="h-3 w-3 fill-current" /> {contact.rating}
                 </span>
               )}
@@ -417,7 +417,7 @@ function ContactCard({ contact, onOpen, onEdit, onToggleFavorite, onDelete }: {
         <button type="button" onClick={onToggleFavorite}
           className="ml-auto p-1.5 rounded hover:bg-background"
           title={contact.is_favorite ? "Remover dos favoritos" : "Marcar como favorito"} aria-label="Favorito">
-          <Star className={`h-4 w-4 ${contact.is_favorite ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`} />
+          <Star className={`h-4 w-4 ${contact.is_favorite ? "fill-warning text-warning" : "text-muted-foreground"}`} />
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -466,7 +466,7 @@ function ContactTable({ rows, onOpen, onEdit, onToggleFavorite, onDelete }: {
                       <div className="min-w-0">
                         <p className="font-medium truncate flex items-center gap-1">
                           {c.name}
-                          {c.is_favorite && <Star className="h-3 w-3 fill-amber-400 text-amber-400" />}
+                          {c.is_favorite && <Star className="h-3 w-3 fill-warning text-warning" />}
                         </p>
                         {c.nickname && <p className="text-[11px] text-muted-foreground truncate">{c.nickname}</p>}
                       </div>
@@ -482,7 +482,7 @@ function ContactTable({ rows, onOpen, onEdit, onToggleFavorite, onDelete }: {
                   <td className="px-3 py-2 text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex items-center gap-1">
                       <button className="p-1.5 rounded hover:bg-background" onClick={() => onToggleFavorite(c)} aria-label="Favorito">
-                        <Star className={`h-4 w-4 ${c.is_favorite ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`} />
+                        <Star className={`h-4 w-4 ${c.is_favorite ? "fill-warning text-warning" : "text-muted-foreground"}`} />
                       </button>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>

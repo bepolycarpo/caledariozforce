@@ -147,8 +147,8 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, scriptId,
                     "h-10 w-10 rounded-full flex items-center justify-center border-2 transition-colors",
                     ph.done
                       ? ph.color === "violet" ? "bg-violet-500/15 border-violet-500 text-violet-600 dark:text-violet-400"
-                      : ph.color === "amber" ? "bg-amber-500/15 border-amber-500 text-amber-600 dark:text-amber-400"
-                      : "bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-400"
+                      : ph.color === "amber" ? "bg-warning/15 border-warning text-warning"
+                      : "bg-success/15 border-success text-success"
                       : "bg-muted/50 border-dashed border-muted-foreground/30 text-muted-foreground",
                   )}
                 >
@@ -323,7 +323,7 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, scriptId,
                       </Badge>
                     )}
                     {checked && !notified && (
-                      <Badge variant="outline" className="text-[10px] font-normal text-amber-600 dark:text-amber-400 border-amber-500/40">
+                      <Badge variant="outline" className="text-[10px] font-normal text-warning border-warning/40">
                         pendente
                       </Badge>
                     )}
@@ -391,15 +391,15 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, scriptId,
         <div className="divide-y">
           {/* Gravação */}
           <div className="flex items-start gap-3 p-4">
-            <div className="h-9 w-9 rounded-lg bg-amber-500/10 flex items-center justify-center shrink-0">
-              <VideoIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+            <div className="h-9 w-9 rounded-lg bg-warning/10 flex items-center justify-center shrink-0">
+              <VideoIcon className="h-4 w-4 text-warning" />
             </div>
             <div className="flex-1 min-w-0 text-sm">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-medium">Gravação</span>
                 {value.recording_date && (
                   <Badge variant="secondary" className="text-[10px] gap-1 font-normal">
-                    <CheckCircle2 className="h-3 w-3 text-emerald-500" /> gravado
+                    <CheckCircle2 className="h-3 w-3 text-success" /> gravado
                   </Badge>
                 )}
               </div>
@@ -460,8 +460,8 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, scriptId,
 
           {/* Edição */}
           <div className="flex items-start gap-3 p-4">
-            <div className="h-9 w-9 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0">
-              <Scissors className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <div className="h-9 w-9 rounded-lg bg-success/10 flex items-center justify-center shrink-0">
+              <Scissors className="h-4 w-4 text-success" />
             </div>
             <div className="flex-1 min-w-0">
               <label className="flex items-center gap-2 text-sm cursor-pointer">
@@ -527,7 +527,7 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, scriptId,
               htmlFor={`sc-${it.key}`}
               className={cn(
                 "flex items-center gap-3 px-2 py-2 rounded-lg cursor-pointer transition-colors",
-                it.checked ? "bg-emerald-500/5 hover:bg-emerald-500/10" : "hover:bg-muted/60",
+                it.checked ? "bg-success/5 hover:bg-success/10" : "hover:bg-muted/60",
               )}
             >
               <Checkbox

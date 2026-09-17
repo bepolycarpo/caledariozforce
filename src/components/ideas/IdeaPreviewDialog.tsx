@@ -96,8 +96,8 @@ export function IdeaPreviewDialog({
           ) : null}
 
           {hasPost && (
-            <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm inline-flex items-center gap-2">
-              <Link2 className="h-4 w-4 text-emerald-500" />
+            <div className="rounded-md border border-success/30 bg-success/10 p-3 text-sm inline-flex items-center gap-2">
+              <Link2 className="h-4 w-4 text-success" />
               <span>Ideia vinculada a uma postagem.</span>
             </div>
           )}

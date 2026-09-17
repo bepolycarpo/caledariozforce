@@ -368,7 +368,7 @@ interface SummaryChipProps {
 
 const SummaryChip = memo(function SummaryChip({ label, value, tone = "default", active, onClick }: SummaryChipProps) {
   const toneCls =
-    tone === "danger" ? "text-destructive" : tone === "warning" ? "text-amber-600 dark:text-amber-400" : "text-foreground";
+    tone === "danger" ? "text-destructive" : tone === "warning" ? "text-warning" : "text-foreground";
   return (
     <button
       type="button"

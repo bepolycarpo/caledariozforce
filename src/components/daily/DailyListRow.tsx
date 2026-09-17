@@ -14,7 +14,7 @@ import { PriorityBadge, BlockedBadge } from "@/components/operational";
 const KIND_ICON_CLS: Record<DailyKind, { Icon: typeof Video; tint: string; accent: string }> = {
   production: { Icon: Video, tint: "bg-sky-500/10", accent: "text-sky-600 dark:text-sky-400" },
   script: { Icon: FileText, tint: "bg-violet-500/10", accent: "text-violet-600 dark:text-violet-400" },
-  recording_day: { Icon: ClipboardList, tint: "bg-amber-500/10", accent: "text-amber-600 dark:text-amber-400" },
+  recording_day: { Icon: ClipboardList, tint: "bg-warning/10", accent: "text-warning" },
 };
 
 interface Props {
@@ -64,7 +64,7 @@ function DailyListRowBase({
       </span>
       <div className="hidden sm:flex items-center gap-2 min-w-[100px]">
         <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-          <div className={`h-full ${item.progress >= 100 ? "bg-emerald-500" : status === "overdue" ? "bg-destructive" : "bg-primary"}`} style={{ width: `${item.progress}%` }} />
+          <div className={`h-full ${item.progress >= 100 ? "bg-success" : status === "overdue" ? "bg-destructive" : "bg-primary"}`} style={{ width: `${item.progress}%` }} />
         </div>
         <span className="text-xs text-muted-foreground tabular-nums w-9 text-right">{item.progress}%</span>
       </div>

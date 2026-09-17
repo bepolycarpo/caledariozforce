@@ -52,7 +52,7 @@ export function AskGemini() {
             alt="Tobias"
             className="w-full h-auto object-cover drop-shadow-md transition-transform group-hover:scale-[1.02] group-hover:rotate-[-2deg]"
           />
-          <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-background animate-pulse" />
+          <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-background animate-pulse" />
         </div>
         <div className="px-2.5 py-1 rounded-full bg-primary text-primary-foreground text-[11px] sm:text-xs font-medium shadow-sm group-hover:shadow-md transition-shadow">
           Pergunte ao Tobias
