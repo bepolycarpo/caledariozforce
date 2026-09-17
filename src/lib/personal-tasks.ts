@@ -5,8 +5,19 @@
  * do usuário autenticado. Não há suporte para leitura de outros usuários.
  */
 
+import {
+  TASK_PRIORITY_LABEL,
+  TASK_PRIORITY_ORDER,
+  isDeadlineOverdue,
+  isSameLocalDay,
+  normalizeSearchText,
+  resolveDeadline,
+  startOfLocalDay,
+  type TaskPriority,
+} from "@/lib/task-core";
+
 export type PersonalTaskStatus = "pending" | "completed" | "cancelled";
-export type PersonalTaskPriority = "low" | "normal" | "high" | "urgent";
+export type PersonalTaskPriority = TaskPriority;
 
 export interface PersonalTask {
   id: string;
