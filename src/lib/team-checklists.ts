@@ -92,19 +92,18 @@ export function sortChecklistTasks(tasks: ChecklistTask[], now = new Date()): Ch
 }
 
 export function checklistProgress(tasks: ChecklistTask[]): number {
-  if (!tasks.length) return 0;
-  return Math.round(tasks.filter((task) => task.status === "completed").length / tasks.length * 100);
+  return completionPercent(countBy(tasks, (task) => task.status === "completed"), tasks.length);
 }
 
 export function checklistSummary(tasks: ChecklistTask[], now = new Date()) {
   return {
     total: tasks.length,
-    completed: tasks.filter((t) => t.status === "completed").length,
-    inProgress: tasks.filter((t) => t.status === "in_progress").length,
-    waiting: tasks.filter((t) => t.status === "waiting_response").length,
-    blocked: tasks.filter((t) => t.status === "blocked").length,
-    overdue: tasks.filter((t) => isChecklistTaskOverdue(t, now)).length,
-    delegated: tasks.filter((t) => t.status === "delegated").length,
+    completed: countBy(tasks, (t) => t.status === "completed"),
+    inProgress: countBy(tasks, (t) => t.status === "in_progress"),
+    waiting: countBy(tasks, (t) => t.status === "waiting_response"),
+    blocked: countBy(tasks, (t) => t.status === "blocked"),
+    overdue: countBy(tasks, (t) => isChecklistTaskOverdue(t, now)),
+    delegated: countBy(tasks, (t) => t.status === "delegated"),
   };
 }
 
