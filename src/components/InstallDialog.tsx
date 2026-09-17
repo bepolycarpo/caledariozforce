@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { InlineAlert } from "@/components/ui/inline-alert";
 import { Button } from "@/components/ui/button";
 import { Apple, Share, Plus, Smartphone, CheckCircle2, Download, Chrome } from "lucide-react";
 import { toast } from "sonner";
@@ -84,10 +85,10 @@ export function InstallDialog({ open, onOpenChange }: Props) {
                 </div>
 
                 {p?.isIOS && !p?.isSafari && (
-                  <div className="rounded-lg bg-warning/10 border border-warning/30 p-3 text-sm">
-                    ⚠️ Você está em outro navegador. Abra este site no <strong>Safari</strong> para instalar
+                  <InlineAlert tone="warning" className="text-sm">
+                    Você está em outro navegador. Abra este site no <strong>Safari</strong> para instalar
                     (Chrome, Instagram e WhatsApp não instalam PWA no iOS).
-                  </div>
+                  </InlineAlert>
                 )}
 
                 <ol className="space-y-3">

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { InlineAlert } from "@/components/ui/inline-alert";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -246,10 +247,9 @@ export function QuickAddContactDialog({ open, onOpenChange }: Props) {
                       </div>
                     )}
                     {dups.length > 0 && (
-                      <div className="flex items-start gap-1.5 text-xs text-warning bg-warning/10 rounded p-2">
-                        <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                      <InlineAlert tone="warning">
                         <span>Parece duplicado com: {dups.slice(0, 3).map((c) => c.name).join(", ")}. Salvar mesmo assim vai criar outro registro.</span>
-                      </div>
+                      </InlineAlert>
                     )}
                   </div>
                 );

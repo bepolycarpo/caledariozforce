@@ -6,6 +6,7 @@ import {
   Clock, Calendar as CalendarIcon, CheckCircle2, RotateCcw, MoreHorizontal,
   ChevronRight, Trash2, Layers,
 } from "lucide-react";
+import { InlineAlert } from "@/components/ui/inline-alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -236,10 +237,9 @@ export default function Operations() {
             <AlertDialogDescription>
               A missão será arquivada em <strong>Missões Concluídas</strong>. Você pode reabrir a qualquer momento.
               {pendingTopics > 0 && (
-                <span className="block mt-2 rounded border border-warning/40 bg-warning/10 text-warning px-2.5 py-1.5 text-xs">
-                  <AlertTriangle className="inline h-3.5 w-3.5 mr-1" />
+                <InlineAlert tone="warning" className="mt-2">
                   Ainda há {pendingTopics} etapa(s) pendente(s) no checklist.
-                </span>
+                </InlineAlert>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
