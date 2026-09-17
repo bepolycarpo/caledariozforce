@@ -54,10 +54,10 @@ export function ScriptPicker({ scriptId, onChange, onCopyToCaption }: Props) {
   };
 
   return (
-    <div className="rounded-lg border border-violet-500/30 bg-violet-500/5 p-3 space-y-2">
+    <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-2">
       <div className="flex items-start gap-2">
-        <div className="h-8 w-8 rounded-lg bg-violet-500/15 flex items-center justify-center shrink-0">
-          <FileText className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+        <div className="h-8 w-8 rounded-lg bg-primary/15 flex items-center justify-center shrink-0">
+          <FileText className="h-4 w-4 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
           <Label className="text-sm font-semibold">Roteiro vinculado</Label>

@@ -67,7 +67,7 @@ export function statusBadgeTone(status: IdeaStatus): string {
     case "inbox": return "bg-muted text-muted-foreground";
     case "developing": return "bg-warning/15 text-warning";
     case "ready": return "bg-blue-500/15 text-blue-700 dark:text-blue-300";
-    case "planned": return "bg-violet-500/15 text-violet-700 dark:text-violet-300";
+    case "planned": return "bg-primary/15 text-primary";
     case "produced": return "bg-success/15 text-success";
     case "archived": return "bg-muted/70 text-muted-foreground line-through";
     case "discarded": return "bg-destructive/10 text-destructive line-through";

@@ -167,8 +167,8 @@ export const KIND_META: Record<DailyKind, { label: string; short: string; icon: 
     label: "Roteiro",
     short: "Roteiro",
     icon: FileText,
-    accent: "text-violet-600 dark:text-violet-400",
-    tint: "bg-violet-500/10",
+    accent: "text-primary",
+    tint: "bg-primary/10",
   },
   recording_day: {
     label: "Dia de Gravação",

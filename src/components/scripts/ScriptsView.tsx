@@ -111,8 +111,8 @@ function ScriptCard({ script, onOpen }: { script: Script; onOpen: () => void }) 
       <CardContent className="p-4 space-y-2">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-2 min-w-0">
-            <div className="h-8 w-8 rounded-lg bg-violet-500/15 flex items-center justify-center shrink-0">
-              <FileText className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+            <div className="h-8 w-8 rounded-lg bg-primary/15 flex items-center justify-center shrink-0">
+              <FileText className="h-4 w-4 text-primary" />
             </div>
             <div className="min-w-0">
               <div className="font-semibold text-sm truncate">{script.title}</div>

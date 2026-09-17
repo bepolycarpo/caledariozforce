@@ -130,7 +130,7 @@ export function ContactDetailSheet({ open, onOpenChange, contact, onEdit, onTogg
           {(contact.address || location) && (
             <Section title="Localização">
               {contact.address && <Row icon={MapPin} label="Endereço" value={contact.address} />}
-              {location && <Row icon={MapPin} label="Cidade / UF" value={location} tone="bg-violet-500/10 text-violet-600" />}
+              {location && <Row icon={MapPin} label="Cidade / UF" value={location} tone="bg-primary/10 text-primary" />}
             </Section>
           )}
           {contact.notes && (
