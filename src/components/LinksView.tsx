@@ -166,7 +166,7 @@ export function LinksView() {
                               <div className="flex items-center gap-2 min-w-0">
                                 <span className="text-muted-foreground shrink-0 w-16">Senha</span>
                                 <span className="font-mono truncate flex-1">{isPwVisible ? it.password : "•".repeat(Math.min(12, it.password.length))}</span>
-                                <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => togglePw(it.id)} aria-label={isPwVisible ? "Ocultar senha" : "Ver senha"}>
+                                <Button aria-label="Ocultar" size="icon" variant="ghost" className="h-6 w-6" onClick={() => togglePw(it.id)} aria-label={isPwVisible ? "Ocultar senha" : "Ver senha"}>
                                   {isPwVisible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                                 </Button>
                                 <Button aria-label="Copiar" size="icon" variant="ghost" className="h-6 w-6" onClick={() => copy("Senha", it.password)} aria-label="Copiar senha">
