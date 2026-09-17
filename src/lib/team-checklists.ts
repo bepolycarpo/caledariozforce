@@ -1,4 +1,12 @@
 import type { Database, Json } from "@/integrations/supabase/types";
+import {
+  TASK_PRIORITY_LABEL,
+  TASK_PRIORITY_ORDER,
+  completionPercent,
+  countBy,
+  isDeadlineOverdue,
+  localDateISO as coreLocalDateISO,
+} from "@/lib/task-core";
 
 export type ChecklistArea = Database["public"]["Tables"]["checklist_areas"]["Row"];
 export type ChecklistCategory = Database["public"]["Tables"]["checklist_categories"]["Row"];
