@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { BackHomeButtons } from "@/components/BackHomeButtons";
 import { Link } from "react-router-dom";
 import {
-  Plus, Filter, X, ArrowLeft, Target, AlertTriangle, User as UserIcon,
+  Plus, Filter, X, ArrowLeft, Target, User as UserIcon,
   Clock, Calendar as CalendarIcon, CheckCircle2, RotateCcw, MoreHorizontal,
   ChevronRight, Trash2, Layers,
 } from "lucide-react";
