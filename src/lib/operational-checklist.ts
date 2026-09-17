@@ -1,3 +1,5 @@
+import { completionPercent, countBy } from "@/lib/task-core";
+
 export interface OperationalChecklistItem {
   id: string;
   postId: string | null;
