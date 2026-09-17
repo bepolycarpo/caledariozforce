@@ -1,50 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useRealtimeCollection } from "@/hooks/use-realtime-collection";
 import { supabase } from "@/integrations/supabase/client";
 import type { Contact } from "@/lib/contacts";
 import { toast } from "sonner";
 
 export function useContacts() {
-  const [contacts, setContacts] = useState<Contact[]>([]);
-  const [loading, setLoading] = useState(true);
-  const readyRef = useRef(false);
-
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      const { data, error } = await supabase
-        .from("contacts")
-        .select("*")
-        .order("is_favorite", { ascending: false })
-        .order("name", { ascending: true });
-      if (!mounted) return;
-      if (error) {
-        toast.error("Não foi possível carregar contatos");
-      } else if (data) {
-        setContacts(data as unknown as Contact[]);
-      }
-      setLoading(false);
-      setTimeout(() => { readyRef.current = true; }, 800);
-    })();
-
-    const channel = supabase
-      .channel(`contacts-rt-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "contacts" }, (payload) => {
-        if (payload.eventType === "INSERT") {
-          const c = payload.new as Contact;
-          setContacts((prev) => prev.some((p) => p.id === c.id) ? prev : [c, ...prev]);
-          if (readyRef.current) toast.success(`Novo contato: ${c.name}`);
-        } else if (payload.eventType === "UPDATE") {
-          const c = payload.new as Contact;
-          setContacts((prev) => prev.map((p) => p.id === c.id ? c : p));
-        } else if (payload.eventType === "DELETE") {
-          const c = payload.old as Contact;
-          setContacts((prev) => prev.filter((p) => p.id !== c.id));
-        }
-      })
-      .subscribe();
-
-    return () => { mounted = false; supabase.removeChannel(channel); };
-  }, []);
+  const { rows, loading } = useRealtimeCollection<Contact & Record<string, unknown>>({
+    table: "contacts",
+    order: [
+      { column: "is_favorite", ascending: false },
+      { column: "name", ascending: true },
+    ],
+    insertAt: "start",
+    onInsert: (contact, ready) => {
+      if (ready) toast.success(`Novo contato: ${contact.name}`);
+    },
+    onError: () => toast.error("Não foi possível carregar contatos"),
+  });
 
   async function createContact(input: Omit<Contact, "id" | "created_at" | "updated_at" | "created_by" | "updated_by">) {
     const { data: auth } = await supabase.auth.getUser();
@@ -91,5 +62,13 @@ export function useContacts() {
     return signed.signedUrl;
   }
 
-  return { contacts, loading, createContact, updateContact, deleteContact, toggleFavorite, uploadPhoto };
+  return {
+    contacts: rows as Contact[],
+    loading,
+    createContact,
+    updateContact,
+    deleteContact,
+    toggleFavorite,
+    uploadPhoto,
+  };
 }
