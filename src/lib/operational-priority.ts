@@ -13,24 +13,22 @@
  */
 
 import { createLogger } from "@/lib/logger";
+import {
+  TASK_PRIORITIES,
+  TASK_PRIORITY_LABEL,
+  TASK_PRIORITY_WEIGHT,
+  daysOverdueFrom,
+  normalizeTaskPriority,
+  truncateText,
+  type TaskPriority,
+} from "@/lib/task-core";
 
 const log = createLogger("operational-priority");
 
-export type OperationalPriority = "low" | "normal" | "high" | "urgent";
+/** Alias histórico — a fonte da verdade é `TaskPriority` em task-core. */
+export type OperationalPriority = TaskPriority;
 
-export const OPERATIONAL_PRIORITIES: OperationalPriority[] = [
-  "low",
-  "normal",
-  "high",
-  "urgent",
-];
-
-const PRIORITY_LABEL: Record<OperationalPriority, string> = {
-  low: "Baixa",
-  normal: "Normal",
-  high: "Alta",
-  urgent: "Urgente",
-};
+export const OPERATIONAL_PRIORITIES: OperationalPriority[] = TASK_PRIORITIES;
 
 const PRIORITY_DESCRIPTION: Record<OperationalPriority, string> = {
   low: "Pode ser realizada depois de itens mais importantes.",
@@ -39,26 +37,14 @@ const PRIORITY_DESCRIPTION: Record<OperationalPriority, string> = {
   urgent: "Exige ação imediata.",
 };
 
-/** Peso numérico usado para ordenação (maior = mais importante). */
-const PRIORITY_WEIGHT: Record<OperationalPriority, number> = {
-  low: 0,
-  normal: 1,
-  high: 2,
-  urgent: 3,
-};
-
 export function normalizePriority(value: unknown): OperationalPriority {
-  if (typeof value === "string" && (OPERATIONAL_PRIORITIES as string[]).includes(value)) {
-    return value as OperationalPriority;
-  }
-  if (value != null && value !== "") {
-    log.warn("prioridade inválida normalizada para 'normal'", value);
-  }
-  return "normal";
+  return normalizeTaskPriority(value, (invalid) =>
+    log.warn("prioridade inválida normalizada para 'normal'", invalid),
+  );
 }
 
 export function priorityLabel(p: OperationalPriority | string | null | undefined): string {
-  return PRIORITY_LABEL[normalizePriority(p)];
+  return TASK_PRIORITY_LABEL[normalizePriority(p)];
 }
 
 export function priorityDescription(p: OperationalPriority | string | null | undefined): string {
@@ -66,7 +52,7 @@ export function priorityDescription(p: OperationalPriority | string | null | und
 }
 
 export function priorityWeight(p: OperationalPriority | string | null | undefined): number {
-  return PRIORITY_WEIGHT[normalizePriority(p)];
+  return TASK_PRIORITY_WEIGHT[normalizePriority(p)];
 }
 
 export function comparePriority(
