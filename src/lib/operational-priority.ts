@@ -116,12 +116,7 @@ export interface PendingSortable {
 
 /** Dias de atraso a partir de "YYYY-MM-DD" — 0 se não atrasado ou sem data. */
 export function daysOverdue(date: string | null | undefined, today: string): number {
-  if (!date || date >= today) return 0;
-  // Diferença simples por string funciona para o intervalo típico; conversão só quando precisa.
-  const a = Date.parse(`${date}T00:00:00`);
-  const b = Date.parse(`${today}T00:00:00`);
-  if (Number.isNaN(a) || Number.isNaN(b)) return 0;
-  return Math.max(0, Math.round((b - a) / 86_400_000));
+  return daysOverdueFrom(date, today);
 }
 
 /**
