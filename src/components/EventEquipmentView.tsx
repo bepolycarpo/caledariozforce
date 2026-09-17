@@ -265,7 +265,7 @@ export function EventEquipmentView({ events }: Props) {
                             </div>
                           )}
                         </div>
-                        <Button aria-label="Imprimir etiquetas"
+                        <Button
                           variant="ghost" size="icon"
                           onClick={() => handlePrint(t)}
                           aria-label="Imprimir ficha de saída"
@@ -274,7 +274,7 @@ export function EventEquipmentView({ events }: Props) {
                         >
                           <Printer className="h-4 w-4" />
                         </Button>
-                        <Button aria-label="Excluir"
+                        <Button
                           variant="ghost" size="icon"
                           onClick={() => { if (confirm(`Excluir a equipe "${t.team_name}"?`)) deleteTeam(t.id); }}
                           aria-label="Excluir equipe"
@@ -372,7 +372,7 @@ export function EventEquipmentView({ events }: Props) {
                                         </div>
                                         <div className="text-xs text-muted-foreground">{eq.type} · {statusLabel(eq.status)}</div>
                                       </div>
-                                      <Button aria-label="Remover" variant="ghost" size="icon" onClick={() => unassignEquipment(a.id)} aria-label="Remover" className="h-7 w-7 text-muted-foreground hover:text-destructive">
+                                      <Button variant="ghost" size="icon" onClick={() => unassignEquipment(a.id)} aria-label="Remover" className="h-7 w-7 text-muted-foreground hover:text-destructive">
                                         <X className="h-3.5 w-3.5" />
                                       </Button>
                                     </div>

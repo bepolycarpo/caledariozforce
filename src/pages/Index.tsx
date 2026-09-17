@@ -483,7 +483,7 @@ const Index = () => {
               <Button variant="ghost" size="icon" onClick={openCmd} aria-label="Abrir busca rápida">
                 <Search className="h-5 w-5" />
               </Button>
-              <Button aria-label="Adicionar" size="icon" onClick={() => openNew()} aria-label="Nova postagem" className="rounded-full h-9 w-9 ml-1">
+              <Button size="icon" onClick={() => openNew()} aria-label="Nova postagem" className="rounded-full h-9 w-9 ml-1">
                 <Plus className="h-4 w-4" />
               </Button>
             </div>

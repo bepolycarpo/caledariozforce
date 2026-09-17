@@ -125,7 +125,7 @@ export function OverdueCheckIn({ posts, userName, onOpenPost }: Props) {
                 >
                   <X className="h-3.5 w-3.5 mr-1" /> Não
                 </Button>
-                <Button aria-label="Abrir link"
+                <Button
                   size="icon"
                   variant="ghost"
                   className="h-8 w-8"

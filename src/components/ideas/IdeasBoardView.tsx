@@ -129,7 +129,7 @@ export function IdeasBoardView({ onOpenPost }: Props) {
       >
         <div className="flex items-center justify-between w-full mb-2">
           {strategyOpen && <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Direção editorial</h2>}
-          <Button aria-label="Recolher painel" variant="ghost" size="icon" className="h-7 w-7" onClick={() => setStrategyOpen((v) => !v)} aria-label="Alternar painel">
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setStrategyOpen((v) => !v)} aria-label="Alternar painel">
             {strategyOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeft className="h-4 w-4" />}
           </Button>
         </div>

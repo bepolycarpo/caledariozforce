@@ -638,10 +638,10 @@ function TableView({
                 </td>
                 <td className="px-3 py-2 text-xs text-warning-foreground dark:text-warning">{teamByEquip.get(e.id) ?? ""}</td>
                 <td className="px-3 py-2 text-right">
-                  <Button aria-label="Editar" size="icon" variant="ghost" className="h-7 w-7" onClick={() => onEdit(e)} aria-label="Editar">
+                  <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onEdit(e)} aria-label="Editar">
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
-                  <Button aria-label="Excluir" size="icon" variant="ghost" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => onDelete(e)} aria-label="Excluir">
+                  <Button size="icon" variant="ghost" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => onDelete(e)} aria-label="Excluir">
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </td>

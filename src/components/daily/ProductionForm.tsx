@@ -428,7 +428,7 @@ function ExtraEquipmentList({
                 placeholder="Detalhe"
                 className="w-40 h-8 text-xs"
               />
-              <Button aria-label="Excluir"
+              <Button
                 type="button"
                 size="icon"
                 variant="ghost"

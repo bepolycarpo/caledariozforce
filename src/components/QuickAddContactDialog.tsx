@@ -214,7 +214,7 @@ export function QuickAddContactDialog({ open, onOpenChange }: Props) {
                         <meta.icon className="h-3 w-3 mr-1" /> {meta.label}
                       </Badge>
                       <div className="flex-1" />
-                      <Button aria-label="Excluir" size="icon" variant="ghost" className="h-7 w-7" onClick={() => removeDraft(i)} aria-label="Remover">
+                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => removeDraft(i)} aria-label="Remover">
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     </div>

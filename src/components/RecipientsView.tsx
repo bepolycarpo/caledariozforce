@@ -211,7 +211,7 @@ export function RecipientsView() {
                       aria-label="Ativar/pausar destinatário"
                     />
                   </div>
-                  <Button aria-label="Excluir"
+                  <Button
                     variant="ghost"
                     size="icon"
                     onClick={() => remove(r)}
