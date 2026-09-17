@@ -3,8 +3,14 @@
  * Onda 6.6.
  */
 
+import {
+  TASK_PRIORITY_LABEL,
+  TASK_PRIORITY_ORDER,
+  type TaskPriority,
+} from "@/lib/task-core";
+
 export type GuildTaskStatus = "pending" | "in_progress" | "completed" | "cancelled";
-export type GuildTaskPriority = "low" | "normal" | "high" | "urgent";
+export type GuildTaskPriority = TaskPriority;
 
 export interface GuildTask {
   id: string;
