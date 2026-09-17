@@ -121,34 +121,12 @@ export function validateReminderDate(reminderAt: string | null | undefined): str
   return null;
 }
 
-function startOfLocalDay(d: Date): Date {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-}
-
 export function isPersonalTaskOverdue(task: PersonalTask, now: Date = new Date()): boolean {
-  if (task.status !== "pending" || !task.due_date) return false;
-  const [y, m, d] = task.due_date.split("-").map(Number);
-  if (!y || !m || !d) return false;
-  const due = task.due_time
-    ? new Date(`${task.due_date}T${task.due_time}`)
-    : new Date(y, m - 1, d, 23, 59, 59);
-  return due.getTime() < now.getTime();
+  if (task.status !== "pending") return false;
+  return isDeadlineOverdue(resolveDeadline(task.due_date, task.due_time), false, now);
 }
 
-function isSameLocalDay(dateStr: string | null, ref: Date): boolean {
-  if (!dateStr) return false;
-  const [y, m, d] = dateStr.split("-").map(Number);
-  return (
-    y === ref.getFullYear() && m - 1 === ref.getMonth() && d === ref.getDate()
-  );
-}
-
-function normalize(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-}
+const normalize = normalizeSearchText;
 
 export function searchPersonalTasks(tasks: readonly PersonalTask[], query: string): PersonalTask[] {
   const q = normalize(query.trim());
