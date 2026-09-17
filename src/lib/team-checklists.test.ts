@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checklistProgress, checklistSummary, filterChecklistTasks, isChecklistTaskOverdue } from "@/lib/team-checklists";
+import { checklistProgress, checklistSummary, filterChecklistTasks, groupTasksByRecurrence, isChecklistTaskOverdue } from "@/lib/team-checklists";
 import type { ChecklistTask } from "@/lib/team-checklists";
 
 const task = (patch: Partial<ChecklistTask> = {}) => ({
@@ -23,4 +23,15 @@ describe("team checklists", () => {
     expect(checklistSummary(tasks, new Date("2026-09-16"))).toMatchObject({ total: 2, completed: 1, blocked: 1, overdue: 1 });
   });
   it("filtra tarefas do responsável atual", () => expect(filterChecklistTasks([task(), task({ id: "2", responsible_id: "v" })], "mine", "u")).toHaveLength(1));
+});
+describe("subcategorias de repetição", () => {
+  it("agrupa por diárias, semanais, mensais e sem repetição na ordem correta", () => {
+    const groups = groupTasksByRecurrence([
+      task({ id: "a", recurrence: "monthly" }), task({ id: "b", recurrence: "none" }),
+      task({ id: "c", recurrence: "daily" }), task({ id: "d", recurrence: "weekly" }),
+    ]);
+    expect(groups.map((g) => g.group)).toEqual(["daily", "weekly", "monthly", "once"]);
+    expect(groups.map((g) => g.label)).toEqual(["Diárias", "Semanais", "Mensais", "Sem repetição"]);
+  });
+  it("omite subcategorias vazias", () => expect(groupTasksByRecurrence([task({ recurrence: "daily" })]).map((g) => g.group)).toEqual(["daily"]));
 });
