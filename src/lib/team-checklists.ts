@@ -126,3 +126,16 @@ export function taskRecurrenceGroup(task: ChecklistTask): RecurrenceGroup {
 export function filterByRecurrence(tasks: ChecklistTask[], group: RecurrenceGroup): ChecklistTask[] {
   return group === "all" ? tasks : tasks.filter((task) => taskRecurrenceGroup(task) === group);
 }
+
+const RECURRENCE_SUBGROUP_ORDER: Exclude<RecurrenceGroup, "all">[] = ["daily", "weekly", "monthly", "custom", "once"];
+export const RECURRENCE_SUBGROUP_LABELS: Record<Exclude<RecurrenceGroup, "all">, string> = {
+  daily: "Diárias", weekly: "Semanais", monthly: "Mensais", custom: "Personalizadas", once: "Sem repetição",
+};
+
+export interface RecurrenceSubgroup { group: Exclude<RecurrenceGroup, "all">; label: string; tasks: ChecklistTask[] }
+
+export function groupTasksByRecurrence(tasks: ChecklistTask[]): RecurrenceSubgroup[] {
+  return RECURRENCE_SUBGROUP_ORDER
+    .map((group) => ({ group, label: RECURRENCE_SUBGROUP_LABELS[group], tasks: tasks.filter((task) => taskRecurrenceGroup(task) === group) }))
+    .filter((subgroup) => subgroup.tasks.length > 0);
+}
