@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -23,8 +23,12 @@ export function ChecklistTaskDialog({ open, onOpenChange, task, areas, categorie
   const [dueAt, setDueAt] = useState(""); const [priority, setPriority] = useState<ChecklistPriority>("normal"); const [recurrence, setRecurrence] = useState<ChecklistRecurrence>("none");
   const [status, setStatus] = useState<ChecklistStatus>("not_started"); const [note, setNote] = useState(""); const [weekdays, setWeekdays] = useState<number[]>([]); const [saving, setSaving] = useState(false);
 
+  const structureRef = useRef({ areas, categories, checklists, profiles, supporters, defaultAreaId });
+  structureRef.current = { areas, categories, checklists, profiles, supporters, defaultAreaId };
+
   useEffect(() => {
     if (!open) return;
+    const { areas, categories, checklists, profiles, supporters, defaultAreaId } = structureRef.current;
     if (task) {
       const list = checklists.find((c) => c.id === task.checklist_id); const category = categories.find((c) => c.id === list?.category_id);
       setAreaId(category?.area_id ?? ""); setCategoryId(list?.category_id ?? ""); setChecklistId(task.checklist_id); setTitle(task.title); setDescription(task.description ?? ""); setResponsible(task.responsible_id);
@@ -35,7 +39,8 @@ export function ChecklistTaskDialog({ open, onOpenChange, task, areas, categorie
       const nextArea = defaultAreaId || areas.find((a) => !a.is_archived)?.id || ""; const nextCategory = categories.find((c) => c.area_id === nextArea && !c.is_archived)?.id ?? "";
       setAreaId(nextArea); setCategoryId(nextCategory); setChecklistId(checklists.find((c) => c.category_id === nextCategory && !c.is_archived)?.id ?? ""); setTitle(""); setDescription(""); setResponsible(profiles[0]?.id ?? ""); setSupporterIds([]); setDate(localDateISO()); setTimes([""]); setDueAt(""); setPriority("normal"); setRecurrence("none"); setStatus("not_started"); setNote(""); setWeekdays([]);
     }
-  }, [open, task, areas, categories, checklists, profiles, supporters, defaultAreaId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, task?.id]);
 
   const visibleCategories = useMemo(() => categories.filter((c) => c.area_id === areaId && !c.is_archived), [categories, areaId]);
   const visibleChecklists = useMemo(() => checklists.filter((c) => c.category_id === categoryId && !c.is_archived), [checklists, categoryId]);
