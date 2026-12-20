@@ -8,6 +8,19 @@
 // Sem isso, qualquer pessoa que descobrisse o endereço da função conseguiria
 // disparar resumos e lembretes repetidos para a equipe inteira.
 
+/** Lê o campo `role` de um JWT sem validar a assinatura (o gateway já validou). */
+function jwtRole(token: string): string | null {
+  const parts = token.split('.')
+  if (parts.length !== 3) return null
+  try {
+    const json = atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'))
+    const role = (JSON.parse(json) as { role?: unknown }).role
+    return typeof role === 'string' ? role : null
+  } catch {
+    return null
+  }
+}
+
 function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false
   let diff = 0
@@ -22,6 +35,9 @@ export function isAuthorizedCronCall(req: Request): boolean {
   const auth = req.headers.get('Authorization') ?? ''
   const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : ''
   if (serviceKey && bearer && safeEqual(bearer, serviceKey)) return true
+  // Com verify_jwt = true (config.toml) o gateway do Supabase já conferiu a
+  // assinatura do token; aqui só exigimos que seja um token de serviço.
+  if (bearer && jwtRole(bearer) === 'service_role') return true
 
   const given = req.headers.get('x-cron-secret') ?? ''
   if (cronSecret && given && safeEqual(given, cronSecret)) return true

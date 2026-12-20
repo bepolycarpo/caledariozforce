@@ -10,9 +10,9 @@ project_id = "dbdegsgglguswgfqvdfd"
   [functions.broadcast-overdue-checkin]
     verify_jwt = true
   [functions.send-daily-summary]
-    verify_jwt = false
+    verify_jwt = true
   [functions.send-post-reminders]
-    verify_jwt = false
+    verify_jwt = true
   [functions.send-post-notification]
     verify_jwt = true
   [functions.send-script-invite]
