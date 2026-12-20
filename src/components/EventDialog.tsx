@@ -21,6 +21,7 @@ import {
 } from "@/lib/events";
 import { toast } from "sonner";
 import { localDateISO } from "@/lib/task-core";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 interface Props {
   open: boolean;
@@ -222,7 +223,7 @@ export function EventDialog({ open, onOpenChange, event, defaultDate, defaultUse
 
   const onDelete = async () => {
     if (!event) return;
-    if (!confirm("Excluir este evento definitivamente?")) return;
+    if (!(await confirmDialog("Excluir este evento definitivamente?"))) return;
     try {
       await deleteEvent(event.id);
       toast.success("Evento excluído");

@@ -1,3 +1,4 @@
+import { soundsEnabled } from "@/lib/sound-settings";
 // Sons do chat/gamificação sintetizados via WebAudio (sem asset).
 // Paleta amável, discreta e não-agressiva.
 // - playSoftSend: mensagem ENVIADA — "tap" suave e claro.
@@ -9,6 +10,7 @@ let ctx: AudioContext | null = null;
 
 function getCtx(): AudioContext | null {
   if (typeof window === "undefined") return null;
+  if (!soundsEnabled()) return null; // interruptor geral de sons
   try {
     if (!ctx) {
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Cookie, X } from "lucide-react";
+import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const STORAGE_KEY = "zforce_cookie_consent_v1";
@@ -33,57 +33,26 @@ export function CookieConsent() {
 
   if (!open) return null;
 
+  // Só cookies essenciais: a LGPD não exige aceite para eles. Por isso o aviso
+  // é uma faixa discreta de uma linha, que some ao fechar, em vez de um painel
+  // cobrindo a tela.
   return (
     <div
-      role="dialog"
-      aria-live="polite"
+      role="status"
       aria-label="Aviso de cookies"
-      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-2xl animate-in fade-in slide-in-from-bottom-4"
+      className="fixed bottom-3 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 animate-in fade-in slide-in-from-bottom-2"
     >
-      <div className="rounded-2xl border border-border/60 bg-background/95 p-4 shadow-2xl backdrop-blur-xl sm:p-5">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <Cookie className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div className="flex-1 space-y-2">
-            <h2 className="text-sm font-semibold text-foreground">
-              Nós valorizamos sua privacidade
-            </h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Usamos apenas cookies essenciais para manter sua sessão ativa e o
-              funcionamento do calendário. Não utilizamos rastreadores nem
-              publicidade. Ao continuar, você concorda com nossa{" "}
-              <Link
-                to="/privacidade"
-                className="font-medium text-primary underline-offset-4 hover:underline"
-              >
-                Política de Privacidade
-              </Link>{" "}
-              (LGPD).
-            </p>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <Button size="sm" onClick={accept} className="rounded-full">
-                Entendi e aceitar
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                asChild
-                className="rounded-full"
-              >
-                <Link to="/privacidade">Saber mais</Link>
-              </Button>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={accept}
-            aria-label="Fechar aviso"
-            className="rounded-full p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+      <div className="flex items-center gap-2 rounded-full border border-border/60 bg-background/95 py-1.5 pl-3 pr-1.5 text-xs text-muted-foreground shadow-lg backdrop-blur-xl">
+        <Cookie className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+        <span className="flex-1 leading-snug">
+          Só cookies essenciais, sem rastreadores.{" "}
+          <Link to="/privacidade" className="font-medium text-primary underline-offset-4 hover:underline">
+            Privacidade
+          </Link>
+        </span>
+        <Button size="sm" variant="ghost" onClick={accept} className="h-7 rounded-full px-3 text-xs" aria-label="Fechar aviso de cookies">
+          OK
+        </Button>
       </div>
     </div>
   );

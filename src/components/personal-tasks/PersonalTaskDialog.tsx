@@ -21,6 +21,7 @@ import {
   type PersonalTaskPriority,
   type UpdatePersonalTaskInput,
 } from "@/lib/personal-tasks";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 interface Props {
   open: boolean;
@@ -96,7 +97,7 @@ export function PersonalTaskDialog({ open, onOpenChange, task, onCreate, onUpdat
 
   async function handleDelete() {
     if (!task || !onDelete) return;
-    if (!confirm("Excluir esta tarefa? Essa ação não pode ser desfeita.")) return;
+    if (!(await confirmDialog("Excluir esta tarefa? Essa ação não pode ser desfeita."))) return;
     setSaving(true);
     try {
       await onDelete(task.id);

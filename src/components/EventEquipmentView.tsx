@@ -13,6 +13,7 @@ import { printTeamHandover } from "@/lib/export";
 import { CardsSkeleton } from "@/components/LoadingSkeletons";
 import { toast } from "sonner";
 import { localDateISO } from "@/lib/task-core";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 interface Props {
   events: EventItem[];
@@ -277,7 +278,7 @@ export function EventEquipmentView({ events }: Props) {
                         </Button>
                         <Button
                           variant="ghost" size="icon"
-                          onClick={() => { if (confirm(`Excluir a equipe "${t.team_name}"?`)) deleteTeam(t.id); }}
+                          onClick={async () => { if (await confirmDialog(`Excluir a equipe "${t.team_name}"?`)) deleteTeam(t.id); }}
                           aria-label="Excluir equipe"
                           className="text-muted-foreground hover:text-destructive"
                         >

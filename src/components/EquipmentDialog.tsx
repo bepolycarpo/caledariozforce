@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Trash2, Printer, FileText, Image as ImageIcon } from "lucide-react";
 import { printEquipmentLabel } from "@/lib/equipment-print";
 import { exportEquipmentLabelJpeg, exportEquipmentLabelsPdf } from "@/lib/equipment-export-lazy";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 interface Props {
   open: boolean;
@@ -82,7 +83,7 @@ export function EquipmentDialog({ open, onOpenChange, equipment }: Props) {
 
   async function handleDelete() {
     if (!equipment) return;
-    if (!confirm("Excluir este equipamento?")) return;
+    if (!(await confirmDialog("Excluir este equipamento?"))) return;
     try { await deleteEquipment(equipment.id); toast.success("Excluído."); onOpenChange(false); }
     catch (e: any) { toast.error(e?.message ?? "Erro ao excluir."); }
   }

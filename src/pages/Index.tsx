@@ -77,7 +77,7 @@ import type { DailyItem } from "@/lib/daily";
 import { exportPostsCsv, printPosts } from "@/lib/export";
 import { safeStorage } from "@/lib/safe-storage";
 import { STORAGE_KEYS, APP_EVENTS, dispatchAppEvent } from "@/lib/app-keys";
-import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
+import { BrandLogo } from "@/components/BrandLogo";
 
 // ============================================================
 // Constants & helpers
@@ -94,8 +94,9 @@ type ViewHeader = { title: string; subtitle: string };
 
 function getViewHeader(view: ViewMode, monthLabel: string, weekLabel: string): ViewHeader {
   switch (view) {
-    case "calendar":        return { title: monthLabel,                  subtitle: "Calendário"   };
-    case "week":            return { title: weekLabel,                   subtitle: "Semana"       };
+    // O período (mês/semana) aparece uma vez só, no navegador de datas abaixo.
+    case "calendar":        return { title: "Calendário do mês",         subtitle: "Agenda"       };
+    case "week":            return { title: "Calendário da semana",      subtitle: "Agenda"       };
     case "list":            return { title: "Todas as postagens",        subtitle: "Lista"        };
     case "events":          return { title: "Eventos",                   subtitle: "Eventos"      };
     case "equipment":       return { title: "Equipamentos ZFORCE",       subtitle: "Equipamentos" };
@@ -459,7 +460,7 @@ const Index = () => {
                 <div className="p-5 space-y-5">{renderSidebar(mobileSearchRef)}</div>
               </SheetContent>
             </Sheet>
-            <img src={zforceWordmark.url} alt="ZFORCE" className="h-8 w-auto" />
+            <BrandLogo className="h-8 w-auto" />
             <div className="ml-auto flex items-center gap-0.5">
               <Link
                 to="/"
@@ -557,19 +558,15 @@ const Index = () => {
                     <Button variant="outline" size="icon" aria-label="Anterior" onClick={goPrev} className="rounded-full h-9 w-9">
                       <ChevronLeft className="h-4 w-4" />
                     </Button>
-                    <h2 className="font-display text-2xl md:text-[1.75rem] font-semibold capitalize min-w-[200px] text-center tracking-tight">
+                    <h2 className="font-display text-2xl md:text-[1.75rem] font-bold first-letter:uppercase min-w-[200px] text-center tracking-tight">
                       {view === "week" ? weekLabel : monthLabel}
                     </h2>
                     <Button variant="outline" size="icon" aria-label="Próximo" onClick={goNext} className="rounded-full h-9 w-9">
                       <ChevronRight className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={goToday} className="ml-1 rounded-full">Hoje</Button>
+                    <Button variant="outline" size="sm" onClick={goToday} className="ml-1 rounded-full h-9">Hoje</Button>
                   </>
-                ) : (
-                  <h2 className="font-display text-2xl md:text-[1.75rem] font-semibold capitalize tracking-tight">
-                    {viewHeader.title}
-                  </h2>
-                )}
+                ) : null}
               </div>
 
               {isPostView && (

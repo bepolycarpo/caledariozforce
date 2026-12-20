@@ -1,7 +1,9 @@
+import { soundsEnabled } from "@/lib/sound-settings";
 // Sino curto (uma badalada) via WebAudio — sem asset externo, sem API.
 let ctx: AudioContext | null = null;
 function getCtx(): AudioContext | null {
   if (typeof window === "undefined") return null;
+  if (!soundsEnabled()) return null; // interruptor geral de sons
   try {
     if (!ctx) {
       const AC =

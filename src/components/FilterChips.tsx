@@ -1,7 +1,7 @@
-import { X } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { POST_STATUSES } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 interface Props {
   posts: Post[]; // scope for counts (e.g., current month posts)
@@ -17,6 +17,13 @@ export function FilterChips({ posts, filterStatus, onFilterStatusChange, filterC
     for (const p of posts) m.set(p.status, (m.get(p.status) || 0) + 1);
     return m;
   }, [posts]);
+
+  // Os 10 status ficam recolhidos atrás de um botão: a tela abre limpa e o
+  // calendário sobe. O status escolhido continua visível mesmo recolhido.
+  const [showStatuses, setShowStatuses] = useState(false);
+  const visibleStatuses = showStatuses
+    ? POST_STATUSES
+    : POST_STATUSES.filter((s) => s.value === filterStatus);
 
   const openCount = posts.filter((p) => !p.completed).length;
   const doneCount = posts.filter((p) => p.completed).length;
@@ -44,7 +51,17 @@ export function FilterChips({ posts, filterStatus, onFilterStatusChange, filterC
 
       <span className="mx-1 h-4 w-px bg-border hidden sm:inline-block" />
 
-      {POST_STATUSES.map((s) => {
+      <button
+        type="button"
+        aria-expanded={showStatuses}
+        onClick={() => setShowStatuses((v) => !v)}
+        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-semibold hover:bg-muted/60"
+      >
+        <SlidersHorizontal className="h-3 w-3" /> Status
+        <ChevronDown className={`h-3 w-3 transition-transform ${showStatuses ? "rotate-180" : ""}`} />
+      </button>
+
+      {visibleStatuses.map((s) => {
         const c = counts.get(s.value) || 0;
         const active = filterStatus === s.value;
         return (
@@ -87,7 +104,7 @@ export function FilterChips({ posts, filterStatus, onFilterStatusChange, filterC
 
 function ChipButton({ active, onClick, label, tone }: { active: boolean; onClick: () => void; label: string; tone?: "success" | "warning" }) {
   const toneClass =
-    active && tone === "success" ? "bg-success text-white border-transparent"
+    active && tone === "success" ? "bg-success text-success-foreground border-transparent"
     : active && tone === "warning" ? "bg-primary text-primary-foreground border-transparent"
     : active ? "bg-foreground text-background border-transparent"
     : "border-border hover:bg-muted/60 text-foreground";

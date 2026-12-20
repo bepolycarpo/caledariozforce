@@ -96,7 +96,7 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
             <span className="text-lg font-bold leading-none">{d.day}</span>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-medium capitalize truncate">{weekday}{d.isToday && " · hoje"}</div>
+            <div className="text-sm font-medium first-letter:uppercase truncate">{weekday}{d.isToday && " · hoje"}</div>
             <div className="text-[11px] text-muted-foreground">
               {(() => {
                 const parts: string[] = [];

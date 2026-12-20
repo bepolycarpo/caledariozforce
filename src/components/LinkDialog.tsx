@@ -9,6 +9,7 @@ import { LINK_CATEGORIES, type ImportantLink, type LinkCategory } from "@/lib/li
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Trash2 } from "lucide-react";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 interface Props {
   open: boolean;
@@ -80,7 +81,7 @@ export function LinkDialog({ open, onOpenChange, editing, defaultCategory, onSav
 
   const remove = async () => {
     if (!editing) return;
-    if (!confirm(`Apagar "${editing.label}"?`)) return;
+    if (!(await confirmDialog(`Apagar "${editing.label}"?`))) return;
     const { error } = await supabase.from("important_links" as any).delete().eq("id", editing.id);
     if (error) { toast.error("Não foi possível apagar"); return; }
     toast.success("Apagado");

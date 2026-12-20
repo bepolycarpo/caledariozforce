@@ -241,7 +241,7 @@ export function TodayCommandCenter({
                 </span>
               )}
             </h2>
-            <p className="text-[11px] text-muted-foreground capitalize leading-tight">{nowLabel}</p>
+            <p className="text-[11px] text-muted-foreground first-letter:uppercase leading-tight">{nowLabel}</p>
           </div>
         </div>
 

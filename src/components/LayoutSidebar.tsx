@@ -28,11 +28,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { SoundToggle } from "@/components/SoundToggle";
 import { ProfileBadge } from "@/components/ProfileBadge";
 import { POST_TYPES, POST_STATUSES } from "@/lib/posts";
 import { PLATFORMS } from "@/lib/platforms";
 import type { PresenceUser } from "@/hooks/use-presence";
-import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
+import { BrandLogo } from "@/components/BrandLogo";
 import { AskGemini } from "@/components/AskGemini";
 import { QuickMessagePopover } from "@/components/QuickMessagePopover";
 import { CreateNewMenu, type CreateNewKind } from "@/components/CreateNewMenu";
@@ -113,7 +114,7 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
     <>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <img src={zforceWordmark.url} alt="ZFORCE" className="h-9 w-auto mb-1" />
+          <BrandLogo className="h-9 w-auto mb-1" />
           <p className="sr-only">Agenda ZFORCE — Central de Comando Nerd editorial colaborativo</p>
           <p className="text-[10px] uppercase tracking-[0.18em] text-primary/80 font-bold flex items-center gap-1.5">
             <span className="h-1 w-1 rounded-full bg-primary animate-pulse" /> Central de Comando Nerd
@@ -123,22 +124,6 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
       </div>
 
       <ProfileBadge />
-
-      <div className="flex flex-wrap gap-2">
-        {isAdmin && (
-          <Button asChild variant="outline" size="sm" className="flex-1 justify-start">
-            <Link to="/usuarios"><Shield className="h-4 w-4 mr-1.5" /> Usuários</Link>
-          </Button>
-        )}
-        {isAdmin && (
-          <Button asChild variant="outline" size="sm" className="flex-1 justify-start">
-            <Link to="/alertas"><BellRing className="h-4 w-4 mr-1.5" /> Alertas</Link>
-          </Button>
-        )}
-        <Button variant="outline" size="sm" onClick={onSignOut} className="flex-1 justify-start">
-          <LogOut className="h-4 w-4 mr-1.5" /> Sair
-        </Button>
-      </div>
 
       <SectionLabel>Central</SectionLabel>
 
@@ -411,6 +396,25 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
           />
           <span className="text-xs text-muted-foreground">horas antes (status Agendado) · máx {reminderMax}h</span>
         </div>
+      </div>
+
+      {/* Conta e administração ficam no rodapé: o topo é para criar e navegar. */}
+      <SectionLabel>Conta</SectionLabel>
+      <div className="flex flex-wrap gap-2">
+        {isAdmin && (
+          <Button asChild variant="ghost" size="sm" className="flex-1 justify-start">
+            <Link to="/usuarios"><Shield className="h-4 w-4 mr-1.5" /> Usuários</Link>
+          </Button>
+        )}
+        {isAdmin && (
+          <Button asChild variant="ghost" size="sm" className="flex-1 justify-start">
+            <Link to="/alertas"><BellRing className="h-4 w-4 mr-1.5" /> Alertas</Link>
+          </Button>
+        )}
+        <SoundToggle className="flex-1" />
+        <Button variant="ghost" size="sm" onClick={onSignOut} className="flex-1 justify-start text-muted-foreground hover:text-destructive">
+          <LogOut className="h-4 w-4 mr-1.5" /> Sair
+        </Button>
       </div>
 
       <div className="text-[11px] text-muted-foreground pt-2 border-t">

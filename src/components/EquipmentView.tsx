@@ -21,6 +21,7 @@ import { LabelPrintSettingsDialog } from "@/components/LabelPrintSettingsDialog"
 import { exportEquipmentCsv } from "@/lib/export";
 import { CardsSkeleton } from "@/components/LoadingSkeletons";
 import { toast } from "sonner";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 const STATUS_CLASS: Record<string, string> = {
   disponivel: "bg-success/10 text-success",
@@ -150,7 +151,7 @@ export function EquipmentView() {
   }
 
   async function handleDelete(e: Equipment) {
-    if (!confirm(`Excluir o equipamento "${e.name}" (#${e.number})?`)) return;
+    if (!(await confirmDialog(`Excluir o equipamento "${e.name}" (#${e.number})?`))) return;
     try { await deleteEquipment(e.id); toast.success("Equipamento excluído."); }
     catch (err: any) { toast.error(err?.message ?? "Erro ao excluir."); }
   }

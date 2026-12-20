@@ -13,6 +13,7 @@ import {
   type OperationalComment,
   type TimelineEntry,
 } from "@/lib/operational-timeline";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 interface Props {
   postId?: string | null;
@@ -127,7 +128,7 @@ export function OperationalTimeline({ postId, dailyItemId, className }: Props) {
   }
 
   async function handleRemove(id: string) {
-    if (!confirm("Remover este comentário?")) return;
+    if (!(await confirmDialog("Remover este comentário?"))) return;
     try {
       await removeComment(id);
       toast.success("Comentário removido.");

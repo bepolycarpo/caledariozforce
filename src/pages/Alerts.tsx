@@ -18,6 +18,7 @@ import AutomationsTab from "@/components/alerts/AutomationsTab";
 import { HelpButton } from "@/components/help";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 type Priority = "baixa" | "normal" | "alta" | "urgente";
 
@@ -208,7 +209,7 @@ function TemplatesTab() {
   };
 
   const remove = async (id: string) => {
-    if (!confirm("Excluir este modelo?")) return;
+    if (!(await confirmDialog("Excluir este modelo?"))) return;
     const { error } = await supabase.from("alert_templates").delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
     toast.success("Modelo excluído");

@@ -10,6 +10,7 @@ import { CATEGORIES, STORE_TYPE_SUGGESTIONS, type Contact, type ContactCategory 
 import { useContacts } from "@/hooks/use-contacts";
 import { toast } from "sonner";
 import { Loader2, Star, Trash2, Upload, X } from "lucide-react";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 interface Props {
   open: boolean;
@@ -149,7 +150,7 @@ export function ContactDialog({ open, onOpenChange, contact, defaultCategory }: 
 
   async function handleDelete() {
     if (!contact) return;
-    if (!confirm(`Excluir contato "${contact.name}"?`)) return;
+    if (!(await confirmDialog(`Excluir contato "${contact.name}"?`))) return;
     try { await deleteContact(contact.id); toast.success("Contato excluído."); onOpenChange(false); }
     catch (e: any) { toast.error(e?.message ?? "Erro ao excluir."); }
   }

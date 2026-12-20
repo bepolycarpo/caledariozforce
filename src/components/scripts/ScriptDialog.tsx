@@ -11,6 +11,7 @@ import { ScriptViewer } from "./ScriptViewer";
 import { RichTextEditor } from "./RichTextEditor";
 import { useAuth } from "@/hooks/use-auth";
 import { createLogger } from "@/lib/logger";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 const logger = createLogger("script-dialog");
 
@@ -121,7 +122,7 @@ export function ScriptDialog({ open, onOpenChange, script, onSave, onDelete }: P
 
   async function handleDelete() {
     if (!script || !onDelete) return;
-    if (!confirm("Apagar este roteiro? Esta ação não pode ser desfeita.")) return;
+    if (!(await confirmDialog("Apagar este roteiro? Esta ação não pode ser desfeita."))) return;
     try {
       await onDelete(script.id);
       toast.success("Roteiro apagado");

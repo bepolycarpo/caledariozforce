@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useOperationalChecklist } from "@/hooks/use-operational-checklist";
 import { summarizeChecklistProgress, type OperationalChecklistItem } from "@/lib/operational-checklist";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 interface Props {
   postId?: string | null;
@@ -91,7 +92,7 @@ export function OperationalChecklist({ postId, dailyItemId, readOnly = false, cl
   }
 
   async function handleRemove(item: OperationalChecklistItem) {
-    if (item.isCompleted && !confirm("Remover esta etapa concluída?")) return;
+    if (item.isCompleted && !(await confirmDialog("Remover esta etapa concluída?"))) return;
     try {
       await removeItem(item.id);
     } catch (e) {

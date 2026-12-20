@@ -21,6 +21,7 @@ import {
   Users2, X, Youtube,
 } from "lucide-react";
 import { localDateISO } from "@/lib/task-core";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 interface Props { defaultUserName?: string; }
 
@@ -301,7 +302,7 @@ export function ContactsView(_: Props) {
 }
 
 async function confirmDelete(c: Contact, del: (id: string) => Promise<void>) {
-  if (!confirm(`Excluir contato "${c.name}"?`)) return;
+  if (!(await confirmDialog(`Excluir contato "${c.name}"?`))) return;
   try { await del(c.id); } catch (e: any) { alert(e?.message ?? "Erro ao excluir."); }
 }
 

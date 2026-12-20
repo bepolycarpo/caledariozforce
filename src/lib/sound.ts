@@ -1,8 +1,10 @@
+import { soundsEnabled } from "@/lib/sound-settings";
 // Tocador de "ding" leve usando WebAudio — sem precisar de arquivo de áudio.
 let ctx: AudioContext | null = null;
 
 function getCtx(): AudioContext | null {
   if (typeof window === "undefined") return null;
+  if (!soundsEnabled()) return null; // interruptor geral de sons
   if (!ctx) {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;

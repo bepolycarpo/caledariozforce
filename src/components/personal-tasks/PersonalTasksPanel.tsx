@@ -14,6 +14,7 @@ import {
   type PersonalTask,
   type PersonalTaskFilter,
 } from "@/lib/personal-tasks";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 const FILTERS: { value: PersonalTaskFilter; label: string }[] = [
   { value: "pending", label: "Pendentes" },
@@ -64,7 +65,7 @@ export function PersonalTasksPanel() {
   }
 
   async function handleDelete(task: PersonalTask) {
-    if (!confirm("Excluir esta tarefa?")) return;
+    if (!(await confirmDialog("Excluir esta tarefa?"))) return;
     try {
       await deleteTask(task.id);
       toast({ title: "Tarefa excluída" });

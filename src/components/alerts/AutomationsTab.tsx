@@ -21,6 +21,7 @@ import {
   renderTemplate, SAMPLE_VARS, triggerLabel, audienceLabel, channelLabel,
   type TriggerType, type AudienceType, type Channel, type AutomationStatus,
 } from "@/lib/automations";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 interface Template { id: string; name: string; title: string; message: string; priority: string }
 interface Automation {
@@ -93,7 +94,7 @@ export default function AutomationsTab() {
   };
 
   const remove = async (id: string) => {
-    if (!confirm("Excluir esta automação? O histórico de execuções também será removido.")) return;
+    if (!(await confirmDialog("Excluir esta automação? O histórico de execuções também será removido."))) return;
     const { error } = await supabase.from("alert_automations").delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
     toast.success("Automação excluída");

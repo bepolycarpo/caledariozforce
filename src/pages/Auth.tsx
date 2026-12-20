@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
-import zforceWordmark from "@/assets/zforce-wordmark.png.asset.json";
+import { BrandLogo } from "@/components/BrandLogo";
 import zforceBrasao from "@/assets/zforce-brasao.jpg.asset.json";
 import loginBg from "@/assets/login-bg.png.asset.json";
 
@@ -165,7 +165,7 @@ export default function Auth() {
           <div className="flex justify-center">
             <img src={zforceBrasao.url} alt="" aria-hidden className="h-16 w-16 rounded-full object-cover ring-2 ring-primary/30 shadow-lg" />
           </div>
-          <img src={zforceWordmark.url} alt="ZFORCE" className="h-10 w-auto mx-auto" />
+          <BrandLogo className="h-10 w-auto mx-auto" />
           <h1 className="sr-only">Calendário ZFORCE</h1>
           <p className="text-sm text-muted-foreground">Acesse o calendário editorial</p>
         </div>

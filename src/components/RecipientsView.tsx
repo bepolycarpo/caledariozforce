@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { BarChart3, Mail, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { confirmDialog } from "@/components/ConfirmHost";
 
 type Recipient = {
   id: string;
@@ -87,7 +88,7 @@ export function RecipientsView() {
   };
 
   const remove = async (r: Recipient) => {
-    if (!confirm(`Remover ${r.email}?`)) return;
+    if (!(await confirmDialog(`Remover ${r.email}?`))) return;
     const { error } = await supabase
       .from("notification_recipients")
       .delete()
