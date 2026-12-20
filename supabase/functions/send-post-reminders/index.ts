@@ -3,7 +3,6 @@
 // or with status "Publicado".
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
-import { isAuthorizedCronCall, unauthorizedResponse } from '../_shared/cron-auth.ts'
 import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
 
 // Recipients are loaded dynamically from notification_recipients table.
@@ -40,7 +39,6 @@ function scheduledUtc(p: Post): Date | null {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
-  if (!isAuthorizedCronCall(req)) return unauthorizedResponse(corsHeaders)
 
   const url = Deno.env.get('SUPABASE_URL')!
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
