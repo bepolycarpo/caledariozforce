@@ -23,7 +23,6 @@ const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword.tsx"));
 const Users = lazy(() => import("./pages/Users.tsx"));
 const Profile = lazy(() => import("./pages/Profile.tsx"));
-const Alerts = lazy(() => import("./pages/Alerts.tsx"));
 const EmailsDashboard = lazy(() => import("./pages/EmailsDashboard.tsx"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent.tsx"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy.tsx"));
@@ -76,7 +75,7 @@ const App = () => (
                 <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
                 <Route path="/usuarios" element={<ProtectedRoute requireAdmin><Users /></ProtectedRoute>} />
                 <Route path="/perfil" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-                <Route path="/alertas" element={<ProtectedRoute requireAdmin><Alerts /></ProtectedRoute>} />
+                <Route path="/alertas" element={<Navigate to="/painel" replace />} />
                 <Route path="/emails" element={<ProtectedRoute requireAdmin><EmailsDashboard /></ProtectedRoute>} />
                 <Route path="/privacidade" element={<PrivacyPolicy />} />
                 <Route path="/checklists/*" element={<Navigate to="/operacoes" replace />} />

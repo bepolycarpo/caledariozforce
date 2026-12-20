@@ -66,7 +66,6 @@ export function SidebarRail({
   if (isAdmin) {
     items.push(
       { label: "Usuários", icon: Shield, to: "/usuarios" },
-      { label: "Alertas", icon: BellRing, to: "/alertas" },
     );
   }
 

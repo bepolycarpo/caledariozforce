@@ -97,9 +97,10 @@ export default function OperationsPanel() {
   /* ---------- Callbacks estáveis ---------- */
   const goHome = useCallback(() => navigate("/"), [navigate]);
   const goAlerts = useCallback(() => {
-    if (isAdmin) navigate("/alertas");
-    else toast.info("Alertas centralizados estão disponíveis para administradores.");
-  }, [navigate, isAdmin]);
+    document
+      .querySelector('[data-help-id="operations-alerts"]')
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   const handleCreate = useCallback((_kind: CreateNewKind) => {
     // Os fluxos de criação vivem na home; navegamos para lá para reutilizá-los.
@@ -144,7 +145,7 @@ export default function OperationsPanel() {
             hint="Novidades ainda não lidas: novos posts publicados por outras pessoas na sessão."
             tone={kpis.alerts > 0 ? "warning" : "default"}
             onClick={goAlerts}
-            ariaLabel="Abrir Central de Alertas"
+            ariaLabel="Ver alertas"
           />
         </section>
 
@@ -356,13 +357,6 @@ export default function OperationsPanel() {
               helpId="operations-alerts"
               title="Alertas"
               description="Novidades e itens que precisam de atenção imediata."
-              action={
-                isAdmin ? (
-                  <Button variant="ghost" size="sm" asChild aria-label="Abrir Central de Alertas">
-                    <Link to="/alertas">Central de alertas <ArrowRight className="h-3.5 w-3.5 ml-1" /></Link>
-                  </Button>
-                ) : undefined
-              }
             >
               {alertsCount === 0 ? (
                 <OperationsEmptyState
