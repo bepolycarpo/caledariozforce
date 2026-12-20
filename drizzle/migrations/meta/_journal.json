@@ -8,6 +8,13 @@
       "when": 1797799894323,
       "tag": "0000_fix_checklist_occurrence_supporters",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797806155070,
+      "tag": "0001_link_checklist_items_to_events_and_open_mission_reading",
+      "breakpoints": true
     }
   ]
 }

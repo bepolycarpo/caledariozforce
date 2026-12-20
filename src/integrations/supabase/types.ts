@@ -1774,6 +1774,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           daily_item_id: string | null
+          event_id: string | null
           id: string
           is_completed: boolean
           is_required: boolean
@@ -1789,6 +1790,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           daily_item_id?: string | null
+          event_id?: string | null
           id?: string
           is_completed?: boolean
           is_required?: boolean
@@ -1803,6 +1805,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           daily_item_id?: string | null
+          event_id?: string | null
           id?: string
           is_completed?: boolean
           is_required?: boolean
@@ -1817,6 +1820,13 @@ export type Database = {
             columns: ["daily_item_id"]
             isOneToOne: false
             referencedRelation: "daily_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "operational_checklist_items_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
             referencedColumns: ["id"]
           },
           {
