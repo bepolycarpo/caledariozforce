@@ -1,6 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { requireApprovedUser } from "../_shared/user-auth.ts";
 
 const VAPID_PUBLIC = Deno.env.get("VAPID_PUBLIC_KEY")!;
 const VAPID_PRIVATE = Deno.env.get("VAPID_PRIVATE_KEY")!;
@@ -33,6 +34,8 @@ const ALLOWED_PREFS = new Set([
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const caller = await requireApprovedUser(req, corsHeaders, { allowService: true });
+  if (caller instanceof Response) return caller;
   try {
     const payload = (await req.json()) as Body;
     const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
