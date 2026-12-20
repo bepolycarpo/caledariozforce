@@ -35,7 +35,6 @@ import { POST_TYPES, POST_STATUSES } from "@/lib/posts";
 import { PLATFORMS } from "@/lib/platforms";
 import type { PresenceUser } from "@/hooks/use-presence";
 import { BrandLogo } from "@/components/BrandLogo";
-import { AskGemini } from "@/components/AskGemini";
 import { QuickMessagePopover } from "@/components/QuickMessagePopover";
 import { CreateNewMenu, type CreateNewKind } from "@/components/CreateNewMenu";
 
@@ -233,10 +232,6 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
         )}
       </div>
 
-      <div className="py-1">
-        <AskGemini />
-      </div>
-
       <SectionLabel>Equipe</SectionLabel>
       <div className="space-y-2">
 
@@ -405,11 +400,6 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
         {isAdmin && (
           <Button asChild variant="ghost" size="sm" className="flex-1 justify-start">
             <Link to="/usuarios"><Shield className="h-4 w-4 mr-1.5" /> Usuários</Link>
-          </Button>
-        )}
-        {isAdmin && (
-          <Button asChild variant="ghost" size="sm" className="flex-1 justify-start">
-            <Link to="/alertas"><BellRing className="h-4 w-4 mr-1.5" /> Alertas</Link>
           </Button>
         )}
         <SoundToggle className="flex-1" />

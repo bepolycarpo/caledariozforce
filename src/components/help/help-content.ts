@@ -98,24 +98,6 @@ export const HELP_TOPICS: HelpTopic[] = [
     version: 1,
   },
   {
-    id: "alerts",
-    title: "Ajuda — Central de Alertas",
-    description: "Acompanhe avisos automáticos e manuais que precisam de atenção.",
-    quickStart: [
-      "Confira os alertas ativos.",
-      "Abra um alerta para entender sua origem.",
-      "Execute a ação recomendada.",
-      "Consulte o histórico quando necessário.",
-    ],
-    faq: [
-      {
-        question: "Quem recebe os alertas automáticos?",
-        answer: "Depende de cada automação. Verifique a aba Automações para ver os destinatários configurados.",
-      },
-    ],
-    version: 1,
-  },
-  {
     id: "events",
     title: "Ajuda — Eventos",
     description: "Planeje e acompanhe eventos, coberturas e suas informações operacionais.",
@@ -588,33 +570,6 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         question: "Posso comentar antes de salvar o item?",
         answer: "Não. Salve o item primeiro — comentários e histórico ficam vinculados ao registro salvo.",
-      },
-    ],
-    version: 1,
-  },
-  {
-    id: "tarefas-da-guilda",
-    title: "Ajuda — Tarefas da equipe",
-    description: "Delegue missões da equipe e ganhe XP ao concluir.",
-    quickStart: [
-      "Membros veem apenas as tarefas atribuídas a eles.",
-      "Use os botões Iniciar / Concluir para atualizar o status.",
-      "Cada conclusão gera XP; acesse o app todo dia para ganhar +10 XP e manter sequência.",
-      "Mestres podem criar, editar, cancelar e excluir tarefas.",
-    ],
-    faq: [
-      {
-        question: "Quem pode criar tarefas?",
-        answer: "Apenas quem tem o papel Mestre ou Administrador.",
-      },
-      {
-        question: "Como funciona o XP diário?",
-        answer:
-          "Ao abrir o app pela primeira vez no dia, você recebe +10 XP automaticamente e sua sequência aumenta em 1. Faltar um dia reinicia a sequência.",
-      },
-      {
-        question: "Perco XP se cancelar uma tarefa?",
-        answer: "Não. Apenas conclusões geram XP — cancelamentos são neutros.",
       },
     ],
     version: 1,
