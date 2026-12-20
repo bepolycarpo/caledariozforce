@@ -10,6 +10,29 @@ interface PostSummary {
   status?: string
 }
 
+interface NotPosted {
+  title: string
+  date: string
+  owner?: string | null
+  status?: string
+}
+
+interface Bottleneck {
+  label: string
+  limitDays: number
+  count: number
+  overLimit: number
+  avgDays: number
+  owners: string[]
+  oldest: { title: string; days: number; owner: string | null }[]
+}
+
+const fmtDate = (iso: string) => {
+  const [, m, d] = iso.split('-')
+  return d && m ? `${d}/${m}` : iso
+}
+const fmtDays = (n: number) => (n < 1 ? 'menos de 1 dia' : `${String(n).replace('.', ',')} ${n === 1 ? 'dia' : 'dias'}`)
+
 interface Props {
   displayName?: string
   dateLabel?: string
@@ -18,6 +41,8 @@ interface Props {
   reviews?: PostSummary[]
   overdueCount?: number
   totalToday?: number
+  notPosted?: NotPosted[]
+  bottlenecks?: Bottleneck[]
 }
 
 const DailySummary = ({
@@ -28,8 +53,10 @@ const DailySummary = ({
   reviews = [],
   overdueCount = 0,
   totalToday = 0,
+  notPosted = [],
+  bottlenecks = [],
 }: Props) => {
-  const nothing = posts.length === 0 && recordings.length === 0 && reviews.length === 0 && overdueCount === 0
+  const nothing = posts.length === 0 && recordings.length === 0 && reviews.length === 0 && overdueCount === 0 && bottlenecks.length === 0
   return (
     <EmailLayout
       preview={
@@ -74,13 +101,51 @@ const DailySummary = ({
                     {overdueCount}
                   </div>
                   <div style={{ fontSize: 11, color: '#7A7290', letterSpacing: 1, textTransform: 'uppercase', fontWeight: 600 }}>
-                    Atrasadas
+                    Não postadas
                   </div>
                 </td>
               </tr>
             </tbody>
           </table>
         </Section>
+      )}
+
+      {notPosted.length > 0 && (
+        <>
+          <Text style={{ ...styles.h2, marginTop: 4, color: '#B91C1C' }}>🚨 Não foi postado</Text>
+          <Text style={{ ...styles.row, marginTop: 0 }}>
+            {overdueCount} {overdueCount === 1 ? 'conteúdo passou' : 'conteúdos passaram'} da data e não {overdueCount === 1 ? 'foi finalizado' : 'foram finalizados'}.
+            {overdueCount > notPosted.length ? ` Os ${notPosted.length} mais recentes:` : ''}
+          </Text>
+          <Section style={{ ...styles.card, borderLeft: '4px solid #B91C1C' }}>
+            {notPosted.map((p, i) => (
+              <div key={i}>
+                {i > 0 ? <Hr style={styles.hr} /> : null}
+                <Text style={styles.rowLabel}>Era para {fmtDate(p.date)} · {p.status ?? '—'}{p.owner ? ` · ${p.owner}` : ''}</Text>
+                <Text style={styles.row}><strong>{p.title}</strong></Text>
+              </div>
+            ))}
+          </Section>
+        </>
+      )}
+
+      {bottlenecks.length > 0 && (
+        <>
+          <Text style={styles.h2}>⏳ Gargalos de produção</Text>
+          {bottlenecks.map((b, i) => (
+            <Section key={i} style={{ ...styles.card, borderLeft: '4px solid #FF2E9A' }}>
+              <Text style={{ ...styles.row, marginTop: 0 }}>
+                <strong>{b.label}</strong>: {b.overLimit} de {b.count} passaram do limite de {fmtDays(b.limitDays)} · parados há {fmtDays(b.avgDays)} em média
+              </Text>
+              <Text style={styles.rowLabel}>Responsáveis: {b.owners.join(', ')}</Text>
+              {b.oldest.map((o, j) => (
+                <Text key={j} style={{ ...styles.row, margin: '2px 0' }}>
+                  • {o.title} · {fmtDays(o.days)}{o.owner ? ` · ${o.owner}` : ''}
+                </Text>
+              ))}
+            </Section>
+          ))}
+        </>
       )}
 
       {posts.length > 0 && (
@@ -143,10 +208,12 @@ export const template = {
   subject: (d: any) => {
     const total = d?.totalToday ?? 0
     const overdue = d?.overdueCount ?? 0
-    if (!total && !overdue) return `☀️ ${d?.dateLabel ?? 'Hoje'} · dia leve na ZFORCE`
+    const gargalos = Array.isArray(d?.bottlenecks) ? d.bottlenecks.length : 0
+    if (!total && !overdue && !gargalos) return `☀️ ${d?.dateLabel ?? 'Hoje'} · dia leve na ZFORCE`
     const parts: string[] = []
-    if (total) parts.push(`${total} postagem${total > 1 ? 's' : ''}`)
-    if (overdue) parts.push(`${overdue} atrasada${overdue > 1 ? 's' : ''}`)
+    if (total) parts.push(`${total} ${total > 1 ? 'postagens' : 'postagem'}`)
+    if (overdue) parts.push(`${overdue} não postada${overdue > 1 ? 's' : ''}`)
+    if (gargalos) parts.push(`gargalo em ${d.bottlenecks[0].label}`)
     return `☀️ ${d?.dateLabel ?? 'Hoje'} · ${parts.join(' · ')}`
   },
   displayName: 'Resumo diário',
@@ -161,5 +228,11 @@ export const template = {
     ],
     recordings: [{ title: 'Podcast #12 · gravação', status: 'Gravando', owner: 'Estúdio' }],
     reviews: [{ title: 'Vídeo YouTube fim de semana', owner: 'Maria' }],
+    notPosted: [{ title: 'Cosplay Geek Festival', date: '2026-12-18', owner: 'Markim', status: 'Para Editar' }],
+    bottlenecks: [{
+      label: 'Para Editar', limitDays: 3, count: 13, overLimit: 13, avgDays: 64.1,
+      owners: ['Markim', 'BêPolycarpo', 'Sem responsável'],
+      oldest: [{ title: 'Entrevista Velvette', days: 95.8, owner: 'Markim' }],
+    }],
   },
 } satisfies TemplateEntry
