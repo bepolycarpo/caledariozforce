@@ -136,9 +136,6 @@ vi.mock("@/components/ViewSelector", () => ({
 vi.mock("@/components/OnboardingTip", () => ({
   OnboardingTip: () => null,
 }));
-vi.mock("@/components/rpg/MissionsHomeBanner", () => ({
-  MissionsHomeBanner: () => null,
-}));
 vi.mock("@/components/TodayCommandCenter", () => ({
   TodayCommandCenter: () => <div data-testid="today-cmd" />,
 }));
@@ -217,9 +214,6 @@ vi.mock("@/components/LinkDialog", () => ({ LinkDialog: makeDialogStub("link-dia
 vi.mock("@/components/ChatPanel", () => ({ ChatPanel: makeDialogStub("chat-panel") }));
 vi.mock("@/components/CommandPalette", () => ({
   CommandPalette: makeDialogStub("command-palette"),
-}));
-vi.mock("@/components/rpg/MissionAlertDialog", () => ({
-  MissionAlertDialog: () => null,
 }));
 
 // Utilitários de storage/AppEvents — usar reais é seguro (não tocam rede)

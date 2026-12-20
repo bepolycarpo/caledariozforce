@@ -1,11 +1,9 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
-import { ClipboardCheck, Swords } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { RpgSection } from "@/components/rpg/RpgSection";
 import { useDailyItems } from "@/hooks/use-daily-items";
 import { DailyItemDialog } from "@/components/DailyItemDialog";
 import { printDailyItem } from "@/lib/daily-print";
@@ -42,7 +40,6 @@ export function DailyView({ defaultUserName }: Props) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<DailyItem | null>(null);
   const [dialogKind, setDialogKind] = useState<DailyKind>("production");
-  const [section, setSection] = useState<"productions" | "rpg">("productions");
 
   const [search, setSearch] = useState("");
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
@@ -157,33 +154,7 @@ export function DailyView({ defaultUserName }: Props) {
 
   return (
     <div className="space-y-5">
-      <div className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/60 backdrop-blur p-1 shadow-premium-sm">
-        <button
-          type="button"
-          onClick={() => setSection("productions")}
-          aria-pressed={section === "productions"}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-            section === "productions" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <ClipboardCheck className="h-3.5 w-3.5" /> Produções
-        </button>
-        <button
-          type="button"
-          onClick={() => setSection("rpg")}
-          aria-pressed={section === "rpg"}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-            section === "rpg" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <Swords className="h-3.5 w-3.5" /> RPG ZFORCE
-        </button>
-      </div>
-
-      {section === "rpg" ? (
-        <RpgSection />
-      ) : (
-        <>
+      <>
           <DailyHeader
             filteredCount={filtered.length}
             totalCount={items.length}
@@ -298,8 +269,7 @@ export function DailyView({ defaultUserName }: Props) {
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-        </>
-      )}
+      </>
     </div>
   );
 }

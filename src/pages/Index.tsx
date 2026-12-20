@@ -42,7 +42,6 @@ import { SidebarRail } from "@/components/SidebarRail";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { OnboardingTip } from "@/components/OnboardingTip";
-import { MissionsHomeBanner } from "@/components/rpg/MissionsHomeBanner";
 import { TodayCommandCenter } from "@/components/TodayCommandCenter";
 import { OverdueCheckIn } from "@/components/OverdueCheckIn";
 import { CalendarSkeleton, ListSkeleton } from "@/components/LoadingSkeletons";
@@ -67,7 +66,6 @@ const IdeasView = lazy(() => import("@/components/ideas/IdeasView").then(m => ({
 const BottlenecksView = lazy(() => import("@/components/BottlenecksView").then(m => ({ default: m.BottlenecksView })));
 const ScriptsView = lazy(() => import("@/components/scripts/ScriptsView").then(m => ({ default: m.ScriptsView })));
 
-const MissionAlertDialog = lazy(() => import("@/components/rpg/MissionAlertDialog").then(m => ({ default: m.MissionAlertDialog })));
 
 import type { CreateNewKind } from "@/components/CreateNewMenu";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
@@ -444,7 +442,6 @@ const Index = () => {
 
   return (
     <>
-      <Suspense fallback={null}><MissionAlertDialog /></Suspense>
       <div className="min-h-dvh bg-background flex flex-col md:flex-row">
         {/* ================= Mobile top bar ================= */}
         {!isDesktop && (
@@ -653,7 +650,6 @@ const Index = () => {
                   onOpenPendingDaily={() => setView("daily")}
                 />
                 <OnboardingTip />
-                <MissionsHomeBanner />
               </div>
             </>
           )}

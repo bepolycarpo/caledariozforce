@@ -58,7 +58,6 @@ export const HELP_TOPICS: HelpTopic[] = [
     title: "Ajuda — Dia a Dia",
     description: "Acompanhe e conclua as atividades operacionais de cada dia.",
     quickStart: [
-      "Escolha entre Produções ou RPG ZFORCE.",
       "Use os filtros para encontrar uma atividade.",
       "Clique em uma atividade para abrir os detalhes.",
       "Marque como concluída ao finalizar.",

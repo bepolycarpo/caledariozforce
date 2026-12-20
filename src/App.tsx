@@ -6,7 +6,6 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { ConfirmHost } from "@/components/ConfirmHost";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
-import { MissionsProvider } from "@/hooks/use-missions";
 import { EventsProvider } from "@/hooks/use-events";
 import { DailyItemsProvider } from "@/hooks/use-daily-items";
 import { ChatProvider } from "@/hooks/use-chat";
@@ -68,7 +67,6 @@ const App = () => (
       <ConfirmHost />
       <BrowserRouter>
         <AuthProvider>
-          <MissionsProvider>
            <SharedData>
             <Suspense fallback={<RouteFallback />}>
               <Routes>
@@ -95,7 +93,6 @@ const App = () => (
             </Suspense>
             <CookieConsent />
            </SharedData>
-          </MissionsProvider>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
