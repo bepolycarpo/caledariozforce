@@ -92,7 +92,7 @@ export function MissionAlert() {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <BellRing className="h-5 w-5 text-primary" />
-            {pending.length === 1 ? "Você tem 1 missão para hoje" : `Você tem ${pending.length} missões para hoje`}
+            {pending.length === 1 ? "Você tem 1 missão pendente" : `Você tem ${pending.length} missões pendentes`}
           </DialogTitle>
           <DialogDescription>
             Para tirar uma missão daqui, marque como feita e assine com o seu nome.
@@ -146,7 +146,7 @@ function AlertRow({ mission, late, signing, onStart, onCancel, onConfirm }: {
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium leading-snug">{mission.title}</p>
           <p className="text-[11px] text-muted-foreground">
-            {late <= 0 ? "Para hoje" : late === 1 ? "Era para ontem" : `Era para ${late} dias atrás`}
+            {late <= 0 ? "Para hoje" : late === 1 ? "Era para ontem" : `Atrasada há ${late} dias`}
           </p>
         </div>
       </div>
