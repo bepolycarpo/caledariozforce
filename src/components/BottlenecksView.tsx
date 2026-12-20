@@ -35,29 +35,32 @@ export function BottlenecksView({ posts, lastUpdate, onOpenPost }: Props) {
   }
 
   const worst = report.worst;
+  // Só as etapas com conteúdo aparecem; as vazias viram uma linha no fim.
+  const activeStages = report.stages.filter((s) => s.stuckCount > 0);
+  const emptyStages = report.stages.filter((s) => s.stuckCount === 0);
 
   return (
     <div className="space-y-4">
-      <section className="exe-window rounded-2xl bg-card p-4 sm:p-5">
-        <div className="label-caps text-[10px] text-brand-pink mb-1">GARGALO.EXE</div>
+      <section className="rounded-2xl border border-border/70 bg-card p-4 sm:p-5">
+        <div className="label-caps text-[10px] text-muted-foreground mb-1">Fluxo de produção</div>
         {worst ? (
           <>
-            <h3 className="font-display text-lg sm:text-xl font-extrabold leading-tight">
-              Maior gargalo agora: {worst.label}
+            <h3 className="font-display text-lg font-bold leading-tight">
+              Onde está travando: {worst.label}
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              {worst.overLimitCount} de {worst.stuckCount} conteúdos passaram do limite de {fmtDays(worst.limitDays)}.
-              Em média, estão parados há {fmtDays(worst.avgStuckDays)}.
+              {worst.stuckCount} {worst.stuckCount === 1 ? "conteúdo está" : "conteúdos estão"} nessa etapa,
+              há {fmtDays(worst.avgStuckDays)} em média. O prazo combinado é {fmtDays(worst.limitDays)}.
             </p>
           </>
         ) : (
-          <h3 className="font-display text-lg font-extrabold flex items-center gap-2">
-            <CheckCircle2 className="h-5 w-5 text-success" /> Nenhuma etapa passou do limite
+          <h3 className="font-display text-lg font-bold flex items-center gap-2">
+            <CheckCircle2 className="h-5 w-5 text-success" /> Tudo andando dentro do prazo
           </h3>
         )}
         <dl className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
           <Stat icon={Hourglass} label="Conteúdos em andamento" value={String(report.totalStuck)} />
-          <Stat icon={AlertTriangle} label="Acima do limite da etapa" value={String(report.totalOverLimit)} tone={report.totalOverLimit ? "warn" : undefined} />
+          <Stat icon={AlertTriangle} label="Além do prazo da etapa" value={String(report.totalOverLimit)} />
           <Stat
             icon={Clock}
             label="Do início ao Finalizado (90 dias)"
@@ -68,9 +71,14 @@ export function BottlenecksView({ posts, lastUpdate, onOpenPost }: Props) {
       </section>
 
       <section aria-label="Etapas do fluxo" className="space-y-2">
-        {report.stages.map((s) => (
+        {activeStages.map((s) => (
           <StageRow key={s.status} stage={s} maxStuck={maxStuck} isWorst={worst?.status === s.status} onOpenPost={onOpenPost} />
         ))}
+        {emptyStages.length > 0 && (
+          <p className="px-1 text-[11px] text-muted-foreground">
+            Sem nada parado: {emptyStages.map((s) => s.label).join(", ")}.
+          </p>
+        )}
       </section>
 
       <p className="text-[11px] text-muted-foreground">
@@ -87,7 +95,7 @@ function Stat({ icon: Icon, label, value, hint, tone }: { icon: typeof Clock; la
       <dt className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
         <Icon className="h-3.5 w-3.5" /> {label}
       </dt>
-      <dd className={`mt-1 font-display text-xl font-extrabold tabular-nums ${tone === "warn" ? "text-warning" : ""}`}>{value}</dd>
+      <dd className={`mt-1 font-display text-xl font-bold tabular-nums ${tone === "warn" ? "text-warning" : ""}`}>{value}</dd>
       {hint && <dd className="text-[10px] text-muted-foreground">{hint}</dd>}
     </div>
   );
@@ -99,7 +107,7 @@ function StageRow({ stage, maxStuck, isWorst, onOpenPost }: { stage: StageStats;
   const over = stage.overLimitCount > 0;
 
   return (
-    <div className={`rounded-xl border bg-card ${isWorst ? "border-brand-pink shadow-offset" : "border-border/70"}`}>
+    <div className={`rounded-xl border bg-card ${isWorst ? "border-primary/40" : "border-border/70"}`}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -111,8 +119,8 @@ function StageRow({ stage, maxStuck, isWorst, onOpenPost }: { stage: StageStats;
           <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: `hsl(var(--${stage.color}))` }} />
           <span className="font-semibold text-sm flex-1 min-w-0 truncate">{stage.label}</span>
           {over && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-semibold text-warning">
-              <AlertTriangle className="h-3 w-3" /> {stage.overLimitCount} acima de {stage.limitDays}d
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+              {stage.overLimitCount} além do prazo
             </span>
           )}
           <span className="font-display text-lg font-extrabold tabular-nums w-8 text-right">{stage.stuckCount}</span>
@@ -143,7 +151,7 @@ function StageRow({ stage, maxStuck, isWorst, onOpenPost }: { stage: StageStats;
               >
                 <span className="flex-1 min-w-0 truncate text-sm">{post.title}</span>
                 <span className="hidden sm:inline text-[11px] text-muted-foreground">{post.owner || "Sem responsável"}</span>
-                <span className={`text-[11px] font-semibold tabular-nums ${days > stage.limitDays ? "text-warning" : "text-muted-foreground"}`}>
+                <span className={`text-[11px] tabular-nums ${days > stage.limitDays ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
                   {fmtDays(days)}
                 </span>
               </button>

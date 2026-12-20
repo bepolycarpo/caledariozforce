@@ -97,11 +97,11 @@ const DailySummary = ({
                   </div>
                 </td>
                 <td width="33%" align="center" style={{ padding: '4px 0' }}>
-                  <div style={{ fontSize: 28, fontWeight: 800, color: overdueCount ? '#B91C1C' : '#1F9257' }}>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: overdueCount ? '#7A4FB5' : '#1F9257' }}>
                     {overdueCount}
                   </div>
                   <div style={{ fontSize: 11, color: '#7A7290', letterSpacing: 1, textTransform: 'uppercase', fontWeight: 600 }}>
-                    Não postadas
+                    Sem postar
                   </div>
                 </td>
               </tr>
@@ -112,12 +112,12 @@ const DailySummary = ({
 
       {notPosted.length > 0 && (
         <>
-          <Text style={{ ...styles.h2, marginTop: 4, color: '#B91C1C' }}>🚨 Não foi postado</Text>
-          <Text style={{ ...styles.row, marginTop: 0 }}>
-            {overdueCount} {overdueCount === 1 ? 'conteúdo passou' : 'conteúdos passaram'} da data e não {overdueCount === 1 ? 'foi finalizado' : 'foram finalizados'}.
-            {overdueCount > notPosted.length ? ` Os ${notPosted.length} mais recentes:` : ''}
+          <Text style={{ ...styles.h2, marginTop: 4 }}>📌 Ficou sem postar</Text>
+          <Text style={{ ...styles.row, marginTop: 0, color: '#5E5672' }}>
+            {overdueCount === 1 ? 'Um conteúdo passou da data' : `${overdueCount} conteúdos passaram da data`} sem ser finalizado.
+            {overdueCount > notPosted.length ? ` Aqui vão os ${notPosted.length} mais recentes.` : ''}
           </Text>
-          <Section style={{ ...styles.card, borderLeft: '4px solid #B91C1C' }}>
+          <Section style={{ ...styles.card, borderLeft: '3px solid #C9B6E4' }}>
             {notPosted.map((p, i) => (
               <div key={i}>
                 {i > 0 ? <Hr style={styles.hr} /> : null}
@@ -131,13 +131,14 @@ const DailySummary = ({
 
       {bottlenecks.length > 0 && (
         <>
-          <Text style={styles.h2}>⏳ Gargalos de produção</Text>
+          <Text style={styles.h2}>⏳ Onde a produção está travando</Text>
           {bottlenecks.map((b, i) => (
-            <Section key={i} style={{ ...styles.card, borderLeft: '4px solid #FF2E9A' }}>
+            <Section key={i} style={{ ...styles.card, borderLeft: '3px solid #C9B6E4' }}>
               <Text style={{ ...styles.row, marginTop: 0 }}>
-                <strong>{b.label}</strong>: {b.overLimit} de {b.count} passaram do limite de {fmtDays(b.limitDays)} · parados há {fmtDays(b.avgDays)} em média
+                <strong>{b.label}</strong> · {b.count} {b.count === 1 ? 'conteúdo' : 'conteúdos'}, há {fmtDays(b.avgDays)} em média
+                {b.overLimit < b.count ? ` (${b.overLimit} além do prazo de ${fmtDays(b.limitDays)})` : ` (prazo da etapa: ${fmtDays(b.limitDays)})`}
               </Text>
-              <Text style={styles.rowLabel}>Responsáveis: {b.owners.join(', ')}</Text>
+              <Text style={styles.rowLabel}>Com {b.owners.join(', ')}</Text>
               {b.oldest.map((o, j) => (
                 <Text key={j} style={{ ...styles.row, margin: '2px 0' }}>
                   • {o.title} · {fmtDays(o.days)}{o.owner ? ` · ${o.owner}` : ''}
@@ -212,8 +213,8 @@ export const template = {
     if (!total && !overdue && !gargalos) return `☀️ ${d?.dateLabel ?? 'Hoje'} · dia leve na ZFORCE`
     const parts: string[] = []
     if (total) parts.push(`${total} ${total > 1 ? 'postagens' : 'postagem'}`)
-    if (overdue) parts.push(`${overdue} não postada${overdue > 1 ? 's' : ''}`)
-    if (gargalos) parts.push(`gargalo em ${d.bottlenecks[0].label}`)
+    if (overdue) parts.push(`${overdue} sem postar`)
+    if (gargalos) parts.push(`atenção em ${d.bottlenecks[0].label}`)
     return `☀️ ${d?.dateLabel ?? 'Hoje'} · ${parts.join(' · ')}`
   },
   displayName: 'Resumo diário',
