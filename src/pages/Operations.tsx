@@ -1,434 +1,237 @@
+/**
+ * Missões da semana.
+ *
+ * Uma tela só, no formato de semana (segunda a domingo): o que a equipe tem
+ * para fazer em cada dia, quem está com cada missão e os eventos do dia.
+ * Adicionar é digitar no dia e apertar Enter; concluir é um clique.
+ * Detalhes (descrição, etapas, prioridade) continuam no diálogo da missão.
+ */
 import { useMemo, useState } from "react";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Plus, Target, UserRound } from "lucide-react";
+import { toast } from "sonner";
 import { BackHomeButtons } from "@/components/BackHomeButtons";
-import { Link } from "react-router-dom";
-import {
-  Plus, Filter, X, ArrowLeft, Target, User as UserIcon,
-  Clock, Calendar as CalendarIcon, CheckCircle2, RotateCcw, MoreHorizontal,
-  ChevronRight, Trash2, Layers,
-} from "lucide-react";
-import { InlineAlert } from "@/components/ui/inline-alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu";
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { toast } from "sonner";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
-import { useOperations, OPS_LABELS, type OpsHorizon, type OpsMission, type OpsStatus, type OpsPriority } from "@/hooks/use-operations";
+import { useEvents } from "@/hooks/use-events";
+import { useApprovedProfiles } from "@/hooks/use-profiles";
+import { useOperations, type OpsMission } from "@/hooks/use-operations";
 import { MissionDialog } from "@/components/operations/MissionDialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { localDateISO } from "@/lib/task-core";
-
-const HORIZONS: OpsHorizon[] = ["short", "medium", "long"];
-const HORIZON_HINT: Record<OpsHorizon, string> = {
-  short: "até 7 dias",
-  medium: "até 30 dias",
-  long: "mais de 30 dias",
-};
-
-const PRIORITY_CLS: Record<OpsPriority, string> = {
-  low: "bg-muted text-muted-foreground",
-  normal: "bg-info/15 text-info",
-  high: "bg-warning/15 text-warning",
-  urgent: "bg-destructive/15 text-destructive",
-};
-
-const STATUS_DOT: Record<OpsStatus, string> = {
-  todo: "bg-muted-foreground/60",
-  in_progress: "bg-info",
-  waiting: "bg-warning",
-  blocked: "bg-destructive",
-  done: "bg-success",
-  canceled: "bg-muted-foreground/40",
-};
-
-type Tab = "active" | "done";
+import { addDays, groupByDay, overdueBefore, startOfWeek, weekDays, weekRangeLabel, withoutDate } from "@/lib/week";
 
 export default function Operations() {
   const { user } = useAuth();
-  const ops = useOperations();
-  const [tab, setTab] = useState<Tab>("active");
-  const [search, setSearch] = useState("");
-  const [ownerFilter, setOwnerFilter] = useState<"all" | "me">("all");
-  const [priorityFilter, setPriorityFilter] = useState<"all" | OpsPriority>("all");
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const { missions, loading, createMission, complete, reopen } = useOperations();
+  const { events } = useEvents();
+  const { profiles } = useApprovedProfiles();
+
+  const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
+  const [onlyMine, setOnlyMine] = useState(false);
   const [editing, setEditing] = useState<OpsMission | null>(null);
-  const [completing, setCompleting] = useState<OpsMission | null>(null);
-  const [note, setNote] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
 
-  const list = tab === "done" ? ops.done : ops.active;
-  const filtered = useMemo(() => {
-    const q = search.toLowerCase().trim();
-    return list.filter((m) => {
-      if (ownerFilter === "me" && m.owner_id !== user?.id) return false;
-      if (priorityFilter !== "all" && m.priority !== priorityFilter) return false;
-      if (q && !(m.title.toLowerCase().includes(q) || (m.description ?? "").toLowerCase().includes(q))) return false;
-      return true;
-    });
-  }, [list, search, ownerFilter, priorityFilter, user]);
+  const days = useMemo(() => weekDays(weekStart), [weekStart]);
+  const nameOf = useMemo(() => {
+    const m = new Map(profiles.map((p) => [p.id, (p.display_name || p.email || "").split(" ")[0]]));
+    return (id: string | null) => (id ? m.get(id) || "Alguém" : "Sem responsável");
+  }, [profiles]);
 
-  const byHorizon = useMemo(() => {
-    const m = new Map<OpsHorizon, OpsMission[]>();
-    for (const h of HORIZONS) m.set(h, []);
-    for (const it of filtered) m.get(it.horizon)?.push(it);
-    return m;
-  }, [filtered]);
-
-  const activeFilters = (ownerFilter !== "all" ? 1 : 0) + (priorityFilter !== "all" ? 1 : 0) + (search ? 1 : 0);
-
-  function openNew(horizon: OpsHorizon = "short") {
-    setEditing({ id: "", title: "", horizon, status: "todo", priority: "normal", complexity: "medium" } as unknown as OpsMission);
-    setDialogOpen(true);
-  }
-
-  async function doComplete() {
-    if (!completing) return;
-    try {
-      await ops.complete(completing.id, note.trim() || null);
-      const id = completing.id;
-      toast.success("Missão concluída. Disponível em Missões Concluídas.", {
-        action: {
-          label: "Desfazer",
-          onClick: async () => {
-            try { await ops.reopen(id); toast.success("Reaberta."); }
-            catch (err) { toast.error(err instanceof Error ? err.message : "Erro."); }
-          },
-        },
-        duration: 10000,
-      });
-      setCompleting(null); setNote("");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao concluir.");
+  const visible = useMemo(
+    () => (onlyMine && user ? missions.filter((m) => m.owner_id === user.id || m.collaborator_ids?.includes(user.id)) : missions),
+    [missions, onlyMine, user],
+  );
+  const byDay = useMemo(() => groupByDay(visible, days), [visible, days]);
+  const late = useMemo(() => overdueBefore(visible, days[0].iso), [visible, days]);
+  const noDate = useMemo(() => withoutDate(visible), [visible]);
+  const eventsByDay = useMemo(() => {
+    const out: Record<string, typeof events> = {};
+    for (const ev of events) {
+      if (!ev.date) continue;
+      (out[ev.date] ||= []).push(ev);
     }
-  }
+    return out;
+  }, [events]);
 
-  const pendingTopics = completing ? completing.topics.filter((t) => !t.done).length : 0;
+  const openMission = (m: OpsMission) => { setEditing(m); setDialogOpen(true); };
+  const openNew = () => { setEditing(null); setDialogOpen(true); };
+
+  const toggleDone = async (m: OpsMission) => {
+    try {
+      if (m.status === "done") await reopen(m.id, "todo");
+      else await complete(m.id, null);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não deu para atualizar a missão.");
+    }
+  };
+
+  const quickAdd = async (dateIso: string | null, title: string) => {
+    const t = title.trim();
+    if (!t) return;
+    try {
+      await createMission({ title: t, due_date: dateIso, horizon: "short", owner_id: user?.id ?? null });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não deu para criar a missão.");
+    }
+  };
+
+  const totalWeek = days.reduce((a, d) => a + byDay[d.iso].length, 0);
+  const doneWeek = days.reduce((a, d) => a + byDay[d.iso].filter((m) => m.status === "done").length, 0);
 
   return (
     <div className="min-h-dvh bg-background">
       <header className="border-b bg-card/70 backdrop-blur sticky top-0 z-20">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
           <BackHomeButtons />
           <div className="flex-1 min-w-0">
-            <h1 className="text-lg font-semibold flex items-center gap-2">
-              <Target className="h-5 w-5 text-primary" /> Central de Operações ZFORCE
+            <h1 className="font-display text-lg font-bold flex items-center gap-2">
+              <Target className="h-5 w-5 text-primary" /> Missões da semana
             </h1>
-            <p className="text-xs text-muted-foreground">Missões estratégicas com prazo, status e prioridade próprios. Concluir arquiva sem apagar.</p>
+            <p className="text-xs text-muted-foreground">O que a equipe tem para fazer em cada dia. Digite no dia e aperte Enter para adicionar.</p>
           </div>
-          <Button size="sm" onClick={() => openNew("short")}>
+          <Button size="sm" onClick={openNew}>
             <Plus className="h-4 w-4 mr-1.5" /> Nova missão
           </Button>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-5 space-y-4">
-        {/* Counters */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <Counter label="Ativas" value={ops.active.length} tone="primary" />
-          <Counter label="Atrasadas" value={ops.overdue.length} tone="destructive" />
-          <Counter label="Minhas" value={ops.active.filter((m) => m.owner_id === user?.id).length} tone="sky" />
-          <Counter label="Concluídas" value={ops.done.length} tone="emerald" onClick={() => setTab("done")} />
-        </div>
-
-        {/* Tabs + help */}
-        <div className="flex items-center gap-2 border-b">
-          <button
-            type="button" onClick={() => setTab("active")} aria-pressed={tab === "active"}
-            className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px ${tab === "active" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-          >Ativas</button>
-          <button
-            type="button" onClick={() => setTab("done")} aria-pressed={tab === "done"}
-            className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px ${tab === "done" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-          >Concluídas <Badge variant="secondary" className="ml-1">{ops.done.length}</Badge></button>
-        </div>
-
-        <p className="text-xs text-muted-foreground bg-muted/30 border rounded-md px-3 py-2">
-          <strong>Prazo</strong> indica quando a missão deve acontecer. <strong>Status</strong> indica como o trabalho está avançando.
-        </p>
-
-        {/* Filters */}
+      <main className="max-w-7xl mx-auto px-4 py-5 space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Input
-            value={search} onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar missão…" className="h-9 max-w-xs"
-          />
-          <Select value={ownerFilter} onValueChange={(v) => setOwnerFilter(v as "all" | "me")}>
-            <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos donos</SelectItem>
-              <SelectItem value="me">Só minhas</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={priorityFilter} onValueChange={(v) => setPriorityFilter(v as "all" | OpsPriority)}>
-            <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todas prioridades</SelectItem>
-              {(["urgent","high","normal","low"] as OpsPriority[]).map((p) => (
-                <SelectItem key={p} value={p}>{OPS_LABELS.priority[p]}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {activeFilters > 0 && (
-            <Button size="sm" variant="ghost" className="h-9" onClick={() => { setSearch(""); setOwnerFilter("all"); setPriorityFilter("all"); }}>
-              <X className="h-3.5 w-3.5 mr-1" /> Limpar
+          <Button variant="outline" size="icon" className="h-9 w-9 rounded-full" aria-label="Semana anterior" onClick={() => setWeekStart((w) => addDays(w, -7))}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <h2 className="font-display text-xl font-bold min-w-[220px] text-center">{weekRangeLabel(weekStart)}</h2>
+          <Button variant="outline" size="icon" className="h-9 w-9 rounded-full" aria-label="Próxima semana" onClick={() => setWeekStart((w) => addDays(w, 7))}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+          <Button variant="outline" size="sm" className="h-9 rounded-full" onClick={() => setWeekStart(startOfWeek(new Date()))}>
+            Esta semana
+          </Button>
+          <div className="ml-auto flex items-center gap-3 text-sm">
+            <span className="text-muted-foreground tabular-nums">{doneWeek} de {totalWeek} concluídas</span>
+            <Button variant={onlyMine ? "default" : "outline"} size="sm" className="h-9 rounded-full" aria-pressed={onlyMine} onClick={() => setOnlyMine((v) => !v)}>
+              <UserRound className="h-4 w-4 mr-1.5" /> Só as minhas
             </Button>
-          )}
+          </div>
         </div>
 
-        {/* Columns / list */}
-        {ops.loading ? (
-          <div className="text-sm text-muted-foreground py-10 text-center">Carregando missões…</div>
-        ) : tab === "done" ? (
-          <DoneList items={filtered} onReopen={async (m) => { try { await ops.reopen(m.id); toast.success("Reaberta."); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }} onOpen={(m) => { setEditing(m); setDialogOpen(true); }} />
+        {loading ? (
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
+            {Array.from({ length: 7 }).map((_, i) => <Skeleton key={i} className="h-48" />)}
+          </div>
         ) : (
-          <>
-            {/* Mobile: seletor por horizonte */}
-            <div className="md:hidden">
-              <MobileHorizonSwitcher
-                byHorizon={byHorizon}
-                onNew={openNew}
-                onOpen={(m) => { setEditing(m); setDialogOpen(true); }}
-                onComplete={(m) => { setCompleting(m); setNote(""); }}
-                onMove={async (m, target) => { if (target === m.horizon) return; try { await ops.move(m.id, target); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }}
-                onDropId={async (id, target) => { const m = ops.missions.find((x) => x.id === id); if (!m || m.horizon === target) return; try { await ops.move(id, target); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }}
-              />
-            </div>
-            {/* Desktop: 3 colunas */}
-            <div className="hidden md:grid gap-3 md:grid-cols-3 animate-fade-in">
-              {HORIZONS.map((h) => (
-                <Column
-                  key={h}
-                  horizon={h}
-                  items={byHorizon.get(h) ?? []}
-                  onNew={() => openNew(h)}
-                  onOpen={(m) => { setEditing(m); setDialogOpen(true); }}
-                  onComplete={(m) => { setCompleting(m); setNote(""); }}
-                  onMove={async (m, target) => { if (target === m.horizon) return; try { await ops.move(m.id, target); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }}
-                  onDropId={async (id, target) => { const m = ops.missions.find((x) => x.id === id); if (!m || m.horizon === target) return; try { await ops.move(id, target); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); } }}
-                />
-              ))}
-            </div>
-          </>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
+            {days.map((d) => (
+              <section
+                key={d.iso}
+                aria-label={`${d.weekday} ${d.label}`}
+                className={`flex flex-col rounded-xl border bg-card p-3 min-h-[12rem] ${d.isToday ? "border-primary/60 shadow-[inset_0_3px_0_hsl(var(--primary))]" : "border-border/70"}`}
+              >
+                <div className="flex items-baseline justify-between gap-2 mb-2">
+                  <span className="font-semibold first-letter:uppercase">{d.weekday}</span>
+                  <span className={`text-xs tabular-nums whitespace-nowrap ${d.isToday ? "text-primary font-semibold" : "text-muted-foreground"}`}>
+                    {d.isToday ? "hoje" : d.label}
+                  </span>
+                </div>
+
+                {(eventsByDay[d.iso] ?? []).map((ev) => (
+                  <div key={ev.id} className="mb-1.5 flex items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-[11px] text-muted-foreground">
+                    <CalendarDays className="h-3 w-3 shrink-0" />
+                    <span className="truncate">{ev.time ? `${ev.time.slice(0, 5)} · ` : ""}{ev.title}</span>
+                  </div>
+                ))}
+
+                <ul className="space-y-1.5 flex-1">
+                  {byDay[d.iso].map((m) => (
+                    <MissionRow key={m.id} mission={m} owner={nameOf(m.owner_id)} onToggle={toggleDone} onOpen={openMission} />
+                  ))}
+                </ul>
+
+                <QuickAdd onAdd={(t) => quickAdd(d.iso, t)} />
+              </section>
+            ))}
+          </div>
         )}
 
+        {!loading && (late.length > 0 || noDate.length > 0) && (
+          <div className="grid gap-3 md:grid-cols-2">
+            {late.length > 0 && (
+              <section className="rounded-xl border border-border/70 bg-card p-3">
+                <h3 className="font-semibold text-sm mb-2">Ficaram de semanas anteriores <span className="text-muted-foreground font-normal">({late.length})</span></h3>
+                <ul className="space-y-1.5">
+                  {late.map((m) => <MissionRow key={m.id} mission={m} owner={nameOf(m.owner_id)} onToggle={toggleDone} onOpen={openMission} showDate />)}
+                </ul>
+              </section>
+            )}
+            {noDate.length > 0 && (
+              <section className="rounded-xl border border-border/70 bg-card p-3">
+                <h3 className="font-semibold text-sm mb-2">Sem dia definido <span className="text-muted-foreground font-normal">({noDate.length})</span></h3>
+                <ul className="space-y-1.5">
+                  {noDate.map((m) => <MissionRow key={m.id} mission={m} owner={nameOf(m.owner_id)} onToggle={toggleDone} onOpen={openMission} />)}
+                </ul>
+                <QuickAdd onAdd={(t) => quickAdd(null, t)} placeholder="+ Adicionar sem dia" />
+              </section>
+            )}
+          </div>
+        )}
       </main>
 
-      <MissionDialog
-        open={dialogOpen}
-        onOpenChange={(v) => { setDialogOpen(v); if (!v) setEditing(null); }}
-        mission={editing}
-        onSaved={() => setDialogOpen(false)}
-      />
-
-      <AlertDialog open={!!completing} onOpenChange={(v) => { if (!v) { setCompleting(null); setNote(""); } }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Concluir “{completing?.title}”?</AlertDialogTitle>
-            <AlertDialogDescription>
-              A missão será arquivada em <strong>Missões Concluídas</strong>. Você pode reabrir a qualquer momento.
-              {pendingTopics > 0 && (
-                <InlineAlert tone="warning" className="mt-2">
-                  Ainda há {pendingTopics} etapa(s) pendente(s) no checklist.
-                </InlineAlert>
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="space-y-2">
-            <label className="text-xs font-medium">Observação (opcional)</label>
-            <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex.: entregue e revisado" />
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={doComplete}>Concluir</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <MissionDialog open={dialogOpen} onOpenChange={setDialogOpen} mission={editing} onSaved={() => setDialogOpen(false)} />
     </div>
   );
 }
 
-function Counter({ label, value, tone, onClick }: { label: string; value: number; tone: "primary" | "destructive" | "sky" | "emerald"; onClick?: () => void }) {
-  const toneCls = {
-    primary: "border-primary/25 bg-primary/5 text-primary",
-    destructive: "border-destructive/30 bg-destructive/5 text-destructive",
-    sky: "border-info/25 bg-info/5 text-info",
-    emerald: "border-success/25 bg-success/5 text-success",
-  }[tone];
+function MissionRow({ mission, owner, onToggle, onOpen, showDate }: {
+  mission: OpsMission;
+  owner: string;
+  onToggle: (m: OpsMission) => void;
+  onOpen: (m: OpsMission) => void;
+  showDate?: boolean;
+}) {
+  const done = mission.status === "done";
+  const urgent = mission.priority === "urgent" || mission.priority === "high";
   return (
-    <button type="button" onClick={onClick} className={`rounded-lg border p-3 text-left ${toneCls} ${onClick ? "hover:shadow-md transition" : "cursor-default"}`}>
-      <div className="text-[10px] uppercase tracking-wider font-semibold">{label}</div>
-      <div className="text-2xl font-bold tabular-nums mt-1">{value}</div>
-    </button>
+    <li className="group flex items-start gap-2 rounded-lg border border-border/60 bg-background/40 px-2 py-1.5">
+      <button
+        type="button"
+        onClick={() => onToggle(mission)}
+        aria-label={done ? `Reabrir "${mission.title}"` : `Concluir "${mission.title}"`}
+        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${done ? "bg-primary border-primary text-primary-foreground" : "border-muted-foreground/50 hover:border-primary"}`}
+      >
+        {done && <Check className="h-3 w-3" />}
+      </button>
+      <button type="button" onClick={() => onOpen(mission)} className="min-w-0 flex-1 text-left">
+        <span className={`block text-sm leading-snug ${done ? "line-through text-muted-foreground" : ""}`}>
+          {urgent && !done && <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-primary align-middle" aria-label="prioridade alta" />}
+          {mission.title}
+        </span>
+        <span className="block text-[11px] text-muted-foreground">
+          {owner}{showDate && mission.due_date ? ` · ${mission.due_date.slice(8, 10)}/${mission.due_date.slice(5, 7)}` : ""}
+        </span>
+      </button>
+    </li>
   );
 }
 
-function Column({ horizon, items, onNew, onOpen, onComplete, onMove, onDropId }: {
-  horizon: OpsHorizon; items: OpsMission[];
-  onNew: () => void;
-  onOpen: (m: OpsMission) => void;
-  onComplete: (m: OpsMission) => void;
-  onMove: (m: OpsMission, target: OpsHorizon) => void;
-  onDropId: (id: string, target: OpsHorizon) => void;
-}) {
-  const [dragOver, setDragOver] = useState(false);
+function QuickAdd({ onAdd, placeholder = "+ Adicionar" }: { onAdd: (title: string) => void; placeholder?: string }) {
+  const [value, setValue] = useState("");
   return (
-    <section
-      onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-      onDragLeave={() => setDragOver(false)}
-      onDrop={(e) => {
-        e.preventDefault(); setDragOver(false);
-        const id = e.dataTransfer.getData("text/plain");
-        if (id) onDropId(id, horizon);
+    <form
+      className="mt-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const v = value;
+        setValue("");
+        onAdd(v);
       }}
-      className={`rounded-lg border bg-card/60 p-2.5 min-h-[240px] transition ${dragOver ? "ring-2 ring-primary/40" : ""}`}
     >
-      <header className="flex items-center justify-between mb-2 px-1">
-        <div>
-          <h3 className="text-sm font-semibold flex items-center gap-1.5"><Layers className="h-3.5 w-3.5 text-primary" /> {OPS_LABELS.horizon[horizon]}</h3>
-          <p className="text-[10px] text-muted-foreground">{HORIZON_HINT[horizon]} · {items.length}</p>
-        </div>
-        <Button size="icon" variant="ghost" onClick={onNew} aria-label="Nova missão neste prazo" className="h-7 w-7">
-          <Plus className="h-4 w-4" />
-        </Button>
-      </header>
-      <div className="space-y-2">
-        {items.length === 0 && (
-          <p className="text-[11px] text-muted-foreground text-center py-4">Nenhuma missão neste prazo.</p>
-        )}
-        {items.map((m) => (
-          <MissionCard key={m.id} mission={m} onOpen={onOpen} onComplete={onComplete} onMove={onMove} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function MissionCard({ mission, onOpen, onComplete, onMove }: {
-  mission: OpsMission; onOpen: (m: OpsMission) => void; onComplete: (m: OpsMission) => void;
-  onMove: (m: OpsMission, target: OpsHorizon) => void;
-}) {
-  const overdue = mission.due_date && mission.due_date < localDateISO() && mission.status !== "done";
-  const doneCount = mission.topics.filter((t) => t.done).length;
-  const total = mission.topics.length;
-  const pct = total ? Math.round((doneCount / total) * 100) : 0;
-  return (
-    <article
-      draggable
-      onDragStart={(e) => { e.dataTransfer.setData("text/plain", mission.id); e.dataTransfer.effectAllowed = "move"; }}
-      onClick={() => onOpen(mission)}
-      className={`group cursor-pointer bg-card border rounded-md p-2.5 hover:shadow-md hover:border-primary/50 transition ${overdue ? "ring-1 ring-destructive/50" : ""}`}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <h4 className="font-medium text-sm leading-tight line-clamp-2 group-hover:text-primary transition">{mission.title}</h4>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-            <Button aria-label="Mais ações" size="icon" variant="ghost" className="h-6 w-6 shrink-0"><MoreHorizontal className="h-3.5 w-3.5" /></Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-            <DropdownMenuItem onSelect={() => onOpen(mission)}>Abrir</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => onComplete(mission)}>
-              <CheckCircle2 className="h-4 w-4 mr-2" /> Marcar como concluída
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-[10px]">Mover para</DropdownMenuLabel>
-            {HORIZONS.filter((h) => h !== mission.horizon).map((h) => (
-              <DropdownMenuItem key={h} onSelect={() => onMove(mission, h)}>
-                <ChevronRight className="h-4 w-4 mr-2" /> {OPS_LABELS.horizon[h]}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-1">
-        <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-muted">
-          <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[mission.status]}`} /> {OPS_LABELS.status[mission.status]}
-        </span>
-        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${PRIORITY_CLS[mission.priority]}`}>
-          {OPS_LABELS.priority[mission.priority]}
-        </span>
-        {mission.due_date && (
-          <span className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full ${overdue ? "bg-destructive/15 text-destructive" : "bg-muted text-muted-foreground"}`}>
-            <CalendarIcon className="h-2.5 w-2.5" />
-            {new Date(mission.due_date + "T00:00:00").toLocaleDateString("pt-BR")}
-          </span>
-        )}
-      </div>
-      {total > 0 && (
-        <div className="mt-2">
-          <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
-            <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
-          </div>
-          <div className="text-[10px] text-muted-foreground mt-0.5">{doneCount}/{total} etapas</div>
-        </div>
-      )}
-    </article>
-  );
-}
-
-function DoneList({ items, onReopen, onOpen }: { items: OpsMission[]; onReopen: (m: OpsMission) => void; onOpen: (m: OpsMission) => void }) {
-  if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground text-center py-10">Nenhuma missão concluída ainda.</p>;
-  }
-  return (
-    <ul className="border rounded-lg divide-y bg-card">
-      {items.map((m) => (
-        <li key={m.id} className="flex items-center justify-between gap-3 px-3 py-2.5 hover:bg-muted/40 transition">
-          <button onClick={() => onOpen(m)} className="min-w-0 text-left flex-1">
-            <div className="font-medium text-sm truncate flex items-center gap-2">
-              <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-              {m.title}
-            </div>
-            <div className="text-[11px] text-muted-foreground truncate">
-              Concluída em {m.completed_at ? new Date(m.completed_at).toLocaleDateString("pt-BR") : "—"}
-              {m.completion_note ? ` · ${m.completion_note}` : ""}
-            </div>
-          </button>
-          <Button size="sm" variant="outline" onClick={() => onReopen(m)}>
-            <RotateCcw className="h-3.5 w-3.5 mr-1.5" /> Reabrir
-          </Button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function MobileHorizonSwitcher({ byHorizon, onNew, onOpen, onComplete, onMove, onDropId }: {
-  byHorizon: Map<OpsHorizon, OpsMission[]>;
-  onNew: (h?: OpsHorizon) => void;
-  onOpen: (m: OpsMission) => void;
-  onComplete: (m: OpsMission) => void;
-  onMove: (m: OpsMission, target: OpsHorizon) => void;
-  onDropId: (id: string, target: OpsHorizon) => void;
-}) {
-  return (
-    <Tabs defaultValue="short" className="w-full animate-fade-in">
-      <TabsList className="w-full grid grid-cols-3">
-        {HORIZONS.map((h) => (
-          <TabsTrigger key={h} value={h} className="text-xs">
-            {OPS_LABELS.horizon[h]}
-            <span className="ml-1.5 text-[10px] opacity-70 tabular-nums">({byHorizon.get(h)?.length ?? 0})</span>
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      {HORIZONS.map((h) => (
-        <TabsContent key={h} value={h} className="mt-3">
-          <Column
-            horizon={h}
-            items={byHorizon.get(h) ?? []}
-            onNew={() => onNew(h)}
-            onOpen={onOpen}
-            onComplete={onComplete}
-            onMove={onMove}
-            onDropId={onDropId}
-          />
-        </TabsContent>
-      ))}
-    </Tabs>
+      <Input
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        className="h-8 text-xs bg-transparent"
+      />
+    </form>
   );
 }

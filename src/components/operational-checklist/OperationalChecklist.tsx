@@ -11,15 +11,17 @@ import { toast } from "sonner";
 import { useOperationalChecklist } from "@/hooks/use-operational-checklist";
 import { summarizeChecklistProgress, type OperationalChecklistItem } from "@/lib/operational-checklist";
 import { confirmDialog } from "@/components/ConfirmHost";
+import { EVENT_CHECKLIST_TEMPLATES } from "@/lib/event-checklist-templates";
 
 interface Props {
   postId?: string | null;
   dailyItemId?: string | null;
+  eventId?: string | null;
   readOnly?: boolean;
   className?: string;
 }
 
-export function OperationalChecklist({ postId, dailyItemId, readOnly = false, className }: Props) {
+export function OperationalChecklist({ postId, dailyItemId, eventId, readOnly = false, className }: Props) {
   const {
     items,
     loading,
@@ -27,12 +29,13 @@ export function OperationalChecklist({ postId, dailyItemId, readOnly = false, cl
     progress,
     parentReady,
     addItem,
+    addMany,
     updateItem,
     toggleItem,
     removeItem,
     reorderItem,
     refetch,
-  } = useOperationalChecklist({ postId, dailyItemId });
+  } = useOperationalChecklist({ postId, dailyItemId, eventId });
 
   const [newTitle, setNewTitle] = useState("");
   const [newRequired, setNewRequired] = useState(false);
@@ -160,8 +163,34 @@ export function OperationalChecklist({ postId, dailyItemId, readOnly = false, cl
         </div>
       ) : items.length === 0 ? (
         <div className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-          <p className="font-medium text-foreground">Nenhuma etapa adicionada</p>
-          <p className="mt-1">Crie uma lista simples com os passos necessários para concluir este trabalho.</p>
+          <p className="font-medium text-foreground">{eventId ? "O que a gente precisa para este evento?" : "Nenhuma etapa adicionada"}</p>
+          <p className="mt-1">
+            {eventId
+              ? "Comece por um modelo pronto e ajuste, ou escreva os itens abaixo."
+              : "Crie uma lista simples com os passos necessários para concluir este trabalho."}
+          </p>
+          {eventId && !readOnly && (
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              {EVENT_CHECKLIST_TEMPLATES.map((t) => (
+                <Button
+                  key={t.id}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full"
+                  onClick={async () => {
+                    try {
+                      await addMany(t.items);
+                    } catch (e) {
+                      toast.error(e instanceof Error ? e.message : "Erro ao usar o modelo.");
+                    }
+                  }}
+                >
+                  {t.label} <span className="ml-1 text-muted-foreground">({t.items.length})</span>
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
       ) : (
         <ul className="space-y-1.5" data-tutorial-id="checklist-list">

@@ -17,26 +17,30 @@ const log = createLogger("operational-checklist");
 interface Options {
   postId?: string | null;
   dailyItemId?: string | null;
+  /** Checklist do evento ("o que a gente precisa para o evento X"). */
+  eventId?: string | null;
 }
 
-export function useOperationalChecklist({ postId, dailyItemId }: Options) {
+type ParentColumn = "post_id" | "daily_item_id" | "event_id";
+
+export function useOperationalChecklist({ postId, dailyItemId, eventId }: Options) {
   const [items, setItems] = useState<OperationalChecklistItem[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const mountedRef = useRef(true);
 
   // Exatamente um parent ID
-  const parent = useMemo<{ column: "post_id" | "daily_item_id"; id: string } | null>(() => {
-    const hasPost = typeof postId === "string" && postId.length > 0;
-    const hasDaily = typeof dailyItemId === "string" && dailyItemId.length > 0;
-    if (hasPost && hasDaily) {
-      log.warn("both postId and dailyItemId provided; ignoring");
+  const parent = useMemo<{ column: ParentColumn; id: string } | null>(() => {
+    const given: Array<{ column: ParentColumn; id: string }> = [];
+    if (typeof postId === "string" && postId.length > 0) given.push({ column: "post_id", id: postId });
+    if (typeof dailyItemId === "string" && dailyItemId.length > 0) given.push({ column: "daily_item_id", id: dailyItemId });
+    if (typeof eventId === "string" && eventId.length > 0) given.push({ column: "event_id", id: eventId });
+    if (given.length > 1) {
+      log.warn("more than one parent provided; ignoring");
       return null;
     }
-    if (hasPost) return { column: "post_id", id: postId! };
-    if (hasDaily) return { column: "daily_item_id", id: dailyItemId! };
-    return null;
-  }, [postId, dailyItemId]);
+    return given[0] ?? null;
+  }, [postId, dailyItemId, eventId]);
 
   const fetchItems = useCallback(async () => {
     if (!parent) {
@@ -48,7 +52,7 @@ export function useOperationalChecklist({ postId, dailyItemId }: Options) {
     const { data, error: err } = await supabase
       .from("operational_checklist_items")
       .select("*")
-      .eq(parent.column, parent.id)
+      .eq(parent.column as "post_id", parent.id)
       .order("position", { ascending: true });
     if (!mountedRef.current) return;
     if (err) {
@@ -147,6 +151,35 @@ export function useOperationalChecklist({ postId, dailyItemId }: Options) {
     [items.length, parent],
   );
 
+  /** Adiciona várias etapas de uma vez (modelos prontos de checklist). */
+  const addMany = useCallback(
+    async (titles: string[]) => {
+      if (!parent) return;
+      const clean = titles.map(sanitizeChecklistTitle).filter((t) => !validateChecklistTitle(t));
+      if (clean.length === 0) return;
+      const { data: userData } = await supabase.auth.getUser();
+      const userId = userData.user?.id ?? null;
+      const rows = clean.map((title, i) => ({
+        [parent.column]: parent.id,
+        title,
+        is_required: false,
+        position: items.length + i,
+        created_by: userId,
+      }));
+      const { data, error: err } = await supabase
+        .from("operational_checklist_items")
+        .insert(rows as never)
+        .select();
+      if (err) {
+        log.warn("add many failed", err);
+        throw new Error("Não foi possível adicionar o modelo.");
+      }
+      const added = (data ?? []).map((r) => normalizeChecklistItem(r as never));
+      setItems((prev) => sortChecklistItems([...prev, ...added.filter((a) => !prev.some((p) => p.id === a.id))]));
+    },
+    [items.length, parent],
+  );
+
   const updateItem = useCallback(
     async (id: string, patch: { title?: string; isRequired?: boolean }) => {
       const dbPatch: Record<string, unknown> = {};
@@ -232,6 +265,7 @@ export function useOperationalChecklist({ postId, dailyItemId }: Options) {
     error,
     progress,
     addItem,
+    addMany,
     updateItem,
     toggleItem,
     removeItem,

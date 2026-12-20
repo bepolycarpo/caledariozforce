@@ -13,8 +13,7 @@ import {
   Search,
   Shield,
   Swords,
-  Target,
-} from "lucide-react";
+  Target, CalendarRange } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -59,7 +58,7 @@ export function SidebarRail({
     { label: "Painel de Operações", icon: Target, to: "/painel" },
     { label: "Pendências", icon: AlertCircle, to: "/pendencias" },
     { label: "Inventário de Equipamentos", icon: Package, to: "/inventario" },
-    { label: "Missões estratégicas", icon: Target, to: "/operacoes" },
+    { label: "Missões da semana", icon: CalendarRange, to: "/operacoes" },
     { label: "Central de Ajuda", icon: HelpCircle, to: "/ajuda" },
     { label: "Instagram", icon: Instagram, onClick: onOpenInstagram },
   ];

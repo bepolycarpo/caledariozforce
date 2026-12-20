@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { ConfirmHost } from "@/components/ConfirmHost";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -33,7 +33,6 @@ const Help = lazy(() => import("./pages/Help.tsx"));
 const PendingItems = lazy(() => import("./pages/PendingItems.tsx"));
 const EquipmentDetail = lazy(() => import("./pages/EquipmentDetail.tsx"));
 const Inventory = lazy(() => import("./pages/Inventory.tsx"));
-const TeamChecklists = lazy(() => import("./pages/TeamChecklists.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -79,15 +78,13 @@ const App = () => (
                 <Route path="/alertas" element={<ProtectedRoute requireAdmin><Alerts /></ProtectedRoute>} />
                 <Route path="/emails" element={<ProtectedRoute requireAdmin><EmailsDashboard /></ProtectedRoute>} />
                 <Route path="/privacidade" element={<PrivacyPolicy />} />
+                <Route path="/checklists/*" element={<Navigate to="/operacoes" replace />} />
                 <Route path="/operacoes" element={<ProtectedRoute><Operations /></ProtectedRoute>} />
                 <Route path="/painel" element={<ProtectedRoute><OperationsPanel /></ProtectedRoute>} />
                 <Route path="/pendencias" element={<ProtectedRoute><PendingItems /></ProtectedRoute>} />
                 <Route path="/ajuda" element={<ProtectedRoute><Help /></ProtectedRoute>} />
                 <Route path="/inventario" element={<ProtectedRoute><Inventory /></ProtectedRoute>} />
                 <Route path="/equipamento/:id" element={<ProtectedRoute><EquipmentDetail /></ProtectedRoute>} />
-                <Route path="/checklists" element={<ProtectedRoute><TeamChecklists /></ProtectedRoute>} />
-                <Route path="/checklists/meu" element={<ProtectedRoute><TeamChecklists /></ProtectedRoute>} />
-                <Route path="/checklists/area/:areaId" element={<ProtectedRoute><TeamChecklists /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

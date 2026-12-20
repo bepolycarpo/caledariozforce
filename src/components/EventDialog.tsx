@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { OperationalChecklist } from "@/components/operational-checklist/OperationalChecklist";
 import { useEvents } from "@/hooks/use-events";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -252,12 +253,24 @@ export function EventDialog({ open, onOpenChange, event, defaultDate, defaultUse
           </div>
 
           <Tabs value={tab} onValueChange={setTab} className="w-full">
-            <TabsList className="grid grid-cols-4 w-full">
+            <TabsList className="grid grid-cols-5 w-full">
               <TabsTrigger value="basico">Básico</TabsTrigger>
+              <TabsTrigger value="checklist">Checklist</TabsTrigger>
               <TabsTrigger value="local">Local</TabsTrigger>
               <TabsTrigger value="publico">Público</TabsTrigger>
               <TabsTrigger value="contato">Contato</TabsTrigger>
             </TabsList>
+
+            {/* -------- CHECKLIST: o que a gente precisa para este evento -------- */}
+            <TabsContent value="checklist" className="pt-3">
+              {event ? (
+                <OperationalChecklist eventId={event.id} />
+              ) : (
+                <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                  Salve o evento primeiro. Depois, abra de novo para montar o checklist do que a equipe precisa.
+                </div>
+              )}
+            </TabsContent>
 
             {/* -------- BÁSICO -------- */}
             <TabsContent value="basico" className="space-y-3 pt-3">

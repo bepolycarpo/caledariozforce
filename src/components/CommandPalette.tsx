@@ -153,13 +153,7 @@ export function CommandPalette({
             <User className="mr-2 h-4 w-4" /> Meu perfil
           </CommandItem>
           <CommandItem onSelect={() => run(() => navigate("/operacoes"))}>
-            <Target className="mr-2 h-4 w-4" /> Central de Operações
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => navigate("/checklists"))}>
-            <ClipboardList className="mr-2 h-4 w-4" /> Checklists de hoje
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => navigate("/checklists/meu"))}>
-            <CheckCircle2 className="mr-2 h-4 w-4" /> Meu Checklist
+            <Target className="mr-2 h-4 w-4" /> Missões da semana
           </CommandItem>
           {isAdmin && (
             <CommandItem onSelect={() => run(() => navigate("/usuarios"))}>
