@@ -464,17 +464,15 @@ const Index = () => {
                 <div className="p-5 space-y-5">{renderSidebar(mobileSearchRef)}</div>
               </SheetContent>
             </Sheet>
-            <BrandLogo className="h-8 w-auto" />
-            <div className="ml-auto flex items-center gap-0.5">
-              <Link
-                to="/"
-                onClick={() => dispatchAppEvent(APP_EVENTS.goHome)}
-                className="inline-flex items-center justify-center h-9 w-9 rounded-md hover:bg-accent/50"
-                aria-label="Ir para a página inicial (calendário do mês)"
-                title="Página inicial"
-              >
-                <Home className="h-5 w-5" />
-              </Link>
+            <Link
+              to="/"
+              onClick={() => dispatchAppEvent(APP_EVENTS.goHome)}
+              aria-label="Ir para a página inicial (calendário do mês)"
+              className="shrink-0"
+            >
+              <BrandLogo className="h-7 w-auto" />
+            </Link>
+            <div className="ml-auto flex items-center gap-0.5 min-w-0">
               <EnableNotificationsButton compact />
               <NotificationBell onOpenPost={openEdit} shared={notifications} />
               <Button variant="ghost" size="icon" onClick={() => openChat(null)} aria-label="Abrir mensagens" className="relative">
@@ -488,9 +486,6 @@ const Index = () => {
               <Button variant="ghost" size="icon" onClick={openCmd} aria-label="Abrir busca rápida">
                 <Search className="h-5 w-5" />
               </Button>
-              <Button size="icon" onClick={() => openNew()} aria-label="Nova postagem" className="rounded-full h-9 w-9 ml-1">
-                <Plus className="h-4 w-4" />
-              </Button>
             </div>
           </header>
         )}
@@ -498,7 +493,7 @@ const Index = () => {
         {/* ================= Desktop sidebar ================= */}
         {isDesktop && (
           <aside
-            className={`hidden md:flex flex-col border-r border-border/70 bg-sidebar/80 backdrop-blur-xl shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh shadow-[inset_-1px_0_0_0_hsl(var(--border)/0.4)] transition-[width] duration-200 ease-out ${
+            className={`hidden md:flex flex-col border-r border-border/70 bg-sidebar/80 backdrop-blur-xl shrink-0 no-print overflow-y-auto sticky top-0 max-h-dvh [&>*]:shrink-0 shadow-[inset_-1px_0_0_0_hsl(var(--border)/0.4)] transition-[width] duration-200 ease-out ${
               sidebarCollapsed ? "w-16" : "w-72 lg:w-[19rem] p-5 lg:p-6 space-y-6"
             }`}
           >

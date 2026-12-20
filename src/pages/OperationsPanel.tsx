@@ -30,7 +30,6 @@ import {
 import { comparePending, isUrgentPriority } from "@/lib/operational-priority";
 import type { OperationItem } from "@/components/operations-panel";
 import type { CreateNewKind } from "@/components/CreateNewMenu";
-import { BackHomeButtons } from "@/components/BackHomeButtons";
 
 type PendingFilter = "all" | "urgent" | "blocked" | "overdue";
 const PENDING_FILTERS: { id: PendingFilter; label: string }[] = [
@@ -112,7 +111,6 @@ export default function OperationsPanel() {
       <OperationsHeader today={todayLabel} onCreateNew={handleCreate} />
 
       <main className="max-w-6xl mx-auto px-4 py-5 space-y-5">
-        <BackHomeButtons />
         {/* KPIs */}
         <section aria-label="Resumo do dia" className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
           <OperationsKpiCard
@@ -341,7 +339,7 @@ export default function OperationsPanel() {
                         <span className="block truncate font-medium">{e.title}</span>
                         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-muted-foreground">
                           <span>{e.date}</span>
-                          {e.time && <span>{e.time}</span>}
+                          {e.time && <span>{e.time.slice(0, 5)}</span>}
                           {e.venue && <span className="truncate max-w-[10rem]">{e.venue}</span>}
                         </span>
                       </span>

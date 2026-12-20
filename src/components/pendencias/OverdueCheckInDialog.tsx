@@ -71,7 +71,7 @@ export function OverdueCheckInDialog({ item, onClose, onDone }: Props) {
           </DialogTitle>
           <DialogDescription>
             Marque a pendência atrasada <strong>“{item.title}”</strong> como concluída.
-            Todos os usuários da guilda vão receber um e-mail informando quem fez o check-in.
+            Todos os usuários da equipe vão receber um e-mail informando quem fez o check-in.
           </DialogDescription>
         </DialogHeader>
 

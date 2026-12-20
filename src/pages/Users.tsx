@@ -154,7 +154,7 @@ export default function Users() {
             <UsersIcon className="h-6 w-6" /> Gerenciar usuários
           </h1>
           <p className="text-sm text-muted-foreground max-w-2xl">
-            Aprove novos acessos, configure o Google Agenda de cada pessoa e defina quem pode concluir missões da guilda (papel <strong>Mestre da Guilda</strong>).
+            Aprove novos acessos, configure o Google Agenda de cada pessoa e defina quem pode concluir missões da equipe (papel <strong>Mestre</strong>).
           </p>
         </header>
 
@@ -291,7 +291,7 @@ function UserCard({
             )}
             {isGuildMaster && !isUserAdmin && (
               <span className="inline-flex items-center gap-1 text-[11px] rounded-md bg-primary/10 text-primary px-2 py-0.5 font-medium">
-                <Trophy className="h-3 w-3" /> Mestre da Guilda
+                <Trophy className="h-3 w-3" /> Mestre
               </span>
             )}
           </div>
@@ -352,19 +352,19 @@ function UserCard({
       <div className="border-t bg-muted/30 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <Trophy className="h-3.5 w-3.5" />
-          <span>Pode concluir missões da guilda</span>
+          <span>Pode concluir missões da equipe</span>
         </div>
         <div className="flex items-center gap-2">
           {isUserAdmin ? (
             <span className="text-[11px] text-muted-foreground">Admins já concluem missões automaticamente.</span>
           ) : (
             <label className="inline-flex items-center gap-2 text-sm">
-              <span className="text-muted-foreground">Mestre da Guilda</span>
+              <span className="text-muted-foreground">Mestre</span>
               <Switch
                 checked={isGuildMaster}
                 disabled={!isAdmin}
                 onCheckedChange={(v) => onRole("guild_master", v)}
-                aria-label="Mestre da Guilda"
+                aria-label="Mestre"
               />
             </label>
           )}

@@ -594,18 +594,18 @@ export const HELP_TOPICS: HelpTopic[] = [
   },
   {
     id: "tarefas-da-guilda",
-    title: "Ajuda — Tarefas da Guilda",
+    title: "Ajuda — Tarefas da equipe",
     description: "Delegue missões da equipe e ganhe XP ao concluir.",
     quickStart: [
       "Membros veem apenas as tarefas atribuídas a eles.",
       "Use os botões Iniciar / Concluir para atualizar o status.",
       "Cada conclusão gera XP; acesse o app todo dia para ganhar +10 XP e manter sequência.",
-      "Mestres da Guilda podem criar, editar, cancelar e excluir tarefas.",
+      "Mestres podem criar, editar, cancelar e excluir tarefas.",
     ],
     faq: [
       {
         question: "Quem pode criar tarefas?",
-        answer: "Apenas quem tem o papel Mestre da Guilda ou Administrador.",
+        answer: "Apenas quem tem o papel Mestre ou Administrador.",
       },
       {
         question: "Como funciona o XP diário?",

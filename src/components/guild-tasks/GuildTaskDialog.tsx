@@ -103,7 +103,7 @@ export function GuildTaskDialog({ open, onOpenChange, task }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Editar tarefa da Guilda" : "Nova tarefa da Guilda"}</DialogTitle>
+          <DialogTitle>{isEdit ? "Editar tarefa da equipe" : "Nova tarefa da equipe"}</DialogTitle>
           <DialogDescription>
             Atribua uma missão a um membro. Ele receberá notificação e ganhará XP ao concluir.
           </DialogDescription>

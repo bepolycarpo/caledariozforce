@@ -45,7 +45,7 @@ export const OperationsItemRow = memo(function OperationsItemRow({
         </span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
           <span className="uppercase tracking-wide">{item.sourceLabel}</span>
-          {item.time && <span>{item.time}</span>}
+          {item.time && <span>{item.time.slice(0, 5)}</span>}
           {item.responsible && <span className="truncate max-w-[10rem]">{item.responsible}</span>}
           {hint && <span className="text-destructive">{hint}</span>}
         </span>

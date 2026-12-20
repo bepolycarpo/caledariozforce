@@ -88,6 +88,7 @@ export default function PendingItems() {
     ...initialFromUrl,
   }));
   const [sort, setSort] = useState<PendingSort>("importance");
+  const [showFilters, setShowFilters] = useState(false);
   const deferredSearch = useDeferredValue(filters.search);
 
   // Reage a mudanças no querystring vindas do Painel.
@@ -161,7 +162,7 @@ export default function PendingItems() {
           <BackHomeButtons />
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-semibold leading-tight">Pendências</h1>
-            <p className="text-xs text-muted-foreground truncate">
+            <p className="hidden sm:block text-xs text-muted-foreground truncate">
               {todayLabel} · encontre o que está atrasado, urgente ou bloqueado.
             </p>
           </div>
@@ -214,8 +215,20 @@ export default function PendingItems() {
             </div>
 
             <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant={showFilters ? "secondary" : "outline"}
+                size="sm"
+                className="md:hidden"
+                onClick={() => setShowFilters((v) => !v)}
+                aria-expanded={showFilters}
+                aria-controls="pending-filters-grid"
+              >
+                <FilterIcon className="h-4 w-4 mr-1" aria-hidden />
+                Filtros{activeCount > 0 ? ` (${activeCount})` : ""}
+              </Button>
               <Select value={sort} onValueChange={(v) => setSort(v as PendingSort)}>
-                <SelectTrigger className="w-[180px]" aria-label="Ordenar por">
+                <SelectTrigger className="flex-1 md:w-[180px] md:flex-none" aria-label="Ordenar por">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -232,7 +245,11 @@ export default function PendingItems() {
             </div>
           </div>
 
-          <div className="grid gap-2 md:grid-cols-4" data-help-id="pending-filters">
+          <div
+            id="pending-filters-grid"
+            className={cn("gap-2 md:grid md:grid-cols-4", showFilters ? "grid" : "hidden")}
+            data-help-id="pending-filters"
+          >
             <FilterLabel label="Situação">
               <Select value={filters.situation} onValueChange={(v) => setSituation(v as PendingSituationFilter)}>
                 <SelectTrigger aria-label="Situação"><SelectValue /></SelectTrigger>
@@ -307,7 +324,7 @@ export default function PendingItems() {
               </span>
             </header>
             <p className="text-[11px] text-muted-foreground">
-              Clique em <strong>Check-in</strong> para confirmar a conclusão. Você vai digitar sua senha e todos os usuários da guilda serão avisados por e-mail.
+              Clique em <strong>Check-in</strong> para confirmar a conclusão. Você vai digitar sua senha e todos os usuários da equipe serão avisados por e-mail.
             </p>
             <ul className="space-y-1.5">
               {overdueItems.map((it) => (

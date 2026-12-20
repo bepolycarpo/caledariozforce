@@ -1,6 +1,7 @@
-import { BookUser, Calendar, Gauge, CalendarDays, ClipboardList, FileText, KeyRound, Lightbulb, List, Mail, Package, PartyPopper, Users2 } from "lucide-react";
+import { BookUser, Calendar, ChevronDown, LayoutGrid, Gauge, CalendarDays, ClipboardList, FileText, KeyRound, Lightbulb, List, Mail, Package, PartyPopper, Users2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export type ViewMode =
   | "calendar"
@@ -62,6 +63,8 @@ export function ViewSelector({ view, onChange }: Props) {
     </Button>
   );
 
+  const activeArea = AREA_TABS.find((t) => t.value === view) ?? null;
+
   return (
     <>
       {/* Mobile: compact dropdown so all views are reachable in one tap */}
@@ -71,22 +74,52 @@ export function ViewSelector({ view, onChange }: Props) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {TABS.map(({ value, label, icon: Icon }) => (
-              <SelectItem key={value} value={value}>
-                <span className="inline-flex items-center gap-2">
-                  <Icon className="h-4 w-4" /> {label}
-                </span>
-              </SelectItem>
-            ))}
+            <SelectGroup>
+              <SelectLabel>Calendário</SelectLabel>
+              {CALENDAR_TABS.map(({ value, label, icon: Icon }) => (
+                <SelectItem key={value} value={value}>
+                  <span className="inline-flex items-center gap-2"><Icon className="h-4 w-4" /> {label}</span>
+                </SelectItem>
+              ))}
+            </SelectGroup>
+            <SelectSeparator />
+            <SelectGroup>
+              <SelectLabel>Áreas da equipe</SelectLabel>
+              {AREA_TABS.map(({ value, label, icon: Icon }) => (
+                <SelectItem key={value} value={value}>
+                  <span className="inline-flex items-center gap-2"><Icon className="h-4 w-4" /> {label}</span>
+                </SelectItem>
+              ))}
+            </SelectGroup>
           </SelectContent>
         </Select>
       </div>
 
-      {/* Tablet/desktop: horizontal tab strip */}
-      <div className="hidden sm:flex flex-wrap items-center gap-1 bg-muted/60 backdrop-blur-sm border border-border/60 rounded-full p-1 w-full shadow-xs">
+      {/* Tablet/desktop: uma linha só — visões do calendário + menu "Áreas" com o resto */}
+      <div className="hidden sm:flex items-center gap-1 bg-muted/60 backdrop-blur-sm border border-border/60 rounded-full p-1 w-full shadow-xs overflow-x-auto">
         {CALENDAR_TABS.map(renderTab)}
-        <span aria-hidden className="mx-1 h-5 w-px bg-border" />
-        {AREA_TABS.map(renderTab)}
+        <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-border" />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant={activeArea ? "default" : "ghost"}
+              size="sm"
+              className={`h-8 shrink-0 rounded-full ${activeArea ? "shadow-premium-sm" : "hover:bg-background/60"}`}
+              aria-label="Áreas da equipe"
+            >
+              {activeArea ? <activeArea.icon className="h-4 w-4 mr-1.5" /> : <LayoutGrid className="h-4 w-4 mr-1.5" />}
+              <span className="whitespace-nowrap">{activeArea ? activeArea.label : "Áreas"}</span>
+              <ChevronDown className="h-3.5 w-3.5 ml-1 opacity-70" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-56">
+            {AREA_TABS.map(({ value, label, icon: Icon }) => (
+              <DropdownMenuItem key={value} onSelect={() => onChange(value)} className={view === value ? "bg-accent" : ""}>
+                <Icon className="h-4 w-4 mr-2" /> {label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
     </>

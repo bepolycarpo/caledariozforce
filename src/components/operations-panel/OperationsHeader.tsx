@@ -1,3 +1,4 @@
+import { BackHomeButtons } from "@/components/BackHomeButtons";
 import { Link } from "react-router-dom";
 import { CalendarClock, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,11 +20,12 @@ export function OperationsHeader({ today, onCreateNew }: Props) {
   return (
     <header className="border-b bg-card/70 backdrop-blur sticky top-0 z-20">
       <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
+        <BackHomeButtons />
         <div className="flex-1 min-w-0">
           <h1 className="text-lg font-semibold flex items-center gap-2">
             <CalendarClock className="h-5 w-5 text-primary" aria-hidden /> Painel de Operações
           </h1>
-          <p className="text-xs text-muted-foreground">
+          <p className="hidden sm:block text-xs text-muted-foreground">
             Acompanhe o que exige atenção e organize as próximas ações da equipe · {today}
           </p>
         </div>

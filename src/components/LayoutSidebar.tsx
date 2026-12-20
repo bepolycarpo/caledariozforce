@@ -196,7 +196,7 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
       <button
         type="button"
         onClick={onOpenCommandPalette}
-        className="w-full flex items-center gap-2 text-xs text-muted-foreground border rounded-md px-3 py-2 hover:bg-accent/50 hover:text-foreground transition-colors"
+        className="md:hidden w-full flex items-center gap-2 text-xs text-muted-foreground border rounded-md px-3 py-2 hover:bg-accent/50 hover:text-foreground transition-colors"
         aria-label="Abrir paleta de comandos (Ctrl+K)"
       >
         <Search className="h-3.5 w-3.5" />
