@@ -1,3 +1,4 @@
+import { requireApprovedUser } from "../_shared/user-auth.ts";
 // Lê um Google Docs público (compartilhamento "qualquer pessoa com link")
 // e devolve o texto exportado. Só funciona com Docs abertos ao público.
 
@@ -25,6 +26,8 @@ function extractDocId(url: string): string | null {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const caller = await requireApprovedUser(req, corsHeaders);
+  if (caller instanceof Response) return caller;
   try {
     const { url } = await req.json();
     const docId = extractDocId(String(url ?? ""));
