@@ -13,6 +13,9 @@ import { PLATFORMS } from "@/lib/platforms";
 import { DateQuickShortcuts } from "@/components/DateQuickShortcuts";
 import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
 import { localDateISO } from "@/lib/task-core";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("podcast-dialog");
 
 export interface PodcastRow {
   id: string;
@@ -129,7 +132,7 @@ export function PodcastDialog({ open, onOpenChange, podcastId, defaultDate, defa
       setForm((f) => ({ ...f, cover_url: url }));
       toast.success("Imagem enviada");
     } catch (e) {
-      console.error(e);
+      log.error("salvar podcast falhou", e);
       toast.error("Falha ao enviar imagem");
     } finally {
       setUploading(false);

@@ -21,7 +21,7 @@ export function LinksView() {
   const load = async () => {
     setLoading(true);
     const { data, error } = await supabase
-      .from("important_links" as any)
+      .from("important_links")
       .select("*")
       .order("category", { ascending: true })
       .order("label", { ascending: true });

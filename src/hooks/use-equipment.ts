@@ -14,16 +14,16 @@ export function useEquipment() {
   });
 
   async function createEquipment(input: Omit<Equipment, "id" | "created_at" | "updated_at">) {
-    const { data, error } = await supabase.from("equipment" as any).insert(input as any).select().single();
+    const { data, error } = await supabase.from("equipment").insert(input as any).select().single();
     if (error) throw error;
     return data as unknown as Equipment;
   }
   async function updateEquipment(id: string, patch: Partial<Equipment>) {
-    const { error } = await supabase.from("equipment" as any).update(patch as any).eq("id", id);
+    const { error } = await supabase.from("equipment").update(patch as any).eq("id", id);
     if (error) throw error;
   }
   async function deleteEquipment(id: string) {
-    const { error } = await supabase.from("equipment" as any).delete().eq("id", id);
+    const { error } = await supabase.from("equipment").delete().eq("id", id);
     if (error) throw error;
   }
 
@@ -42,28 +42,28 @@ export function useEventTeams() {
   });
 
   async function createTeam(input: Omit<EventTeam, "id" | "created_at" | "updated_at">) {
-    const { data, error } = await supabase.from("event_teams" as any).insert(input as any).select().single();
+    const { data, error } = await supabase.from("event_teams").insert(input as any).select().single();
     if (error) throw error;
     return data as unknown as EventTeam;
   }
   async function updateTeam(id: string, patch: Partial<EventTeam>) {
-    const { error } = await supabase.from("event_teams" as any).update(patch as any).eq("id", id);
+    const { error } = await supabase.from("event_teams").update(patch as any).eq("id", id);
     if (error) throw error;
   }
   async function deleteTeam(id: string) {
-    const { error } = await supabase.from("event_teams" as any).delete().eq("id", id);
+    const { error } = await supabase.from("event_teams").delete().eq("id", id);
     if (error) throw error;
   }
   async function assignEquipment(team_id: string, equipment_id: string) {
-    const { error } = await supabase.from("event_team_equipment" as any).insert({ team_id, equipment_id } as any);
+    const { error } = await supabase.from("event_team_equipment").insert({ team_id, equipment_id } as any);
     if (error) throw error;
   }
   async function unassignEquipment(id: string) {
-    const { error } = await supabase.from("event_team_equipment" as any).delete().eq("id", id);
+    const { error } = await supabase.from("event_team_equipment").delete().eq("id", id);
     if (error) throw error;
   }
   async function setReturned(id: string, returned: boolean) {
-    const { error } = await supabase.from("event_team_equipment" as any).update({ returned } as any).eq("id", id);
+    const { error } = await supabase.from("event_team_equipment").update({ returned } as any).eq("id", id);
     if (error) throw error;
   }
 

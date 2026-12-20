@@ -17,7 +17,7 @@ function useDailyItemsSource(enabled: boolean) {
     const fetchAll = async () => {
       const { data, error } = await fetchAllRows<DailyItem>(() =>
         supabase
-          .from("daily_items" as any)
+          .from("daily_items")
           .select("*")
           .order("date", { ascending: false })
           .order("id", { ascending: true }),
@@ -71,7 +71,7 @@ function useDailyItemsSource(enabled: boolean) {
     const owner_id = auth.user?.id ?? null;
     const progress = computeProgress(input.kind, input.data);
     const { error, data } = await supabase
-      .from("daily_items" as any)
+      .from("daily_items")
       .insert({
         kind: input.kind,
         title: input.title,
@@ -103,12 +103,12 @@ function useDailyItemsSource(enabled: boolean) {
     } else if (patch.data && patch.kind) {
       finalPatch.progress = computeProgress(patch.kind, patch.data);
     }
-    const { error } = await supabase.from("daily_items" as any).update(finalPatch as any).eq("id", id);
+    const { error } = await supabase.from("daily_items").update(finalPatch as any).eq("id", id);
     if (error) throw error;
   }
 
   async function deleteItem(id: string) {
-    const { error } = await supabase.from("daily_items" as any).delete().eq("id", id);
+    const { error } = await supabase.from("daily_items").delete().eq("id", id);
     if (error) throw error;
   }
 
@@ -132,7 +132,7 @@ function useDailyItemsSource(enabled: boolean) {
     const cur = items.find((i) => i.id === id);
     if (cur?.is_blocked) {
       await supabase
-        .from("daily_items" as any)
+        .from("daily_items")
         .update({
           is_blocked: false,
           blocked_reason: null,

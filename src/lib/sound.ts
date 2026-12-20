@@ -1,4 +1,7 @@
 import { soundsEnabled } from "@/lib/sound-settings";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("sound");
 // Tocador de "ding" leve usando WebAudio — sem precisar de arquivo de áudio.
 let ctx: AudioContext | null = null;
 
@@ -35,6 +38,6 @@ export function playNewPostChime() {
     beep(880, 0, 0.18);
     beep(1320, 0.12, 0.22);
   } catch (e) {
-    console.warn("Falha ao tocar alerta sonoro:", e);
+    log.warn("falha ao tocar alerta sonoro", e);
   }
 }

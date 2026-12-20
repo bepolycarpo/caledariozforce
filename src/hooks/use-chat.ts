@@ -4,6 +4,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { playMessageReceived } from "@/lib/dragon-roar";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { createSharedHook } from "@/hooks/create-shared-hook";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("chat");
 
 export interface ChatMessage {
   id: string;
@@ -163,7 +166,7 @@ function useChatSource(enabled: boolean) {
         _other_user_id: otherUserId,
       });
       if (error || !data) {
-        console.error("get_or_create_direct_conversation failed", error);
+        log.error("get_or_create_direct_conversation failed", error);
         return null;
       }
       await loadConversations();

@@ -24,7 +24,7 @@ export function ScriptPicker({ scriptId, onChange, onCopyToCaption }: Props) {
     let mounted = true;
     (async () => {
       const { data } = await supabase
-        .from("scripts" as any)
+        .from("scripts")
         .select("*")
         .order("updated_at", { ascending: false })
         .limit(200);

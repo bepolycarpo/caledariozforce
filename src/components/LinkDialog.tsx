@@ -61,12 +61,12 @@ export function LinkDialog({ open, onOpenChange, editing, defaultCategory, onSav
     };
     try {
       if (editing) {
-        const { error } = await supabase.from("important_links" as any).update(payload).eq("id", editing.id);
+        const { error } = await supabase.from("important_links").update(payload).eq("id", editing.id);
         if (error) throw error;
         toast.success("Link atualizado");
       } else {
         const { data: userRes } = await supabase.auth.getUser();
-        const { error } = await supabase.from("important_links" as any).insert({ ...payload, created_by: userRes.user?.id ?? null } as any);
+        const { error } = await supabase.from("important_links").insert({ ...payload, created_by: userRes.user?.id ?? null } as any);
         if (error) throw error;
         toast.success("Link adicionado");
       }
@@ -82,7 +82,7 @@ export function LinkDialog({ open, onOpenChange, editing, defaultCategory, onSav
   const remove = async () => {
     if (!editing) return;
     if (!(await confirmDialog(`Apagar "${editing.label}"?`))) return;
-    const { error } = await supabase.from("important_links" as any).delete().eq("id", editing.id);
+    const { error } = await supabase.from("important_links").delete().eq("id", editing.id);
     if (error) { toast.error("Não foi possível apagar"); return; }
     toast.success("Apagado");
     onSaved();

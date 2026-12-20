@@ -18,7 +18,7 @@ export function useScripts() {
       const uid = user.user?.id;
       if (!uid) throw new Error("Não autenticado");
       const { data, error } = await supabase
-        .from("scripts" as any)
+        .from("scripts")
         .insert({ ...patch, created_by: uid })
         .select("*")
         .single();
@@ -31,7 +31,7 @@ export function useScripts() {
   const updateScript = useCallback(
     async (id: string, patch: Partial<Script>) => {
       const { data, error } = await supabase
-        .from("scripts" as any)
+        .from("scripts")
         .update(patch)
         .eq("id", id)
         .select("*")
@@ -43,7 +43,7 @@ export function useScripts() {
   );
 
   const deleteScript = useCallback(async (id: string) => {
-    const { error } = await supabase.from("scripts" as any).delete().eq("id", id);
+    const { error } = await supabase.from("scripts").delete().eq("id", id);
     if (error) throw error;
   }, []);
 

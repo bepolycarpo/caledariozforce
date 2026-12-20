@@ -29,7 +29,7 @@ export default function EquipmentDetail() {
     (async () => {
       setLoading(true);
       try {
-        let query = supabase.from("equipment" as any).select("*");
+        let query = supabase.from("equipment").select("*");
         const isLookup = !id || id === "buscar" || id === "novo";
         query = isLookup ? query.eq("number", numberParam ?? "") : query.eq("id", id);
         const { data, error } = await query.maybeSingle();
@@ -42,7 +42,7 @@ export default function EquipmentDetail() {
           // Buscar atribuição atual se o status for 'em_uso'
           if (item.status === 'em_uso') {
             const { data: assignmentData } = await supabase
-              .from("event_team_equipment" as any)
+              .from("event_team_equipment")
               .select("team_id, event_teams(team_name, event_name)")
               .eq("equipment_id", item.id)
               .eq("returned", false)

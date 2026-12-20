@@ -23,6 +23,9 @@ import {
 import { toast } from "sonner";
 import { localDateISO } from "@/lib/task-core";
 import { confirmDialog } from "@/components/ConfirmHost";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("event-dialog");
 
 interface Props {
   open: boolean;
@@ -164,7 +167,7 @@ export function EventDialog({ open, onOpenChange, event, defaultDate, defaultUse
       set("cover_url", url);
       toast.success("Capa enviada");
     } catch (e) {
-      console.error(e);
+      log.error("salvar evento falhou", e);
       toast.error("Falha ao enviar imagem");
     } finally {
       setUploading(false);

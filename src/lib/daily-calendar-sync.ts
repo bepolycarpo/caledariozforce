@@ -169,7 +169,7 @@ export async function upsertEvent(
       await ctx.updateEvent(existingId!, { ...draft, updated_by: ctx.updatedByName ?? null } as Partial<EventItem>);
       return existingId!;
     } catch (err) {
-      console.error("upsertEvent update failed, will recreate:", err);
+      log.error("upsertEvent update failed, will recreate", err);
     }
   }
   const dup = ctx.events.find(e => e.date === draft.date && e.title === draft.title);
@@ -177,7 +177,7 @@ export async function upsertEvent(
   try {
     return await ctx.createEvent({ ...draft, updated_by: ctx.updatedByName ?? null });
   } catch (err) {
-    console.error("upsertEvent create failed:", err);
+    log.error("upsertEvent create failed", err);
     return null;
   }
 }
@@ -186,7 +186,7 @@ async function safeDelete(ctx: SyncContext, id: string | null | undefined) {
   if (!id) return;
   if (!ctx.events.some(e => e.id === id)) return;
   try { await ctx.deleteEvent(id); }
-  catch (err) { console.error("delete event failed:", err); }
+  catch (err) { log.error("delete event failed", err); }
 }
 
 // ---------------------------------------------------------------- ORCHESTRATORS
@@ -268,7 +268,7 @@ export async function syncRecordingDay(
           data: { ...sData, recording_calendar_event_id: eid, recording_date: date },
         });
       } catch (err) {
-        console.error("failed to write back recording info on script:", err);
+        log.error("failed to write back recording info on script", err);
       }
     }
   }

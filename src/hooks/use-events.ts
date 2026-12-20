@@ -17,7 +17,7 @@ function useEventsSource(enabled: boolean) {
     const fetchAll = async () => {
       const { data, error } = await fetchAllRows<EventItem>(() =>
         supabase
-          .from("events" as any)
+          .from("events")
           .select("*")
           .order("date", { ascending: true })
           .order("id", { ascending: true }),
@@ -53,19 +53,19 @@ function useEventsSource(enabled: boolean) {
   }, [enabled]);
 
   async function createEvent(input: Partial<EventItem> & { title: string; date: string }) {
-    const { data, error } = await supabase.from("events" as any).insert(input as any).select("id").single();
+    const { data, error } = await supabase.from("events").insert(input as any).select("id").single();
     if (error) throw error;
     return ((data as unknown) as { id: string } | null)?.id ?? null;
   }
 
   async function updateEvent(id: string, patch: Partial<EventItem>) {
-    const { error } = await supabase.from("events" as any).update(patch as any).eq("id", id);
+    const { error } = await supabase.from("events").update(patch as any).eq("id", id);
     if (error) throw error;
   }
 
 
   async function deleteEvent(id: string) {
-    const { error } = await supabase.from("events" as any).delete().eq("id", id);
+    const { error } = await supabase.from("events").delete().eq("id", id);
     if (error) throw error;
   }
 

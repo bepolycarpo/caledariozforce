@@ -13,6 +13,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useContacts } from "@/hooks/use-contacts";
 import { CATEGORIES, findDuplicates, getCategoryMeta } from "@/lib/contacts";
 import { normalizeDraft, parseVcards, type ContactDraft } from "@/lib/contact-import";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("quick-add-contact");
 
 interface Props {
   open: boolean;
@@ -118,7 +121,7 @@ export function QuickAddContactDialog({ open, onOpenChange }: Props) {
           is_favorite: false,
         });
         ok++;
-      } catch (e) { fail++; console.error(e); }
+      } catch (e) { fail++; log.error("importar contato falhou", e); }
     }
     setSaving(false);
     if (ok > 0) toast.success(`${ok} contato(s) salvo(s)${fail ? ` — ${fail} falharam` : ""}`);
