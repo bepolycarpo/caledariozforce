@@ -56,6 +56,7 @@ export function OverdueCheckIn({ posts, userName, onOpenPost }: Props) {
       .from("posts")
       .update({
         completed: true,
+        status: "finalizado",
         completed_at: new Date().toISOString(),
         completed_by: userName || p.updated_by || "usuário",
       })

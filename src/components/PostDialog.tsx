@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { canonicalOwners, teamOwnerNames } from "@/lib/owners";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -334,6 +335,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       });
   }, [open]);
 
+  const teamNames = useMemo(() => teamOwnerNames(profiles.map((p) => p.display_name)), [profiles]);
+
   const handleUpload = useCallback(async (file: File) => {
     const url = await uploadCover(file);
     if (url) setForm((f) => ({ ...f, cover_url: url }));
@@ -355,6 +358,10 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         toast.error(`O link "${l.label}" deve começar com http:// ou https://`);
         return;
       }
+    }
+    if (!post && !form.owner.trim()) {
+      toast.error("Escolha quem é o responsável pela postagem");
+      return;
     }
     // Validação de bloqueio (Onda 6.2)
     const blockError = validateBlockedState({
@@ -383,7 +390,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
       time: form.time ? form.time : null,
       type: form.type,
       status: form.status,
-      owner: form.owner || null,
+      owner: canonicalOwners(form.owner, teamNames) || null,
       campaign: form.campaign || null,
       caption: form.caption || null,
       notes: form.notes || null,
@@ -539,7 +546,13 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     [],
   );
   const handleStatusChange = useCallback(
-    (v: string) => setForm((f) => ({ ...f, status: v })),
+    // "Finalizado" e "Deu tudo certo" andam juntos.
+    (v: string) =>
+      setForm((f) => ({
+        ...f,
+        status: v,
+        completed: v === "finalizado" ? true : f.status === "finalizado" ? false : f.completed,
+      })),
     [],
   );
   const handleCancel = useCallback(() => onOpenChange(false), [onOpenChange]);
@@ -580,7 +593,12 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
     [],
   );
   const handleCompletionChange = useCallback(
-    (v: boolean) => setForm((f) => ({ ...f, completed: v })),
+    (v: boolean) =>
+      setForm((f) => ({
+        ...f,
+        completed: v,
+        status: v ? "finalizado" : f.status === "finalizado" ? "programado" : f.status,
+      })),
     [],
   );
 
@@ -745,6 +763,8 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
               <PostResponsibilitiesSection
                 owner={form.owner}
                 campaign={form.campaign}
+                team={teamNames}
+                required={!post}
                 onOwnerChange={handleOwnerChange}
                 onCampaignChange={handleCampaignChange}
               />

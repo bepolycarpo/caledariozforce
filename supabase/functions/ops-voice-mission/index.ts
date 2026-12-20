@@ -1,4 +1,5 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { requireApprovedUser } from "../_shared/user-auth.ts";
 
 // Recebe áudio (multipart/form-data campo "file"), transcreve com Lovable AI
 // e extrai campos estruturados de uma missão da Central de Operações.
@@ -46,6 +47,8 @@ const MISSION_SCHEMA = {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const caller = await requireApprovedUser(req, corsHeaders);
+  if (caller instanceof Response) return caller;
 
   try {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");

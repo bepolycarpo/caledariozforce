@@ -71,6 +71,12 @@ export async function confirmOverdueCheckin({
     throw new Error(msg);
   }
 
+  // Postagem concluída também fica em "Finalizado" (os dois andam juntos).
+  if (item.source === "post") {
+    const { error: stErr } = await supabase.from("posts").update({ status: "finalizado" }).eq("id", rawId);
+    if (stErr) log.warn("status finalizado failed", stErr.message);
+  }
+
   const info = (rpcData ?? {}) as {
     title?: string;
     date?: string;
