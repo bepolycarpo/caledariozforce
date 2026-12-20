@@ -12,6 +12,7 @@ import { EVENT_CATEGORIES, EVENT_CATEGORY_META, type EventCategory, type EventIt
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { createLogger } from "@/lib/logger";
+import { localDateISO } from "@/lib/task-core";
 
 const log = createLogger("calendar-view");
 
@@ -92,14 +93,14 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
   const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
 
   const today = new Date();
-  const todayStr = today.toISOString().slice(0, 10);
+  const todayStr = localDateISO(today);
 
   const cells: { date: string; day: number; outside: boolean }[] = [];
   for (let i = 0; i < totalCells; i++) {
     const dayNum = i - startOffset + 1;
     const d = new Date(year, month, dayNum);
     const outside = dayNum < 1 || dayNum > daysInMonth;
-    cells.push({ date: d.toISOString().slice(0, 10), day: d.getDate(), outside });
+    cells.push({ date: localDateISO(d), day: d.getDate(), outside });
   }
 
   const scrollRef = useRef<HTMLDivElement>(null);

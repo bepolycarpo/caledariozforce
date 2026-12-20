@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/use-auth";
+import { localDateISO } from "@/lib/task-core";
 
 export type OpsHorizon = "short" | "medium" | "long";
 export type OpsStatus = "todo" | "in_progress" | "waiting" | "blocked" | "done" | "canceled";
@@ -10,7 +11,9 @@ export type OpsComplexity = "small" | "medium" | "large" | "strategic";
 
 export interface OpsTopic { id: string; text: string; done: boolean; done_by?: string | null; done_at?: string | null; }
 
-type Row = Database["public"]["Tables"]["operations_missions"]["Row"];
+type FullRow = Database["public"]["Tables"]["operations_missions"]["Row"];
+// Colunas calculadas (can_edit/can_view) não vêm no `select("*")`.
+type Row = Omit<FullRow, Database["public"]["Tables"]["operations_missions"]["ComputedFields"]>;
 
 export interface OpsMission extends Omit<Row, "topics"> {
   topics: OpsTopic[];
@@ -57,7 +60,7 @@ export function useOperations() {
   const done = useMemo(() => missions.filter((m) => m.status === "done"), [missions]);
   const canceled = useMemo(() => missions.filter((m) => m.status === "canceled"), [missions]);
   const overdue = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDateISO();
     return active.filter((m) => m.due_date && m.due_date < today);
   }, [active]);
 

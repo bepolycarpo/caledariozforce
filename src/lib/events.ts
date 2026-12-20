@@ -2,6 +2,7 @@ import {
   Building2, Cake, Camera, Cpu, Globe, MapPin, Mic, PartyPopper, Radio, Sparkles, Trophy, Users, Beer,
   type LucideIcon,
 } from "lucide-react";
+import { localDateISO } from "@/lib/task-core";
 
 export type EventCategory =
   | "feira"
@@ -211,7 +212,7 @@ export function countdownLabel(iso: string): string {
  */
 export function effectiveStatus(ev: Pick<EventItem, "status" | "date" | "end_date">): EventStatus {
   if (ev.status === "cancelado") return "cancelado";
-  const todayISO = new Date().toISOString().slice(0, 10);
+  const todayISO = localDateISO();
   const finalDay = ev.end_date ?? ev.date;
   if (todayISO > finalDay) return "concluido";
   if (todayISO >= ev.date && todayISO <= finalDay) return "em_andamento";

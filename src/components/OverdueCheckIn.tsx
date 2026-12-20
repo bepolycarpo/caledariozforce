@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { statusLabel, type Post } from "@/lib/posts";
+import { localDateISO } from "@/lib/task-core";
 
 const DISMISS_KEY = "zforces:overdue-dismissed";
 
@@ -37,7 +38,7 @@ export function OverdueCheckIn({ posts, userName, onOpenPost }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = localDateISO();
 
   const overdue = useMemo(() => {
     return posts

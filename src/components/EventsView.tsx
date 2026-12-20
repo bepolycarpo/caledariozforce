@@ -14,6 +14,7 @@ import {
   telUrl, whatsappUrl,
   type EventCategory, type EventFormat, type EventItem, type EventStatus,
 } from "@/lib/events";
+import { localDateISO } from "@/lib/task-core";
 
 interface Props {
   events: EventItem[];
@@ -24,11 +25,11 @@ interface Props {
 type Range = "all" | "upcoming" | "today" | "week" | "month" | "past";
 type ViewMode = "grid" | "list";
 
-function todayISO() { return new Date().toISOString().slice(0, 10); }
+function todayISO() { return localDateISO(); }
 function addDays(iso: string, n: number) {
   const [y, m, d] = iso.split("-").map(Number);
   const dt = new Date(y, m - 1, d + n);
-  return dt.toISOString().slice(0, 10);
+  return localDateISO(dt);
 }
 
 export function EventsView({ events, onSelectEvent, onCreate }: Props) {

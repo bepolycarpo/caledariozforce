@@ -6,6 +6,7 @@ import type { EventItem } from "@/lib/events";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { createLogger } from "@/lib/logger";
+import { localDateISO } from "@/lib/task-core";
 
 const log = createLogger("week-view");
 
@@ -27,7 +28,7 @@ const HOUR_H = 56; // px per hour row
 const TIME_COL = 64; // px width for time gutter
 
 
-function ymd(d: Date) { return d.toISOString().slice(0, 10); }
+function ymd(d: Date) { return localDateISO(d); }
 
 export function WeekView({ posts, events = [], dailyItems = [], weekStart, colorBy, onSelectPost, onSelectEvent, onSelectDaily, onCreateAt }: Props) {
   const [dragId, setDragId] = useState<string | null>(null);
@@ -38,7 +39,7 @@ export function WeekView({ posts, events = [], dailyItems = [], weekStart, color
     return d;
   });
   const dayStrs = days.map(ymd);
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = localDateISO();
 
   const byDay: Record<string, Post[]> = {};
   for (const d of dayStrs) byDay[d] = [];

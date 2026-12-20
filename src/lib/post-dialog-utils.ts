@@ -1,4 +1,5 @@
 import type { DriveLink } from "@/lib/posts";
+import { localDateISO } from "@/lib/task-core";
 
 /**
  * Utilitários puros extraídos do PostDialog (Onda 2.5).
@@ -67,7 +68,7 @@ export function buildRecurrenceDates(baseDateISO: string, stepDays: number, coun
   for (let i = 1; i <= count; i++) {
     const d = new Date(base);
     d.setDate(d.getDate() + stepDays * i);
-    out.push(d.toISOString().slice(0, 10));
+    out.push(localDateISO(d));
   }
   return out;
 }

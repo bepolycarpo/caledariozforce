@@ -12,6 +12,7 @@ import { POST_STATUSES, PODCAST_STAGE_LABEL, PODCAST_STAGE_ICON, type DriveLink,
 import { PLATFORMS } from "@/lib/platforms";
 import { DateQuickShortcuts } from "@/components/DateQuickShortcuts";
 import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
+import { localDateISO } from "@/lib/task-core";
 
 export interface PodcastRow {
   id: string;
@@ -49,7 +50,7 @@ const emptyForm = (defaultDate?: string, defaultUserName?: string) => ({
   cover_url: "",
   drive_links: [] as DriveLink[],
   owner: "",
-  record_date: defaultDate || new Date().toISOString().slice(0, 10),
+  record_date: defaultDate || localDateISO(),
   record_time: "",
   edit_date: "",
   edit_time: "",

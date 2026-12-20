@@ -12,6 +12,7 @@ import type { EventItem } from "@/lib/events";
 import { printTeamHandover } from "@/lib/export";
 import { CardsSkeleton } from "@/components/LoadingSkeletons";
 import { toast } from "sonner";
+import { localDateISO } from "@/lib/task-core";
 
 interface Props {
   events: EventItem[];
@@ -90,7 +91,7 @@ export function EventEquipmentView({ events }: Props) {
       if (!ad && !bd) return 0;
       if (!ad) return 1;
       if (!bd) return -1;
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localDateISO();
       const aFuture = ad >= today, bFuture = bd >= today;
       if (aFuture && bFuture) return ad.localeCompare(bd);
       if (aFuture) return -1;

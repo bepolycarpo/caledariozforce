@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
+import { fetchAllRows } from "@/lib/fetch-all";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/use-auth";
@@ -156,11 +157,14 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(async () => {
     if (!user) return;
-    const { data, error } = await supabase
-      .from("rpg_missions")
-      .select("*")
-      .order("status", { ascending: true })
-      .order("created_at", { ascending: false });
+    const { data, error } = await fetchAllRows<MissionRow>(() =>
+      supabase
+        .from("rpg_missions")
+        .select("*")
+        .order("status", { ascending: true })
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true }),
+    );
     if (error) {
       console.error("load missions failed:", error);
       toast.error("Não foi possível carregar as missões da guilda.");

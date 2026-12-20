@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { EventItem } from "@/lib/events";
 import { toast } from "sonner";
+import { fetchAllRows } from "@/lib/fetch-all";
 
 export function useEvents() {
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -12,10 +13,13 @@ export function useEvents() {
     let mounted = true;
 
     const fetchAll = async () => {
-      const { data, error } = await supabase
-        .from("events" as any)
-        .select("*")
-        .order("date", { ascending: true });
+      const { data, error } = await fetchAllRows<EventItem>(() =>
+        supabase
+          .from("events" as any)
+          .select("*")
+          .order("date", { ascending: true })
+          .order("id", { ascending: true }),
+      );
       if (!mounted) return;
       if (!error && data) setEvents(data as unknown as EventItem[]);
       setLoading(false);

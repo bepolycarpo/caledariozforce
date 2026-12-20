@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { createLogger } from "@/lib/logger";
 import type { ChecklistArea, ChecklistCategory, ChecklistData, ChecklistHistory, ChecklistStatus, ChecklistBlockReason, ChecklistTask, TaskInput, TeamChecklist } from "@/lib/team-checklists";
+import { localDateISO } from "@/lib/task-core";
 
 const log = createLogger("team-checklists");
 
@@ -13,7 +14,7 @@ export function useTeamChecklists() {
   const load = useCallback(async () => {
     const today = new Date();
     const through = new Date(today); through.setDate(through.getDate() + 30);
-    const { error: generationError } = await supabase.rpc("generate_checklist_occurrences", { _through: through.toISOString().slice(0, 10) });
+    const { error: generationError } = await supabase.rpc("generate_checklist_occurrences", { _through: localDateISO(through) });
     if (generationError) log.warn("occurrence generation failed", generationError);
     const [areas, categories, checklists, tasks, supporters, profiles] = await Promise.all([
       supabase.from("checklist_areas").select("*").order("position"),

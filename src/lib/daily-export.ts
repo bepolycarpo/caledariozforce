@@ -1,5 +1,6 @@
 import type { DailyItem } from "@/lib/daily";
 import { KIND_META, STATUS_META, deriveStatus, cardMeta } from "@/lib/daily";
+import { localDateISO } from "@/lib/task-core";
 
 function csvEscape(v: unknown): string {
   if (v === null || v === undefined) return "";
@@ -26,7 +27,7 @@ export function exportDailyItemsToCSV(items: DailyItem[]): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `dia-a-dia-zforce-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `dia-a-dia-zforce-${localDateISO()}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

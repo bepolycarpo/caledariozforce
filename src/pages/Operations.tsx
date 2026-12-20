@@ -24,6 +24,7 @@ import { useOperations, OPS_LABELS, type OpsHorizon, type OpsMission, type OpsSt
 import { MissionDialog } from "@/components/operations/MissionDialog";
 import { MissionsPanel } from "@/components/rpg/MissionsPanel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { localDateISO } from "@/lib/task-core";
 
 const HORIZONS: OpsHorizon[] = ["short", "medium", "long"];
 const HORIZON_HINT: Record<OpsHorizon, string> = {
@@ -317,7 +318,7 @@ function MissionCard({ mission, onOpen, onComplete, onMove }: {
   mission: OpsMission; onOpen: (m: OpsMission) => void; onComplete: (m: OpsMission) => void;
   onMove: (m: OpsMission, target: OpsHorizon) => void;
 }) {
-  const overdue = mission.due_date && mission.due_date < new Date().toISOString().slice(0, 10) && mission.status !== "done";
+  const overdue = mission.due_date && mission.due_date < localDateISO() && mission.status !== "done";
   const doneCount = mission.topics.filter((t) => t.done).length;
   const total = mission.topics.length;
   const pct = total ? Math.round((doneCount / total) * 100) : 0;

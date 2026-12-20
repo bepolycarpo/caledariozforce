@@ -13,6 +13,7 @@ import { useApprovedProfiles } from "@/hooks/use-profiles";
 import { supabase } from "@/integrations/supabase/client";
 import { TobiasScriptAssistant } from "./TobiasScriptAssistant";
 import { cn } from "@/lib/utils";
+import { localDateISO } from "@/lib/task-core";
 
 interface Props {
   value: ScriptData;
@@ -447,7 +448,7 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, scriptId,
                       size="sm"
                       variant="outline"
                       className="h-8 text-xs"
-                      onClick={() => onChange({ ...value, recording_date: scriptDate ?? new Date().toISOString().slice(0, 10) })}
+                      onClick={() => onChange({ ...value, recording_date: scriptDate ?? localDateISO() })}
                     >
                       Marcar como gravado
                     </Button>

@@ -9,6 +9,7 @@ export const POST_TYPES = [
   { value: "Aniversário integrante ZForce", color: "type-aniversario" },
   { value: "Outros", color: "type-outros" },
 ] as const;
+import { localDateISO } from "@/lib/task-core";
 
 export type PodcastStage = "gravacao" | "edicao" | "publicacao";
 
@@ -77,7 +78,7 @@ export function isPostOverdue(p: Pick<Post, "date" | "status" | "completed">): b
   if (p.completed) return false;
   const s = normalizeStatus(p.status);
   if (s === "finalizado" || s === "programado") return false;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateISO();
   return p.date < today;
 }
 

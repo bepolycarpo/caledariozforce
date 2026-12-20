@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { createLogger } from "@/lib/logger";
+import { fetchAllRows } from "@/lib/fetch-all";
 
 export type RealtimeMode = "merge" | "reload";
 
@@ -91,17 +92,24 @@ export function useRealtimeCollection<T extends Record<string, unknown>>(
 
   const reload = useCallback(async () => {
     const cfg = cfgRef.current;
-    let query = supabase.from(table as never).select(cfg.select ?? "*");
-    for (const [column, value] of Object.entries(cfg.eq ?? {})) {
-      query = (query as unknown as { eq: (c: string, v: unknown) => typeof query }).eq(column, value);
-    }
-    for (const rule of cfg.order ?? []) {
-      query = (query as unknown as {
-        order: (c: string, o: { ascending: boolean }) => typeof query;
-      }).order(rule.column, { ascending: rule.ascending !== false });
-    }
+    const build = () => {
+      let query = supabase.from(table as never).select(cfg.select ?? "*");
+      for (const [column, value] of Object.entries(cfg.eq ?? {})) {
+        query = (query as unknown as { eq: (c: string, v: unknown) => typeof query }).eq(column, value);
+      }
+      const rules = [...(cfg.order ?? [])];
+      // Desempate estável para a paginação não pular nem repetir linhas.
+      if (!cfg.getId && !rules.some((r) => r.column === "id")) rules.push({ column: "id" });
+      for (const rule of rules) {
+        query = (query as unknown as {
+          order: (c: string, o: { ascending: boolean }) => typeof query;
+        }).order(rule.column, { ascending: rule.ascending !== false });
+      }
+      return query;
+    };
 
-    const { data, error } = await query;
+    // Paginado: sem isso o Supabase corta em 1.000 linhas em silêncio.
+    const { data, error } = await fetchAllRows<T>(build);
     if (!mountedRef.current) return;
     if (error) {
       log.warn("falha ao carregar", error);

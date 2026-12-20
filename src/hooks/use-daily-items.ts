@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { fetchAllRows } from "@/lib/fetch-all";
 import { supabase } from "@/integrations/supabase/client";
 import { cloneItemDataReset, computeProgress, type DailyItem, type DailyKind } from "@/lib/daily";
 import { toast } from "sonner";
@@ -12,10 +13,13 @@ export function useDailyItems() {
     let mounted = true;
 
     const fetchAll = async () => {
-      const { data, error } = await supabase
-        .from("daily_items" as any)
-        .select("*")
-        .order("date", { ascending: false });
+      const { data, error } = await fetchAllRows<DailyItem>(() =>
+        supabase
+          .from("daily_items" as any)
+          .select("*")
+          .order("date", { ascending: false })
+          .order("id", { ascending: true }),
+      );
       if (!mounted) return;
       if (!error && data) setItems(data as unknown as DailyItem[]);
       setLoading(false);

@@ -64,6 +64,7 @@ import {
 } from "@/lib/operational-priority";
 import { OperationalChecklist } from "@/components/operational-checklist";
 import { OperationalTimeline } from "@/components/operational-timeline";
+import { localDateISO } from "@/lib/task-core";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
@@ -81,7 +82,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
   const { uploading, uploadCover } = usePostCoverUpload();
   const [form, setForm] = useState({
     title: "",
-    date: defaultDate || new Date().toISOString().slice(0, 10),
+    date: defaultDate || localDateISO(),
     time: "",
     type: "Post feed",
     status: "para_comecar",
@@ -238,7 +239,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         if (draft && hasMeaningfulDraft(draft)) {
           setForm({
             title: draft.title ?? "",
-            date: draft.date || defaultDate || new Date().toISOString().slice(0, 10),
+            date: draft.date || defaultDate || localDateISO(),
             time: draft.time ?? "",
             type: draft.type ?? "Post feed",
             status: draft.status ?? "para_comecar",
@@ -267,7 +268,7 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
         setForm((f) => ({
           ...f,
           title: "",
-          date: defaultDate || new Date().toISOString().slice(0, 10),
+          date: defaultDate || localDateISO(),
           time: "",
           type: "Post feed",
           status: "para_comecar",

@@ -14,6 +14,7 @@ import type { Post } from "@/lib/posts";
 import type { EventItem } from "@/lib/events";
 import type { DailyItem } from "@/lib/daily";
 import { safeStorage } from "@/lib/safe-storage";
+import { localDateISO } from "@/lib/task-core";
 
 const COLLAPSE_KEY = "zforce:today-command-collapsed";
 
@@ -144,8 +145,8 @@ export function TodayCommandCenter({
   onOpenUpcomingEvents,
   onOpenPendingDaily,
 }: Props) {
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const in7 = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  const todayStr = localDateISO();
+  const in7 = localDateISO(new Date(Date.now() + 7 * 86400000));
 
   const data = useMemo(() => {
     const todayPosts = posts.filter((p) => p.date === todayStr);

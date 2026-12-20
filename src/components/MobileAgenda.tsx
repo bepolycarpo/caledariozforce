@@ -5,6 +5,7 @@ import { colorFor, statusColor, statusLabel, sortByTime, PODCAST_STAGE_LABEL, PO
 import { getPlatform } from "@/lib/platforms";
 import { KIND_META, type DailyItem } from "@/lib/daily";
 import type { EventItem } from "@/lib/events";
+import { localDateISO } from "@/lib/task-core";
 
 interface Props {
   posts: Post[];
@@ -46,7 +47,7 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
   const today = new Date();
-  const todayStr = today.toISOString().slice(0, 10);
+  const todayStr = localDateISO(today);
 
   const grouped = useMemo(() => {
     const byDate: Record<string, Post[]> = {};
@@ -65,7 +66,7 @@ export function MobileAgenda({ posts, events = [], dailyItems = [], currentMonth
     const days: { date: string; day: number; posts: Post[]; events: EventItem[]; daily: DailyItem[]; past: boolean; isToday: boolean }[] = [];
     for (let d = 1; d <= daysInMonth; d++) {
       const dateObj = new Date(year, month, d);
-      const date = dateObj.toISOString().slice(0, 10);
+      const date = localDateISO(dateObj);
       days.push({
         date,
         day: d,

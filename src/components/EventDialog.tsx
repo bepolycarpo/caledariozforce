@@ -20,6 +20,7 @@ import {
   type EventCategory, type EventFormat, type EventItem, type EventStatus,
 } from "@/lib/events";
 import { toast } from "sonner";
+import { localDateISO } from "@/lib/task-core";
 
 interface Props {
   open: boolean;
@@ -60,7 +61,7 @@ interface FormState {
 
 const emptyForm = (defaultDate?: string, defaultUserName?: string): FormState => ({
   title: "",
-  date: defaultDate || new Date().toISOString().slice(0, 10),
+  date: defaultDate || localDateISO(),
   end_date: "",
   time: "",
   end_time: "",

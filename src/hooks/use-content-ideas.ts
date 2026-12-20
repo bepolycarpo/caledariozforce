@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fetchAllRows } from "@/lib/fetch-all";
 import { supabase } from "@/integrations/supabase/client";
 import { createLogger } from "@/lib/logger";
 import { useAuth } from "@/hooks/use-auth";
@@ -15,11 +16,14 @@ export function useContentIdeas() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const { data, error } = await supabase
-        .from("content_ideas")
-        .select("*")
-        .order("is_pinned", { ascending: false })
-        .order("created_at", { ascending: false });
+      const { data, error } = await fetchAllRows<ContentIdeaRow>(() =>
+        supabase
+          .from("content_ideas")
+          .select("*")
+          .order("is_pinned", { ascending: false })
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true }),
+      );
       if (!alive) return;
       if (error) log.warn("fetch failed", error);
       else setIdeas((data ?? []) as ContentIdeaRow[]);
