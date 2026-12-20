@@ -142,7 +142,7 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
         </Button>
       </CreateNewMenu>
 
-      <Button onClick={onOpenChat} variant="outline" className="w-full justify-start relative" size="lg">
+      <Button onClick={onOpenChat} variant="secondary" className="w-full justify-start relative h-11">
         <MessageCircle className="h-4 w-4 mr-2" /> Mensagens
         {chatUnread > 0 && (
           <Badge className="ml-2 h-5 min-w-5 px-1.5 rounded-full text-[10px]">
@@ -151,7 +151,7 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
         )}
       </Button>
 
-      <Button asChild variant="outline" className="w-full justify-start" size="lg">
+      <Button asChild variant="secondary" className="w-full justify-start h-11">
         <Link to="/painel"><Target className="h-4 w-4 mr-2" /> Painel de Operações</Link>
       </Button>
 
