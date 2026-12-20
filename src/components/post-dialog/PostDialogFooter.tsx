@@ -32,7 +32,7 @@ function PostDialogFooterBase({
           className="sm:mr-auto"
           triggerAriaLabel="Excluir postagem"
           title="Excluir esta postagem?"
-          description="Esta ação não pode ser desfeita. A postagem sairá do calendário imediatamente."
+          description="A postagem sai do calendário agora e fica 30 dias na Lixeira, de onde dá para restaurar."
           onConfirm={onDelete}
         />
       )}
