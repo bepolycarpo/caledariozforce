@@ -1,11 +1,14 @@
+import type { ReactNode } from "react";
 import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/hooks/use-auth";
+import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { MissionsProvider } from "@/hooks/use-missions";
+import { EventsProvider } from "@/hooks/use-events";
+import { DailyItemsProvider } from "@/hooks/use-daily-items";
+import { ChatProvider } from "@/hooks/use-chat";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ViewSkeleton } from "@/components/ViewSkeleton";
 import { CookieConsent } from "@/components/CookieConsent";
@@ -40,14 +43,31 @@ const RouteFallback = () => (
   </div>
 );
 
+/**
+ * Dados compartilhados (eventos, Dia a Dia, chat): carregados UMA vez depois
+ * do login e lidos por todos os componentes. A `key` recomeça tudo se outra
+ * pessoa entrar no mesmo navegador.
+ */
+function SharedData({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  if (!user) return <>{children}</>;
+  return (
+    <EventsProvider key={`ev-${user.id}`}>
+      <DailyItemsProvider key={`di-${user.id}`}>
+        <ChatProvider key={`ch-${user.id}`}>{children}</ChatProvider>
+      </DailyItemsProvider>
+    </EventsProvider>
+  );
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <Toaster />
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
           <MissionsProvider>
+           <SharedData>
             <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/auth" element={<Auth />} />
@@ -72,6 +92,7 @@ const App = () => (
               </Routes>
             </Suspense>
             <CookieConsent />
+           </SharedData>
           </MissionsProvider>
         </AuthProvider>
       </BrowserRouter>

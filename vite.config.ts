@@ -20,4 +20,19 @@ export default defineConfig(({ mode }) => ({
     },
     dedupe: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime", "@tanstack/react-query", "@tanstack/query-core"],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Bibliotecas em pacotes próprios: mudam pouco e ficam no cache do
+        // navegador entre atualizações do app (só o código da ZFORCE rebaixa).
+        manualChunks(id: string) {
+          if (!id.includes("node_modules")) return undefined;
+          if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|@remix-run)\//.test(id)) return "vendor-react";
+          if (id.includes("node_modules/@supabase/")) return "vendor-supabase";
+          if (id.includes("node_modules/@radix-ui/") || id.includes("node_modules/@floating-ui/")) return "vendor-ui";
+          return undefined;
+        },
+      },
+    },
+  },
 }));

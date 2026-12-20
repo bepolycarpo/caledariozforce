@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EquipmentDialog } from "@/components/EquipmentDialog";
 import { printEquipmentLabel } from "@/lib/equipment-print";
-import { exportEquipmentLabelJpeg, exportEquipmentLabelsPdf } from "@/lib/equipment-export";
+import { exportEquipmentLabelJpeg, exportEquipmentLabelsPdf } from "@/lib/equipment-export-lazy";
 import { statusLabel, type Equipment } from "@/lib/equipment";
 import { Printer, Pencil, Hash, PackageSearch, Users, FileText, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";

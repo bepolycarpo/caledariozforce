@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { fetchAllRows } from "@/lib/fetch-all";
+import { createSharedHook } from "@/hooks/create-shared-hook";
 import { supabase } from "@/integrations/supabase/client";
 import { cloneItemDataReset, computeProgress, type DailyItem, type DailyKind } from "@/lib/daily";
 import { toast } from "sonner";
 
-export function useDailyItems() {
+function useDailyItemsSource(enabled: boolean) {
   const [items, setItems] = useState<DailyItem[]>([]);
   const [loading, setLoading] = useState(true);
   const readyRef = useRef(false);
 
   useEffect(() => {
+    if (!enabled) return;
     let mounted = true;
 
     const fetchAll = async () => {
@@ -49,7 +51,7 @@ export function useDailyItems() {
       .subscribe();
 
     return () => { mounted = false; supabase.removeChannel(channel); };
-  }, []);
+  }, [enabled]);
 
   async function createItem(input: {
     kind: DailyKind;
@@ -152,3 +154,8 @@ export function useDailyItems() {
 
   return { items, loading, createItem, updateItem, deleteItem, duplicateItem, completeItem, uncompleteItem };
 }
+
+const sharedDaily = createSharedHook(useDailyItemsSource, "DailyItemsData");
+/** Provider no topo do app: uma busca e um canal para todos os componentes. */
+export const DailyItemsProvider = sharedDaily.Provider;
+export const useDailyItems = sharedDaily.useShared;

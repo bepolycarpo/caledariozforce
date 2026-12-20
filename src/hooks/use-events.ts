@@ -3,13 +3,15 @@ import { supabase } from "@/integrations/supabase/client";
 import type { EventItem } from "@/lib/events";
 import { toast } from "sonner";
 import { fetchAllRows } from "@/lib/fetch-all";
+import { createSharedHook } from "@/hooks/create-shared-hook";
 
-export function useEvents() {
+function useEventsSource(enabled: boolean) {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const readyRef = useRef(false);
 
   useEffect(() => {
+    if (!enabled) return;
     let mounted = true;
 
     const fetchAll = async () => {
@@ -48,7 +50,7 @@ export function useEvents() {
       .subscribe();
 
     return () => { mounted = false; supabase.removeChannel(channel); };
-  }, []);
+  }, [enabled]);
 
   async function createEvent(input: Partial<EventItem> & { title: string; date: string }) {
     const { data, error } = await supabase.from("events" as any).insert(input as any).select("id").single();
@@ -69,3 +71,8 @@ export function useEvents() {
 
   return { events, loading, createEvent, updateEvent, deleteEvent };
 }
+
+const sharedEvents = createSharedHook(useEventsSource, "EventsData");
+/** Provider no topo do app: uma busca e um canal para todos os componentes. */
+export const EventsProvider = sharedEvents.Provider;
+export const useEvents = sharedEvents.useShared;

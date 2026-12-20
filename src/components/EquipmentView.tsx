@@ -5,7 +5,7 @@ import {
   MoreHorizontal, X, PackageOpen, Users2, Printer, Settings2, FileText, Image as ImageIcon,
 } from "lucide-react";
 import { printEquipmentLabel, printEquipmentLabelsGroup } from "@/lib/equipment-print";
-import { exportEquipmentLabelJpeg, exportEquipmentLabelsPdf } from "@/lib/equipment-export";
+import { exportEquipmentLabelJpeg, exportEquipmentLabelsPdf } from "@/lib/equipment-export-lazy";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

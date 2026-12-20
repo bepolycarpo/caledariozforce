@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { playDragonRoar } from "@/lib/dragon-roar";
+import { fetchAllRows } from "@/lib/fetch-all";
+import { createSharedHook } from "@/hooks/create-shared-hook";
 
 export interface ChatMessage {
   id: string;
@@ -31,7 +33,7 @@ interface ParticipantRow {
   } | null;
 }
 
-export function useChat() {
+function useChatSource(enabled: boolean) {
   const { user } = useAuth();
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -63,18 +65,31 @@ export function useChat() {
     const otherByConv = new Map<string, string>();
     (others ?? []).forEach((o) => otherByConv.set(o.conversation_id, o.user_id));
 
-    // Count unread per conversation
-    const unreadPromises = rows.map(async (r) => {
-      const { count } = await supabase
+    // Não lidas: UMA consulta para todas as conversas (antes era uma por conversa).
+    // Busca só mensagens de outras pessoas depois da leitura mais antiga e conta
+    // aqui, comparando com o last_read_at de cada conversa.
+    const lastReadByConv = new Map(rows.map((r) => [r.conversation_id, r.last_read_at]));
+    const oldestRead = rows.reduce(
+      (min, r) => (r.last_read_at < min ? r.last_read_at : min),
+      rows[0].last_read_at,
+    );
+    const { data: unreadRows } = await fetchAllRows<{ conversation_id: string; created_at: string }>(() =>
+      supabase
         .from("messages")
-        .select("id", { count: "exact", head: true })
-        .eq("conversation_id", r.conversation_id)
+        .select("conversation_id, created_at")
+        .in("conversation_id", convIds)
         .neq("sender_id", user.id)
-        .gt("created_at", r.last_read_at);
-      return [r.conversation_id, count ?? 0] as const;
-    });
-    const unreadEntries = await Promise.all(unreadPromises);
-    const unreadMap = new Map(unreadEntries);
+        .gt("created_at", oldestRead)
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true }),
+    );
+    const unreadMap = new Map<string, number>();
+    for (const m of unreadRows) {
+      const readAt = lastReadByConv.get(m.conversation_id);
+      if (readAt && m.created_at > readAt) {
+        unreadMap.set(m.conversation_id, (unreadMap.get(m.conversation_id) ?? 0) + 1);
+      }
+    }
 
     const list: ChatConversation[] = rows
       .map((r) => ({
@@ -93,11 +108,21 @@ export function useChat() {
   }, [user]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || !enabled) return;
     firstLoadRef.current = true;
     loadConversations().then(() => {
       firstLoadRef.current = false;
     });
+
+    // Junta rajadas de eventos (várias mensagens/leituras seguidas) numa recarga só.
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleReload = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        void loadConversations();
+      }, 250);
+    };
 
     const channel = supabase
       .channel(`chat-${user.id}-${Math.random().toString(36).slice(2)}`)
@@ -106,23 +131,24 @@ export function useChat() {
         if (m && m.sender_id && m.sender_id !== user.id && !firstLoadRef.current) {
           playDragonRoar(0.45);
         }
-        loadConversations();
+        scheduleReload();
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, () => {
-        loadConversations();
+        scheduleReload();
       })
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" }, () => {
-        loadConversations();
+        scheduleReload();
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "conversation_participants" }, () => {
-        loadConversations();
+        scheduleReload();
       })
       .subscribe();
 
     return () => {
+      if (timer) clearTimeout(timer);
       supabase.removeChannel(channel);
     };
-  }, [user, loadConversations]);
+  }, [user, enabled, loadConversations]);
 
   const totalUnread = useMemo(
     () => conversations.reduce((sum, c) => sum + c.unread_count, 0),
@@ -168,6 +194,11 @@ export function useChat() {
     reload: loadConversations,
   };
 }
+
+const sharedChat = createSharedHook(useChatSource, "ChatData");
+/** Provider no topo do app: o chat carrega e escuta mensagens uma vez só. */
+export const ChatProvider = sharedChat.Provider;
+export const useChat = sharedChat.useShared;
 
 export function useConversationMessages(conversationId: string | null) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
