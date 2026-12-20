@@ -1,4 +1,4 @@
-import { BookUser, Calendar, CalendarDays, ClipboardList, FileText, KeyRound, Lightbulb, List, Mail, Package, PartyPopper, Users2 } from "lucide-react";
+import { BookUser, Calendar, Gauge, CalendarDays, ClipboardList, FileText, KeyRound, Lightbulb, List, Mail, Package, PartyPopper, Users2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -14,7 +14,8 @@ export type ViewMode =
   | "contacts"
   | "links"
   | "ideas"
-  | "scripts";
+  | "scripts"
+  | "bottlenecks";
 
 interface Props {
   view: ViewMode;
@@ -28,6 +29,7 @@ const CALENDAR_TABS: Tab[] = [
   { value: "calendar", label: "Mês", shortLabel: "Mês", icon: Calendar, ariaLabel: "Visualização mensal" },
   { value: "week", label: "Semana", shortLabel: "Semana", icon: CalendarDays, ariaLabel: "Visualização semanal" },
   { value: "list", label: "Lista", shortLabel: "Lista", icon: List, ariaLabel: "Visualização em lista" },
+  { value: "bottlenecks", label: "Gargalos", shortLabel: "Gargalos", icon: Gauge, ariaLabel: "Gargalos de produção" },
 ];
 
 /** Áreas de trabalho da equipe, em ordem alfabética. */
