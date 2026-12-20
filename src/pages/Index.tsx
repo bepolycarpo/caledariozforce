@@ -55,6 +55,7 @@ import { WeekView } from "@/components/WeekView";
 import { ListView } from "@/components/ListView";
 
 // Views pesadas e menos acessadas são carregadas sob demanda.
+const MissionAlert = lazy(() => import("@/components/MissionAlert").then(m => ({ default: m.MissionAlert })));
 const EventsView = lazy(() => import("@/components/EventsView").then(m => ({ default: m.EventsView })));
 const EquipmentView = lazy(() => import("@/components/EquipmentView").then(m => ({ default: m.EquipmentView })));
 const EventEquipmentView = lazy(() => import("@/components/EventEquipmentView").then(m => ({ default: m.EventEquipmentView })));
@@ -716,6 +717,8 @@ const Index = () => {
         onPreviewEdit={handlePreviewEdit}
         onChatInitialConsumed={handleChatInitialConsumed}
       />
+      {/* Missões com prazo até hoje: aparece ao entrar, sai só com check + assinatura. */}
+      <Suspense fallback={null}><MissionAlert /></Suspense>
     </>
   );
 };
