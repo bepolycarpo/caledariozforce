@@ -1,7 +1,10 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { requireApprovedUser } from "../_shared/user-auth.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const caller = await requireApprovedUser(req, corsHeaders);
+  if (caller instanceof Response) return caller;
 
   try {
     const apiKey = Deno.env.get("LOVABLE_API_KEY");

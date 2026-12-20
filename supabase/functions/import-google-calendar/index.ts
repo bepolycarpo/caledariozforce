@@ -1,5 +1,6 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { requireApprovedUser } from "../_shared/user-auth.ts";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/google_calendar/calendar/v3";
 const CALENDAR_ID = "primary";
@@ -51,30 +52,9 @@ function extractDateTime(ev: GEvent): { date: string | null; time: string | null
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
-    // AuthN + AuthZ: require approved authenticated user
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    const token = authHeader.replace('Bearer ', '');
-    const authClient = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_ANON_KEY')!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: claimsData, error: claimsError } = await authClient.auth.getClaims(token);
-    if (claimsError || !claimsData?.claims?.sub) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    const adminCheck = createClient(SUPABASE_URL, SERVICE_ROLE);
-    const { data: approved } = await adminCheck.rpc('is_approved', { _user_id: claimsData.claims.sub });
-    if (!approved) {
-      return new Response(JSON.stringify({ error: 'Forbidden' }), {
-        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    // Usuário logado e aprovado (botão no app) ou o agendamento (x-cron-secret).
+    const caller = await requireApprovedUser(req, corsHeaders, { allowService: true });
+    if (caller instanceof Response) return caller;
 
     if (!LOVABLE_API_KEY || !GOOGLE_CALENDAR_API_KEY) {
       throw new Error("Credenciais do Google Calendar não configuradas");

@@ -1,4 +1,5 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { requireApprovedUser } from "../_shared/user-auth.ts";
 
 // Modelo mais barato/rápido da linha Gemini para tarefa curta de refinamento de copy
 const MODEL = 'google/gemini-3.1-flash-lite';
@@ -6,6 +7,8 @@ const GATEWAY_URL = 'https://ai.gateway.lovable.dev/v1/chat/completions';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  const caller = await requireApprovedUser(req, corsHeaders);
+  if (caller instanceof Response) return caller;
 
   try {
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
