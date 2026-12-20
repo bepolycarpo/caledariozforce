@@ -66,7 +66,7 @@ export default function Users() {
   };
 
   useEffect(() => {
-    document.title = "Usuários — Calendários e ZForces";
+    document.title = "Usuários — Calendário ZFORCE";
     load();
   }, []);
 

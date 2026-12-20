@@ -407,7 +407,7 @@ export function EventDialog({ open, onOpenChange, event, defaultDate, defaultUse
                 <>
                   <div>
                     <Label htmlFor="ev-venue" className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" /> Nome do local</Label>
-                    <Input id="ev-venue" value={form.venue} onChange={(e) => set("venue", e.target.value)} placeholder="Ex: Expo Center Norte, Studio ZForce, Casa do Cliente" />
+                    <Input id="ev-venue" value={form.venue} onChange={(e) => set("venue", e.target.value)} placeholder="Ex: Expo Center Norte, Studio ZFORCE, Casa do Cliente" />
                   </div>
                   <div>
                     <Label htmlFor="ev-address">Endereço</Label>

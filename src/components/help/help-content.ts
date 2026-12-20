@@ -130,7 +130,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: "welcome",
         title: "Modo Cobertura",
-        description: "Aqui você vê tudo que a ZForce está cobrindo — presencial ou remoto.",
+        description: "Aqui você vê tudo que a ZFORCE está cobrindo — presencial ou remoto.",
       },
       {
         id: "new-event",

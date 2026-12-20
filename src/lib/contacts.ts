@@ -48,7 +48,7 @@ export const CATEGORIES: CategoryMeta[] = [
   { value: "fornecedor",    label: "Fornecedor",    plural: "Fornecedores",   icon: Package,     color: "bg-emerald-500", badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30", hint: "Materiais, impressão, produção, serviços" },
   { value: "midia",         label: "Mídia",         plural: "Mídia",          icon: Newspaper,   color: "bg-sky-500",     badge: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30",             hint: "Imprensa, portais, jornalistas" },
   { value: "evento",        label: "Evento",        plural: "Eventos",        icon: PartyPopper, color: "bg-violet-500",  badge: "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30", hint: "Produtoras, convenções, feiras" },
-  { value: "personalidade", label: "Personalidade", plural: "Personalidades", icon: Star,        color: "bg-yellow-500",  badge: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border-yellow-500/30", hint: "Personalidades importantes para a ZForce" },
+  { value: "personalidade", label: "Personalidade", plural: "Personalidades", icon: Star,        color: "bg-yellow-500",  badge: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border-yellow-500/30", hint: "Personalidades importantes para a ZFORCE" },
   { value: "outro",         label: "Outro",         plural: "Outros",         icon: Circle,      color: "bg-slate-500",   badge: "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30",     hint: "Qualquer outro contato" },
 ];
 

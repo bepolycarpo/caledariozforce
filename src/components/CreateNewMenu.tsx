@@ -58,7 +58,7 @@ const ITEMS: Item[] = [
   {
     kind: "event",
     label: "Evento",
-    description: "Programar um evento ZForce",
+    description: "Programar um evento ZFORCE",
     icon: Calendar,
     accent: "text-warning",
     bg: "bg-warning/10 border-warning/25",

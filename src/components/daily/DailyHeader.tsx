@@ -27,7 +27,7 @@ function DailyHeaderBase({
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 className="text-lg font-semibold flex items-center gap-2">
-          Dia a Dia ZForce
+          Dia a Dia ZFORCE
           <span className="text-xs font-normal text-muted-foreground tabular-nums">
             · {filteredCount}
             {filteredCount !== totalCount ? ` de ${totalCount}` : ""}

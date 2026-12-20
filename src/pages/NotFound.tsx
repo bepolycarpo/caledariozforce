@@ -8,7 +8,7 @@ const NotFound = () => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
 
     const prevTitle = document.title;
-    document.title = "Página não encontrada — Calendários e ZForces";
+    document.title = "Página não encontrada — Calendário ZFORCE";
 
     const setMeta = (selector: string, attr: string, value: string) => {
       let el = document.head.querySelector<HTMLMetaElement | HTMLLinkElement>(selector);
@@ -32,10 +32,10 @@ const NotFound = () => {
     };
 
     const changes = [
-      setMeta('meta[name="description"]', "content", "A página que você tentou acessar não existe. Volte ao calendário editorial colaborativo Calendários e ZForces."),
+      setMeta('meta[name="description"]', "content", "A página que você tentou acessar não existe. Volte ao calendário editorial colaborativo Calendário ZFORCE."),
       setMeta('meta[name="robots"]', "content", "noindex"),
       setMeta('link[rel="canonical"]', "href", "https://agendazforce.com/"),
-      setMeta('meta[property="og:title"]', "content", "Página não encontrada — Calendários e ZForces"),
+      setMeta('meta[property="og:title"]', "content", "Página não encontrada — Calendário ZFORCE"),
       setMeta('meta[property="og:description"]', "content", "A página que você tentou acessar não existe."),
       setMeta('meta[property="og:url"]', "content", `https://agendazforce.com${location.pathname}`),
     ];

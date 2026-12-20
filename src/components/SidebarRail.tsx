@@ -90,7 +90,7 @@ export function SidebarRail({
 
         <img
           src={zforceBrasao.url}
-          alt="ZForce"
+          alt="ZFORCE"
           className="h-9 w-9 rounded-md object-cover my-1"
         />
 

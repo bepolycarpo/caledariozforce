@@ -86,7 +86,7 @@ export function printTeamHandover(
   @media print{button{display:none}}
 </style></head><body>
   <h1>Ficha de Saída de Equipamentos</h1>
-  <div style="color:#666;font-size:12px;margin-bottom:10px">ZForces — emitida em ${new Date().toLocaleString("pt-BR")}</div>
+  <div style="color:#666;font-size:12px;margin-bottom:10px">ZFORCE — emitida em ${new Date().toLocaleString("pt-BR")}</div>
   <div class="meta">
     <div><b>Evento:</b>${eventLabel}</div>
     <div><b>Data:</b>${dateStr}</div>

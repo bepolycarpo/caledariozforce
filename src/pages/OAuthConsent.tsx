@@ -82,7 +82,7 @@ export default function OAuthConsent() {
         <CardHeader>
           <CardTitle>Conectar {clientName}</CardTitle>
           <CardDescription>
-            Permitir que <strong>{clientName}</strong> acesse o calendário editorial ZForces em seu nome.
+            Permitir que <strong>{clientName}</strong> acesse o calendário editorial ZFORCE em seu nome.
             As ferramentas terão as mesmas permissões que você tem no app.
           </CardDescription>
         </CardHeader>

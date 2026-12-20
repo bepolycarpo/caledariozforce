@@ -35,7 +35,7 @@ export function InstagramDialog({ open, onOpenChange }: Props) {
             <Instagram className="h-6 w-6 text-white" />
           </div>
           <DialogTitle className="text-2xl font-display">@{HANDLE}</DialogTitle>
-          <DialogDescription>Siga a ZForce no Instagram — mostre o QR pra galera</DialogDescription>
+          <DialogDescription>Siga a ZFORCE no Instagram — mostre o QR pra galera</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col items-center gap-4 py-2">

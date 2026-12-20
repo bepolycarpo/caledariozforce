@@ -1,5 +1,5 @@
 /**
- * Sincronização unificada Dia a Dia ZForce ↔ Calendário.
+ * Sincronização unificada Dia a Dia ZFORCE ↔ Calendário.
  *
  * Cada tipo de checklist (produção, roteiro, dia de gravação) mantém um ou
  * mais eventos no calendário sempre atualizados. Este módulo é o único lugar

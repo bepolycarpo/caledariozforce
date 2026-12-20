@@ -107,7 +107,7 @@ export function CommandPalette({
             <PartyPopper className="mr-2 h-4 w-4" /> Eventos
           </CommandItem>
           <CommandItem onSelect={() => run(() => onChangeView("daily"))}>
-            <ClipboardList className="mr-2 h-4 w-4" /> Dia a Dia ZForce
+            <ClipboardList className="mr-2 h-4 w-4" /> Dia a Dia ZFORCE
           </CommandItem>
           <CommandItem onSelect={() => run(() => onChangeView("equipment"))}>
             <Package className="mr-2 h-4 w-4" /> Equipamentos

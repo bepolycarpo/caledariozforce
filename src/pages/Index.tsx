@@ -98,12 +98,12 @@ function getViewHeader(view: ViewMode, monthLabel: string, weekLabel: string): V
     case "week":            return { title: weekLabel,                   subtitle: "Semana"       };
     case "list":            return { title: "Todas as postagens",        subtitle: "Lista"        };
     case "events":          return { title: "Eventos",                   subtitle: "Eventos"      };
-    case "equipment":       return { title: "Equipamentos ZForce",       subtitle: "Equipamentos" };
+    case "equipment":       return { title: "Equipamentos ZFORCE",       subtitle: "Equipamentos" };
     case "event-equipment": return { title: "Equipes & Equipamentos",    subtitle: "Equipes"      };
     case "recipients":      return { title: "E-mails de notificação",    subtitle: "Destinatários"};
-    case "contacts":        return { title: "Contatos ZForce",           subtitle: "Contatos"     };
+    case "contacts":        return { title: "Contatos ZFORCE",           subtitle: "Contatos"     };
     case "links":           return { title: "Links importantes",         subtitle: "Links"        };
-    case "daily":           return { title: "Dia a Dia ZForce",          subtitle: "Dia a dia"    };
+    case "daily":           return { title: "Dia a Dia ZFORCE",          subtitle: "Dia a dia"    };
     case "ideas":           return { title: "Central de Ideias",         subtitle: "Ideias"       };
     case "scripts":         return { title: "Roteiros",                  subtitle: "Roteiros"     };
     default:                return { title: "",                          subtitle: "Painel"       };
@@ -459,7 +459,7 @@ const Index = () => {
                 <div className="p-5 space-y-5">{renderSidebar(mobileSearchRef)}</div>
               </SheetContent>
             </Sheet>
-            <img src={zforceWordmark.url} alt="ZForce" className="h-8 w-auto" />
+            <img src={zforceWordmark.url} alt="ZFORCE" className="h-8 w-auto" />
             <div className="ml-auto flex items-center gap-0.5">
               <Link
                 to="/"
