@@ -190,7 +190,7 @@ export function EventEquipmentView({ events }: Props) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold flex items-center gap-2"><Users className="h-5 w-5" /> Equipamentos ZForce para Evento</h2>
+          <h2 className="text-lg font-semibold flex items-center gap-2"><Users className="h-5 w-5" /> Equipamentos ZFORCE para Evento</h2>
           <p className="text-sm text-muted-foreground">Cadastre equipes, seus participantes e os equipamentos utilizados.</p>
         </div>
         <Button onClick={() => setTeamDialogOpen(true)} size="sm"><Plus className="h-4 w-4 mr-1.5" /> Nova equipe</Button>

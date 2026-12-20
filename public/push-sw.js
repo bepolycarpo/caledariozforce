@@ -1,4 +1,4 @@
-// ZForce push notifications service worker
+// ZFORCE push notifications service worker
 // Handles incoming Web Push messages only. Not an app-shell cache.
 
 self.addEventListener("install", () => {
@@ -16,9 +16,9 @@ self.addEventListener("push", (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: "ZForce", body: event.data ? event.data.text() : "" };
+    data = { title: "ZFORCE", body: event.data ? event.data.text() : "" };
   }
-  const title = data.title || "ZForce";
+  const title = data.title || "ZFORCE";
   const options = {
     body: data.body || "",
     icon: data.icon || "/icon-512.png",

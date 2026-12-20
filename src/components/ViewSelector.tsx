@@ -22,14 +22,14 @@ interface Props {
 }
 
 const TABS: Array<{ value: ViewMode; label: string; shortLabel: string; icon: typeof Calendar; ariaLabel: string }> = [
-  { value: "contacts", label: "Contatos ZForce", shortLabel: "Contatos", icon: BookUser, ariaLabel: "Contatos ZForce" },
-  { value: "links", label: "Links importantes", shortLabel: "Links", icon: KeyRound, ariaLabel: "Links importantes para a ZForce" },
-  { value: "daily", label: "Dia a Dia ZForce", shortLabel: "Dia a Dia", icon: ClipboardList, ariaLabel: "Dia a Dia ZForce" },
+  { value: "contacts", label: "Contatos ZFORCE", shortLabel: "Contatos", icon: BookUser, ariaLabel: "Contatos ZFORCE" },
+  { value: "links", label: "Links importantes", shortLabel: "Links", icon: KeyRound, ariaLabel: "Links importantes para a ZFORCE" },
+  { value: "daily", label: "Dia a Dia ZFORCE", shortLabel: "Dia a Dia", icon: ClipboardList, ariaLabel: "Dia a Dia ZFORCE" },
   { value: "ideas", label: "Ideias Editoriais", shortLabel: "Ideias", icon: Lightbulb, ariaLabel: "Central de Ideias Editoriais" },
   { value: "scripts", label: "Roteiros", shortLabel: "Roteiros", icon: FileText, ariaLabel: "Roteiros importados do Google Docs" },
   { value: "recipients", label: "E-mails", shortLabel: "E-mails", icon: Mail, ariaLabel: "E-mails de notificação" },
-  { value: "event-equipment", label: "Equip. Eventos", shortLabel: "Equip. Ev.", icon: Users2, ariaLabel: "Equipamentos ZForce por evento" },
-  { value: "equipment", label: "Equipamentos ZForce", shortLabel: "Equip.", icon: Package, ariaLabel: "Equipamentos ZForce" },
+  { value: "event-equipment", label: "Equip. Eventos", shortLabel: "Equip. Ev.", icon: Users2, ariaLabel: "Equipamentos ZFORCE por evento" },
+  { value: "equipment", label: "Equipamentos ZFORCE", shortLabel: "Equip.", icon: Package, ariaLabel: "Equipamentos ZFORCE" },
   { value: "events", label: "Eventos", shortLabel: "Eventos", icon: PartyPopper, ariaLabel: "Eventos" },
   { value: "list", label: "Lista", shortLabel: "Lista", icon: List, ariaLabel: "Visualização em lista" },
   { value: "calendar", label: "Mês", shortLabel: "Mês", icon: Calendar, ariaLabel: "Visualização mensal" },

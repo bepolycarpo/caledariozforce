@@ -521,7 +521,7 @@ function EmptyState({ hasAny, onNew }: { hasAny: boolean; onNew: (cat?: ContactC
   return (
     <div className="bg-card border rounded-lg p-8 text-center">
       <Users2 className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
-      <p className="font-medium text-lg">Comece o seu catálogo ZForce</p>
+      <p className="font-medium text-lg">Comece o seu catálogo ZFORCE</p>
       <p className="text-sm text-muted-foreground mt-1 mb-6">Cadastre lojas parceiras, cosplayers, influenciadores, fornecedores, mídia e mais.</p>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-w-2xl mx-auto">
         {CATEGORIES.filter((c) => c.value !== "outro").map((c) => {

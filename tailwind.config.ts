@@ -14,8 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Manrope', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Sora', 'Manrope', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        // Manual de marca: "Uma família só — Sora em tudo, do título ao rodapé."
+        sans: ['Sora', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['Sora', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -81,6 +82,14 @@ export default {
           agendado: "hsl(var(--status-agendado))",
           publicado: "hsl(var(--status-publicado))",
         },
+        brand: {
+          violet: "hsl(var(--primary))",
+          pink: "hsl(var(--brand-pink))",
+          cyan: "hsl(var(--brand-cyan))",
+          lime: "hsl(var(--brand-lime))",
+          ink: "hsl(var(--brand-ink))",
+          paper: "hsl(var(--brand-paper))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
@@ -93,6 +102,10 @@ export default {
         },
       },
       borderRadius: {
+        // Cantos mais retos em todo o app (letreiramento quadradão do logo)
+        xl: "calc(var(--radius) + 2px)",
+        "2xl": "calc(var(--radius) + 4px)",
+        "3xl": "calc(var(--radius) + 8px)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",

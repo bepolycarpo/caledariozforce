@@ -4,24 +4,24 @@
     <meta charset="UTF-8" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="icon" type="image/png" href="/icon-512.png" />
     <link rel="apple-touch-icon" href="/icon-512.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#3b1c6b" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0616" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#7B2FF7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0E0916" media="(prefers-color-scheme: dark)" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="ZForces" />
+    <meta name="apple-mobile-web-app-title" content="ZFORCE" />
     <script>
       // Aplica o tema ANTES do primeiro paint pra evitar flash/intermitência no mobile.
       (function () {
         try {
           var k = 'zforces:theme';
           var stored = localStorage.getItem(k);
-          var isDark = stored ? stored === 'dark'
-            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          // Padrão da marca: neon sobre o escuro. O claro continua disponível no botão de tema.
+          var isDark = stored ? stored === 'dark' : true;
           var root = document.documentElement;
           if (isDark) root.classList.add('dark');
           root.style.colorScheme = isDark ? 'dark' : 'light';
@@ -29,16 +29,16 @@
       })();
     </script>
     <meta name="google-site-verification" content="WUT8Owi46OvatNnzPJ6uY8fXy8vZWmzTfsf_qvnnJiU" />
-    <title>Calendários e ZForces — Calendário editorial colaborativo</title>
+    <title>Calendário ZFORCE — Calendário editorial colaborativo</title>
     <meta name="description" content="Calendário editorial compartilhado para equipes de social media organizarem Reels, Stories, YouTube e mais em tempo real." />
     <link rel="canonical" href="https://agendazforce.com/" />
-    <meta property="og:title" content="Calendários e ZForces — Calendário editorial colaborativo" />
+    <meta property="og:title" content="Calendário ZFORCE — Calendário editorial colaborativo" />
     <meta property="og:description" content="Organize postagens, Reels, Stories e YouTube em um calendário editorial compartilhado em tempo real." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://agendazforce.com/" />
     <meta property="og:image" content="/icon-512.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Calendários e ZForces — Calendário editorial colaborativo" />
+    <meta name="twitter:title" content="Calendário ZFORCE — Calendário editorial colaborativo" />
     <meta name="twitter:description" content="Calendário editorial compartilhado em tempo real para equipes de social media." />
   </head>
   <body>

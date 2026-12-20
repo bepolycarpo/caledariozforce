@@ -13,7 +13,7 @@ interface Props {
 }
 
 /* ------------------------------------------------------------------ */
-/* Seletor de integrantes ZForce para postagens de aniversário          */
+/* Seletor de integrantes ZFORCE para postagens de aniversário          */
 /* ------------------------------------------------------------------ */
 export function BirthdayIntegrantesPicker({
   profiles,
@@ -42,7 +42,7 @@ export function BirthdayIntegrantesPicker({
         <div className="flex-1 min-w-0">
           <Label className="text-sm font-semibold">Integrantes aniversariantes</Label>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Vincule os integrantes da ZForce que estão fazendo aniversário nesta postagem.
+            Vincule os integrantes da ZFORCE que estão fazendo aniversário nesta postagem.
           </p>
         </div>
       </div>

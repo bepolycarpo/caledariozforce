@@ -202,7 +202,7 @@ export function ScriptDialog({ open, onOpenChange, script, onSave, onDelete }: P
               id="script-tags"
               value={tagsInput}
               onChange={(e) => setTagsInput(e.target.value)}
-              placeholder="Ex.: halloween, reels, ZForce"
+              placeholder="Ex.: halloween, reels, ZFORCE"
               disabled={!canEdit}
             />
           </div>

@@ -233,7 +233,7 @@ function icsEscape(s: string | null | undefined) {
 
 export function buildICS(evs: EventItem[]): string {
   const now = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ZForce//Agenda//PT-BR"];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ZFORCE//Agenda//PT-BR"];
   for (const ev of evs) {
     const dtStart = icsDate(ev.date, ev.time);
     const dtEnd = icsDate(ev.end_date ?? ev.date, ev.end_time ?? ev.time);

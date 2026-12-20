@@ -297,12 +297,12 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
           Compacto
         </button>
       </div>
-      <div className="rounded-2xl border border-border/40 bg-[hsl(var(--card))] overflow-hidden shadow-premium">
+      <div className="rounded-2xl border border-primary/40 border-t-4 border-t-primary bg-[hsl(var(--card))] overflow-hidden shadow-premium">
       <div ref={scrollRef} className="overflow-x-auto">
       <div className="min-w-[1120px]">
-      <div className="grid grid-cols-7 border-b border-border/40">
+      <div className="grid grid-cols-7 border-b border-primary/25 bg-primary/[0.07]">
         {WEEKDAYS.map((d) => (
-          <div key={d} className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70 text-center">{d}</div>
+          <div key={d} className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/70 text-center">{d}</div>
         ))}
       </div>
 
@@ -336,21 +336,23 @@ export function CalendarView({ posts, events = [], dailyItems = [], currentMonth
                   ? "bg-[hsl(var(--card))]/40 cursor-pointer hover:bg-muted/30"
                   : isHover
                     ? (dragCopy ? "bg-success/10 ring-2 ring-inset ring-success/50" : "bg-primary/5 ring-1 ring-inset ring-primary/30")
-                    : "bg-[hsl(var(--card))] hover:bg-muted/20"
+                    : isToday
+                      ? "bg-primary/[0.12] shadow-[inset_0_0_0_2px_hsl(var(--primary))]"
+                      : "bg-[hsl(var(--card))] hover:bg-muted/20"
               }`}
             >
               {/* Cabeçalho do dia — número + ponto do hoje + resumo + ação */}
               <div className="flex items-center gap-1.5 mb-1.5 px-0.5">
                 <span
                   className={`text-[13px] font-semibold tabular-nums ${
-                    cell.outside ? "text-muted-foreground/40" : isToday ? "text-primary" : "text-foreground/80"
+                    cell.outside ? "text-muted-foreground/40" : isToday ? "inline-flex items-center justify-center min-w-[1.6rem] h-6 px-1 rounded bg-primary text-primary-foreground font-extrabold shadow-[2px_2px_0_hsl(var(--brand-pink))]" : "text-foreground/80"
                   }`}
                   aria-label={isToday ? `Hoje, dia ${cell.day}` : `Dia ${cell.day}`}
                 >
                   {cell.day}
                 </span>
                 {isToday && (
-                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_6px_hsl(var(--primary))]" />
+                  <span aria-hidden className="text-[9px] font-semibold uppercase tracking-[0.16em] text-brand-pink">Hoje</span>
                 )}
                 {!cell.outside && dayPosts.length > 0 && (
                   <span className="text-[10px] text-muted-foreground/70 tabular-nums">

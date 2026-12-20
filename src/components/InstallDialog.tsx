@@ -60,7 +60,7 @@ export function InstallDialog({ open, onOpenChange }: Props) {
           </div>
           <DialogTitle className="text-2xl font-display">Instalar no celular</DialogTitle>
           <DialogDescription>
-            Adicione o ZForces à tela inicial e use como um app nativo — tela cheia, ícone próprio, tudo mais rápido.
+            Adicione o ZFORCE à tela inicial e use como um app nativo — tela cheia, ícone próprio, tudo mais rápido.
           </DialogDescription>
         </DialogHeader>
 
@@ -69,7 +69,7 @@ export function InstallDialog({ open, onOpenChange }: Props) {
             <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" />
             <div className="text-sm">
               <div className="font-semibold text-success">Já instalado!</div>
-              <div className="text-muted-foreground">Você está usando o ZForces em modo app.</div>
+              <div className="text-muted-foreground">Você está usando o ZFORCE em modo app.</div>
             </div>
           </div>
         )}

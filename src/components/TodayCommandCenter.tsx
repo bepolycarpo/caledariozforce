@@ -81,7 +81,7 @@ function StatCard({ icon: Icon, value, label, hint, tone, onClick, emphasis }: S
       onClick={onClick}
       aria-label={clickable ? `${label}: ${value}` : undefined}
       className={`group relative overflow-hidden text-left rounded-2xl border p-3.5 sm:p-4 transition-all duration-200 ${
-        clickable ? "cursor-pointer hover:-translate-y-0.5 hover:shadow-premium ring-1 ring-transparent " + s.ring : ""
+        clickable ? "cursor-pointer hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-offset hover:border-primary/60 ring-1 ring-transparent " + s.ring : ""
       } ${
         emphasis && value > 0
           ? "border-destructive/40 bg-destructive/5 shadow-[0_0_0_1px_hsl(var(--destructive)/0.15)]"
@@ -209,7 +209,7 @@ export function TodayCommandCenter({
   return (
     <section
       aria-label="Hoje na ZFORCE"
-      className="relative overflow-hidden rounded-2xl border border-border/70 bg-gradient-to-br from-card via-card to-primary/[0.04] p-4 sm:p-5 shadow-premium-sm animate-fade-in"
+      className="exe-window relative overflow-hidden rounded-2xl bg-gradient-to-br from-card via-card to-primary/[0.06] p-4 sm:p-5 animate-fade-in"
     >
       <div
         aria-hidden
@@ -232,7 +232,8 @@ export function TodayCommandCenter({
             <Sparkles className="h-4 w-4" aria-hidden />
           </span>
           <div className="min-w-0">
-            <h2 className="font-display text-base sm:text-lg font-semibold leading-tight tracking-tight flex items-center gap-2">
+            <div className="label-caps text-[10px] text-brand-pink leading-none mb-1">STATS.EXE</div>
+            <h2 className="font-display text-base sm:text-lg font-extrabold leading-tight tracking-tight flex items-center gap-2">
               Hoje na ZFORCE
               {collapsed && totalPending > 0 && (
                 <span className="inline-flex items-center rounded-full bg-primary/12 text-primary border border-primary/25 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums">

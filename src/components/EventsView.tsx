@@ -295,7 +295,7 @@ export function EventsView({ events, onSelectEvent, onCreate }: Props) {
                 </span>
               </div>
               <h2 className="font-display text-2xl font-semibold leading-tight tracking-tight mt-1">Eventos & Missões</h2>
-              <p className="text-[12px] text-muted-foreground">Coberturas ZForce, presenciais ou remotas.</p>
+              <p className="text-[12px] text-muted-foreground">Coberturas ZFORCE, presenciais ou remotas.</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -420,7 +420,7 @@ export function EventsView({ events, onSelectEvent, onCreate }: Props) {
           <p className="text-xs text-muted-foreground mt-1">
             {filtersActive
               ? "Tente afrouxar os filtros — pode ter missão escondida ali."
-              : "Bora agendar a próxima missão ZForce?"}
+              : "Bora agendar a próxima missão ZFORCE?"}
           </p>
           {!filtersActive && (
             <Button onClick={onCreate} className="mt-4 btn-press" size="sm">

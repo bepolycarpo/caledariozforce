@@ -78,7 +78,7 @@ export function RecordingDayForm({ value, onChange }: Props) {
             id="location"
             value={value.location}
             onChange={(e) => onChange({ ...value, location: e.target.value })}
-            placeholder="Ex.: Estúdio 1 · Escritório ZForce"
+            placeholder="Ex.: Estúdio 1 · Escritório ZFORCE"
             className="mt-1.5"
           />
         </div>
@@ -123,7 +123,7 @@ export function RecordingDayForm({ value, onChange }: Props) {
               <DropdownMenuLabel>Anexar roteiro existente</DropdownMenuLabel>
               {available.length === 0 ? (
                 <div className="px-2 py-3 text-xs text-muted-foreground">
-                  Nenhum roteiro disponível. Crie um em "Dia a Dia ZForce".
+                  Nenhum roteiro disponível. Crie um em "Dia a Dia ZFORCE".
                 </div>
               ) : (
                 available.map((s) => (

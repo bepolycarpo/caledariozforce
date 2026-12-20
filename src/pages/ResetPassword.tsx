@@ -19,7 +19,7 @@ export default function ResetPassword() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    document.title = "Redefinir senha — ZForce";
+    document.title = "Redefinir senha — ZFORCE";
     // Supabase recovery links deliver the session via URL hash / auth event.
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" || session) {
@@ -60,7 +60,7 @@ export default function ResetPassword() {
           <div className="flex justify-center">
             <img src={zforceBrasao.url} alt="" aria-hidden className="h-16 w-16 rounded-full object-cover ring-2 ring-primary/30 shadow-lg" />
           </div>
-          <img src={zforceWordmark.url} alt="ZForce" className="h-10 w-auto mx-auto" />
+          <img src={zforceWordmark.url} alt="ZFORCE" className="h-10 w-auto mx-auto" />
           <h1 className="text-lg font-semibold">Redefinir senha</h1>
         </div>
 

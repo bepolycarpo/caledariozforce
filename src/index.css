@@ -5,167 +5,189 @@
 @tailwind utilities;
 
 @layer base {
+  /* =========================================================
+     Identidade ZFORCE — Manual de Marca 2.0 (zforceoficial.com.br/manual)
+     Roxo Força #7B2FF7 · Rosa Neon #FF2E9A · Preto Lobby #0E0916
+     Ciano Elétrico #37DAE8 · Verde Start #C8F135 · Papel #F2ECF7
+     "Neon sobre o escuro, como uma tela ligada." Sora em tudo.
+     ========================================================= */
   :root {
-    /* Neutrals — off-white quase branco, sem tint quente, base editorial */
-    --background: 240 10% 98%;
-    --foreground: 240 10% 8%;
+    /* Claro: papel + tinta do Preto Lobby */
+    --background: 273 41% 96%;
+    --foreground: 263 42% 7%;
 
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 8%;
+    --card-foreground: 263 42% 7%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 8%;
+    --popover-foreground: 263 42% 7%;
 
-    /* Brand — amethyst */
-    --primary: 258 90% 58%;
+    /* Roxo Força */
+    --primary: 263 93% 58%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 251 91% 78%;
+    --primary-glow: 263 100% 74%;
 
-    --secondary: 240 6% 96%;
-    --secondary-foreground: 240 10% 14%;
+    /* Rosa Neon — cor de ação/destaque */
+    --brand-pink: 329 100% 59%;
+    --brand-cyan: 185 79% 56%;
+    --brand-lime: 73 87% 58%;
+    --brand-ink: 263 42% 6%;
+    --brand-paper: 273 41% 95%;
 
-    --muted: 240 6% 96%;
-    --muted-foreground: 240 5% 44%;
+    --secondary: 270 35% 92%;
+    --secondary-foreground: 263 42% 12%;
 
-    --accent: 258 60% 96%;
-    --accent-foreground: 258 70% 24%;
+    --muted: 270 30% 93%;
+    --muted-foreground: 263 14% 40%;
 
-    --destructive: 0 72% 51%;
+    --accent: 263 85% 95%;
+    --accent-foreground: 263 75% 30%;
+
+    --destructive: 0 75% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 150 55% 40%;
+    --success: 82 70% 30%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 30 40% 12%;
-    --info: 205 85% 45%;
+    --warning: 32 95% 46%;
+    --warning-foreground: 30 40% 10%;
+    --info: 188 80% 34%;
     --info-foreground: 0 0% 100%;
 
-    /* Hairlines mais finas e neutras */
-    --border: 240 6% 90%;
-    --input: 240 6% 90%;
-    --ring: 258 90% 58%;
+    --border: 266 28% 86%;
+    --input: 266 28% 84%;
+    --ring: 329 100% 59%;
 
-    --radius: 0.75rem;
+    /* Cantos mais retos, combinando com o letreiramento quadradão do logo */
+    --radius: 0.5rem;
 
-    /* Premium tokens */
-    --gradient-surface: linear-gradient(180deg, hsl(240 10% 99%) 0%, hsl(240 8% 97%) 100%);
+    --gradient-surface: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(273 41% 97%) 100%);
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-glow)) 100%);
-    --gradient-brand: linear-gradient(135deg, hsl(258 90% 52%) 0%, hsl(275 90% 68%) 100%);
+    /* Roxo → Rosa, as duas cores que carregam a marca */
+    --gradient-brand: linear-gradient(135deg, hsl(263 93% 58%) 0%, hsl(329 100% 59%) 100%);
 
-    /* Sombras Linear/Vercel — camadas finas, mais transparentes */
-    --shadow-xs: 0 1px 1px 0 hsl(240 10% 6% / 0.04);
-    --shadow-sm: 0 1px 2px 0 hsl(240 10% 6% / 0.05), 0 1px 1px -1px hsl(240 10% 6% / 0.04);
-    --shadow-md: 0 2px 4px -1px hsl(240 10% 6% / 0.05), 0 6px 16px -6px hsl(240 10% 6% / 0.08);
-    --shadow-lg: 0 8px 20px -6px hsl(240 10% 6% / 0.10), 0 20px 40px -12px hsl(240 20% 12% / 0.14);
-    --shadow-glow: 0 0 48px -12px hsl(var(--primary-glow) / 0.35);
+    --shadow-xs: 0 1px 1px 0 hsl(263 42% 6% / 0.05);
+    --shadow-sm: 0 1px 2px 0 hsl(263 42% 6% / 0.06), 0 1px 1px -1px hsl(263 42% 6% / 0.05);
+    --shadow-md: 0 2px 4px -1px hsl(263 42% 6% / 0.06), 0 6px 16px -6px hsl(263 60% 20% / 0.12);
+    --shadow-lg: 0 8px 20px -6px hsl(263 42% 6% / 0.12), 0 20px 40px -12px hsl(263 60% 20% / 0.18);
+    --shadow-glow: 0 0 40px -12px hsl(var(--primary) / 0.45);
     --shadow-inset: inset 0 1px 0 0 hsl(0 0% 100% / 0.7);
+    /* Sombra deslocada sólida, sem desfoque (janela .EXE do manual) */
+    --shadow-offset: 4px 4px 0 0 hsl(var(--brand-pink));
+    --shadow-offset-lg: 6px 6px 0 0 hsl(var(--brand-pink));
+    --grid-line: hsl(263 93% 58% / 0.07);
 
     --transition-smooth: 220ms cubic-bezier(0.22, 1, 0.36, 1);
 
-
-    --type-stories: 280 65% 58%;
-    --type-reels: 330 80% 58%;
+    --type-stories: 263 93% 60%;
+    --type-reels: 329 100% 56%;
     --type-youtube: 0 78% 52%;
-    --type-feed: 215 75% 55%;
+    --type-feed: 220 75% 50%;
     --type-live: 18 90% 55%;
-    --type-enquete: 160 65% 42%;
+    --type-enquete: 160 65% 40%;
     --type-aniversario: 340 85% 60%;
-    --type-outros: 45 85% 50%;
-    --type-podcast: 260 70% 55%;
+    --type-outros: 45 85% 48%;
+    --type-podcast: 185 79% 40%;
 
-    /* Novo workflow ZFORCE (10 status) — tokens neon */
-    --status-para-comecar: 220 10% 55%;      /* slate */
-    --status-para-reparar: 0 78% 55%;        /* red */
-    --status-para-gravar: 25 95% 55%;        /* orange */
-    --status-para-editar: 215 90% 58%;       /* blue */
-    --status-criando-arte: 275 80% 60%;      /* purple */
-    --status-para-revisar: 45 95% 55%;       /* yellow */
-    --status-editado: 190 85% 50%;           /* cyan */
-    --status-separado: 325 80% 60%;          /* pink */
-    --status-programado: 245 75% 62%;        /* indigo */
-    --status-finalizado: 145 65% 45%;        /* green */
+    /* Workflow ZFORCE (10 status) */
+    --status-para-comecar: 263 10% 55%;
+    --status-para-reparar: 0 78% 55%;
+    --status-para-gravar: 25 95% 55%;
+    --status-para-editar: 220 85% 56%;
+    --status-criando-arte: 263 93% 60%;
+    --status-para-revisar: 45 95% 52%;
+    --status-editado: 185 79% 46%;
+    --status-separado: 329 100% 59%;
+    --status-programado: 245 75% 62%;
+    --status-finalizado: 82 75% 42%;
 
     /* Legado (mantido para dados antigos e fallbacks) */
-    --status-ideia: 220 10% 55%;
+    --status-ideia: 263 10% 55%;
     --status-roteiro: 45 85% 50%;
     --status-producao: 25 85% 55%;
-    --status-editando: 215 90% 58%;
+    --status-editando: 220 85% 56%;
     --status-edicao-finalizada: 45 95% 55%;
     --status-agendado: 245 75% 62%;
-    --status-publicado: 145 65% 45%;
+    --status-publicado: 82 75% 42%;
 
     /* HUD gamificado */
-    --hud-hp: 0 78% 55%;
-    --hud-energy: 215 90% 58%;
-    --hud-xp: 275 82% 62%;
+    --hud-hp: 329 100% 59%;
+    --hud-energy: 185 79% 50%;
+    --hud-xp: 73 87% 50%;
 
-    --sidebar-background: 240 10% 99%;
-    --sidebar-foreground: 240 8% 22%;
-    --sidebar-primary: 258 90% 58%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 263 30% 20%;
+    --sidebar-primary: 263 93% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 6% 95%;
-    --sidebar-accent-foreground: 258 70% 24%;
-    --sidebar-border: 240 6% 90%;
-    --sidebar-ring: 258 90% 58%;
+    --sidebar-accent: 263 85% 95%;
+    --sidebar-accent-foreground: 263 75% 30%;
+    --sidebar-border: 266 28% 88%;
+    --sidebar-ring: 329 100% 59%;
   }
 
   .dark {
-    /* Preto puro + ametista — inspirado em Linear/Arc */
-    --background: 240 9% 3%;
-    --foreground: 240 8% 95%;
+    /* Escuro: o "palco" da marca — Preto Lobby + neon */
+    --background: 263 42% 6%;          /* #0E0916 Preto Lobby */
+    --foreground: 273 41% 95%;         /* #F2ECF7 Papel */
 
-    --card: 240 8% 6%;
-    --card-foreground: 240 8% 95%;
+    --card: 264 45% 12%;               /* #1E1230 painel */
+    --card-foreground: 273 41% 95%;
 
-    --popover: 240 9% 5%;
-    --popover-foreground: 240 8% 95%;
+    --popover: 265 52% 10%;            /* #170C26 */
+    --popover-foreground: 273 41% 95%;
 
-    --primary: 258 90% 66%;
-    --primary-foreground: 240 20% 6%;
-    --primary-glow: 251 91% 78%;
+    --primary: 263 93% 62%;            /* Roxo Força */
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 263 100% 76%;
 
-    --secondary: 240 6% 11%;
-    --secondary-foreground: 240 8% 92%;
+    --secondary: 264 40% 17%;
+    --secondary-foreground: 273 41% 95%;
 
-    --muted: 240 6% 10%;
-    --muted-foreground: 240 5% 62%;
+    --muted: 264 38% 15%;
+    --muted-foreground: 263 20% 72%;   /* #BDB2CF */
 
-    --accent: 258 40% 16%;
-    --accent-foreground: 258 60% 92%;
+    --accent: 263 55% 22%;
+    --accent-foreground: 263 100% 90%;
 
-    --destructive: 0 68% 58%;
+    --destructive: 0 85% 62%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 150 60% 58%;
-    --success-foreground: 150 30% 10%;
-    --warning: 38 92% 62%;
-    --warning-foreground: 30 40% 10%;
-    --info: 205 90% 62%;
-    --info-foreground: 205 40% 10%;
+    --success: 73 87% 58%;             /* Verde Start */
+    --success-foreground: 263 42% 6%;
+    --warning: 36 95% 60%;
+    --warning-foreground: 263 42% 6%;
+    --info: 185 79% 56%;               /* Ciano Elétrico */
+    --info-foreground: 263 42% 6%;
 
-    --border: 240 6% 14%;
-    --input: 240 6% 14%;
-    --ring: 258 90% 66%;
+    --border: 265 32% 21%;
+    --input: 265 32% 24%;
+    --ring: 329 100% 59%;
 
-    --gradient-surface: linear-gradient(180deg, hsl(240 8% 7%) 0%, hsl(240 9% 3%) 100%);
+    --gradient-surface: linear-gradient(180deg, hsl(264 45% 12%) 0%, hsl(265 52% 9%) 100%);
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-glow)) 100%);
-    --gradient-brand: linear-gradient(135deg, hsl(258 80% 58%) 0%, hsl(275 90% 72%) 100%);
+    --gradient-brand: linear-gradient(135deg, hsl(263 93% 60%) 0%, hsl(329 100% 59%) 100%);
 
-    --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.5);
-    --shadow-sm: 0 2px 4px 0 hsl(0 0% 0% / 0.5), 0 1px 2px 0 hsl(0 0% 0% / 0.35);
-    --shadow-md: 0 6px 14px -2px hsl(0 0% 0% / 0.55), 0 2px 6px -2px hsl(0 0% 0% / 0.4);
-    --shadow-lg: 0 20px 40px -12px hsl(0 0% 0% / 0.75), 0 8px 16px -6px hsl(0 0% 0% / 0.5);
-    --shadow-glow: 0 0 48px -8px hsl(var(--primary-glow) / 0.5);
-    --shadow-inset: inset 0 1px 0 0 hsl(240 20% 90% / 0.05);
+    --shadow-xs: 0 1px 2px 0 hsl(263 60% 2% / 0.5);
+    --shadow-sm: 0 2px 4px 0 hsl(263 60% 2% / 0.5), 0 1px 2px 0 hsl(263 60% 2% / 0.35);
+    --shadow-md: 0 6px 14px -2px hsl(263 60% 2% / 0.6), 0 2px 6px -2px hsl(263 60% 2% / 0.45);
+    --shadow-lg: 0 20px 40px -12px hsl(263 60% 2% / 0.8), 0 8px 16px -6px hsl(263 60% 2% / 0.55);
+    --shadow-glow: 0 0 48px -8px hsl(var(--primary) / 0.55);
+    --shadow-inset: inset 0 1px 0 0 hsl(273 41% 95% / 0.05);
+    --grid-line: hsl(263 93% 62% / 0.09);
 
-    --sidebar-background: 240 10% 4%;
-    --sidebar-foreground: 240 8% 82%;
-    --sidebar-primary: 258 90% 66%;
-    --sidebar-primary-foreground: 240 20% 6%;
-    --sidebar-accent: 240 6% 10%;
-    --sidebar-accent-foreground: 258 60% 92%;
-    --sidebar-border: 240 6% 13%;
-    --sidebar-ring: 258 90% 66%;
+    --type-podcast: 185 79% 56%;
+    --type-feed: 220 85% 62%;
+    --status-finalizado: 73 87% 55%;
+    --status-publicado: 73 87% 55%;
+    --hud-xp: 73 87% 58%;
+
+    --sidebar-background: 265 52% 8%;
+    --sidebar-foreground: 263 25% 85%;
+    --sidebar-primary: 263 93% 62%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 264 40% 16%;
+    --sidebar-accent-foreground: 263 100% 90%;
+    --sidebar-border: 265 32% 18%;
+    --sidebar-ring: 329 100% 59%;
   }
 }
 
@@ -181,33 +203,39 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Manrope', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-feature-settings: 'cv11', 'ss01', 'ss03';
-    letter-spacing: -0.005em;
+    font-family: 'Sora', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: -0.01em;
+    /* Fundo milimetrado roxo do manual + brilho neon discreto */
     background-image:
-      radial-gradient(ellipse 60% 45% at 15% -5%, hsl(var(--primary) / 0.05) 0, transparent 60%),
-      radial-gradient(ellipse 50% 45% at 88% 105%, hsl(var(--primary-glow) / 0.04) 0, transparent 60%);
+      radial-gradient(ellipse 55% 40% at 10% -5%, hsl(var(--primary) / 0.10) 0, transparent 60%),
+      radial-gradient(ellipse 45% 40% at 92% 105%, hsl(var(--brand-pink) / 0.07) 0, transparent 60%),
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: auto, auto, 40px 40px, 40px 40px;
     background-attachment: fixed;
   }
   .dark body {
     background-image:
-      radial-gradient(ellipse 50% 40% at 12% 0%, hsl(258 80% 40% / 0.14) 0, transparent 60%),
-      radial-gradient(ellipse 45% 40% at 88% 100%, hsl(275 85% 55% / 0.10) 0, transparent 60%),
-      radial-gradient(ellipse 90% 70% at 50% 50%, hsl(240 10% 2% / 0.7) 0, transparent 75%);
+      radial-gradient(ellipse 50% 40% at 10% 0%, hsl(263 93% 50% / 0.20) 0, transparent 60%),
+      radial-gradient(ellipse 45% 40% at 92% 100%, hsl(329 100% 55% / 0.10) 0, transparent 60%),
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: auto, auto, 40px 40px, 40px 40px;
   }
+  /* Sora: ExtraBold 800 em títulos, Bold 700 em subtítulos */
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Sora', 'Manrope', ui-sans-serif, system-ui, sans-serif;
-    font-weight: 600;
-    letter-spacing: -0.022em;
+    font-family: 'Sora', ui-sans-serif, system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
-  h1 { letter-spacing: -0.03em; }
+  h1 { font-weight: 800; letter-spacing: -0.03em; }
   :focus-visible {
     outline: none;
     box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring) / 0.7);
     border-radius: 6px;
   }
   ::selection {
-    background: hsl(var(--primary) / 0.25);
+    background: hsl(var(--brand-pink) / 0.35);
     color: hsl(var(--foreground));
   }
 
@@ -252,9 +280,9 @@
     transition: all var(--transition-smooth);
   }
   .card-premium:hover {
-    border-color: hsl(var(--primary) / 0.35);
-    box-shadow: var(--shadow-md), 0 0 0 1px hsl(var(--primary) / 0.15), var(--shadow-inset);
-    transform: translateY(-1px);
+    border-color: hsl(var(--primary) / 0.6);
+    box-shadow: var(--shadow-offset);
+    transform: translate(-2px, -2px);
   }
   .chip-premium {
     @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold border transition-all;
@@ -267,8 +295,29 @@
   }
   .today-cell {
     background:
-      linear-gradient(135deg, hsl(var(--primary) / 0.10), hsl(var(--primary-glow) / 0.06)) !important;
-    box-shadow: inset 0 0 0 1.5px hsl(var(--primary) / 0.55), var(--shadow-glow);
+      linear-gradient(135deg, hsl(var(--primary) / 0.16), hsl(var(--brand-pink) / 0.08)) !important;
+    box-shadow: inset 0 0 0 2px hsl(var(--primary)), 3px 3px 0 0 hsl(var(--brand-pink));
+  }
+  /* Janela .EXE — barra roxa + sombra rosa deslocada (Manual · Elementos) */
+  .exe-window {
+    border: 1px solid hsl(var(--primary) / 0.55);
+    border-top: 4px solid hsl(var(--primary));
+    box-shadow: var(--shadow-offset-lg);
+  }
+  .exe-bar {
+    @apply flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold uppercase;
+    letter-spacing: 0.16em;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+  /* Rótulo em caixa alta · Sora 600 */
+  .label-caps {
+    @apply text-[11px] font-semibold uppercase;
+    letter-spacing: 0.16em;
+  }
+  /* Título com sombra rosa sólida, sem desfoque ("PRESS START") */
+  .title-offset {
+    text-shadow: 3px 3px 0 hsl(var(--brand-pink));
   }
   .text-gradient-brand {
     background: var(--gradient-brand);
@@ -294,10 +343,22 @@
     transition: transform 200ms cubic-bezier(0.22,1,0.36,1), box-shadow 200ms cubic-bezier(0.22,1,0.36,1), border-color 200ms;
   }
   .card-hover:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
-    border-color: hsl(var(--primary) / 0.35);
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-offset);
+    border-color: hsl(var(--primary) / 0.6);
   }
+  .shadow-offset { box-shadow: var(--shadow-offset); }
+  .shadow-offset-lg { box-shadow: var(--shadow-offset-lg); }
+  .bg-grid-brand {
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .text-brand-pink { color: hsl(var(--brand-pink)); }
+  .text-brand-cyan { color: hsl(var(--brand-cyan)); }
+  .text-brand-lime { color: hsl(var(--brand-lime)); }
+  .bg-brand-pink { background-color: hsl(var(--brand-pink)); }
   @keyframes today-pulse {
     0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.6); }
     50%      { box-shadow: 0 0 0 6px hsl(var(--primary) / 0); }
@@ -321,13 +382,13 @@
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background: hsl(var(--muted-foreground) / 0.25);
+    background: hsl(var(--primary) / 0.35);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--muted-foreground) / 0.45);
+    background: hsl(var(--primary) / 0.6);
     background-clip: padding-box;
     border: 2px solid transparent;
   }

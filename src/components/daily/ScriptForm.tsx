@@ -74,7 +74,7 @@ export function ScriptForm({ value, onChange, scriptTitle, scriptDate, scriptId,
     }
     setSending(true);
     const excerpt = value.script_text ? value.script_text.slice(0, 500) : null;
-    const invitedBy = invitedByName?.trim() || "A equipe ZForce";
+    const invitedBy = invitedByName?.trim() || "A equipe ZFORCE";
     const results = await Promise.allSettled(
       targets.map((p) =>
         supabase.functions.invoke("send-script-invite", {

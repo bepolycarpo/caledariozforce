@@ -59,7 +59,7 @@ export default function Auth() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = "Entrar — Calendários e ZForces";
+    document.title = "Entrar — Calendário ZFORCE";
   }, []);
 
   useEffect(() => {
@@ -165,8 +165,8 @@ export default function Auth() {
           <div className="flex justify-center">
             <img src={zforceBrasao.url} alt="" aria-hidden className="h-16 w-16 rounded-full object-cover ring-2 ring-primary/30 shadow-lg" />
           </div>
-          <img src={zforceWordmark.url} alt="ZForce" className="h-10 w-auto mx-auto" />
-          <h1 className="sr-only">Calendários e ZForces</h1>
+          <img src={zforceWordmark.url} alt="ZFORCE" className="h-10 w-auto mx-auto" />
+          <h1 className="sr-only">Calendário ZFORCE</h1>
           <p className="text-sm text-muted-foreground">Acesse o calendário editorial</p>
         </div>
 

@@ -122,7 +122,7 @@ export function printDailyItem(item: DailyItem) {
 </header>
 ${renderBody(item)}
 ${item.notes ? `<section class="group"><h3>Observações</h3><p>${esc(item.notes)}</p></section>` : ""}
-<footer>Dia a Dia ZForce · impresso em ${esc(new Date().toLocaleString("pt-BR"))}</footer>
+<footer>Dia a Dia ZFORCE · impresso em ${esc(new Date().toLocaleString("pt-BR"))}</footer>
 <script>window.onload = () => setTimeout(() => window.print(), 200);</script>
 </body></html>`;
   const w = window.open("", "_blank", "width=900,height=1000");

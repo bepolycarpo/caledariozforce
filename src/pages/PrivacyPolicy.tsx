@@ -30,7 +30,7 @@ export default function PrivacyPolicy() {
 
         <div className="space-y-8 text-sm leading-relaxed text-foreground/90">
           <p className="text-muted-foreground">
-            Esta página é mantida pela equipe ZForces para explicar, de forma
+            Esta página é mantida pela equipe ZFORCE para explicar, de forma
             transparente, como tratamos seus dados pessoais no calendário
             editorial em conformidade com a Lei Geral de Proteção de Dados
             (Lei nº 13.709/2018 — LGPD).
@@ -125,7 +125,7 @@ export default function PrivacyPolicy() {
             <h2 className="text-lg font-semibold">8. Contato</h2>
             <p className="text-muted-foreground">
               Dúvidas sobre esta política ou sobre o tratamento dos seus dados
-              podem ser encaminhadas ao responsável pela sua equipe no ZForces.
+              podem ser encaminhadas ao responsável pela sua equipe no ZFORCE.
             </p>
           </section>
         </div>

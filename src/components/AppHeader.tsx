@@ -21,10 +21,10 @@ export function AppHeader({ title, subtitle, onOpenCommandPalette, onOpenPost, n
     <div className="no-print mb-5 space-y-3">
       <div className="hidden md:flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">
-            ZForces · {subtitle || "Painel"}
+          <div className="label-caps text-muted-foreground">
+            <span className="text-brand-pink">//</span> ZFORCE · {subtitle || "Painel"}
           </div>
-          <div className="font-display text-xl font-semibold truncate">{title}</div>
+          <div className="font-display text-xl font-extrabold tracking-tight truncate">{title}</div>
         </div>
 
         <button

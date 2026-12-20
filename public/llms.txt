@@ -1,8 +1,8 @@
-# Calendários e ZForces
+# Calendário ZFORCE
 
 > Calendário editorial colaborativo em tempo real para equipes de social media organizarem Reels, Stories, posts de Feed, LinkedIn, YouTube, TikTok e Twitter em um único lugar compartilhado.
 
-Calendários e ZForces é uma ferramenta SaaS multiusuário onde criadores de conteúdo, agências e pequenas empresas planejam postagens, atribuem responsáveis, controlam status (Ideia, Em Produção, Agendado, Postado), anexam capas e legendas, e veem alterações instantaneamente via sincronização em tempo real. Integração nativa com Google Calendar.
+Calendário ZFORCE é uma ferramenta SaaS multiusuário onde criadores de conteúdo, agências e pequenas empresas planejam postagens, atribuem responsáveis, controlam status (Ideia, Em Produção, Agendado, Postado), anexam capas e legendas, e veem alterações instantaneamente via sincronização em tempo real. Integração nativa com Google Calendar.
 
 ## Pages
 
