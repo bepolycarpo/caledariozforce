@@ -500,32 +500,28 @@ const OverduePendingRow = memo(function OverduePendingRow({
         </span>
       </button>
       <div className="flex flex-col sm:flex-row gap-1.5 shrink-0">
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
+          className="h-8 text-xs"
           onClick={() => onReschedule(item)}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium",
-            "border border-input bg-background hover:bg-accent transition-colors",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-          )}
           aria-label={`Mudar data de ${item.title}`}
         >
-          <CalendarClock className="h-3.5 w-3.5" />
+          <CalendarClock />
           Mudar data
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="destructive"
+          size="sm"
+          className="h-8 text-xs"
           onClick={() => onCheckin(item)}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium",
-            "bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive",
-          )}
           aria-label={`Fazer check-in em ${item.title}`}
         >
-          <CheckCircle2 className="h-3.5 w-3.5" />
+          <CheckCircle2 />
           Check-in
-        </button>
+        </Button>
       </div>
     </li>
   );
