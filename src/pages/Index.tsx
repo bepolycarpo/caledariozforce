@@ -44,6 +44,7 @@ import { ViewSelector, type ViewMode } from "@/components/ViewSelector";
 import { OnboardingTip } from "@/components/OnboardingTip";
 import { TodayCommandCenter } from "@/components/TodayCommandCenter";
 import { OverdueCheckIn } from "@/components/OverdueCheckIn";
+import { PushInvite } from "@/components/PushInvite";
 import { CalendarSkeleton, ListSkeleton } from "@/components/LoadingSkeletons";
 import { ViewSkeleton } from "@/components/ViewSkeleton";
 import { DialogContainer } from "@/components/DialogContainer";
@@ -614,6 +615,7 @@ const Index = () => {
                 />
               </div>
 
+              <PushInvite />
               <OverdueCheckIn posts={posts} userName={userName} onOpenPost={openEdit} />
 
               <div className="mb-4 space-y-3" data-help-id="agenda-today-center">
