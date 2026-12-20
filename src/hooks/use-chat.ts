@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { playDragonRoar } from "@/lib/dragon-roar";
+import { playMessageReceived } from "@/lib/dragon-roar";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { createSharedHook } from "@/hooks/create-shared-hook";
 
@@ -129,7 +129,7 @@ function useChatSource(enabled: boolean) {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
         const m = payload.new as { sender_id?: string } | null;
         if (m && m.sender_id && m.sender_id !== user.id && !firstLoadRef.current) {
-          playDragonRoar(0.45);
+          playMessageReceived(0.4);
         }
         scheduleReload();
       })
