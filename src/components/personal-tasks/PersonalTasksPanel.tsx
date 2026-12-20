@@ -86,7 +86,7 @@ export function PersonalTasksPanel() {
             <Lock className="h-4 w-4 text-primary" /> Minhas tarefas pessoais
           </h2>
           <p className="text-xs text-muted-foreground">
-            Agenda privada — nem os Mestres da guilda podem ver.
+            Agenda privada — nem os Mestres podem ver.
           </p>
         </div>
         <Button onClick={openNew} className="shadow-premium-sm">

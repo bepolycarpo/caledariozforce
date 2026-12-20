@@ -75,9 +75,9 @@ const GROUPS: Array<{
     ],
   },
   {
-    title: "Guilda",
+    title: "Equipe",
     items: [
-      { key: "notify_guild_mission", label: "Nova missão da guilda", desc: "Quando qualquer missão nova é criada pra guilda.", icon: Trophy },
+      { key: "notify_guild_mission", label: "Nova missão da equipe", desc: "Quando qualquer missão nova é criada pra equipe.", icon: Trophy },
     ],
   },
 ];

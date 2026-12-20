@@ -5,7 +5,7 @@
  * 2. Chama a RPC confirm_overdue_checkin, que marca o item como concluído
  *    e grava o evento no histórico operacional.
  * 3. Dispara a edge function broadcast-overdue-checkin, que envia e-mail
- *    para todos os usuários aprovados da guilda avisando quem confirmou.
+ *    para todos os usuários aprovados da equipe avisando quem confirmou.
  */
 
 import { supabase } from "@/integrations/supabase/client";
@@ -90,7 +90,7 @@ export async function confirmOverdueCheckin({
           itemTitle: info.title ?? item.title,
           itemDate: info.date ?? item.date ?? null,
           daysLate: info.days_late ?? 0,
-          actorName: info.actor_name ?? info.actor_email ?? "Alguém da guilda",
+          actorName: info.actor_name ?? info.actor_email ?? "Alguém da equipe",
           note: note ?? null,
         },
       },

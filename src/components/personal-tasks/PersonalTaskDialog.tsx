@@ -120,7 +120,7 @@ export function PersonalTaskDialog({ open, onOpenChange, task, onCreate, onUpdat
         <DialogHeader>
           <DialogTitle>{isEdit ? "Editar tarefa pessoal" : "Nova tarefa pessoal"}</DialogTitle>
           <DialogDescription>
-            Visível apenas para você. Ninguém da guilda — nem os Mestres — pode ver o conteúdo.
+            Visível apenas para você. Ninguém da equipe — nem os Mestres — pode ver o conteúdo.
           </DialogDescription>
         </DialogHeader>
 

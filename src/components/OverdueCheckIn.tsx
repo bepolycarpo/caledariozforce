@@ -80,8 +80,8 @@ export function OverdueCheckIn({ posts, userName, onOpenPost }: Props) {
         <AlertTriangle className="h-4 w-4 text-destructive shrink-0" aria-hidden />
         <h3 className="text-sm font-semibold">
           {overdue.length === 1
-            ? "1 missão atrasada — foi realizada?"
-            : `${overdue.length} missões atrasadas — foram realizadas?`}
+            ? "1 postagem atrasada — já foi publicada?"
+            : `${overdue.length} postagens atrasadas — já foram publicadas?`}
         </h3>
       </div>
       <ul className="space-y-2">

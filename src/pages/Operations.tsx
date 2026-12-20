@@ -6,7 +6,7 @@
  * Adicionar é digitar no dia e apertar Enter; concluir é um clique.
  * Detalhes (descrição, etapas, prioridade) continuam no diálogo da missão.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Plus, Target, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { BackHomeButtons } from "@/components/BackHomeButtons";
@@ -53,6 +53,12 @@ export default function Operations() {
     return out;
   }, [events]);
 
+  // No celular os dias ficam empilhados: abre já no dia de hoje.
+  useEffect(() => {
+    if (loading || window.matchMedia("(min-width: 1280px)").matches) return;
+    document.getElementById("semana-hoje")?.scrollIntoView({ block: "start" });
+  }, [loading]);
+
   const openMission = (m: OpsMission) => { setEditing(m); setDialogOpen(true); };
   const openNew = () => { setEditing(null); setDialogOpen(true); };
 
@@ -87,10 +93,10 @@ export default function Operations() {
             <h1 className="font-display text-lg font-bold flex items-center gap-2">
               <Target className="h-5 w-5 text-primary" /> Missões da semana
             </h1>
-            <p className="text-xs text-muted-foreground">O que a equipe tem para fazer em cada dia. Digite no dia e aperte Enter para adicionar.</p>
+            <p className="hidden sm:block text-xs text-muted-foreground">O que a equipe tem para fazer em cada dia. Digite no dia e aperte Enter para adicionar.</p>
           </div>
-          <Button size="sm" onClick={openNew}>
-            <Plus className="h-4 w-4 mr-1.5" /> Nova missão
+          <Button size="sm" onClick={openNew} aria-label="Nova missão">
+            <Plus className="h-4 w-4 sm:mr-1.5" /> <span className="hidden sm:inline">Nova missão</span>
           </Button>
         </div>
       </header>
@@ -125,7 +131,8 @@ export default function Operations() {
               <section
                 key={d.iso}
                 aria-label={`${d.weekday} ${d.label}`}
-                className={`flex flex-col rounded-xl border bg-card p-3 min-h-[12rem] ${d.isToday ? "border-primary/60 shadow-[inset_0_3px_0_hsl(var(--primary))]" : "border-border/70"}`}
+                id={d.isToday ? "semana-hoje" : undefined}
+                className={`flex flex-col rounded-xl border bg-card p-3 xl:min-h-[12rem] scroll-mt-24 ${d.isToday ? "border-primary/60 shadow-[inset_0_3px_0_hsl(var(--primary))]" : "border-border/70"}`}
               >
                 <div className="flex items-baseline justify-between gap-2 mb-2">
                   <span className="font-semibold first-letter:uppercase">{d.weekday}</span>
