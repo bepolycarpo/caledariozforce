@@ -1,5 +1,5 @@
-import { memo, useMemo } from "react";
-import { Calendar, Clock, Pencil, User, FileText, CheckCircle2, Link2 } from "lucide-react";
+import { memo, useMemo, useState } from "react";
+import { Calendar, Clock, Pencil, User, FileText, CheckCircle2, Link2, ChevronDown } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -169,16 +169,7 @@ function PostPreviewDialogBase({ open, onOpenChange, post, onEdit, onToggleCompl
           )}
 
           {/* Legenda */}
-          {post.caption && (
-            <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-                Legenda
-              </div>
-              <p className="whitespace-pre-wrap text-foreground/90 line-clamp-6 text-[13px]">
-                {post.caption}
-              </p>
-            </div>
-          )}
+          {post.caption && <CaptionReveal caption={post.caption} />}
 
           {/* Links */}
           {driveLinks.length > 0 && (
@@ -239,3 +230,29 @@ function PostPreviewDialogBase({ open, onOpenChange, post, onEdit, onToggleCompl
 }
 
 export const PostPreviewDialog = memo(PostPreviewDialogBase);
+
+/** Legenda recolhida por padrão: um toque revela o texto inteiro. */
+function CaptionReveal({ caption }: { caption: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mb-1"
+      >
+        Legenda
+        <span className="inline-flex items-center gap-1 normal-case tracking-normal text-xs font-medium text-primary">
+          {open ? "Esconder" : "Revelar"}
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
+        </span>
+      </button>
+      <p
+        className={`whitespace-pre-wrap text-foreground/90 text-[13px] ${open ? "" : "line-clamp-1 text-muted-foreground"}`}
+      >
+        {caption}
+      </p>
+    </div>
+  );
+}
