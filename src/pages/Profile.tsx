@@ -294,6 +294,7 @@ export default function Profile() {
           onAdd={(t, d) => responsibilities.add(t, d, user?.id)}
           onUpdate={responsibilities.update}
           onRemove={responsibilities.remove}
+          onToggle={responsibilities.toggle}
         />
 
         <RegistrationFormCard

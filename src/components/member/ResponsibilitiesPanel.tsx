@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Check, Loader2, Pencil, Plus, Target, Trash2, X } from "lucide-react";
+import { Check, ListChecks, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,25 +18,40 @@ interface Props {
   onAdd: (title: string, description: string) => Promise<boolean>;
   onUpdate: (id: string, title: string, description: string) => Promise<boolean>;
   onRemove: (id: string) => Promise<boolean>;
+  /** Marcar como feito: a própria pessoa ou um admin. Sem isto, a lista é só leitura. */
+  onToggle?: (id: string, checked: boolean) => Promise<boolean>;
 }
 
-export function ResponsibilitiesPanel({ items, loading, canEdit, heading = "Painel de responsabilidades", onAdd, onUpdate, onRemove }: Props) {
+export function ResponsibilitiesPanel({ items, loading, canEdit, heading = "Painel de responsabilidades", onAdd, onUpdate, onRemove, onToggle }: Props) {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const done = items.filter((r) => r.checked_at).length;
+  const percent = items.length ? Math.round((done / items.length) * 100) : 0;
 
   return (
     <section className="bg-card border rounded-2xl p-5 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold flex items-center gap-2">
-            <Target className="h-5 w-5 text-primary" aria-hidden /> {heading}
+            <ListChecks className="h-5 w-5 text-primary" aria-hidden /> {heading}
           </h2>
           <p className="text-sm text-muted-foreground">
             {canEdit
               ? "As funções que esta pessoa executa na ZFORCE. Só administradores mudam esta lista."
-              : "As funções que você executa na ZFORCE. Quem define é a coordenação."}
+              : "O que é seu na ZFORCE. Marque o que já está em dia."}
           </p>
         </div>
+        {items.length > 0 && (
+          <div className="min-w-[160px] space-y-1.5" aria-live="polite">
+            <div className="flex items-center justify-between text-xs font-semibold">
+              <span>{done === items.length ? "Tudo em dia" : `${done} de ${items.length} em dia`}</span>
+              <span className="text-muted-foreground">{percent}%</span>
+            </div>
+            <div className="h-2 rounded-full bg-muted overflow-hidden" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Funções em dia">
+              <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${percent}%` }} />
+            </div>
+          </div>
+        )}
         {canEdit && !adding && (
           <Button size="sm" variant="outline" onClick={() => setAdding(true)}>
             <Plus /> Adicionar função
@@ -64,12 +80,38 @@ export function ResponsibilitiesPanel({ items, loading, canEdit, heading = "Pain
                 />
               </li>
             ) : (
-              <li key={r.id} className="group flex items-start gap-3 rounded-xl border border-border/70 bg-background/40 p-3.5">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/15 text-xs font-bold text-primary">
-                  {i + 1}
-                </span>
+              <li
+                key={r.id}
+                className={cn(
+                  "group flex items-start gap-3 rounded-xl border p-3.5 transition-colors",
+                  r.checked_at ? "border-primary/40 bg-primary/[0.06]" : "border-border/70 bg-background/40",
+                )}
+              >
+                {onToggle ? (
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={!!r.checked_at}
+                    aria-label={`${r.checked_at ? "Desmarcar" : "Marcar"}: ${r.title}`}
+                    onClick={async () => {
+                      if (!(await onToggle(r.id, !r.checked_at))) toast.error("Não foi possível marcar. Tente de novo.");
+                    }}
+                    className={cn(
+                      "mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 transition-[background-color,border-color,transform] active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      r.checked_at
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-primary/50 bg-transparent text-transparent hover:border-primary hover:bg-primary/10",
+                    )}
+                  >
+                    <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
+                  </button>
+                ) : (
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/15 text-xs font-bold text-primary">
+                    {i + 1}
+                  </span>
+                )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold leading-snug">{r.title}</p>
+                  <p className={cn("font-semibold leading-snug", r.checked_at && "text-muted-foreground line-through decoration-primary/60")}>{r.title}</p>
                   {r.description && <p className="text-sm text-muted-foreground mt-0.5 whitespace-pre-wrap">{r.description}</p>}
                 </div>
                 {canEdit && (

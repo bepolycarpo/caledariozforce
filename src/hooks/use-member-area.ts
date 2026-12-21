@@ -11,6 +11,7 @@ export interface Responsibility {
   title: string;
   description: string | null;
   sort_order: number;
+  checked_at: string | null;
 }
 
 /** A ficha cadastral de uma pessoa (a própria, ou qualquer uma para admin). */
@@ -72,7 +73,7 @@ export function useResponsibilities(userId: string | null | undefined) {
     setLoading(true);
     const { data, error } = await supabase
       .from("member_responsibilities")
-      .select("id, user_id, title, description, sort_order")
+      .select("id, user_id, title, description, sort_order, checked_at")
       .eq("user_id", userId)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
@@ -134,7 +135,20 @@ export function useResponsibilities(userId: string | null | undefined) {
     [],
   );
 
-  return { items, loading, add, update, remove, reload: load };
+  /** Marca ou desmarca uma função como feita (a própria pessoa ou um admin). */
+  const toggle = useCallback(async (id: string, checked: boolean) => {
+    const prev = items;
+    setItems((list) => list.map((r) => (r.id === id ? { ...r, checked_at: checked ? new Date().toISOString() : null } : r)));
+    const { error } = await supabase.rpc("toggle_member_responsibility", { _id: id, _checked: checked });
+    if (error) {
+      log.error("toggle responsibility failed", error.message);
+      setItems(prev);
+      return false;
+    }
+    return true;
+  }, [items]);
+
+  return { items, loading, add, update, remove, toggle, reload: load };
 }
 
 export interface TeamMember {
@@ -168,7 +182,7 @@ export function useTeamOverview() {
       supabase.from("member_registrations").select("*"),
       supabase
         .from("member_responsibilities")
-        .select("id, user_id, title, description, sort_order")
+        .select("id, user_id, title, description, sort_order, checked_at")
         .order("sort_order", { ascending: true }),
     ]);
     if (profiles.error) log.warn("load team failed", profiles.error.message);
