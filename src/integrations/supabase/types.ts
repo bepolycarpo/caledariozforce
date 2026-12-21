@@ -1590,6 +1590,110 @@ export type Database = {
         }
         Relationships: []
       }
+      member_registrations: {
+        Row: {
+          address_city: string | null
+          address_complement: string | null
+          address_district: string | null
+          address_number: string | null
+          address_state: string | null
+          address_street: string | null
+          address_zip: string | null
+          birth_date: string | null
+          completed_at: string | null
+          created_at: string
+          email: string | null
+          emergency_name: string | null
+          emergency_phone: string | null
+          full_name: string | null
+          instagram: string | null
+          nickname: string | null
+          phone: string | null
+          preferred_name: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address_city?: string | null
+          address_complement?: string | null
+          address_district?: string | null
+          address_number?: string | null
+          address_state?: string | null
+          address_street?: string | null
+          address_zip?: string | null
+          birth_date?: string | null
+          completed_at?: string | null
+          created_at?: string
+          email?: string | null
+          emergency_name?: string | null
+          emergency_phone?: string | null
+          full_name?: string | null
+          instagram?: string | null
+          nickname?: string | null
+          phone?: string | null
+          preferred_name?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address_city?: string | null
+          address_complement?: string | null
+          address_district?: string | null
+          address_number?: string | null
+          address_state?: string | null
+          address_street?: string | null
+          address_zip?: string | null
+          birth_date?: string | null
+          completed_at?: string | null
+          created_at?: string
+          email?: string | null
+          emergency_name?: string | null
+          emergency_phone?: string | null
+          full_name?: string | null
+          instagram?: string | null
+          nickname?: string | null
+          phone?: string | null
+          preferred_name?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      member_responsibilities: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          sort_order: number
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           content: string

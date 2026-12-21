@@ -15,6 +15,13 @@
       "when": 1797806155070,
       "tag": "0001_link_checklist_items_to_events_and_open_mission_reading",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797861736906,
+      "tag": "0002_member_registrations_and_responsibilities",
+      "breakpoints": true
     }
   ]
 }
