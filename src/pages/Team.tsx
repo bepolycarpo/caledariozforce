@@ -241,7 +241,7 @@ function MemberDetail({
         items={resp.items}
         loading={resp.loading}
         canEdit={isAdmin}
-        onAdd={(t, d) => after(resp.add(t, d, adminId))}
+        onAdd={(t, d, sc) => after(resp.add(t, d, adminId, sc))}
         onUpdate={(id, t, d) => after(resp.update(id, t, d))}
         onRemove={(id) => after(resp.remove(id))}
         onToggle={isAdmin ? (id, c) => after(resp.toggle(id, c)) : undefined}

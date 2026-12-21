@@ -291,7 +291,7 @@ export default function Profile() {
           items={responsibilities.items}
           loading={responsibilities.loading}
           canEdit={isAdmin}
-          onAdd={(t, d) => responsibilities.add(t, d, user?.id)}
+          onAdd={(t, d, sc) => responsibilities.add(t, d, user?.id, sc)}
           onUpdate={responsibilities.update}
           onRemove={responsibilities.remove}
           onToggle={responsibilities.toggle}
