@@ -57,6 +57,7 @@ import { ListView } from "@/components/ListView";
 
 // Views pesadas e menos acessadas são carregadas sob demanda.
 const MissionAlert = lazy(() => import("@/components/MissionAlert").then(m => ({ default: m.MissionAlert })));
+const RegistrationPrompt = lazy(() => import("@/components/member/RegistrationPrompt").then(m => ({ default: m.RegistrationPrompt })));
 const EventsView = lazy(() => import("@/components/EventsView").then(m => ({ default: m.EventsView })));
 const EquipmentView = lazy(() => import("@/components/EquipmentView").then(m => ({ default: m.EquipmentView })));
 const EventEquipmentView = lazy(() => import("@/components/EventEquipmentView").then(m => ({ default: m.EventEquipmentView })));
@@ -716,6 +717,7 @@ const Index = () => {
       />
       {/* Missões com prazo até hoje: aparece ao entrar, sai só com check + assinatura. */}
       <Suspense fallback={null}><MissionAlert /></Suspense>
+      <Suspense fallback={null}><RegistrationPrompt /></Suspense>
     </>
   );
 };

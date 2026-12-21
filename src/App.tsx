@@ -28,6 +28,7 @@ const OAuthConsent = lazy(() => import("./pages/OAuthConsent.tsx"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy.tsx"));
 const Operations = lazy(() => import("./pages/Operations.tsx"));
 const Trash = lazy(() => import("./pages/Trash.tsx"));
+const Team = lazy(() => import("./pages/Team.tsx"));
 const OperationsPanel = lazy(() => import("./pages/OperationsPanel.tsx"));
 const Help = lazy(() => import("./pages/Help.tsx"));
 const PendingItems = lazy(() => import("./pages/PendingItems.tsx"));
@@ -80,6 +81,8 @@ const App = () => (
                 <Route path="/privacidade" element={<PrivacyPolicy />} />
                 <Route path="/checklists/*" element={<Navigate to="/operacoes" replace />} />
                 <Route path="/lixeira" element={<ProtectedRoute><Trash /></ProtectedRoute>} />
+                <Route path="/equipe" element={<ProtectedRoute><Team /></ProtectedRoute>} />
+                <Route path="/minha-area" element={<Navigate to="/perfil" replace />} />
                 <Route path="/operacoes" element={<ProtectedRoute><Operations /></ProtectedRoute>} />
                 <Route path="/painel" element={<ProtectedRoute><OperationsPanel /></ProtectedRoute>} />
                 <Route path="/pendencias" element={<ProtectedRoute><PendingItems /></ProtectedRoute>} />

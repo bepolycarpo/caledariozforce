@@ -20,8 +20,7 @@ import {
   Target,
   AlertCircle,
   Swords,
-  Users,
-} from "lucide-react";
+  Users, UsersRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -156,6 +155,10 @@ export const LayoutSidebar = forwardRef<HTMLInputElement, LayoutSidebarProps>(fu
 
       <Button asChild variant="ghost" className="w-full justify-start" size="sm">
         <Link to="/pendencias"><AlertCircle className="h-4 w-4 mr-2" /> Pendências</Link>
+      </Button>
+
+      <Button asChild variant="ghost" className="w-full justify-start" size="sm">
+        <Link to="/equipe"><UsersRound className="h-4 w-4 mr-2" /> Equipe</Link>
       </Button>
 
       <Button asChild variant="ghost" className="w-full justify-start" size="sm">
