@@ -244,6 +244,7 @@ function MemberDetail({
         onAdd={(t, d) => after(resp.add(t, d, adminId))}
         onUpdate={(id, t, d) => after(resp.update(id, t, d))}
         onRemove={(id) => after(resp.remove(id))}
+        onToggle={isAdmin ? (id, c) => after(resp.toggle(id, c)) : undefined}
       />
 
       {isAdmin && (
