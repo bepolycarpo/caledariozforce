@@ -52,7 +52,8 @@ export function hasOwner(value: string, name: string): boolean {
 
 // Como cada pessoa aparece na lista: o primeiro nome do perfil (o nome inteiro
 // quando o primeiro é curto demais, como "Bê"), com a grafia que a equipe usa.
-const SPELLING: Record<string, string> = { zaza: "Zazá", leonardo: "Leonardo" };
+// Conta "Wilian Lopes" é o Z, host da ZFORCE.
+const SPELLING: Record<string, string> = { zaza: "Zazá", leonardo: "Leonardo", wilian: "Z" };
 
 export function teamOwnerNames(displayNames: (string | null | undefined)[]): string[] {
   const out: string[] = [];
@@ -61,7 +62,7 @@ export function teamOwnerNames(displayNames: (string | null | undefined)[]): str
     const full = (raw ?? "").trim();
     if (!full || fold(full) === "admin") continue;
     const first = full.split(/[\s-]+/)[0];
-    let name = first.length <= 2 ? full : first;
+    let name = SPELLING[fold(first)] ?? (first.length <= 2 ? full : first);
     name = SPELLING[fold(name)] ?? (name === name.toUpperCase() ? name[0] + name.slice(1).toLowerCase() : name);
     const key = fold(name);
     if (!seen.has(key)) {

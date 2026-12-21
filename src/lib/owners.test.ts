@@ -31,7 +31,7 @@ describe("owners", () => {
 describe("teamOwnerNames", () => {
   it("usa o primeiro nome, a grafia da equipe e tira o Admin", () => {
     expect(
-      teamOwnerNames(["Admin", "Aly Comunicação", "Bê Polycarpo", "LEONARDO", "Luiz-mc lovin", "Zaza", "Markim", null]),
-    ).toEqual(["Aly", "Bê Polycarpo", "Leonardo", "Luiz", "Markim", "Zazá"]);
+      teamOwnerNames(["Admin", "Aly Comunicação", "Bê Polycarpo", "LEONARDO", "Luiz-mc lovin", "Zaza", "Markim", "Wilian Lopes", null]),
+    ).toEqual(["Aly", "Bê Polycarpo", "Leonardo", "Luiz", "Markim", "Z", "Zazá"]);
   });
 });
