@@ -1662,6 +1662,8 @@ export type Database = {
       }
       member_responsibilities: {
         Row: {
+          checked_at: string | null
+          checked_by: string | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -1673,6 +1675,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          checked_at?: string | null
+          checked_by?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -1683,6 +1687,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          checked_at?: string | null
+          checked_by?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -3855,6 +3861,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      toggle_member_responsibility: {
+        Args: { _checked: boolean; _id: string }
+        Returns: undefined
       }
       transfer_checklist_task: {
         Args: {

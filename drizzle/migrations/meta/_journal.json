@@ -22,6 +22,13 @@
       "when": 1797861736906,
       "tag": "0002_member_registrations_and_responsibilities",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797863167843,
+      "tag": "0003_add_member_responsibility_checklist",
+      "breakpoints": true
     }
   ]
 }
