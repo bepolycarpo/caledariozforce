@@ -72,14 +72,12 @@ Deno.serve(async (req) => {
     const events: GEvent[] = [];
     let nextSyncToken: string | null = null;
     let pageToken: string | null = null;
-    let resetSync = false;
-
-    do {
+    while (true) {
       const qs = new URLSearchParams();
       qs.set("maxResults", "250");
       qs.set("showDeleted", "true");
       qs.set("singleEvents", "true");
-      if (syncToken && !pageToken) qs.set("syncToken", syncToken);
+      if (syncToken) qs.set("syncToken", syncToken);
       else if (!syncToken) {
         // Initial sync: only future events (last 7 days onward)
         const from = new Date();
@@ -92,9 +90,8 @@ Deno.serve(async (req) => {
         `${GATEWAY_URL}/calendars/${CALENDAR_ID}/events?${qs.toString()}`,
         { headers: gwHeaders() },
       );
-      if (r.status === 410) {
+      if (r.status === 410 && syncToken) {
         // syncToken invalidated — reset and do a full sync
-        resetSync = true;
         syncToken = null;
         pageToken = null;
         events.length = 0;
@@ -108,7 +105,8 @@ Deno.serve(async (req) => {
       for (const ev of body.items ?? []) events.push(ev as GEvent);
       pageToken = body.nextPageToken ?? null;
       if (!pageToken && body.nextSyncToken) nextSyncToken = body.nextSyncToken;
-    } while (pageToken || resetSync && (resetSync = false));
+      if (!pageToken) break;
+    }
 
     let imported = 0, updated = 0, deleted = 0, skipped = 0;
     const horizonDate = new Date();
