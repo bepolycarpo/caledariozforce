@@ -29,6 +29,13 @@
       "when": 1797863167843,
       "tag": "0003_add_member_responsibility_checklist",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797863401154,
+      "tag": "0004_add_member_responsibility_scope",
+      "breakpoints": true
     }
   ]
 }

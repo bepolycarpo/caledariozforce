@@ -1668,6 +1668,7 @@ export type Database = {
           created_by: string | null
           description: string | null
           id: string
+          scope: string
           sort_order: number
           title: string
           updated_at: string
@@ -1681,6 +1682,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           id?: string
+          scope?: string
           sort_order?: number
           title: string
           updated_at?: string
@@ -1693,6 +1695,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           id?: string
+          scope?: string
           sort_order?: number
           title?: string
           updated_at?: string
