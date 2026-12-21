@@ -111,6 +111,9 @@ Deno.serve(async (req) => {
     } while (pageToken || resetSync && (resetSync = false));
 
     let imported = 0, updated = 0, deleted = 0, skipped = 0;
+    const horizonDate = new Date();
+    horizonDate.setFullYear(horizonDate.getFullYear() + 1);
+    const horizon = horizonDate.toISOString().slice(0, 10);
 
     for (const ev of events) {
       // Skip events originally created by our sync (they'll already have posts linked)
@@ -130,6 +133,9 @@ Deno.serve(async (req) => {
 
       const { date, time } = extractDateTime(ev);
       if (!date) { skipped++; continue; }
+      // Repetições muito distantes (ex.: aniversário anual até 2055) não entram:
+      // só eventos até 12 meses à frente.
+      if (date > horizon) { skipped++; continue; }
 
       const summary = ev.summary || "(sem título)";
       // Strip our own "[Tipo] " prefix if present
