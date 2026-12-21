@@ -12,7 +12,11 @@ export interface Responsibility {
   description: string | null;
   sort_order: number;
   checked_at: string | null;
+  /** Onde a função vale: na rotina da semana ou nos eventos. */
+  scope: ResponsibilityScope;
 }
+
+export type ResponsibilityScope = "dia_a_dia" | "eventos";
 
 /** A ficha cadastral de uma pessoa (a própria, ou qualquer uma para admin). */
 export function useMemberRegistration(userId: string | null | undefined) {
@@ -73,7 +77,7 @@ export function useResponsibilities(userId: string | null | undefined) {
     setLoading(true);
     const { data, error } = await supabase
       .from("member_responsibilities")
-      .select("id, user_id, title, description, sort_order, checked_at")
+      .select("id, user_id, title, description, sort_order, checked_at, scope")
       .eq("user_id", userId)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
@@ -87,7 +91,7 @@ export function useResponsibilities(userId: string | null | undefined) {
   }, [load]);
 
   const add = useCallback(
-    async (title: string, description: string, createdBy: string | undefined) => {
+    async (title: string, description: string, createdBy: string | undefined, scope: ResponsibilityScope = "dia_a_dia") => {
       if (!userId) return false;
       const { error } = await supabase.from("member_responsibilities").insert({
         user_id: userId,
@@ -95,6 +99,7 @@ export function useResponsibilities(userId: string | null | undefined) {
         description: description.trim() || null,
         sort_order: items.length,
         created_by: createdBy ?? null,
+        scope,
       });
       if (error) {
         log.error("add responsibility failed", error.message);
@@ -182,7 +187,7 @@ export function useTeamOverview() {
       supabase.from("member_registrations").select("*"),
       supabase
         .from("member_responsibilities")
-        .select("id, user_id, title, description, sort_order, checked_at")
+        .select("id, user_id, title, description, sort_order, checked_at, scope")
         .order("sort_order", { ascending: true }),
     ]);
     if (profiles.error) log.warn("load team failed", profiles.error.message);
