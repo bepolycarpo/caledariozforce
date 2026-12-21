@@ -14,6 +14,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AlertPreferences } from "@/components/AlertPreferences";
+import { RegistrationFormCard } from "@/components/member/RegistrationFormCard";
+import { ResponsibilitiesPanel } from "@/components/member/ResponsibilitiesPanel";
+import { useMemberRegistration, useResponsibilities } from "@/hooks/use-member-area";
 
 const profileSchema = z.object({
   display_name: z.string().trim().min(2, "Nome muito curto").max(80, "Máx. 80 caracteres"),
@@ -36,7 +39,16 @@ const passwordSchema = z
   .refine((d) => d.password === d.confirm, { message: "As senhas não conferem", path: ["confirm"] });
 
 export default function Profile() {
-  const { profile, user, refreshProfile, signOut, loading } = useAuth();
+  const { profile, user, refreshProfile, signOut, loading, isAdmin } = useAuth();
+  const memberReg = useMemberRegistration(user?.id);
+  const responsibilities = useResponsibilities(user?.id);
+
+  // Vindo do aviso "Atualize seu cadastro": desce direto até a ficha.
+  useEffect(() => {
+    if (memberReg.loading || window.location.hash !== "#ficha") return;
+    const t = window.setTimeout(() => document.getElementById("ficha")?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+    return () => window.clearTimeout(t);
+  }, [memberReg.loading]);
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -262,7 +274,7 @@ export default function Profile() {
             </div>
             <div className="flex-1 min-w-0 text-center sm:text-left space-y-1">
               <h1 className="text-2xl font-bold text-primary flex items-center gap-2 justify-center sm:justify-start">
-                <UserIcon className="h-5 w-5" /> Meu perfil
+                <UserIcon className="h-5 w-5" /> Minha área
               </h1>
               <p className="text-sm text-muted-foreground truncate">{profile.email}</p>
               {avatarUrl && (
@@ -273,6 +285,27 @@ export default function Profile() {
             </div>
           </div>
         </section>
+
+        <ResponsibilitiesPanel
+          heading="Painel de responsabilidades"
+          items={responsibilities.items}
+          loading={responsibilities.loading}
+          canEdit={isAdmin}
+          onAdd={(t, d) => responsibilities.add(t, d, user?.id)}
+          onUpdate={responsibilities.update}
+          onRemove={responsibilities.remove}
+        />
+
+        <RegistrationFormCard
+          registration={memberReg.registration}
+          loading={memberReg.loading}
+          defaults={{
+            email: user?.email ?? profile.email ?? "",
+            preferred_name: profile.display_name ?? "",
+            phone: profile.phone ?? "",
+          }}
+          onSave={memberReg.save}
+        />
 
         <section className="bg-card border rounded-lg p-5 sm:p-6 space-y-4">
           <h2 className="text-lg font-semibold">Dados pessoais</h2>

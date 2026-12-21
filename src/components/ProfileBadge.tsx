@@ -35,7 +35,7 @@ export function ProfileBadge() {
       </Avatar>
       <div className="min-w-0 flex-1">
         <div className="text-sm font-semibold truncate leading-tight">{name}</div>
-        <div className="text-[10px] text-muted-foreground group-hover:text-primary transition-colors">Ver meu perfil</div>
+        <div className="text-[10px] text-muted-foreground group-hover:text-primary transition-colors">Minha área</div>
       </div>
     </Link>
   );
