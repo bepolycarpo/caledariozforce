@@ -2377,8 +2377,10 @@ export type Database = {
           updated_by: string | null
           xp_completion_awarded_at: string | null
           xp_creation_awarded_at: string | null
+          tobias_eligible_reel: boolean | null
+          tobias_snapshot: Json | null
         }
-        ComputedFields: never
+        ComputedFields: "tobias_eligible_reel" | "tobias_snapshot"
         Insert: {
           birthday_user_ids?: string[]
           blocked_reason?: string | null
@@ -3185,6 +3187,129 @@ export type Database = {
           },
         ]
       }
+      tobias_connection: {
+        Row: {
+          connected_at: string | null
+          enabled: boolean
+          key_hash: string | null
+          last_seen_at: string | null
+          singleton: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          connected_at?: string | null
+          enabled?: boolean
+          key_hash?: string | null
+          last_seen_at?: string | null
+          singleton?: boolean
+        }
+        Update: {
+          connected_at?: string | null
+          enabled?: boolean
+          key_hash?: string | null
+          last_seen_at?: string | null
+          singleton?: boolean
+        }
+        Relationships: []
+      }
+      tobias_reel_audit: {
+        Row: {
+          actor: string
+          created_at: string
+          id: number
+          queue_id: string
+          revision: string
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor: string
+          created_at?: string
+          id?: never
+          queue_id: string
+          revision: string
+          state: string
+        }
+        Update: {
+          actor?: string
+          created_at?: string
+          id?: never
+          queue_id?: string
+          revision?: string
+          state?: string
+        }
+        Relationships: []
+      }
+      tobias_reel_queue: {
+        Row: {
+          approved_at: string
+          approved_by: string
+          caption: string
+          claimed_at: string | null
+          cover_path: string
+          cover_sha256: string
+          error_code: string | null
+          finished_at: string | null
+          id: string
+          media_id: string | null
+          permalink: string | null
+          post_id: string
+          post_version: string
+          revision: string
+          scheduled_at: string
+          snapshot: NonNullable<Json>
+          state: string
+          target: string
+          video_path: string
+          video_sha256: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string
+          approved_by: string
+          caption: string
+          claimed_at?: string | null
+          cover_path: string
+          cover_sha256: string
+          error_code?: string | null
+          finished_at?: string | null
+          id?: string
+          media_id?: string | null
+          permalink?: string | null
+          post_id: string
+          post_version: string
+          revision?: string
+          scheduled_at: string
+          snapshot: NonNullable<Json>
+          state?: string
+          target?: string
+          video_path: string
+          video_sha256: string
+        }
+        Update: {
+          approved_at?: string
+          approved_by?: string
+          caption?: string
+          claimed_at?: string | null
+          cover_path?: string
+          cover_sha256?: string
+          error_code?: string | null
+          finished_at?: string | null
+          id?: string
+          media_id?: string | null
+          permalink?: string | null
+          post_id?: string
+          post_version?: string
+          revision?: string
+          scheduled_at?: string
+          snapshot?: NonNullable<Json>
+          state?: string
+          target?: string
+          video_path?: string
+          video_sha256?: string
+        }
+        Relationships: []
+      }
       user_quest_progress: {
         Row: {
           claimed_at: string | null
@@ -3864,6 +3989,224 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      tobias_approve_reel: {
+        Args: {
+          _caption: string
+          _cover_path: string
+          _cover_sha256: string
+          _post_id: string
+          _post_version: string
+          _scheduled_at: string
+          _video_path: string
+          _video_sha256: string
+        }
+        Returns: {
+          approved_at: string
+          approved_by: string
+          caption: string
+          claimed_at: string | null
+          cover_path: string
+          cover_sha256: string
+          error_code: string | null
+          finished_at: string | null
+          id: string
+          media_id: string | null
+          permalink: string | null
+          post_id: string
+          post_version: string
+          revision: string
+          scheduled_at: string
+          snapshot: NonNullable<Json>
+          state: string
+          target: string
+          video_path: string
+          video_sha256: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tobias_reel_queue"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      tobias_assert_approver: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      tobias_cancel_reel: {
+        Args: { _post_id: string; _revision: string }
+        Returns: {
+          approved_at: string
+          approved_by: string
+          caption: string
+          claimed_at: string | null
+          cover_path: string
+          cover_sha256: string
+          error_code: string | null
+          finished_at: string | null
+          id: string
+          media_id: string | null
+          permalink: string | null
+          post_id: string
+          post_version: string
+          revision: string
+          scheduled_at: string
+          snapshot: NonNullable<Json>
+          state: string
+          target: string
+          video_path: string
+          video_sha256: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tobias_reel_queue"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      tobias_claim_reel: {
+        Args: { _id: string; _key_hash: string; _revision: string }
+        Returns: {
+          approved_at: string
+          approved_by: string
+          caption: string
+          claimed_at: string | null
+          cover_path: string
+          cover_sha256: string
+          error_code: string | null
+          finished_at: string | null
+          id: string
+          media_id: string | null
+          permalink: string | null
+          post_id: string
+          post_version: string
+          revision: string
+          scheduled_at: string
+          snapshot: NonNullable<Json>
+          state: string
+          target: string
+          video_path: string
+          video_sha256: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tobias_reel_queue"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      tobias_connection_configure: {
+        Args: { _action: string; _hash?: string }
+        Returns: Json
+      }
+      tobias_connection_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      tobias_eligible_reel: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["posts"]["Row"],
+            Database["public"]["Tables"]["posts"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
+      tobias_list_due_reels: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          post_id: string
+          revision: string
+          scheduled_at: string
+          target: string
+        }[]
+      }
+      tobias_report_reel: {
+        Args: {
+          _cover_sha256: string
+          _error_code: string
+          _id: string
+          _media_id: string
+          _permalink: string
+          _revision: string
+          _video_sha256: string
+        }
+        Returns: {
+          approved_at: string
+          approved_by: string
+          caption: string
+          claimed_at: string | null
+          cover_path: string
+          cover_sha256: string
+          error_code: string | null
+          finished_at: string | null
+          id: string
+          media_id: string | null
+          permalink: string | null
+          post_id: string
+          post_version: string
+          revision: string
+          scheduled_at: string
+          snapshot: NonNullable<Json>
+          state: string
+          target: string
+          video_path: string
+          video_sha256: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tobias_reel_queue"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      tobias_resolve_reel: {
+        Args: {
+          _id: string
+          _media_id?: string
+          _permalink?: string
+          _published: boolean
+          _revision: string
+        }
+        Returns: {
+          approved_at: string
+          approved_by: string
+          caption: string
+          claimed_at: string | null
+          cover_path: string
+          cover_sha256: string
+          error_code: string | null
+          finished_at: string | null
+          id: string
+          media_id: string | null
+          permalink: string | null
+          post_id: string
+          post_version: string
+          revision: string
+          scheduled_at: string
+          snapshot: NonNullable<Json>
+          state: string
+          target: string
+          video_path: string
+          video_sha256: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tobias_reel_queue"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      tobias_snapshot: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["posts"]["Row"],
+            Database["public"]["Tables"]["posts"]["ComputedFields"]
+          >
+        }
+        Returns: Json
       }
       toggle_member_responsibility: {
         Args: { _checked: boolean; _id: string }
