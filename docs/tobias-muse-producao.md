@@ -32,12 +32,15 @@ A integração deve permanecer desligada até o administrador conectar o Muse e 
 
 ## Regras
 - O status Finalizado/Programado não é aprovação por si só (inclusive posts antigos já publicados).
-  Um administrador deve anexar individualmente vídeo/capa final, revisar legenda e horário e
+  Admin/master ou quem tem a permissão "Autorizar Publicações" (concedida por admin/master a
+  aprovados da equipe Social Media) deve anexar individualmente vídeo/capa final, revisar legenda e horário e
   confirmar que a mídia ainda não foi publicada ou agendada externamente.
 - Arquivos versionados imutáveis e hash SHA-256, aprovação vinculada à versão editorial.
 - Alteração relevante ou exclusão cancela/invalida uma fila ainda não reivindicada. Uma tentativa
   reivindicada/incerta bloqueia mudanças editoriais e exclusão daquele item até conciliação.
 - Cancelar antes do claim; pausar ou revogar impede novos claims. Não desfaz publicação já iniciada.
+- Agendar a publicação já registra a aprovação e o usuário da sessão; não há segunda aprovação.
+  Conexão, chave, habilitação, pausa, revogação e conciliação são só de admin/master.
 - O Tobias pode ler agenda e editar apenas rascunhos; não pode aprovar nem finalizar.
 - Até 100 MB de vídeo e 10 MB de capa (limite efetivo pode ser menor no plano); upload simples.
 - Não alterar automaticamente os status editoriais antigos. Fila mostra publicação real por link.

@@ -25,6 +25,7 @@ import {
   Save,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { PublishAuthorizers } from "@/components/PublishAuthorizers";
 
 type Row = {
   id: string;
@@ -165,6 +166,8 @@ export default function Users() {
           <StatCard label="Pendentes" value={stats.pending} icon={<Clock className="h-4 w-4" />} tone="warning" />
           <StatCard label="Mestres" value={stats.guildMasters} icon={<Trophy className="h-4 w-4" />} tone="primary" />
         </div>
+
+        <PublishAuthorizers />
 
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">

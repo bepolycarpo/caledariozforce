@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { PublishAuthorizers } from "@/components/PublishAuthorizers";
 import { type Post } from "@/lib/posts";
 
 type ReelQueue = { id: string; revision: string; state: string; scheduled_at: string; error_code: string | null; permalink: string | null };
@@ -46,7 +47,10 @@ export function TobiasReelQueue({post,changed}: {post:Post;changed:boolean}) {
   const [mediaId,setMediaId]=useState("");
   const [permalink,setPermalink]=useState("");
   const [noPost,setNoPost]=useState(false);
-  const authorized= !!profile?.approved && isMaster && !!user;
+  const [granted,setGranted]=useState(false);
+  // Conexão, chave e conciliação: só admin/master. Agendar: também quem tem "Autorizar Publicações".
+  const canManage= !!profile?.approved && isMaster && !!user;
+  const authorized= canManage || (!!profile?.approved && !!user && granted);
   const eligible=post.type==="Reels" &&
     ["finalizado","programado"].includes(post.status) && !post.is_blocked && !!post.platforms?.includes("Instagram");
   useEffect(()=>{
@@ -54,17 +58,26 @@ export function TobiasReelQueue({post,changed}: {post:Post;changed:boolean}) {
     setWhen(post.time?`${post.date}T${post.time.slice(0,5)}`:localTime(new Date().toISOString()));
   },[post.id,post.updated_at,post.date,post.time]);
   useEffect(()=>{
+    setGranted(false);
+    if(!user?.id||!profile?.approved||canManage||post.type!=="Reels")return;
+    let active=true;
+    void supabase.rpc("tobias_publish_access").then(({data})=>{
+      if(active)setGranted((data as {can_publish?:boolean}|null)?.can_publish===true);
+    });
+    return()=>{active=false};
+  },[user?.id,profile?.approved,canManage,post.type]);
+  useEffect(()=>{
     if(!authorized||post.type!=="Reels")return;
     let active=true;
     const read=async()=>{
       const {data,error}=await supabase.from("tobias_reel_queue" as never).select("id,revision,state,scheduled_at,error_code,permalink").eq("post_id",post.id).maybeSingle();
-      const conn=await supabase.rpc("tobias_connection_status" as never);
-      if(active){setConnection(conn.error?null:conn.data as Connection);setLoadError(!!error||!!conn.error);setQueue(error?null:data as ReelQueue|null);setLoaded(true);}
+      const conn=await supabase.rpc(canManage?"tobias_connection_status":"tobias_publish_access");
+      if(active){setConnection(conn.error?null:conn.data as unknown as Connection);setLoadError(!!error||!!conn.error);setQueue(error?null:data as ReelQueue|null);setLoaded(true);}
     };
     void read();
     const timer=window.setInterval(()=>void read(),8000);
     return()=>{active=false;window.clearInterval(timer)};
-  },[authorized,eligible,post.id,post.updated_at,post.type]);
+  },[authorized,canManage,eligible,post.id,post.updated_at,post.type]);
   useEffect(()=>{setConfirmed(false);if(!video){setVideoUrl("");return;}const u=URL.createObjectURL(video);setVideoUrl(u);return()=>URL.revokeObjectURL(u)},[video]);
   useEffect(()=>{setConfirmed(false);if(!cover){setCoverUrl("");return;}const u=URL.createObjectURL(cover);setCoverUrl(u);return()=>URL.revokeObjectURL(u)},[cover]);
   useEffect(()=>setConfirmed(false),[when,changed,post.updated_at]);
@@ -74,6 +87,7 @@ export function TobiasReelQueue({post,changed}: {post:Post;changed:boolean}) {
     if(!eligible||!connection?.enabled||!user||!video||!cover||!confirmed||changed||taken||busy||!loaded||loadError)return;
     if(!videoExt[video.type]||video.size<=0||video.size>100000000){toast.error("Escolha MP4 ou MOV até 100 MB.");return;}
     if(!coverExt[cover.type]||cover.size<=0||cover.size>10000000){toast.error("Escolha uma capa JPG, PNG ou WebP até 10 MB.");return;}
+    if(!post.caption?.trim()){toast.error("Salve a legenda final no post antes de agendar.");return;}
     if((post.caption??"").length>2200){toast.error("A legenda excede 2.200 caracteres.");return;}
     // Brazilia/São Paulo has UTC−03:00 in the current 90-day scheduling window.
     const scheduled=now ? new Date() : new Date(when+":00-03:00");
@@ -90,15 +104,16 @@ export function TobiasReelQueue({post,changed}: {post:Post;changed:boolean}) {
         const {error}=await supabase.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
         if(error)throw error;
       }
-      const {data,error}=await supabase.rpc("tobias_approve_reel" as never,{
+      const {data,error}=await supabase.rpc("tobias_schedule_reel",{
         _post_id:post.id,_post_version:post.updated_at,_caption:post.caption??"",
         _video_path:vpath,_cover_path:cpath,_video_sha256:vh,_cover_sha256:ch,
         _scheduled_at:now?new Date().toISOString():scheduled.toISOString(),
-      } as never);
+        _not_published_elsewhere:confirmed,
+      });
       if(error)throw error;
       setQueue(data as ReelQueue);setConfirmed(false);setVideo(null);setCover(null);
-      toast.success("Reel aprovado e colocado na fila do Tobias.");
-    }catch{toast.error("Não foi possível aprovar a publicação. Confira o post salvo e a conexão.");}
+      toast.success("Publicação autorizada e agendada em seu nome.");
+    }catch{toast.error("Não foi possível agendar a publicação. Confira o post salvo, sua permissão e a conexão.");}
     finally{setBusy(false);}
   };
   const cancel=async()=>{
@@ -140,8 +155,9 @@ export function TobiasReelQueue({post,changed}: {post:Post;changed:boolean}) {
     finally{setBusy(false);}
   };
   return <section className="rounded-xl border p-4 space-y-3">
-    <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold">Reels · Tobias</h3><p className="text-xs text-muted-foreground">Publicação em @zforce_ofc, após aprovação.</p></div><Button type="button" size="sm" variant="outline" onClick={()=>{setShowConnection(!showConnection);setSecret("")}}>Conexão Muse</Button></div>
-    {showConnection&&<div className="rounded-md bg-muted p-3 space-y-2 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold">Reels · Tobias</h3><p className="text-xs text-muted-foreground">Publicação em @zforce_ofc, após aprovação.</p></div>{canManage&&<Button type="button" size="sm" variant="outline" onClick={()=>{setShowConnection(!showConnection);setSecret("")}}>Conexão Muse</Button>}</div>
+    {canManage&&showConnection&&<div className="rounded-md bg-muted p-3 space-y-2 text-sm">
+      <PublishAuthorizers />
       <p>{connection?.enabled?"Publicações habilitadas":connection?.configured?"Publicações pausadas":"Muse não configurado"}</p>
       <p className="break-all">MCP: {endpoint}</p>
       {connection?.last_seen_at&&<p>Última conexão: {localTime(connection.last_seen_at).replace("T"," ")}</p>}
@@ -164,11 +180,11 @@ export function TobiasReelQueue({post,changed}: {post:Post;changed:boolean}) {
     </div>}
     {queue&&["claimed","uncertain"].includes(queue.state)&&<div className="space-y-2 text-sm">
       <p>Não repita a publicação. Confira o Instagram e interrompa tentativas no Muse antes de reconciliar.</p>
-      <Button type="button" variant="outline" onClick={()=>setReconcile(!reconcile)}>Conciliar resultado</Button>
-      {reconcile&&<div className="space-y-2"><Input placeholder="ID da mídia publicada" value={mediaId} onChange={e=>setMediaId(e.target.value)}/><Input placeholder="https://www.instagram.com/reel/..." value={permalink} onChange={e=>setPermalink(e.target.value)}/><Button type="button" disabled={busy||!mediaId||!permalink} onClick={()=>void resolve(true)}>Confirmar publicação existente</Button><label className="flex gap-2"><input type="checkbox" checked={noPost} onChange={e=>setNoPost(e.target.checked)}/>Conferi o Instagram, não houve publicação e o Muse encerrou a tentativa.</label><Button type="button" variant="outline" disabled={busy||!noPost} onClick={()=>void resolve(false)}>Encerrar sem publicação</Button></div>}
+      {canManage?<Button type="button" variant="outline" onClick={()=>setReconcile(!reconcile)}>Conciliar resultado</Button>:<p>Peça a um administrador para conciliar.</p>}
+      {canManage&&reconcile&&<div className="space-y-2"><Input placeholder="ID da mídia publicada" value={mediaId} onChange={e=>setMediaId(e.target.value)}/><Input placeholder="https://www.instagram.com/reel/..." value={permalink} onChange={e=>setPermalink(e.target.value)}/><Button type="button" disabled={busy||!mediaId||!permalink} onClick={()=>void resolve(true)}>Confirmar publicação existente</Button><label className="flex gap-2"><input type="checkbox" checked={noPost} onChange={e=>setNoPost(e.target.checked)}/>Conferi o Instagram, não houve publicação e o Muse encerrou a tentativa.</label><Button type="button" variant="outline" disabled={busy||!noPost} onClick={()=>void resolve(false)}>Encerrar sem publicação</Button></div>}
     </div>}
-    {!connection?.enabled&&<p className="text-sm text-muted-foreground">Conecte o Muse e habilite a publicação para aprovar envios.</p>}
-    {changed&&<p role="status" className="text-sm text-muted-foreground">Salve as alterações no post antes de aprovar.</p>}
+    {!connection?.enabled&&<p className="text-sm text-muted-foreground">{canManage?"Conecte o Muse e habilite a publicação para agendar envios.":"A publicação está pausada. Um administrador precisa habilitá-la."}</p>}
+    {changed&&<p role="status" className="text-sm text-muted-foreground">Salve as alterações no post antes de agendar.</p>}
     {eligible&&connection?.enabled&&!taken&&!changed&&<fieldset className="space-y-3" disabled={busy||!loaded||loadError}>
       <div className="grid gap-1"><Label htmlFor="tobias-video">Vídeo final (MP4/MOV, até 100 MB)</Label>
         <Input id="tobias-video" type="file" accept="video/mp4,video/quicktime,.mp4,.mov" onChange={e=>setVideo(e.target.files?.[0]??null)}/>
@@ -180,10 +196,10 @@ export function TobiasReelQueue({post,changed}: {post:Post;changed:boolean}) {
       </div>
       <div className="grid gap-1"><Label>Legenda salva</Label><p className="whitespace-pre-wrap text-sm rounded bg-muted p-2 break-words">{post.caption||"(Sem legenda)"}</p></div>
       <div className="grid gap-1"><Label htmlFor="tobias-time">Horário de publicação (Brasília)</Label><Input id="tobias-time" type="datetime-local" value={when} onChange={e=>setWhen(e.target.value)}/></div>
-      <label className="flex gap-2 items-start text-sm"><input type="checkbox" className="mt-1" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)} /> Revisei o vídeo final, a capa, a legenda e o horário. Confirmei que ainda não foi publicado nem agendado externamente. Aprovo o envio para @zforce_ofc.</label>
+      <label className="flex gap-2 items-start text-sm"><input type="checkbox" className="mt-1" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)} /> Revisei o vídeo final, a capa, a legenda e o horário. Confirmei que ainda não foi publicado nem agendado externamente. Autorizo, em meu nome, a publicação em @zforce_ofc.</label>
       <div className="flex gap-2 flex-wrap">
-        <Button type="button" disabled={!confirmed||!video||!cover||busy} onClick={()=>void approve(true)}>Aprovar e publicar agora</Button>
-        <Button type="button" variant="outline" disabled={!confirmed||!video||!cover||busy||!when} onClick={()=>void approve(false)}>{queue?.state==="approved"?"Reaprovar e reagendar":"Aprovar e agendar"}</Button>
+        <Button type="button" disabled={!confirmed||!video||!cover||!post.caption?.trim()||busy} onClick={()=>void approve(true)}>Autorizar e publicar agora</Button>
+        <Button type="button" variant="outline" disabled={!confirmed||!video||!cover||!post.caption?.trim()||busy||!when} onClick={()=>void approve(false)}>{queue?.state==="approved"?"Reagendar publicação do Reel":"Agendar publicação do Reel"}</Button>
       </div>
     </fieldset>}
   </section>;

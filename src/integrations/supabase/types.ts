@@ -3212,6 +3212,39 @@ export type Database = {
         }
         Relationships: []
       }
+      tobias_publish_authorizers: {
+        Row: {
+          granted_at: string
+          granted_by: string
+          revoked_at: string | null
+          revoked_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          granted_at?: string
+          granted_by: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tobias_publish_authorizers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tobias_reel_audit: {
         Row: {
           actor: string
@@ -4034,6 +4067,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      tobias_assert_publisher: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      tobias_can_authorize: { Args: { _user_id: string }; Returns: boolean }
+      tobias_can_publish: { Args: Record<PropertyKey, never>; Returns: boolean }
       tobias_cancel_reel: {
         Args: { _post_id: string; _revision: string }
         Returns: {
@@ -4113,6 +4152,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      tobias_is_social_media: { Args: { _user_id: string }; Returns: boolean }
       tobias_list_due_reels: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4121,6 +4161,15 @@ export type Database = {
           revision: string
           scheduled_at: string
           target: string
+        }[]
+      }
+      tobias_publish_access: { Args: Record<PropertyKey, never>; Returns: Json }
+      tobias_publish_candidates: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          display_name: string
+          granted: boolean
+          user_id: string
         }[]
       }
       tobias_report_reel: {
@@ -4198,6 +4247,51 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      tobias_schedule_reel: {
+        Args: {
+          _caption: string
+          _cover_path: string
+          _cover_sha256: string
+          _not_published_elsewhere: boolean
+          _post_id: string
+          _post_version: string
+          _scheduled_at: string
+          _video_path: string
+          _video_sha256: string
+        }
+        Returns: {
+          approved_at: string
+          approved_by: string
+          caption: string
+          claimed_at: string | null
+          cover_path: string
+          cover_sha256: string
+          error_code: string | null
+          finished_at: string | null
+          id: string
+          media_id: string | null
+          permalink: string | null
+          post_id: string
+          post_version: string
+          revision: string
+          scheduled_at: string
+          snapshot: NonNullable<Json>
+          state: string
+          target: string
+          video_path: string
+          video_sha256: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tobias_reel_queue"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      tobias_set_publish_permission: {
+        Args: { _allowed: boolean; _user_id: string }
+        Returns: undefined
       }
       tobias_snapshot: {
         Args: {
