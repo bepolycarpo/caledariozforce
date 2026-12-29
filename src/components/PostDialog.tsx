@@ -66,6 +66,7 @@ import {
 import { OperationalChecklist } from "@/components/operational-checklist";
 import { OperationalTimeline } from "@/components/operational-timeline";
 import { localDateISO } from "@/lib/task-core";
+import { TobiasReelQueue } from "./TobiasReelQueue";
 
 const TYPE_SET = new Set(POST_TYPES.map((t) => t.value));
 const STATUS_SET = new Set(POST_STATUSES.map((s) => s.value));
@@ -742,6 +743,14 @@ export function PostDialog({ open, onOpenChange, post, defaultDate, defaultUserN
                 />
               </div>
               <PostStatusSection status={form.status} onChange={handleStatusChange} />
+              {post && <TobiasReelQueue key={post.id} post={post} changed={
+                form.title !== post.title || form.type !== post.type || form.status !== post.status ||
+                form.date !== post.date || form.time !== (post.time?.slice(0,5) ?? "") ||
+                form.caption !== (post.caption ?? "") || form.cover_url !== (post.cover_url ?? "") ||
+                form.is_blocked !== Boolean(post.is_blocked) ||
+                JSON.stringify(form.platforms) !== JSON.stringify(post.platforms ?? []) ||
+                JSON.stringify(form.drive_links) !== JSON.stringify(getDriveLinks(post))
+              } />}
 
 
               {form.type === "Aniversário integrante ZForce" && (
